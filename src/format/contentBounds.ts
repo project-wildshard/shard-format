@@ -44,10 +44,11 @@ export const MEMORY_GATES: Readonly<{ reportOnly: boolean; explorerMB: number; l
 });
 /** Provisional phone content caps; shadow draws count in each draw cap. */
 export const CONTENT_CAPS: { readonly l0: { readonly size: 62.5; readonly resident: number; readonly compressed: number; readonly triangles: 40000; readonly draws: 8; }; readonly l1: { readonly size: 125; readonly resident: number; readonly compressed: number; readonly triangles: 10000; readonly draws: 2; }; readonly far: { readonly resident: number; readonly compressed: 1000000; readonly triangles: 8000; readonly draws: 1; }; readonly library: { readonly resident: number; readonly compressed: number; }; readonly sim: { readonly resident: number; readonly compressed: number; }; readonly engineBase: number; readonly playing: number; readonly loading: number; readonly l0Count: 40; readonly l1Count: 32; readonly farCount: 9; readonly simCount: 4; readonly libraryCount: 4; readonly overlap: number; readonly residentFactor: 1.11; readonly nearRadius: 150; readonly shadowRadius: 80; readonly pitch: 562.5; } = {
-  l0: { size: 62.5, resident: 4 * CONTENT_MB, compressed: 0.3 * CONTENT_MB, triangles: 40_000, draws: 8 },
+  // meta J551 (Jake, 2026-11-30): the fine-tile download line is 600 kB, the far target 2 MB and the library 28 MB
+  l0: { size: 62.5, resident: 4 * CONTENT_MB, compressed: 0.6 * CONTENT_MB, triangles: 40_000, draws: 8 },
   l1: { size: 125, resident: 2 * CONTENT_MB, compressed: 0.2 * CONTENT_MB, triangles: 10_000, draws: 2 },
-  far: { resident: 1.6 * CONTENT_MB, compressed: CONTENT_MB, triangles: 8_000, draws: 1 },
-  library: { resident: 25 * CONTENT_MB, compressed: 8 * CONTENT_MB },
+  far: { resident: 2 * CONTENT_MB, compressed: CONTENT_MB, triangles: 8_000, draws: 1 },
+  library: { resident: 28 * CONTENT_MB, compressed: 8 * CONTENT_MB },
   sim: { resident: 25 * CONTENT_MB, compressed: 2 * CONTENT_MB },
   engineBase: ENGINE_BASE_BYTES, playing: MEMORY_GATES.explorerMB * CONTENT_MB, loading: MEMORY_GATES.loadingMB * CONTENT_MB,
   l0Count: 40, l1Count: 32, farCount: 9, simCount: 4, libraryCount: 4,
