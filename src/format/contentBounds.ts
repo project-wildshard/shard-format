@@ -44,7 +44,7 @@ export const MEMORY_GATES: Readonly<{ reportOnly: boolean; explorerMB: number; l
 });
 /** Provisional phone content caps; shadow draws count in each draw cap. */
 export const CONTENT_CAPS: { readonly l0: { readonly size: 62.5; readonly resident: number; readonly compressed: number; readonly triangles: 40000; readonly draws: 8; }; readonly l1: { readonly size: 125; readonly resident: number; readonly compressed: number; readonly triangles: 10000; readonly draws: 2; }; readonly far: { readonly resident: number; readonly compressed: 1000000; readonly triangles: 8000; readonly draws: 1; }; readonly library: { readonly resident: number; readonly compressed: number; }; readonly sim: { readonly resident: number; readonly compressed: number; }; readonly engineBase: number; readonly playing: number; readonly loading: number; readonly l0Count: 40; readonly l1Count: 32; readonly farCount: 9; readonly simCount: 4; readonly libraryCount: 4; readonly overlap: number; readonly residentFactor: 1.11; readonly nearRadius: 150; readonly shadowRadius: 80; readonly pitch: 562.5; } = {
-  // Meta J551 (Jake, 2026-11-30): the far target 2 MB and the library 28 MB; J557 (Jake, 2026-11-30): the fine-tile
+  // Meta ZONE-SIZE-LIMITS D3 (Jake, 2026-11-30): the far target 2 MB and the library 28 MB; meta ZONE-SIZE-LIMITS D5 (Jake, 2026-11-30): the fine-tile
   // download line is 720 kB and the coarse 240 kB (Mossgate's 649 kB and 211 kB tiles plus 10%, J439)
   l0: { size: 62.5, resident: 4 * CONTENT_MB, compressed: 0.72 * CONTENT_MB, triangles: 40_000, draws: 8 },
   l1: { size: 125, resident: 2 * CONTENT_MB, compressed: 0.24 * CONTENT_MB, triangles: 10_000, draws: 2 },

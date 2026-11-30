@@ -1,4 +1,4 @@
-/** The file kinds a coarse tile may share with the library (meta J551): images, not models. */
+/** The file kinds a coarse tile may share with the library (meta ZONE-SIZE-LIMITS D3): images, not models. */
 const LIBRARY_IMAGE_KINDS: ReadonlySet<string> = new Set(['image', 'ktx2'])
 
 /** True when a coarse tile's closure names a library file that is not an image (a model, a script): refused. */

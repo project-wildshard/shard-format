@@ -5,7 +5,7 @@ import { parseShardfile, shardfileRules } from './shardSchema.ts'
 
 import type { Shardfile } from './shardSchema.ts'
 
-// Meta ZONE-SIZE-LIMITS ZL29 (J551): a fine tile may say which of its draws
+// Meta ZONE-SIZE-LIMITS ZL29 (D3): a fine tile may say which of its draws
 // the engine merges for the view; the counts stay within the tile's own.
 const RULE = 'merged draws within the tile'
 const ROOM = 4
@@ -81,7 +81,7 @@ test('merged draws past the tile, a repeated key or a coarse tile are refused', 
   ).toContain(RULE)
 })
 
-// Meta ZL32 (J556): the vertices a tile merges name one count per key.
+// Meta ZL32 (meta ZONE-SIZE-LIMITS D4): the vertices a tile merges name one count per key.
 test('merged vertices parse one a key, and a count per key is required', (): void => {
   const fine = { draws: 4, keys: ['bark', 'stone'], shadows: 1 }
   const source = withMerged({ ...fine, vertices: [1200, 300] })

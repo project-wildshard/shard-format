@@ -68,7 +68,7 @@ function unmerged({ merged: _merged, ...row }: ViewTile): ViewTile {
   return row
 }
 
-// Meta ZONE-SIZE-LIMITS ZL29 (J551): with no vertices a merged key may outgrow
+// Meta ZONE-SIZE-LIMITS ZL29 (D3): with no vertices a merged key may outgrow
 // the cell merge, so it counts once the cell and once a 250 m block across the
 // view's tiles; each tile keeps its folded shadows.
 test('a merged key counts once the cell and once a block, its tiles keep their shadow draws', (): void => {
@@ -96,7 +96,7 @@ test('a merged key counts once the cell and once a block, its tiles keep their s
   expect(viewDraws(plain, plain[0] ?? hut)).toBe(10 + 5 + 4)
 })
 
-// Meta ZONE-SIZE-LIMITS ZL32 (J556): a key whose cell merge holds up to 24k
+// Meta ZONE-SIZE-LIMITS ZL32 (D4): a key whose cell merge holds up to 24k
 // vertices draws once over the whole cell; a bigger one draws once the cell
 // and once a block.
 test('a small merged key counts once the cell, a big one once a block as well', (): void => {

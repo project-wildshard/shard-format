@@ -189,7 +189,7 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
   if (s.sim.scripts.some((id) => !id.startsWith('commons:') && files.get(id)?.kind !== 'wasm')) throw new Error('script reference is not an admitted Wasm file');
   for (const t of s.tiles) {
     const roots = closure(t.files);
-    // Meta J551 (Jake, 2026-11-30): a texture shared by several tiles loads once, with the library, so a coarse tile may
+    // Meta ZONE-SIZE-LIMITS D3 (Jake, 2026-11-30): a texture shared by several tiles loads once, with the library, so a coarse tile may
     // name a library image; a library model stays fine-only
     if (t.lod === 1 && coarseLibraryModel(roots, library, (r) => files.get(r)?.kind)) throw new Error('coarse dependency on library');
     const cost = sum(t.files, library);

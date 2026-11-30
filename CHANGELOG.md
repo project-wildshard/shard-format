@@ -6,16 +6,16 @@ docs/dev.md says.
 
 ## v0.82.12 (2026-11-30)
 
-- A fine tile's merged may name each key's vertices; a view counts a key under 24k vertices once a 500 m cell (ZL32, J556).
-- Phone view line 320, fine-tile download 720 kB, coarse 240 kB: Mossgate's worst plus 10% (J557).
+- A fine tile's merged may name each key's vertices; a view counts a key under 24k vertices once a 500 m cell (ZL32, meta ZONE-SIZE-LIMITS D4).
+- Phone view line 320, fine-tile download 720 kB, coarse 240 kB: Mossgate's worst plus 10% (meta ZONE-SIZE-LIMITS D5).
 
 ## v0.82.11 (2026-11-30)
 
-- A fine tile may carry `merged`: its merge keys, draws and shadows; a view counts each key once a 250 m block (ZONE-SIZE-LIMITS ZL29, J551).
+- A fine tile may carry `merged`: its merge keys, draws and shadows; a view counts each key once a 250 m block (ZONE-SIZE-LIMITS ZL29, D3).
 
 ## v0.82.10 (2026-11-30)
 
-- Zone checks: fine tile 600 kB, far target 2 MB, library 28 MB; a coarse tile may share a library image (J551).
+- Zone checks: fine tile 600 kB, far target 2 MB, library 28 MB; a coarse tile may share a library image (meta ZONE-SIZE-LIMITS D3).
 
 ## v0.82.9 (2026-11-27)
 
