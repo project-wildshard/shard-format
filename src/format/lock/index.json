@@ -702,6 +702,7 @@
   "./version#writesIndexFormatVersion": "function: behaviour, not a shape (its schema inputs are locked)",
   "./version#writesPreparationMarker": "function: behaviour, not a shape (its schema inputs are locked)",
   "./version#writesSaveRevision": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./viewDraws#mergedWithinTile": "function: behaviour, not a shape (its schema inputs are locked)",
   "./viewDraws#viewDraws": "function: behaviour, not a shape (its schema inputs are locked)",
   "./viewProgram#viewTellShape": "function: behaviour, not a shape (its schema inputs are locked)",
   "./water#parseWaterSurface": "function: behaviour, not a shape (its schema inputs are locked)",
