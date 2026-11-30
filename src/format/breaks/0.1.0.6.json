@@ -255,11 +255,11 @@
     },
     {
       "path": "./contentBounds#CONTENT_CAPS",
-      "noFileChange": "J551 (Jake, 2026-11-30, meta ZONE-SIZE-LIMITS ZL26): the fine-tile download line rises to 600 kB, the far resident target to 2 MB and the library resident to 28 MB, and a coarse tile may name a library image (never a library model). Every cap only rises and the coarse rule only widens, so every file that validated still validates and no file changes shape"
+      "noFileChange": "J551 and J557 (Jake, 2026-11-30, meta ZONE-SIZE-LIMITS ZL26, ZL32): the fine-tile download line rises to 720 kB and the coarse to 240 kB, the far resident target to 2 MB and the library resident to 28 MB, and a coarse tile may depend on a library image; warnings and admission lines only, no shardfile field changes and no writer or reader moves"
     },
     {
       "path": "./viewDraws#VIEW_DRAWS",
-      "noFileChange": "meta ZONE-SIZE-LIMITS ZL32, J556 (Jake, 2026-11-30): the phone view line rises from 150 to 250 draws, a provisional warning only (perf-tile-draws); no shardfile field changes and no writer or reader moves"
+      "noFileChange": "meta ZONE-SIZE-LIMITS ZL32, J556 and J557 (Jake, 2026-11-30): the phone view line rises from 150 to 320 draws, a provisional warning only (perf-tile-draws); no shardfile field changes and no writer or reader moves"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { CONTENT_CAPS } from './contentBounds.ts'
 
-const PHONE_VIEW = 250
+// Meta J557 (Jake, 2026-11-30): Mossgate's worst view count (287) plus 10%
+const PHONE_VIEW = 320
 const DESKTOP_VIEW = 400
 const FINE = 0
 const X_AXIS = 0

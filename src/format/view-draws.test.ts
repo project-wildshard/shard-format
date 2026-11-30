@@ -43,7 +43,7 @@ test('AP8: a view sums the fine tiles near it, not one tile against the old 8-dr
   ]
   expect(viewDraws(tiles, hut)).toBe(HUT_DRAWS)
   expect(viewDraws(tiles, hut)).toBeLessThanOrEqual(VIEW_DRAWS.phone)
-  expect(VIEW_DRAWS).toEqual({ desktop: 400, phone: 250 })
+  expect(VIEW_DRAWS).toEqual({ desktop: 400, phone: 320 })
 })
 
 // SHARD-SOURCE AP9b: a fine tile's triangles per tier; phone is CONTENT_CAPS'.
