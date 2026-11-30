@@ -10,6 +10,7 @@ import { grazerPreset } from './grazers.ts';
 import { ShardFiniteSchema as finite, ShardReferenceSchema as ref, ShardNamesSchema as names, IdentitySchema, RequiresSchema, BudgetsSchema, SimSchema, AuthorCapsSchema, ServerBudgetSchema, FilesSchema, TilesSchema, LibrarySchema, CriticalSchema, FarSchema, SpawnSchema } from './shardSections.ts';
 import * as v from 'valibot';
 import { CELL_ABOVE, CELL_BELOW, CHUNK_HALF, CONTENT_CAPS } from './contentBounds.ts';
+import { mergedWithinTile } from './view-draws.ts';
 import { jsonDataNodes } from './json.ts';
 import { SHARDFILE_ADMISSION_LIMITS as limits } from './admissionLimits.ts';
 import { preflightShardfile } from './preflight.ts';
@@ -307,6 +308,10 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
       if (margin === undefined || b.min[0] < -250 - margin || b.max[0] > 250 + margin || b.min[2] < -250 - margin || b.max[2] > 250 + margin || b.min.some((coordinate, i) => coordinate > (t.bounds.min[i] ?? -Infinity)) || b.max.some((coordinate, i) => coordinate < (t.bounds.max[i] ?? Infinity))) errors.push('declared prop draw bounds');
     }
     if (t.lod === 1 && t.files.some((r) => s.library.includes(r))) errors.push('self-contained coarse tile');
+    // Meta ZL29: a fine tile's merged draws are its own, its kept shadows within them, each key once
+    if (!mergedWithinTile(t)) {
+      errors.push('merged draws within the tile');
+    }
   }
   for (const f of s.files) if (f.critical !== s.critical.includes(f.hash)) errors.push('critical flags match roots');
   if (s.near !== undefined) {

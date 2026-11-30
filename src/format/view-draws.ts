@@ -8,17 +8,27 @@ const Z_AXIS = 2
 const HALF = 2
 const SQUARE = 2
 const NONE = 0
+// The engine's view merge block (groundMerge's BLOCK) and the shard half width
+// its blocks start from
+const BLOCK = 250
+const SHARD_HALF = 250
 
 /** The fields of a shardfile tile a view's draws read. */
 interface ViewBox {
   readonly max: readonly number[]
   readonly min: readonly number[]
 }
+interface ViewMerged {
+  readonly draws: number
+  readonly keys: readonly string[]
+  readonly shadows: number
+}
 interface ViewTile {
   readonly bounds: ViewBox
   readonly drawBounds?: ViewBox | undefined
   readonly draws: number
   readonly lod: number
+  readonly merged?: ViewMerged | undefined
 }
 
 /**
@@ -74,9 +84,45 @@ function isNear(tile: ViewTile, xAt: number, zAt: number): boolean {
   return reach <= CONTENT_CAPS.nearRadius ** SQUARE
 }
 
+function blockAt(tile: ViewTile, axis: number): number {
+  const middle =
+    ((tile.bounds.min[axis] ?? NONE) + (tile.bounds.max[axis] ?? NONE)) / HALF
+  return Math.floor((middle + SHARD_HALF) / BLOCK)
+}
+
+/**
+ * Meta ZL29: a tile's merged draws are a fine tile's own, the shadows it keeps
+ * are within them, and each key is named once (true with none).
+ */
+function mergedWithinTile(tile: Readonly<ViewTile>): boolean {
+  const { merged } = tile
+  if (merged === undefined) {
+    return true
+  }
+  return (
+    tile.lod === FINE &&
+    merged.draws <= tile.draws &&
+    merged.shadows <= merged.draws &&
+    new Set(merged.keys).size === merged.keys.length
+  )
+}
+
+/** One near tile's own draws; its merged keys join `shared` by block. */
+function tileDraws(tile: ViewTile, shared: Set<string>): number {
+  const { merged } = tile
+  const block = [blockAt(tile, X_AXIS), blockAt(tile, Z_AXIS)].join(',')
+  for (const key of merged?.keys ?? []) {
+    shared.add([key, block].join('@'))
+  }
+  return tile.draws - (merged?.draws ?? NONE) + (merged?.shadows ?? NONE)
+}
+
 /**
  * The draws of a view from fine tile `from`: every fine tile near its centre
- * at its reported draws, an upper bound. A coarse tile's view counts nothing.
+ * at its reported draws, an upper bound. A tile's `merged` draws count as the
+ * engine draws them (meta ZONE-SIZE-LIMITS ZL28, ZL29): each key once a 250 m
+ * block across the view's tiles, plus the shadow draws the tile keeps for
+ * them. A coarse tile's view counts nothing.
  */
 function viewDraws(tiles: readonly ViewTile[], from: ViewTile): number {
   if (from.lod !== FINE) {
@@ -84,14 +130,15 @@ function viewDraws(tiles: readonly ViewTile[], from: ViewTile): number {
   }
   const xAt = centre(from, X_AXIS)
   const zAt = centre(from, Z_AXIS)
+  const shared = new Set<string>()
   let draws = NONE
   for (const tile of tiles) {
     if (tile.lod === FINE && isNear(tile, xAt, zAt)) {
-      draws += tile.draws
+      draws += tileDraws(tile, shared)
     }
   }
-  return draws
+  return draws + shared.size
 }
 
-export type { ViewTile }
-export { TILE_TRIANGLES, VIEW_DRAWS, viewDraws }
+export type { ViewMerged, ViewTile }
+export { mergedWithinTile, TILE_TRIANGLES, VIEW_DRAWS, viewDraws }
