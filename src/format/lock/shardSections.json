@@ -105,6 +105,9 @@
   "./shardSections#TilesSchema[].merged?.draws": {"ref":"./admissionServer#AdmissionServerSchema[].bytes"},
   "./shardSections#TilesSchema[].merged?.keys": {"ref":"./outputIndex#OutputIndexSchema.requires.capabilities?"},
   "./shardSections#TilesSchema[].merged?.shadows": {"ref":"./admissionServer#AdmissionServerSchema[].bytes"},
+  "./shardSections#TilesSchema[].merged?.vertices": {"type":"exact_optional","expects":"Array"},
+  "./shardSections#TilesSchema[].merged?.vertices?": {"type":"array","expects":"Array"},
+  "./shardSections#TilesSchema[].merged?.vertices?[]": {"ref":"./admissionServer#AdmissionServerSchema[].bytes"},
   "./shardSections#TilesSchema[].triangles": {"ref":"./admissionServer#AdmissionServerSchema[].bytes"},
   "./shardSections#TilesSchema[].x": {"ref":"./admissionServer#AdmissionServerSchema[].bytes"},
   "./shardSections#TilesSchema[].z": {"ref":"./admissionServer#AdmissionServerSchema[].bytes"}

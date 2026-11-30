@@ -1,6 +1,6 @@
 import { CONTENT_CAPS } from './contentBounds.ts'
 
-const PHONE_VIEW = 150
+const PHONE_VIEW = 250
 const DESKTOP_VIEW = 400
 const FINE = 0
 const X_AXIS = 0
@@ -12,6 +12,10 @@ const NONE = 0
 // its blocks start from
 const BLOCK = 250
 const SHARD_HALF = 250
+// The engine merges a key over the whole 500 m cell until that merge holds
+// this many vertices, then by block (groundMerge's REGION_VERTICES, meta ZL31)
+const REGION_VERTICES = 24_000
+const CELL = 'cell'
 
 /** The fields of a shardfile tile a view's draws read. */
 interface ViewBox {
@@ -22,6 +26,7 @@ interface ViewMerged {
   readonly draws: number
   readonly keys: readonly string[]
   readonly shadows: number
+  readonly vertices?: readonly number[] | undefined
 }
 interface ViewTile {
   readonly bounds: ViewBox
@@ -103,16 +108,61 @@ function mergedWithinTile(tile: Readonly<ViewTile>): boolean {
     tile.lod === FINE &&
     merged.draws <= tile.draws &&
     merged.shadows <= merged.draws &&
-    new Set(merged.keys).size === merged.keys.length
+    new Set(merged.keys).size === merged.keys.length &&
+    (merged.vertices === undefined ||
+      merged.vertices.length === merged.keys.length)
   )
 }
 
-/** One near tile's own draws; its merged keys join `shared` by block. */
-function tileDraws(tile: ViewTile, shared: Set<string>): number {
+/** The fine tiles near fine tile `from`'s centre. */
+function nearTiles(
+  tiles: readonly ViewTile[],
+  from: ViewTile,
+): readonly ViewTile[] {
+  const xAt = centre(from, X_AXIS)
+  const zAt = centre(from, Z_AXIS)
+  const near: ViewTile[] = []
+  for (const tile of tiles) {
+    if (tile.lod === FINE && isNear(tile, xAt, zAt)) {
+      near.push(tile)
+    }
+  }
+  return near
+}
+
+/**
+ * Meta ZL32: each merged key's vertices over the shard's fine tiles (its 500 m
+ * cell); a row with no vertices leaves its keys unbounded.
+ */
+function keyVertices(tiles: readonly ViewTile[]): Map<string, number> {
+  const totals = new Map<string, number>()
+  for (const { lod, merged } of tiles) {
+    if (lod === FINE && merged !== undefined) {
+      for (const [at, key] of merged.keys.entries()) {
+        const own = merged.vertices?.[at] ?? Number.POSITIVE_INFINITY
+        totals.set(key, (totals.get(key) ?? NONE) + own)
+      }
+    }
+  }
+  return totals
+}
+
+/**
+ * One near tile's own draws; its merged keys join `shared`: once the cell,
+ * and once a block as well when the key outgrows the cell merge.
+ */
+function tileDraws(
+  tile: ViewTile,
+  shared: Set<string>,
+  totals: ReadonlyMap<string, number>,
+): number {
   const { merged } = tile
   const block = [blockAt(tile, X_AXIS), blockAt(tile, Z_AXIS)].join(',')
   for (const key of merged?.keys ?? []) {
-    shared.add([key, block].join('@'))
+    shared.add([key, CELL].join('@'))
+    if ((totals.get(key) ?? NONE) > REGION_VERTICES) {
+      shared.add([key, block].join('@'))
+    }
   }
   return tile.draws - (merged?.draws ?? NONE) + (merged?.shadows ?? NONE)
 }
@@ -120,22 +170,20 @@ function tileDraws(tile: ViewTile, shared: Set<string>): number {
 /**
  * The draws of a view from fine tile `from`: every fine tile near its centre
  * at its reported draws, an upper bound. A tile's `merged` draws count as the
- * engine draws them (meta ZONE-SIZE-LIMITS ZL28, ZL29): each key once a 250 m
- * block across the view's tiles, plus the shadow draws the tile keeps for
- * them. A coarse tile's view counts nothing.
+ * engine draws them (meta ZONE-SIZE-LIMITS ZL28, ZL29, ZL31, ZL32): each key
+ * once the cell while its cell merge holds up to 24k vertices, else once the
+ * cell and once a 250 m block, plus the shadow draws the tile keeps for them.
+ * A coarse tile's view counts nothing.
  */
 function viewDraws(tiles: readonly ViewTile[], from: ViewTile): number {
   if (from.lod !== FINE) {
     return NONE
   }
-  const xAt = centre(from, X_AXIS)
-  const zAt = centre(from, Z_AXIS)
   const shared = new Set<string>()
+  const totals = keyVertices(tiles)
   let draws = NONE
-  for (const tile of tiles) {
-    if (tile.lod === FINE && isNear(tile, xAt, zAt)) {
-      draws += tileDraws(tile, shared)
-    }
+  for (const tile of nearTiles(tiles, from)) {
+    draws += tileDraws(tile, shared, totals)
   }
   return draws + shared.size
 }

@@ -16,6 +16,7 @@ interface MergedRow {
   readonly draws: number
   readonly keys: readonly string[]
   readonly shadows: number
+  readonly vertices?: readonly number[]
 }
 
 function withMerged(merged: MergedRow, lod: 0 | 1 = FINE): Shardfile {
@@ -34,7 +35,12 @@ function withMerged(merged: MergedRow, lod: 0 | 1 = FINE): Shardfile {
     tiles: source.tiles.with(at, {
       ...row,
       draws: Math.max(row.draws, ROOM),
-      merged: { ...merged, keys: [...merged.keys] },
+      merged: {
+        draws: merged.draws,
+        keys: [...merged.keys],
+        shadows: merged.shadows,
+        ...(merged.vertices && { vertices: [...merged.vertices] }),
+      },
     }),
   }
 }
@@ -73,4 +79,21 @@ test('merged draws past the tile, a repeated key or a coarse tile are refused', 
       withMerged({ draws: 1, keys: ['bark'], shadows: 0 }, COARSE),
     ),
   ).toContain(RULE)
+})
+
+// Meta ZL32 (J556): the vertices a tile merges name one count per key.
+test('merged vertices parse one a key, and a count per key is required', (): void => {
+  const fine = { draws: 4, keys: ['bark', 'stone'], shadows: 1 }
+  const source = withMerged({ ...fine, vertices: [1200, 300] })
+  const counts = []
+  for (const tile of parseShardfile(structuredClone(source)).tiles) {
+    if (tile.merged?.vertices !== undefined) {
+      counts.push(tile.merged.vertices)
+    }
+  }
+  expect(counts).toEqual([[1200, 300]])
+  expect(shardfileRules(source)).not.toContain(RULE)
+  expect(shardfileRules(withMerged({ ...fine, vertices: [1200] }))).toContain(
+    RULE,
+  )
 })
