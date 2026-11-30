@@ -251,7 +251,7 @@
     },
     {
       "path": "./viewDraws#TILE_TRIANGLES",
-      "noFileChange": "J537 (Jake, 2026-11-28, QA 11-25 row 30) raises the phone's fine-tile triangle line from 40k to 120k: a report-only line (J338) that the sdk's budget table and the performance card's perf-tile-triangles warning read; nothing refuses on it, so no shard file changes and every file admits as before"
+      "noFileChange": "The phone's fine-tile triangle line is its own constant, TILE_TRIANGLES.phone; J537 (Jake, 2026-11-28) raised it to 120k and J544 (Jake, 2026-11-29) keeps it at 40k, the figure v0.82.8 shipped: a report-only line (J338) that the sdk's budget table and the performance card's perf-tile-triangles warning read; nothing refuses on it, so no shard file changes and every file admits as before"
     }
   ]
 }

@@ -34,16 +34,17 @@ const VIEW_DRAWS: { readonly phone: number; readonly desktop: number } =
 const DESKTOP_TILE_TRIANGLES = 400_000
 
 /**
- * The phone's fine-tile triangle line, J537 (Jake, 2026-11-28): 120k, up from
- * `CONTENT_CAPS.l0.triangles` (40k). The starter template's fullest tile is
- * 109,506 with no visible cut, and J343 drew 671k on an iPhone 17 Pro at 58
- * to 60 fps. `CONTENT_CAPS.l0.triangles` stays the residency rig's figure.
+ * The phone's fine-tile triangle line: 40k, the same figure as
+ * `CONTENT_CAPS.l0.triangles`, which stays the residency rig's own. J537
+ * (Jake, 2026-11-28) raised it to 120k; J544 (Jake, 2026-11-29: "Respect 40k:
+ * flatten the stones") keeps it at 40k, and the starter template's tiles are
+ * cut to fit it (meta ZONE-SIZE-LIMITS ZL2, ZL3).
  */
-const PHONE_TILE_TRIANGLES = 120_000
+const PHONE_TILE_TRIANGLES = 40_000
 
 /**
  * SHARD-SOURCE AP9b: one fine (L0) tile's triangles per tier. The phone's is
- * J537's line; desktop's is raised under J338 (look first). Both are
+ * J544's line; desktop's is raised under J338 (look first). Both are
  * reported, not enforced: the sdk's budget table and the performance card's
  * `perf-tile-triangles` warning read them.
  */

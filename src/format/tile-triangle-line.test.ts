@@ -1,5 +1,5 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types, eslint/id-length -- the corpus reader takes fs rows and bytes as memory-hard-line.test.ts does, and a tile row names its cell x and z
-// J537 (Jake, 2026-11-28, QA 11-25 row 30): a fine tile's phone triangle line is 120k, report-only (J338). The
+// J544 (Jake, 2026-11-29, meta ZONE-SIZE-LIMITS ZL2): a fine tile's phone triangle line is 40k, report-only (J338). The
 // performance card's `perf-tile-triangles` warning reads it, so `wildshard check` and the API name the same line.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -25,7 +25,7 @@ beforeAll(async (): Promise<void> => {
 const CORPUS = new URL('../test/fixtures/cli-fixture/', import.meta.url)
   .pathname
 const TEMPLATE_BUSIEST = 109_506
-const OVER = 120_001
+const OVER = 40_001
 
 function corpus(): Shardfile {
   const files = new Map<string, Uint8Array>()
@@ -86,9 +86,10 @@ function triangleLines(triangles: number): PerformanceIssue[] {
   }).filter((issue): boolean => issue.code === 'perf-tile-triangles')
 }
 
-test('a fine tile at or under the 120k phone line has no triangle warning; over it warns, never refuses', (): void => {
-  expect(TILE_TRIANGLES.phone).toBe(120_000)
-  expect(triangleLines(TEMPLATE_BUSIEST)).toEqual([])
+test('a fine tile at or under the 40k phone line has no triangle warning; over it warns, never refuses', (): void => {
+  expect(TILE_TRIANGLES.phone).toBe(40_000)
+  // The template's busiest tile before ZL3's cuts is over the line
+  expect(triangleLines(TEMPLATE_BUSIEST)).toHaveLength(1)
   expect(triangleLines(TILE_TRIANGLES.phone)).toEqual([])
   expect(triangleLines(OVER)).toEqual([
     {
