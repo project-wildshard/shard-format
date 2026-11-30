@@ -4,6 +4,10 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.82.10 (2026-11-30)
+
+- Zone checks: fine tile 600 kB, far target 2 MB, library 28 MB; a coarse tile may share a library image (J551).
+
 ## v0.82.9 (2026-11-27)
 
 - The engine's music style now offers only its title; a zone plays any other slot from its own music set.
