@@ -4,11 +4,6 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
-## v0.82.12 (2026-11-30)
-
-- A fine tile's merged may name each key's vertices; a view counts a key under 24k vertices once a 500 m cell (ZL32, J556).
-- Phone view line 320, fine-tile download 720 kB, coarse 240 kB: Mossgate's worst plus 10% (J557).
-
 ## v0.82.11 (2026-11-30)
 
 - A fine tile may carry `merged`: its merge keys, draws and shadows; a view counts each key once a 250 m block (ZONE-SIZE-LIMITS ZL29, J551).
