@@ -30,16 +30,9 @@ import { preflightShardfile } from './preflight.ts';
 
 import { compendiumSketches } from './compendiumSketches.ts';
 import { assertCommonsCosts, type CommonsCosts } from './commonsCosts.ts';
+import { coarseLibraryModel } from './coarse-library.ts';
 import { nearPlaceholderCost } from './nearPlaceholder.ts';
 import { validateNearPlaceholderAssets } from './nearPlaceholderAssets.ts';
-
-/** The file kinds a coarse tile may share with the library (meta J551): images, not models. */
-const LIBRARY_IMAGE_KINDS: ReadonlySet<string> = new Set(['image', 'ktx2']);
-/** True when a coarse tile's closure names a library file that is not an image (a model, a script): refused. */
-function coarseLibraryModel(roots: Iterable<string>, library: ReadonlySet<string>, kindOf: (ref: string) => string | undefined): boolean {
-  for (const ref of roots) if (library.has(ref) && !LIBRARY_IMAGE_KINDS.has(kindOf(ref) ?? '')) return true;
-  return false;
-}
 
 
 /** Check declared residency before immutable reads; exact parsed headers are checked again on admission. */
@@ -196,7 +189,7 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
   if (s.sim.scripts.some((id) => !id.startsWith('commons:') && files.get(id)?.kind !== 'wasm')) throw new Error('script reference is not an admitted Wasm file');
   for (const t of s.tiles) {
     const roots = closure(t.files);
-    // meta J551 (Jake, 2026-11-30): a texture shared by several tiles loads once, with the library, so a coarse tile may
+    // Meta J551 (Jake, 2026-11-30): a texture shared by several tiles loads once, with the library, so a coarse tile may
     // name a library image; a library model stays fine-only
     if (t.lod === 1 && coarseLibraryModel(roots, library, (r) => files.get(r)?.kind)) throw new Error('coarse dependency on library');
     const cost = sum(t.files, library);
@@ -299,4 +292,4 @@ function validateShardfileAssets(input: unknown, assets: ReadonlyMap<string, Uin
 }
 
 export type { AssetAdmission };
-export { admitAfterFiles, admitCommonsBytes, admitFileBytes, assetAdmission, coarseLibraryModel, preflightDeclaredCosts, validateShardfileAssets };
+export { admitAfterFiles, admitCommonsBytes, admitFileBytes, assetAdmission, preflightDeclaredCosts, validateShardfileAssets };

@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
 
-import { coarseLibraryModel } from './assetAdmission.ts'
+import { coarseLibraryModel } from './coarse-library.ts'
 import { CONTENT_CAPS, CONTENT_MB } from './contentBounds.ts'
 
-// meta J551 (Jake, 2026-11-30, the Mossgate Check Lines board): the fine-tile download line is 600 kB, the far target
-// 2 MB and the library 28 MB; a texture shared by several tiles loads once with the library, so a coarse tile may name a
-// library image, never a library model.
+// Meta J551 (Jake, 2026-11-30, the Mossgate Check Lines board): the fine-tile download line is 600 kB, the far target
+// Two MB and the library 28 MB; a texture shared by several tiles loads once with the library, so a coarse tile may name a
+// Library image, never a library model.
 
 test('the J551 lines', (): void => {
   expect(CONTENT_CAPS.l0.compressed).toBe(0.6 * CONTENT_MB)
