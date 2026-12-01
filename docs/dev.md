@@ -144,7 +144,7 @@ Scratch goes in `tmp/<task>/` and is deleted when done.
 - `src/site/`: the docs site's hand-written pages (`pages/`), its
   stylesheet, `_headers` and `wrangler.jsonc`; `src/scripts/site/`
   builds and deploys it.
-- `docs/`: living docs. `docs/plans/` is the queue, `docs/tasks/asks/`
+- `docs/`: living docs. `docs/plans-jake/` is the queue, `docs/tasks/asks/`
   the receipts.
 - `project/`: history. `journal/`, `origins/` (the meta-repo plans this
   repo came from), `archive/`.

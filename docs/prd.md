@@ -5,7 +5,7 @@ R-1, R-2 and R-4 ship in v0.1.0; R-3 is retired by J55.
 
 Living doc: **what** this repo does and **why**. How it is built is
 `docs/design.md`; decisions are `docs/decisions.md`; the first plan is
-in `docs/plans/`. Requirement ids (`R-1`) are stable: cite them from
+in `docs/plans-jake/`. Requirement ids (`R-1`) are stable: cite them from
 plans, commits and tests.
 
 ## In Jake's words (REPOS.md)
