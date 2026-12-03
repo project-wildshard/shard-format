@@ -29,7 +29,7 @@ Run from the repo root.
 - `pnpm test:format`: format's imported vitest tests (D31).
 - `pnpm test:ci`: `src/ci`, outer-edge tests: Template 2 through the
   real CLI, hostile uploads, a packed install. CI only, never a hook
-  (J186).
+  (Jake, 2026-11-07).
 - `pnpm lint:format`: the src/format ratchet (D29). `pnpm lint:format
   update` lowers the baseline after a fix; it refuses any rise.
 - `pnpm test:chain`: SHARD-COMPAT CP1's migration chain over every
@@ -69,16 +69,16 @@ api-server:
 
 This repo is the source of truth for `@wildshard/shard-format`. Singleplayer
 deleted its `src/format` when it switched to `v0.2.0` (MOVES.md step 7),
-which ended J81. Nothing edits format anywhere else.
+which ended Jake's 2026-11-05 decision. Nothing edits format anywhere else.
 
 The repo and package were `shardfile` and `@wildshard/format` until
-meta J308 (2026-11-12). Schema ids such as
+the rename (Jake, 2026-11-12). Schema ids such as
 `@wildshard/format/nativeAssembly#NativeAssemblySchema` keep the old
 spelling: they are strings other repos match on, not import paths.
 
 1. Change `src/format` here, with its tests. `pnpm check`, commit, push.
    A change old shard files can't meet as they are ships its migration in
-   the same release (meta J486): one data-only step in
+   the same release (Jake, 2026-11-21): one data-only step in
    `src/format/format-migrations.ts` (`to` is the format version it
    writes), run by `./migrate`'s `migrateShardfile` at upload and before a
    switch, plus a fixture in `corpus/format-versions/` for any new format
@@ -90,7 +90,7 @@ spelling: they are strings other repos match on, not import paths.
    a registry that breaks these rules. A shape the current version still
    admits, or a break that shipped without a bump, gets a `repairs` test so
    the step also mends files already at its `to`.
-2. Release from `release/vX.Y.Z` (meta RELEASE-BRANCHES, J360/J362).
+2. Release from `release/vX.Y.Z` (meta RELEASE-BRANCHES, Jake's decisions of 2026-11-15).
    Write 1 to 5 plain-language bullets for authors in a notes file, then
    run `../repo-kit/release.sh vX.Y.Z --prepare --notes <file>` from main.
    The helper cuts newest green main containing the previous tag and
@@ -186,7 +186,7 @@ The source is the spec; the site only explains it, and says so.
   imported file may only fall. Fixing imported code: fix, then
   `pnpm lint:format update` in the same commit.
 - A module shared with other repos goes here if both already depend on
-  format (J27): `tar` (the tarball, read and write), `uploadWire`,
+  format (Jake, 2026-11-04): `tar` (the tarball, read and write), `uploadWire`,
   `gridCatalogue`, `standaloneCatalogue`.
 - The library (`src/format`, not its tests) imports only `valibot`,
   `meshoptimizer/decoder` and its own modules, by relative `./x.ts`

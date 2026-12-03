@@ -647,7 +647,7 @@ Older content needs upgrade without touching its source. A version bump migrates
 built-in source in one commit. Outside authors must update `version`, `requires.sdk`,
 the sim ABI and affected fields, then rebuild and validate.
 Saves wipe at a breaking promotion: this is pre-alpha, so there are no save migrations
-(J149) and no legacy reader (Q18).
+(Jake, 2026-11-06) and no legacy reader (Q18).
 The format never freezes or cuts stable 1.0 in this plan (G195). Every breaking
 change increments the integer revision in the canonical string `"0.<revision>"`
 and migrates all built-in declarations in that commit.
