@@ -10,9 +10,9 @@ check holds you to it. Where no check exists yet, it says so and gives you the c
 
 ## Why audio has targets
 
-J299 (Jake's decision, 2026-11-12, meta `docs/plans/MULTI-REPO-SAGA/decisions/`): audio is downloaded and
+Jake's decision, 2026-11-12 (meta `docs/plans/MULTI-REPO-SAGA/decisions/`): audio is downloaded and
 cached at DOWNLOAD, never streamed and never read during LOAD. So every recording your shard plays is in the phone's
-first download, and every megabyte of it is boot time on bad LTE. Before J299, prod v0.1.13 Driftwood sat 34 s in LOAD
+first download, and every megabyte of it is boot time on bad LTE. Before Jake's 2026-11-12 decision, prod v0.1.13 Driftwood sat 34 s in LOAD
 reading 91 audio files one by one (meta QA-FEEDBACK-2026-11-12 row 36). The targets below keep a shard's audio small
 enough to download up front.
 
@@ -55,7 +55,7 @@ Ogg, MP3, WebM, CAF or bytes in no container it knows are `audio-container` (red
 | Bitrate, music | 64 kbps stereo, 48 kbps mono | `bitrateFinding`: `audio-bitrate` (cap plus 10%) | AMBER |
 | Bitrate, sound effects | 48 kbps stereo, 40 kbps mono | `bitrateFinding`: `audio-bitrate` (cap plus 10%) | AMBER |
 | Length, any file | 180 s at most | `durationFinding`: `audio-duration` | red |
-| Budget, the shard's own audio | green to 6 MB, AMBER 6 to 10 MB, red over 10 MB (J303) | `budgetFindings`: `audio-budget-amber`, `audio-budget-red` | AMBER, then red |
+| Budget, the shard's own audio | green to 6 MB, AMBER 6 to 10 MB, red over 10 MB (Jake, 2026-11-12) | `budgetFindings`: `audio-budget-amber`, `audio-budget-red` | AMBER, then red |
 | Loudness | music −18 LUFS integrated (−19 to −17); sound effects true peak −1 dBTP or lower | none yet | measure it yourself |
 | Loop and one-shot length | music loops 30 to 90 s; one-shots under 3 s | none yet; `audio-duration` stops only past 180 s | measure it yourself |
 | Mono unless it pans | sound effects in one channel unless left and right differ | none yet; `audio-bitrate` gives mono a lower cap | measure it yourself |
@@ -117,7 +117,7 @@ the `.m4a` (shard-format `src/format/aacIndex.ts` reads it as `primingFrames`; e
 refuses, for example with no `edts` (six of Pine Hollow's beds at shard-pine-hollow `8b17e93`). Treat it as a loop that
 may click.
 
-## Cache, never stream (J299)
+## Cache, never stream (Jake, 2026-11-12)
 
 There is no lazy or streamed audio. Everything your shard names is downloaded at DOWNLOAD and cached on the device
 before play starts. So:
@@ -165,9 +165,9 @@ bytes cost one download. Use that.
 **AU5 check:** `audioReport` dedupes by hash before it sums the budget, so sharing shows up as fewer bytes in the `audio
 …` total line.
 
-## Engine music slots (J304)
+## Engine music slots (Jake, 2026-11-12)
 
-Every shard plays one music style, piano (J304, Jake 2026-11-12). A score can play the engine's own piano stems instead
+Every shard plays one music style, piano (Jake, 2026-11-12). A score can play the engine's own piano stems instead
 of shipping its own: a slot whose set is `base` (or unset) plays the engine's stem of that name, and `bootSlots:
 ['title']` plays the engine's title. The engine has exactly these slots: `ENGINE_MUSIC_SLOTS` in
 `src/format/engine-music.ts` (`island`, `pine`), plus `title`; import it from `@wildshard/shard-format/engineMusic`.
@@ -177,7 +177,7 @@ Engine music the engine ships costs you no budget in AU5's check, since the byte
 source mounts itself does count. Engine music is still in the player's download: the piano title alone is 0.76 MB (meta
 `AUDIO-PLAN.md` row AU18, engine `8850b104`).
 
-## The budget (J303)
+## The budget (Jake, 2026-11-12)
 
 AU5 counts your shard's **own** recordings: every audio file mounted under `/assets/music/` or `/assets/sfx/` (any audio
 extension, `.flac` and `.aiff` too, or audio bytes under any name; a `music.json` there is not audio) plus every

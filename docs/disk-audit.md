@@ -2,7 +2,7 @@
 
 > Written by: Codex
 
-> **State:** active, 2026-11-15. REPO-DISK J358; agents own removal.
+> **State:** active, 2026-11-15. REPO-DISK (Jake, 2026-11-15); agents own removal.
 
 At the day's first agent audit, run:
 
@@ -31,4 +31,4 @@ them.
 After the audit, append one lane receipt naming what was reviewed,
 copied, removed or retained. Record the disk change when anything
 material was removed. No launchd task, SessionEnd hook or receipt
-watcher removes other lanes' scratch (J358).
+watcher removes other lanes' scratch (Jake, 2026-11-15).
