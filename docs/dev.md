@@ -232,7 +232,7 @@ uncommitted encode tee in an owned scratch clone. From this repo:
 
 ```sh
 node src/scripts/wire/install-capture-tee.mjs "$BASE"
-python3 ~/projects/games/wildshard/engine/scripts/cpu-admission.py run --slots 2 -- \
+python3 ~/projects/games/wildshard/engine/src/scripts/cpu-admission.py run --slots 2 -- \
   node --experimental-transform-types --import "$BASE/scripts/sim-node-loader.mjs" \
   src/scripts/wire/capture-walking.mjs "$BASE" "$NEW_OUTPUT"
 node --test src/scripts/wire/recordings-proof.mjs
@@ -308,9 +308,9 @@ this shared Mac:
 
 ```sh
 WS_FULL_SUITE=1 python3 \
-  ~/projects/games/wildshard/engine/scripts/heavy-lane.py \
+  ~/projects/games/wildshard/engine/src/scripts/heavy-lane.py \
   check --max 20 -- bash \
-  ~/projects/games/wildshard/engine/scripts/browser-lane.sh \
+  ~/projects/games/wildshard/engine/src/scripts/browser-lane.sh \
   --max 20 pnpm bench "$PWD/tmp/wire-bench/result.json"
 ```
 

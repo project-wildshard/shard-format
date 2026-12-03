@@ -676,7 +676,7 @@ normal client's fonts and physics Wasm; it owns no separate render loop. Workspa
 source exports remain `.ts`, while the tarball's exports name its packaged JS and
 declarations. `node scripts/test-sdk-distribution.mjs` proves installation outside
 the workspace, two byte-identical clean products and standalone strict TypeScript.
-For the browser load/unload census, run `scripts/browser-lane.sh node
+For the browser load/unload census, run engine's `src/scripts/browser-lane.sh node
 scripts/test-sdk-client.mjs <built-product-directory> [report.json]` from scratch
 after any active performance quiet window; it serves only that installed product.
 
