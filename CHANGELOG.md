@@ -4,6 +4,11 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.83.0 (2026-12-05)
+
+- Decision rows can declare abi 2.0: the row then ships one ABI v2 sim module over a fixed decision frame.
+- New decisionFrameV2 export: the frame's capacities, its layout from pages, and each row's byte contract.
+
 ## v0.82.12 (2026-11-30)
 
 - A fine tile's merged may name each key's vertices; a view counts a key under 24k vertices once a 500 m cell (ZL32, meta ZONE-SIZE-LIMITS D4).
