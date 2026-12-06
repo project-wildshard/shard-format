@@ -4,6 +4,11 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.85.0 (2026-12-06)
+
+- Decision rows may step at 30 Hz with a written tickReason, and may read declared input banks (WASM-HOST H8).
+- ABI v2 fuel splits view regions at 136 instructions, not 128.
+
 ## v0.84.0 (2026-12-06)
 
 - Numeric scripts (script lane, item hooks, client scripts, directors) can ship as ABI v2 modules over the new numeric frame.
