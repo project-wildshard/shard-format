@@ -268,6 +268,10 @@
     {
       "path": "./weatherBundle#WeatherDocumentSchema|1.reactions.script.abi",
       "noFileChange": "WASM-HOST H13: the decision row's abi widens from '1.0' to '1.0' | '2.0' (the same row compiled as an ABI v2 sim module); every kept '1.0' file still reads exactly as before, and nothing writes '2.0' until the H13 cutover release"
+    },
+    {
+      "path": "./scriptAbiV1#SCRIPT_V1_EVENTS",
+      "noFileChange": "WASM-HOST H25 (Jake's W27): the event table gains wake: 20 beside part.broken (19), under the view-lane floor of 30; no existing id moves, every kept row reads exactly as before, and only a row that subscribes wake hears it"
     }
   ]
 }
