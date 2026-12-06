@@ -281,8 +281,12 @@ own checked read or list (region 12: op, a, b, value; list values in
 region 13; list replies keyed 1000 + list op), and the call steps again
 from the rewound image. A round with no miss is final: its state and
 commands publish, or its trap is the call's failure. A call has at most 16
-rounds (`DECISION_V2_ROUNDS`). `random()` draws inside Wasm from region 21
-(algorithm 2, below), so it never misses.
+rounds (`DECISION_V2_ROUNDS`), and they share its one fuel budget: each
+round runs on what the earlier rounds left, the tick is charged their sum
+(a trapped round all it was given, since the fuel global is private), and
+a call whose rounds spend it all fails like any fuel refusal (engine
+`test/decision-v2-round-fuel.test.ts`). `random()` draws inside Wasm from
+region 21 (algorithm 2, below), so it never misses.
 
 **Calls and commits.** The host drains up to 16 events per binding per
 call, calls bindings in ascending binding id, at most 64 calls a tick, and
@@ -771,9 +775,6 @@ These are findings, not promises:
   restore needs the exact `stateVersion` and runs no migration.
 - **Bounds.** 16 events bound one call, not the queue. `hold` does not
   freeze a running move; `skip` does not advance story state.
-- **Rounds.** A decision call's tick fuel is what its final round spent;
-  earlier rounds each run under the call's budget but are not charged to
-  the tick (engine `decision.ts`), so a call may run up to 16 rounds.
 
 ## ABI v2 wire contract (WASM-HOST H0b)
 
