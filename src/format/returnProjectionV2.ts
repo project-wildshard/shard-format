@@ -10,7 +10,7 @@ const bindingName=v.pipe(v.string(),v.minLength(1),v.maxLength(512),v.regex(/^(?
 const additionalNames=v.pipe(v.array(bindingName),v.maxLength(256));
 const names=v.pipe(v.array(bindingName),v.minLength(1),v.maxLength(256));
 export const ReturnProjectionV2Schema: v.GenericSchema<ReturnProjectionV2RowsInput, ReturnProjectionV2Rows> = v.strictObject({ artifact: v.strictObject({...ScriptArtifactV2Schema.entries,lane:v.literal('project')}),
-  fields: names,signals: names,channels: names,additional:v.exactOptional(v.strictObject({fields:additionalNames,signals:additionalNames,channels:additionalNames})),outputCapacity:v.exactOptional(v.pipe(v.number(),v.integer(),v.minValue(1),v.maxValue(128))),queries:v.exactOptional(v.strictTuple([v.literal('groundHeight')])),bytes: v.pipe(v.string(),v.maxLength(2_000_000)),groups: v.exactOptional(GroupStepV2Schema) });
+  fields: names,signals: names,channels: names,additional:v.exactOptional(v.strictObject({fields:additionalNames,signals:additionalNames,channels:additionalNames})),outputCapacity:v.exactOptional(v.pipe(v.number(),v.integer(),v.minValue(1),v.maxValue(128))),queries:v.exactOptional(v.strictTuple([v.literal('groundHeight')])),batch:v.exactOptional(v.strictObject({requests:v.pipe(v.number(),v.integer(),v.minValue(2),v.maxValue(64)),rows:v.pipe(v.number(),v.integer(),v.minValue(1),v.maxValue(8192))})),bytes: v.pipe(v.string(),v.maxLength(2_000_000)),groups: v.exactOptional(GroupStepV2Schema) });
 
 /** Nine detached field frames retain actor zero plus the original eight ordered
  * candidates. Missing fields remain absent and refuse only if actually read. */
@@ -19,14 +19,22 @@ export const ReturnProjectionV2Schema: v.GenericSchema<ReturnProjectionV2RowsInp
  * replies, each keyed in kind 13 by its kind and seven inputs, then its height) and runs the request again, up to
  * RETURN_PROJECTION_V2_ROUNDS times. Without `queries` the frame is unchanged. */
 export const RETURN_PROJECTION_V2_QUERIES: Readonly<{ misses: 16; replies: 32; key: 8; rounds: 8 }> = Object.freeze({ misses: 16,replies: 32,key: 8,rounds: 8 });
-export function returnProjectionV2Layout(fields: number,pages = 1,outputCapacity = 32,groups?:GroupStepRowsV2,queries?:readonly ['groundHeight']): V2Layout {
+/** WASM-HOST H13: a projection that declares `batch` also answers up to `requests` independent requests in one call (one
+ * reset, one crossing; R1-17). Each request has three parameters (kind 4: its signal, its first field row, its row count)
+ * and its fields as sparse rows (kind 6: actor * fields + field + 1, present, value; `rows` in all), and tags each output
+ * (kind 10) with its request index. Misses and replies scale with `requests`. */
+export interface ReturnProjectionV2Batch { readonly requests: number; readonly rows: number }
+export function returnProjectionV2Layout(fields: number,pages = 1,outputCapacity = 32,groups?:GroupStepRowsV2,queries?:readonly ['groundHeight'],batch?:ReturnProjectionV2Batch): V2Layout {
   if (!Number.isInteger(fields) || fields < 1 || fields > 256) throw new Error('Invalid projection field count');
   if (!Number.isInteger(outputCapacity) || outputCapacity < 1 || outputCapacity > 128) throw new Error('Invalid projection output capacity');
   if(groups!==undefined&&groups.pages!==pages)throw new Error('Shared projection pages differ');
   const capacities=new Map(groups===undefined?[]:groupStepLayoutV2(groups).regions.map(row=>[row.kind,row.capacity]));
-  const asked=queries===undefined?[]:[[11,RETURN_PROJECTION_V2_QUERIES.misses],[12,RETURN_PROJECTION_V2_QUERIES.replies],
-    [13,RETURN_PROJECTION_V2_QUERIES.replies*(RETURN_PROJECTION_V2_QUERIES.key+1)]] as const;
-  for(const [kind,capacity]of [[1,1],[4,1],[5,1],[6,fields*9],[10,outputCapacity],[21,1],[22,1],...asked] as const)
+  if(batch!==undefined&&(groups!==undefined||!Number.isInteger(batch.requests)||batch.requests<2||batch.requests>64||!Number.isInteger(batch.rows)||batch.rows<1||batch.rows>8192))
+    throw new Error('Invalid projection batch');
+  const requests=batch?.requests??1,{misses,replies,key}=RETURN_PROJECTION_V2_QUERIES;
+  const asked=queries===undefined?[]:[[11,misses*requests],[12,replies*requests],[13,replies*requests*(key+1)]] as const;
+  const banks=batch===undefined?[[4,1],[6,fields*9],[10,outputCapacity]] as const:[[4,3*batch.requests],[6,Math.max(fields*9,batch.rows)],[10,outputCapacity*batch.requests]] as const;
+  for(const [kind,capacity]of [[1,1],[5,1],[21,1],[22,1],...banks,...asked] as const)
     capacities.set(kind,Math.max(capacities.get(kind)??0,capacity));
   return layoutV2(0,pages,capacities);
 }
@@ -41,7 +49,7 @@ export function parseReturnProjectionV2(input: unknown): ReturnProjectionV2Rows 
  * A containing admitted schema can reuse its rows without parsing them again. */
 export function checkReturnProjectionV2Rows(row: ReturnProjectionV2Rows): void {
   if(row.groups!==undefined)parseGroupStepV2(row.groups);
-  if (row.artifact.ioBytes !== returnProjectionV2Layout(row.fields.length,row.artifact.pages,row.outputCapacity,row.groups,row.queries).bytes
+  if (row.artifact.ioBytes !== returnProjectionV2Layout(row.fields.length,row.artifact.pages,row.outputCapacity,row.groups,row.queries,row.batch).bytes
     || [row.fields,row.signals,row.channels].some(list => new Set(list).size !== list.length || list.some((name,i) => i > 0 && (list[i-1] ?? '') >= name))) throw new Error('Invalid projection declaration');
   for(const kind of ['fields','signals','channels'] as const){
     const extra=row.additional?.[kind]??[],declared=row[kind],base=declared.slice(0,declared.length-extra.length);
@@ -67,6 +75,10 @@ interface ReturnProjectionV2RowsInputFields {
     };
     outputCapacity?: number;
     queries?: ['groundHeight'];
+    batch?: {
+        requests: number;
+        rows: number;
+    };
     bytes: string;
     groups?: v.InferInput<typeof GroupStepV2Schema>;
 }
@@ -87,6 +99,10 @@ interface ReturnProjectionV2RowsFields {
     };
     outputCapacity?: number;
     queries?: ['groundHeight'];
+    batch?: {
+        requests: number;
+        rows: number;
+    };
     bytes: string;
     groups?: v.InferOutput<typeof GroupStepV2Schema>;
 }

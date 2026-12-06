@@ -8,3 +8,13 @@ now gets the same miss and reply banks the numeric frame has (kinds 11,
 12 and 13): the guest records each height it lacks, the owner host
 answers every one, and the request runs again (8 rounds at most). Rows
 without `queries` keep the frame and ioBytes they had.
+
+## Batches (same day)
+
+The weather host projects the same step once per other listener (34
+calls on Nalati's steady tick, H21), and the chapter host runs one
+carried round per seat. A projection that declares `batch: {requests,
+rows}` answers up to `requests` independent requests in one call: each
+request names its signal and its slice of sparse field rows in three
+parameters, and each output row carries its request index. Rows
+without `batch` keep their frame.
