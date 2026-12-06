@@ -1,4 +1,6 @@
 import * as v from 'valibot';
+import { ReturnProjectionV2Schema } from './returnProjectionV2.ts';
+import type { ReturnProjectionV2Rows, ReturnProjectionV2RowsInput } from './returnProjectionV2.ts';
 import { AudioMixExpressionSchema, type AudioMixExpr } from './audioProfiles.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
@@ -74,6 +76,8 @@ const named = v.pipe(v.array(v.tuple([name, source])), v.maxLength(32));
 export const WeatherShelterCirclesSchema: v.GenericSchema<WeatherReactionRows['shelter']['circles']> = v.pipe(v.array(v.tuple([finite, finite, v.pipe(finite, v.minValue(0))])), v.maxLength(256));
 export const WeatherReactionsSchema: v.StrictObjectSchema<WeatherReactionEntries, undefined> = v.strictObject({
   version: v.literal(1), hz: v.pipe(finite, v.minValue(1), v.maxValue(10)), script: v.unknown(), bytes: v.string(),
+  /** WASM-HOST H13: the program's ABI-2 candidate beside its ABI-1 witness; the engine's return program admits both. */
+  v2: v.exactOptional(ReturnProjectionV2Schema),
   actions: v.exactOptional(v.strictObject({ event: id, unless: v.exactOptional(name) })),
   active: v.pipe(v.array(id), v.maxLength(32)), flash: name,
   shelter: v.strictObject({ margin: v.pipe(finite, v.minValue(0)), circles: WeatherShelterCirclesSchema }),
@@ -290,6 +294,7 @@ interface WeatherReactionRowsInputFields {
     hz: number;
     script: unknown;
     bytes: string;
+    v2?: ReturnProjectionV2RowsInput;
     actions?: {
         event: string;
         unless?: string;
@@ -352,6 +357,7 @@ interface WeatherReactionRowsFields {
     hz: number;
     script: unknown;
     bytes: string;
+    v2?: ReturnProjectionV2Rows;
     actions?: {
         event: string;
         unless?: string;
@@ -412,9 +418,10 @@ export type WeatherReactionRows = { [Key in keyof WeatherReactionRowsFields]: We
 
 /** Keep composition metadata available to inline module admission. */
 type WeatherReactionEntries = {
-    [Key in Exclude<keyof WeatherReactionRows, 'actions' | 'hud'>]:
+    [Key in Exclude<keyof WeatherReactionRows, 'actions' | 'hud' | 'v2'>]:
         v.GenericSchema<WeatherReactionRowsInput[Key], WeatherReactionRows[Key]>;
 } & {
+    v2: v.ExactOptionalSchema<v.GenericSchema<ReturnProjectionV2RowsInput, ReturnProjectionV2Rows>, undefined>;
     actions: v.ExactOptionalSchema<v.GenericSchema<NonNullable<WeatherReactionRowsInput['actions']>,
         NonNullable<WeatherReactionRows['actions']>>, undefined>;
     hud: v.ExactOptionalSchema<v.GenericSchema<NonNullable<WeatherReactionRowsInput['hud']>,

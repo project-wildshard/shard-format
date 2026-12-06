@@ -165,6 +165,8 @@
   "./weatherBundle#WeatherBundleSchema.reactions.steps[].write[]": {"type":"tuple","expects":"Array"},
   "./weatherBundle#WeatherBundleSchema.reactions.steps[].write[][0]": {"ref":"./weatherBundle#WeatherBundleSchema.reactions.actions?.unless?"},
   "./weatherBundle#WeatherBundleSchema.reactions.steps[].write[][1]": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^(?:register\\.[a-zA-Z][a-zA-Z0-9]*|phaseT)$/u","requirement":"re:/^(?:register\\.[a-zA-Z][a-zA-Z0-9]*|phaseT)$/u"}]},
+  "./weatherBundle#WeatherBundleSchema.reactions.v2": {"type":"exact_optional","expects":"Object"},
+  "./weatherBundle#WeatherBundleSchema.reactions.v2?": {"ref":"./actorProjectionV2#ActorProjectionV2Schema.program.v2?"},
   "./weatherBundle#WeatherBundleSchema.reactions.version": {"type":"literal","expects":"1","literal":1},
   "./weatherBundle#WeatherBundleSchema.weather": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:d4e77d7bcc556719"}]},
   "./weatherBundle#WeatherBundleSchema.weather.actions": {"type":"exact_optional","expects":"Object"},

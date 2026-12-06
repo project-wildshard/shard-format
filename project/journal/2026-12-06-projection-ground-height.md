@@ -18,3 +18,12 @@ rows}` answers up to `requests` independent requests in one call: each
 request names its signal and its slice of sparse field rows in three
 parameters, and each output row carries its request index. Rows
 without `batch` keep their frame.
+
+## Weather programs carry a candidate
+
+The weather reaction rows (`WeatherReactionsSchema`) were the one
+return-program document without a `v2` slot. They now take an optional
+ABI-2 candidate beside the ABI-1 witness, checked by the projection
+schema, so a shard's weather program can move to v2 (and batch its
+broadcast) in the same release. `weather-reactions-v2.test.ts` keeps a
+row without one, keeps a well-formed one and refuses a malformed one.

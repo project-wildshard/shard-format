@@ -12,6 +12,7 @@
   "./weatherProgram#WeatherReactionsSchema.script": {"type":"unknown","expects":"unknown"},
   "./weatherProgram#WeatherReactionsSchema.shelter": {"ref":"./weatherBundle#WeatherBundleSchema.reactions.shelter"},
   "./weatherProgram#WeatherReactionsSchema.steps": {"ref":"./weatherBundle#WeatherBundleSchema.reactions.steps"},
+  "./weatherProgram#WeatherReactionsSchema.v2": {"ref":"./weatherBundle#WeatherBundleSchema.reactions.v2"},
   "./weatherProgram#WeatherReactionsSchema.version": {"ref":"./weatherBundle#WeatherBundleSchema.reactions.version"},
   "./weatherProgram#WeatherShelterCirclesSchema": {"ref":"./forestWeather#ForestWeatherSchema.storm?.shelters"},
   "./weatherProgram#WeatherWorldSchema": {"ref":"./forestWeather#ForestWeatherSchema.storm?.world"},
