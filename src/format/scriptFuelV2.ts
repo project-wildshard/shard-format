@@ -2,6 +2,7 @@
  * not permission to instantiate an image by itself. */
 import { SCRIPT_ABI } from './scriptAbi.ts';
 import { readV2Module,type V2Instruction,type V2Module,type V2Signature } from './scriptModuleV2.ts';
+import { v2PathCosts } from './script-fuel-path-v2.ts';
 
 export const V2_ENTRY_SIGNATURES: Readonly<Record<string,readonly number[]>> = Object.freeze({
   ws_init: [0x7f,0x7f,0x7f], ws_step: [0x7f,0x7f], ws_project: [0x7f], ws_view: [0x7c,0x7c,0x7f],
@@ -32,52 +33,6 @@ export function v2BlockCosts(code: readonly V2Instruction[],constantCalls: Reado
       controls.push(op === 0x03);
       if (op === 0x03) { regions.push(i+1); costs.set(i+1,0); }
     } else if (op === 0x0b && controls.pop() === true) regions.pop();
-  }
-  return costs;
-}
-/** WASM-HOST H2c: the same regions, each priced at its longest path instead of every instruction it holds. A call that
- * takes one `if` arm, one `br_table` case or an early exit runs no more than that path, so the charge still covers every
- * instruction run and no charge is added; an if/else or a switch pays for its longest arm, not all of them (H2b read
- * up to 4.18x over-billing on the hot path; meta support/wasm-host/H2C-*). Edges: fall-through, `if` to its arm or
- * past it, `else` past its `end`, a branch to past its block's `end`, and from a nested loop to wherever its body can
- * leave to. A return, `unreachable`, a branch to a loop (the loop charges again) or past the region ends a path. */
-export function v2PathCosts(code: readonly V2Instruction[],constantCalls: ReadonlyMap<number,number> = new Map()): ReadonlyMap<number,number> {
-  const exit = -1, ends = new Map<number,number>(), arms = new Map<number,number>(), open: number[] = [];
-  for (let i = 0; i < code.length; i++) {
-    const op = code[i]?.op;
-    if (op === 0x02 || op === 0x03 || op === 0x04) open.push(i);
-    else if (op === 0x05) { const at = open.at(-1); if (at !== undefined) arms.set(at,i); }
-    else if (op === 0x0b) { const at = open.pop(); if (at !== undefined) ends.set(at,i); }
-  }
-  const end = (at: number): number => ends.get(at) ?? code.length-1, next: (readonly number[])[] = [], labels: number[] = [];
-  const target = (depth: number): number => { const at = labels[labels.length-1-depth]; return at === undefined || code[at]?.op === 0x03 ? exit : end(at)+1; };
-  for (let i = 0; i < code.length; i++) {
-    const value = code[i], op = value?.op;
-    if (op === 0x0c) next.push([target(value?.args[0] ?? 0)]);
-    else if (op === 0x0d) next.push([i+1,target(value?.args[0] ?? 0)]);
-    else if (op === 0x0e) next.push((value?.args ?? []).map(target));
-    else if (op === 0x0f || op === 0x00) next.push([exit]);
-    else if (op === 0x04) next.push([i+1,(arms.get(i) ?? end(i))+1]);
-    else if (op === 0x05) next.push([end(labels.at(-1) ?? -1)+1]);
-    else next.push([i+1]);
-    if (op === 0x02 || op === 0x03 || op === 0x04) labels.push(i); else if (op === 0x0b) labels.pop();
-  }
-  const costs = new Map<number,number>(), longest: number[] = [];
-  for (const [start,close] of [[0,code.length-1],...[...ends].filter(([at]) => code[at]?.op === 0x03).map(([at,last]) => [at+1,last])]) {
-    if (start === undefined || close === undefined) throw new Error('Invalid v2 region');
-    for (let at = close; at >= start; at--) {
-      const op = code[at]?.op;
-      let after = next[at] ?? [exit];
-      if (op === 0x03) { // a nested loop is its own region; the path goes on wherever its body can leave to
-        const last = end(at), out = new Set([last+1]);
-        for (let j = at+1; j <= last; j++) for (const to of next[j] ?? []) if (to !== exit && (to <= at || to > last+1)) out.add(to);
-        after = [...out];
-      }
-      let best = 0;
-      for (const to of after) if (to >= start && to <= close) best = Math.max(best,longest[to] ?? 0);
-      longest[at] = 1+(op === 0x10 ? constantCalls.get(code[at]?.args[0] ?? -1) ?? 0 : 0)+best;
-    }
-    costs.set(start,longest[start] ?? 0);
   }
   return costs;
 }
@@ -153,9 +108,9 @@ export function inspectV2Fuel(bytes: Uint8Array,options: { readonly lane?: V2Lan
       }
       plain.push(value);
     }
-    // H2c: each region pays at least its longest path; H0's whole-region price is still admitted, being no less
+    // H2c: each region pays at least its longest path (script-fuel-path-v2.ts); H0's whole-region price is no less
     const costs = v2PathCosts(plain,new Map([...getters].map(target => [target,2])));
-    if (costs.size !== charges.size || [...costs].some(([at,cost]) => (charges.get(at) ?? 0) < cost)) throw new Error('Missing or underpriced v2 basic block region');
+    if (costs.size !== charges.size || [...costs].some(([at,cost]) => (charges.get(at) ?? Number.NEGATIVE_INFINITY) < cost)) throw new Error('Missing or underpriced v2 basic block region');
     unmetered.push(plain); calls.push(edges);
   }
   const depths = new Map<number,number>(), active = new Set<number>();

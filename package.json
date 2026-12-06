@@ -344,6 +344,7 @@
     "./sectionVersions": "./src/format/section-versions.ts",
     "./scriptContract": "./src/format/scriptContract.ts",
     "./scriptFuelV2": "./src/format/scriptFuelV2.ts",
+    "./scriptFuelPathV2": "./src/format/script-fuel-path-v2.ts",
     "./scriptGroupBankV2": "./src/format/scriptGroupBankV2.ts",
     "./scriptGroupStepV2": "./src/format/scriptGroupStepV2.ts",
     "./scriptInputStateV2": "./src/format/scriptInputStateV2.ts",

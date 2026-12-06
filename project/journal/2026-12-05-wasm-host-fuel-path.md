@@ -12,3 +12,7 @@
   rose from ~3 to 6-45 at every floor, so they were dropped.
 - sharddev's `v2Fuel.ts` charges `v2PathCosts` once engine admits them,
   in the cutover's release (W16): engine takes this format first.
+- Main went red on the format ratchet: `v2PathCosts` raised
+  scriptFuelV2.ts's counts and the new test was unformatted. It moved to
+  `script-fuel-path-v2.ts` (exported `./scriptFuelPathV2`) with a header
+  naming the rules its walk keeps; scriptFuelV2.ts is back at baseline.
