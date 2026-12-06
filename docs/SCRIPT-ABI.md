@@ -12,11 +12,13 @@ path, with no line numbers, since they move.
 
 The v1 sections were first reviewed at singleplayer `74cc3361d`,
 2026-10-17, for G484(b), and re-pointed at the split repos on 2026-12-05
-(WASM-HOST H12, first pass). This is the executable contract, including
-its gaps. The design and future feature ownership are recorded in G484
-(meta `project/archive/MULTI-REPO-SAGA/decisions/`). Z9 retires the
-unused client-field fallback; weather step rows supply eased
-presentation state (G484/G486).
+(WASM-HOST H12, first pass); the second pass, 2026-12-06, adds H7, H8,
+H20, H21, H24 and format 0.86 as landed, and the final pass follows H13.
+This is the executable contract, including its gaps. The design and
+future feature ownership are recorded in G484 (meta
+`project/archive/MULTI-REPO-SAGA/decisions/`). Z9 retires the unused
+client-field fallback; weather step rows supply eased presentation state
+(G484/G486).
 
 ## Superseded picks (WASM-HOST H12)
 
@@ -447,7 +449,11 @@ registers its continuation with `SimHost.onStep`. Borrowed owners explicitly
 save/restore both decision and real strike-runner continuation. Loading does not
 replay init, start handlers, rewards or presentation edges. Contract mismatches
 refuse, with a narrow exception for mechanically equivalent borrowed view-channel
-program edits. engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts`
+program edits. A seat's book part saved under an older script contract is the
+other exception: it throws `ScriptStateMismatchError`, the part restarts from
+its declared start and the seat sits with the rest of its doc (WASM-HOST H7,
+W17). A v2 lane's part holds its declared state slots, never guest memory: the
+Driftwood director's fell from 136,976 characters to 5,797. engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts`
 
 Simulation time is integer ticks; timers use tick deadlines and generated
 `Clock.dt` is elapsed simulation time. The production seed is
@@ -902,8 +908,8 @@ by `(atTick, sequence)`, events by `(atTick, sequence, binding identity)`.
 Input-edge sequence is its host-owned position in that sorted batch; duplicate
 positions are refused. Each row's player/subject is resolved against that entry's
 observed handles and capabilities. A player observation never grants ownership
-of that body. Input stamps come from the authority; a future server bounds receipt
-lag to six ticks. View dt, alpha, camera, tier and wall time are absent from sim
+of that body. Input stamps come from the authority, which bounds receipt lag to
+six ticks: a claim outside that window stamps at its receipt (WASM-HOST H20). View dt, alpha, camera, tier and wall time are absent from sim
 and sim-projection frames (their header dt/alpha/frame sequence are zero).
 
 Sim divisors are six for 10 Hz or two for an explicitly approved 30 Hz binding.
@@ -913,9 +919,22 @@ row with `inputs: true` reads up to eight seats (bank 7, its target first) and
 their input edges (bank 8, up to 32) in a frame widened by those two banks.
 Source: [format/decisionScripts.ts](../src/format/decisionScripts.ts),
 [format/decision-frame-v2.ts](../src/format/decision-frame-v2.ts).
+
+The seats are the cell's nearest to the row's body; the nearest stays the
+target, so a script written for one player plays the same with many. A seat
+that leaves keeps no handle and drops its pending edges. An edge row's
+`action` word is one of: jump 1, dodge 2, hover 3, lock 4 (presses, phase 1),
+sprint 5, crouch 6, heavy 7, secondary 8 (holds: phase 1 when they start, 2
+when they end), and attack 9, a swing or shot start whose x, y are its aim's
+world direction x and z. The ids are the contract and are never renumbered.
+Source: engine `src/server/engine/script/scriptSeatsV2.ts` (H20).
 All bindings in a sim module share its admitted divisor; a module runs only when
-`absoluteTick % divisor == stableModuleOrdinal % divisor`. This ordinal is a
-saved declared registry identity, not a load-order index. Finer binding staggering
+`absoluteTick % divisor == stableModuleOrdinal % divisor`. This ordinal is the
+module's declared identity hashed (FNV-1a, engine `scriptOrdinalV2`, WASM-HOST
+H21), never a load-order index, so a dedicated cell and the in-page server give a
+module the same ticks whatever else they load. Per-seat 10 Hz projections start
+each seat on a hashed turn of the six steps (engine `seatCadenceStart`); only
+when the call happens moves, never its rate or its dt. Finer binding staggering
 requires an explicit admitted binding count/policy, never a device-dependent
 choice. Each binding receives its actual last/current successful sample stamps.
 A missed call advances neither state nor RNG. Input/event stamps retain 60 Hz
@@ -930,7 +949,13 @@ trap, accept it only if it names a due binding. Discard all module candidates;
 restore image/globals and the original frame; re-step once with that binding
 excluded. A second trap skips the module. Do not rerun successfully committed
 world effects. Failures accumulate per module and the third disables it. A
-healthy call does not erase failure history. No guest can refill fuel by calling
+healthy call does not erase failure history. A refusal around a guest (a refused
+capture, a native event naming a retired actor, a refused return request, a read
+of a channel its module never wrote) is such a strike, three in every ABI
+(`SCRIPT_STRIKES`). It is thrown as a `ScriptFaultError`, which the sim host
+contains around each step, body and player and the server worker around each
+cell: one bad module stops only itself (WASM-HOST H24, H24b). Fuel stays the
+only bound on a call (W2). No guest can refill fuel by calling
 another export or invent a binding by rewriting its directory.
 
 Validate every candidate column, command, capability, ownership reference,
@@ -990,6 +1015,17 @@ requests may share one call; dependent requests require staged continuations,
 never a reentrant guest callback. A failed batch publishes no channel or RNG
 advance. Families are explicitly tagged sim or view: sim observations and ground
 are renderer-free; view families cannot write simulation or durable columns.
+
+Format 0.86 adds two opt-ins to a v2 return projection (WASM-HOST H13). A row
+that declares `batch: {requests, rows}` answers up to that many independent
+requests in one call, one reset and one crossing: per request its signal and a
+slice of sparse field rows (kinds 4 and 6), each output tagged with its request
+index; misses and replies scale with the requests. A row that declares
+`queries: ['groundHeight']` gets miss, reply and reply-data banks (kinds 11 to
+13), answered by its owner host, and is re-run for up to 8 rounds. Rows with
+neither keep their frame. Weather reaction rows take an optional v2 candidate
+beside their v1 witness, checked by the same schema.
+Source: [format/returnProjectionV2.ts](../src/format/returnProjectionV2.ts).
 
 ### View persistence, interpolation and rate control
 
