@@ -245,8 +245,8 @@ this does not promise validation of every unused slot.
 | 9 | `signal`: `[0, signal, value, 0]` | Works: declared signal; game catalogue currently supplies mover-end IDs | [game/shardfile/decisions.ts:309](../src/game/shardfile/decisions.ts#L309) [format/decisionBindings.ts:67](../src/format/decisionBindings.ts#L67) |
 | 10 | `grant`: `[playerOr0, fact, 0, 0]` | Works with authoritative fact port; dedupe by binding, target, fact | [game/shardfile/decisions.ts:133](../src/game/shardfile/decisions.ts#L133) [game/shardfile/decisions.ts:311](../src/game/shardfile/decisions.ts#L311) |
 | 11 | `reward`: `[playerOr0, reward, 0, 0]` | Works through same ledger fact port/dedupe; only local player or 0 | [game/shardfile/decisions.ts:311](../src/game/shardfile/decisions.ts#L311) |
-| 12 | `cue`: `[actorOr0, cue, 0, 0]` | Works: publishes cue event for presentation | [game/shardfile/decisions.ts:315](../src/game/shardfile/decisions.ts#L315) [game/shardfile/decisions.ts:438](../src/game/shardfile/decisions.ts#L438) |
-| 13 | `channel`: `[0, channel, value, 0]` | Works: publishes declared numeric channel | [game/shardfile/decisions.ts:318](../src/game/shardfile/decisions.ts#L318) [game/shardfile/decisions.ts:438](../src/game/shardfile/decisions.ts#L438) |
+| 12 | `cue`: `[actorOr0, cue, 0, 0]` | Works: a `decision.cue:<id>` view call to every page (H22, below) | [game/shardfile/decisions.ts:315](../src/game/shardfile/decisions.ts#L315) [game/shardfile/decisions.ts:438](../src/game/shardfile/decisions.ts#L438) |
+| 13 | `channel`: `[0, channel, value, 0]` | Works: a standing `decision.channel:<id>` view call (H22, below) | [game/shardfile/decisions.ts:318](../src/game/shardfile/decisions.ts#L318) [game/shardfile/decisions.ts:438](../src/game/shardfile/decisions.ts#L438) |
 | 14 | `impulse`: `[target, impulse, 0, 0]` | Refused at installation; **boss host** feature commit must own it; registry has no impulse IDs yet | [game/shardfile/decisions.ts:132](../src/game/shardfile/decisions.ts#L132) [format/decisionBindings.ts:58](../src/format/decisionBindings.ts#L58) [docs/plans/decisions.md:200](plans-jake/decisions.md#L200) |
 | 15 | `encounter`: `[0, verb, value, 0]` | Works only for own encounter binding: 1 phase, 2 win, 3 fail; encounter validates value | [engine/script/decision.ts:376](../src/engine/script/decision.ts#L376) [game/shardfile/decisions.ts:320](../src/game/shardfile/decisions.ts#L320) [sdk/decisionScriptBindings.ts:84](../src/sdk/decisionScriptBindings.ts#L84) |
 | 16 | `weather`: `[0, weather, 0, 0]` | Refused at installation; **weather reactions** feature commit must own it | [game/shardfile/decisions.ts:132](../src/game/shardfile/decisions.ts#L132) [docs/plans/decisions.md:200](plans-jake/decisions.md#L200) |
@@ -269,6 +269,66 @@ Z9 removes the unused isolated `ViewFieldHost` and its tests. The approved
 weather field table selects first-match flag targets, snaps on loaded saves
 and eases during play. It does not own simulation flags, saves or replication.
 [Weather field rows](../src/format/easedFields.ts)
+
+### Where each output reaches the page (WASM-HOST H22)
+
+A cell runs every sim script, so an output reaches a player only on the
+wire. Each row names its path and the engine test that seats pages on a
+room and sees it arrive. A *view* is a view call (a `NetView`, by name);
+a *row* is an entity row of the animal, script, state or flag class.
+
+| Output (v1 id) | Reaches the page as | Proof (engine test) |
+|---|---|---|
+| move 1, stop 3 | animal row: position, state | encounter-room |
+| strike 2 | animal row (hp), combat event | script-outputs-page |
+| field 4, own actor | `pose:<id>.<name>` view, if read | net-pose-inputs |
+| field 4, target 0 | public `state` row (the scene lane) | shard-net |
+| spawn 5, despawn 6 | animal row joins or leaves | quest-spawn-capability |
+| flag 7, world | flag row | script-outputs-page |
+| flag 7, player | `phase` event, to that player only | quest-phasing |
+| timer 8, signal 9 | nothing: inside the sim | none |
+| grant 10, reward 11 | `ledger` event, to its owner only | net-ledger |
+| cue 12 | `decision.cue:<id>` view, [x, y, z] | script-outputs-page |
+| channel 13 | `decision.channel:<id>` view, standing | script-outputs-page |
+| impulse 14, weather 16 | refused at install: no owner | none |
+| encounter 15 | encounter row: phase, bars, moments | encounter-room |
+| body.* 17 to 22 | the prop's own `script:<id>` row | driftwood-barrel-grid |
+| lockable 23, actorChannel 28 | animal row fields 25 to 29 | actor-channels |
+| heal 24 | animal row (hp), as strike 2 | script-outputs-page |
+| pull 25, root 26 | player motion; `effect.root` status | net-status-effects |
+| ability 27 | animal row, strike tell view | net-ability-tell |
+| view.* 100 to 105 | page side only: a sim row refuses them | none |
+
+| Output (v2) | Reaches the page as | Proof (engine test) |
+|---|---|---|
+| state, fields (kinds 2, 6) | as v1 field 4 | net-pose-inputs |
+| commands (kind 10), v1 ops | as that op's v1 row above | (above) |
+| world impulse 14 | player motion, through the player loan | none on a cell |
+| world dismount 23 | `dismount` ride event | net-ride |
+| world ignite 24 | the cell field owner's own rows | none on a cell |
+| world taming 26 to 39 | horse rows and owned lines | served-lead-taming |
+| page output op25 | the elite page bank: page-run only | none on a cell |
+| view module (`ws_view`) | runs on the page itself | none |
+
+A signal moves only what the sim owns; a mover it moves is its own
+`script:<id>` row. A cue view's args are where its actor stood, or none
+for actor 0.
+
+A decision's `cue` and global `channel` reached only `publication()`,
+which only the bake reads, so from a cell no page heard them (MMO audit
+M8). H22 sends them through the existing view calls, with no new wire
+field: a cue names its `audio.cues` id and where its actor stood; a
+channel names its `clientChannels` id and its value, and stands, so a
+page that joins later hears the last value. No pin page presents either
+today: no pin script emits `cue`, and the one `channel` user is
+Driftwood's returns program, which runs in its keeper bake.
+
+No pin declares a v2 world action or an op25 page output yet, and a cell
+lends no owner for them: `nativeAssemblyHosts.ts` installs spawn scripts
+with no world loans, and `eliteFeature.ts` builds elites with no page
+effect owner. A script that declares one is refused at install, never
+dropped. The H13 port that first declares one lends its owner and adds
+its page test, as the taming owner did.
 
 ## Bindings: bodies, lifetimes and IDs
 
