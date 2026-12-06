@@ -2710,7 +2710,7 @@
    "typescript(explicit-function-return-type)": 10,
    "typescript(prefer-readonly-parameter-types)": 9,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 52,
+   "unicorn(max-nested-calls)": 50,
    "unicorn(number-literal-case)": 1,
    "unicorn(numeric-separators-style)": 2
   },

@@ -1,6 +1,8 @@
 import * as v from 'valibot';
 import { AmbientFlockSchema, AmbientPerchesSchema, ForagerPopulationSchema } from './ambientLife.ts';
 import { CrowdWeaponTargetSchema } from './crowds.ts';
+import { ReturnProjectionV2Schema } from './returnProjectionV2.ts';
+import type { ReturnProjectionV2Rows, ReturnProjectionV2RowsInput } from './returnProjectionV2.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const number = v.pipe(v.number(), v.finite());
@@ -8,6 +10,8 @@ const nonnegative = v.pipe(number, v.minValue(0), v.maxValue(1000000));
 const count = v.pipe(nonnegative, v.integer(), v.maxValue(256));
 const range = v.pipe(v.tuple([number, number]), v.check(([lo, hi]) => lo <= hi));
 const system = v.strictObject({ id, after: v.array(id), before: v.array(id) });
+/** WASM-HOST H13: a programme may run as its v2 projection (a page-only `view` project row; Pine's ambient rules). */
+const program = v.strictObject({ script: v.unknown(), bytes: v.string(), v2: v.exactOptional(ReturnProjectionV2Schema) });
 /** Client ambient ownership over actual flock, journal, tool and actor services.
  * Rules are stateless ABI-v1 projections; no executable shard ports cross rows. */
 export const PageLifeSchema: v.GenericSchema<PageLifeRowsInput, PageLifeRows> = v.strictObject({
@@ -24,7 +28,7 @@ export const PageLifeSchema: v.GenericSchema<PageLifeRowsInput, PageLifeRows> = 
     combat: v.exactOptional(v.strictObject({ target: CrowdWeaponTargetSchema, preyY: number,
       hits: v.pipe(v.array(v.tuple([number, number, v.pipe(number, v.minValue(0.001), v.maxValue(20))])), v.minLength(1), v.maxLength(16)) })),
   })), v.maxLength(16)),
-  program: v.exactOptional(v.strictObject({ script: v.unknown(), bytes: v.string() })),
+  program: v.exactOptional(program),
   carcasses: v.exactOptional(v.strictObject({ group: id, arrival: range, visitors: v.record(id, count),
     bodyWidths: v.record(id, nonnegative), defaultWidth: nonnegative, defaultVisitors: count,
     giveUp: nonnegative, reach: nonnegative, tint: nonnegative, untrackedAge: nonnegative, harvestDelay: nonnegative })),
@@ -104,6 +108,7 @@ interface PageLifeRowsInputFields {
     program?: {
         script: unknown;
         bytes: string;
+        v2?: ReturnProjectionV2RowsInput;
     };
     carcasses?: {
         group: string;
@@ -228,6 +233,7 @@ interface PageLifeRowsFields {
     program?: {
         script: unknown;
         bytes: string;
+        v2?: ReturnProjectionV2Rows;
     };
     carcasses?: {
         group: string;

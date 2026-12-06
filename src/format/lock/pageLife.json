@@ -123,6 +123,8 @@
   "./pageLife#PageLifeSchema.program?": {"type":"strict_object","expects":"Object"},
   "./pageLife#PageLifeSchema.program?.bytes": {"type":"string","expects":"string"},
   "./pageLife#PageLifeSchema.program?.script": {"type":"unknown","expects":"unknown"},
+  "./pageLife#PageLifeSchema.program?.v2": {"type":"exact_optional","expects":"Object"},
+  "./pageLife#PageLifeSchema.program?.v2?": {"ref":"./actorProjectionV2#ActorProjectionV2Schema.program.v2?"},
   "./pageLife#PageLifeSchema.seed": {"ref":"./pageLife#PageLifeSchema.carcasses?.arrival[0]"},
   "./pageLife#PageLifeSchema.system": {"type":"strict_object","expects":"Object"},
   "./pageLife#PageLifeSchema.system.after": {"type":"array","expects":"Array"},

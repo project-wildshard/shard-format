@@ -20,3 +20,13 @@ return projection was `sim` only, so it had no v2 form.
 `script-view-returns.test.ts`'s Driftwood case fails locally against a
 stale `engine/out/driftwood-isle`, with or without this change (CI skips
 it when that folder is absent).
+
+## Later: a page-life programme may carry v2
+
+- `PageLifeSchema`'s `program` was `{script, bytes}` only, so the
+  ambient programme Pine's `page.life` runs could not carry its v2
+  projection even though its view row was now admitted. It takes an
+  optional `v2` (`ReturnProjectionV2Schema`), as
+  `ReturnProgramDocumentSchema` does.
+- Test: `page-life-v2.test.ts`. The ratchet fell (the schema is hoisted
+  out of the nested call).
