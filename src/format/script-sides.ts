@@ -8,6 +8,12 @@ import { CLIENT_FEATURE_SIDES } from './feature-sides.ts'
 import { parseNamedJson } from './json.ts'
 import { splitGrandfathered } from './script-side-grandfather.ts'
 import {
+  pageOnlyProjectionRefusal,
+  pathOf,
+  programProjection,
+  sameJson,
+} from './script-side-projections.ts'
+import {
   propOf,
   rowsOf,
   textOf,
@@ -17,6 +23,7 @@ import {
 import type { FeatureSide } from './feature-sides.ts'
 import type { OutputIndex } from './outputIndex.ts'
 import type { ScriptSideShardfile } from './script-side-grandfather.ts'
+import type { HostedProgram } from './script-side-projections.ts'
 import type { NamedFiles } from './script-view-returns.ts'
 import type { ScriptV1CommandName } from './scriptAbiV1.ts'
 import type { V2Lane } from './scriptFuelV2.ts'
@@ -80,69 +87,46 @@ interface UncheckedFiles {
   ) => boolean
 }
 
-/** The value at `keys` under `value`, or `undefined`. */
-function pathOf(value: unknown, keys: readonly string[]): unknown {
-  let found = value
-  for (const key of keys) {
-    found = propOf(found, key)
-  }
-  return found
-}
-
-/** Whether two JSON values are equal by value, whatever their key order. */
-function sameJson(left: unknown, right: unknown): boolean {
-  if (Array.isArray(left) || Array.isArray(right)) {
-    return (
-      Array.isArray(left) &&
-      Array.isArray(right) &&
-      left.length === right.length &&
-      left.every((item: unknown, at: number): boolean =>
-        sameJson(item, right[at]),
-      )
-    )
-  }
-  if (typeof left !== 'object' || left === null) {
-    return left === right
-  }
-  const keys = Object.keys(left)
-  return (
-    typeof right === 'object' &&
-    right !== null &&
-    Object.keys(right).length === keys.length &&
-    keys.every((key: string): boolean =>
-      sameJson(propOf(left, key), propOf(right, key)),
-    )
-  )
-}
-
-/** A page-only host feature's kind, file and the script row inside that file, or `undefined`. */
+/** A page-only host feature's kind, file, the script row inside that file and the projection its programme carries
+ *  (WASM-HOST H13), or `undefined`. */
 function hostedScript(
   feature: unknown,
   named: NamedJson,
-): { kind: string; file: string; script: unknown } | undefined {
+): HostedProgram | undefined {
   const kind = textOf(feature, 'kind') ?? ''
   const host = PAGE_ONLY_PROGRAM_HOSTS.get(kind)
   const file = textOf(feature, 'file')
-  const script =
-    host === undefined || file === undefined
-      ? undefined
-      : pathOf(named(file), host)
-  return script === undefined || file === undefined
+  if (host === undefined || file === undefined) {
+    return undefined
+  }
+  const document = named(file)
+  const script = pathOf(document, host)
+  return script === undefined
     ? undefined
-    : { file, kind, script }
+    : { file, kind, script, v2: programProjection(document, host) }
+}
+
+/** A view script's refusal when it writes gameplay (any command but a timer, a cue and a channel), or nothing. */
+function viewGameplayRefusal(script: unknown, file: string): string[] {
+  const views: readonly string[] = [...SCRIPT_V1_VIEW_COMMANDS]
+  const viewOnly = rowsOf(propOf(script, 'commands')).every(
+    (command: unknown): boolean =>
+      views.some((name: string): boolean => name === command),
+  )
+  return viewOnly
+    ? []
+    : [
+        `view script ${textOf(script, 'id') ?? '(no id)'} (${file}): ${VIEW_WRITES_GAMEPLAY}`,
+      ]
 }
 
 /** The script a page-only host feature runs, as refusal lines: a copy that is not its admitted `actors/return-scripts`
- *  row (so its side and rules are the admitted row's), or a `sim` row, which no server host runs there. */
+ *  row (so its side and rules are the admitted row's), or a `sim` row, which no server host runs there. A programme on
+ *  a v2 projection answers to its project row instead (`script-side-projections.ts`). */
 function pageOnlyRefusal(
-  feature: unknown,
-  named: NamedJson,
+  hosted: HostedProgram,
   returns: readonly unknown[],
 ): string[] {
-  const hosted = hostedScript(feature, named)
-  if (hosted === undefined) {
-    return []
-  }
   const { file, kind, script } = hosted
   const id = textOf(script, 'id') ?? '(no id)'
   const admitted = returns.find(
@@ -158,6 +142,19 @@ function pageOnlyRefusal(
         `sim script ${id} runs in page-only feature ${kind} (${file}), which no server host runs`,
       ]
     : []
+}
+
+/** A page-only host's programme, as refusal lines: on a v2 projection it answers to its project row. */
+function hostedRefusal(
+  hosted: HostedProgram | undefined,
+  returns: readonly unknown[],
+): string[] {
+  if (hosted === undefined) {
+    return []
+  }
+  return hosted.v2 === undefined
+    ? pageOnlyRefusal(hosted, returns)
+    : pageOnlyProjectionRefusal(hosted, returns, viewGameplayRefusal)
 }
 
 /** A `view` row in `sim/scripts`, as a refusal line, or nothing. */
@@ -180,7 +177,7 @@ function scriptSideRefusals(
   const features = rowsOf(propOf(sections.get('client/plan'), 'features'))
   const returns = rowsOf(sections.get('actors/return-scripts'))
   const hosted = features.flatMap((feature: unknown): string[] =>
-    pageOnlyRefusal(feature, named, returns),
+    hostedRefusal(hostedScript(feature, named), returns),
   )
   const decisions = rowsOf(sections.get('sim/scripts')).flatMap(
     (row: unknown): string[] => serverViewRefusal(row),

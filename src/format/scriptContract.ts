@@ -26,8 +26,10 @@ export const ViewModulesSchema: v.GenericSchema<ViewModuleRowsInput, ViewModuleR
 
 const OwnedSimModuleSchema: v.GenericSchema<OwnedSimModuleRowsInput, OwnedSimModuleRows> = v.strictObject({ ...ViewModuleSchema.entries,side: v.literal('sim'),lane: v.literal('sim') });
 /** Stateless project modules use the same persistent inventory as legacy return
- * policies, never view or scheduled spawn declarations. */
-const ProjectModuleSchema = v.strictObject({ ...ViewModuleSchema.entries,side: v.literal('sim'),lane: v.literal('project') });
+ * policies, never view or scheduled spawn declarations. WASM-HOST H13: a `view`
+ * one is a page-only projection (`page.life`'s ambient rules); the server never
+ * installs a `view` return row. */
+const ProjectModuleSchema = v.strictObject({ ...ViewModuleSchema.entries,side: v.picklist(['sim','view']),lane: v.literal('project') });
 const ProjectReturnModulesSchema = v.pipe(v.unknown(),v.check(isJsonData,'plain JSON return modules'),
   v.array(v.union([DecisionScriptsSchema.pipe[2].item,ProjectModuleSchema])),v.maxLength(64),
   v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length,'unique return module ids'),
@@ -163,9 +165,9 @@ export type ViewModuleRowsInput = (ViewModuleRowInput)[];
 export type ViewModuleRows = (ViewModuleRow)[];
 export type ReturnModuleRowsInput = unknown;
 export type ReturnModuleRows = (v.InferOutput<typeof DecisionScriptsSchema>) | (((v.InferOutput<(typeof DecisionScriptsSchema)['pipe'][2]['item']>) | (Omit<ViewModuleRow, keyof ({
-    side: 'sim';
+    side: 'sim' | 'view';
     lane: 'project';
 })> & {
-    side: 'sim';
+    side: 'sim' | 'view';
     lane: 'project';
 }))[]);

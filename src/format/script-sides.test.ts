@@ -11,6 +11,7 @@ import {
   pageOnlyHostSides,
   scriptSideRefusals,
 } from './script-sides.ts'
+import { ReturnModulesSchema } from './scriptContract.ts'
 
 import type { NamedJson } from './script-sides.ts'
 
@@ -72,6 +73,36 @@ function lifeProduct(
 /** The refusals for a page.life feature whose return-scripts row declares `side` and whose file carries `copy`. */
 function lifeRefusals(side: string, copy: Json): string[] {
   return scriptSideRefusals(...lifeProduct(scriptRow({ side }), copy))
+}
+
+/** WASM-HOST H13: a project row naming the projection module `PROJECTION`, declared `side`. */
+const PROJECTION = 'b'.repeat(64)
+function projectionRow(side: string): Json {
+  return {
+    abi: 2,
+    admissionRevision: 1,
+    compilerRevision: 1,
+    id: 'x.life.projection',
+    ioBytes: 4096,
+    lane: 'project',
+    module: `blobs/wasm/${PROJECTION}.wasm`,
+    pages: 1,
+    side,
+  }
+}
+
+/** The refusals for a page.life programme on the v2 module `hash` whose return-scripts row is `row`. */
+function projectionRefusals(
+  row: Json,
+  script: Json,
+  hash = PROJECTION,
+): string[] {
+  const [sections] = lifeProduct(row, script)
+  const named: NamedJson = (name: string): unknown =>
+    name === LIFE
+      ? { program: { script, v2: { artifact: { hash } } } }
+      : undefined
+  return scriptSideRefusals(sections, named)
 }
 
 describe('v1 side', (): void => {
@@ -141,6 +172,43 @@ describe('scriptSideRefusals', (): void => {
     ])
     expect(scriptSideRefusals(sections, nothing)).toEqual([
       "view script b.view is in sim/scripts, which only the server's decision host runs",
+    ])
+  })
+})
+
+describe('v2 page-only projection', (): void => {
+  // WASM-HOST H13: the admitted row is the project row naming the projection's module; the script is its witness
+  test('admits a page.life programme on a view v2 projection', (): void => {
+    expect(
+      safeParse(ReturnModulesSchema, [projectionRow('view')]).success,
+    ).toBe(true)
+    expect(
+      projectionRefusals(projectionRow('view'), scriptRow({ side: 'view' })),
+    ).toEqual([])
+  })
+
+  test('refuses one the server would run, one not listed, and a witness that writes gameplay', (): void => {
+    expect(
+      projectionRefusals(projectionRow('sim'), scriptRow({ side: 'view' })),
+    ).toEqual([
+      `sim script x.life runs in page-only feature page.life (${LIFE}), which no server host runs`,
+    ])
+    expect(
+      projectionRefusals(
+        projectionRow('view'),
+        scriptRow({ side: 'view' }),
+        'c'.repeat(64),
+      ),
+    ).toEqual([
+      `page.life program x.life (${LIFE}) runs a v2 module that is not an actors/return-scripts row`,
+    ])
+    expect(
+      projectionRefusals(
+        projectionRow('view'),
+        scriptRow({ commands: ['flag'], side: 'view' }),
+      ),
+    ).toEqual([
+      `view script x.life (${LIFE}): view script writes no gameplay (only timer, cue and channel commands)`,
     ])
   })
 })
