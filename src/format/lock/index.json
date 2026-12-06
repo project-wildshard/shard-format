@@ -419,6 +419,7 @@
   "./numericFrameV2#isNumericContract": "function: behaviour, not a shape (its schema inputs are locked)",
   "./numericFrameV2#numericContract": "function: behaviour, not a shape (its schema inputs are locked)",
   "./numericFrameV2#numericLayoutV2": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./numericFrameV2#withoutNumericModules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./outputAddress#isOutputIndex": "function: behaviour, not a shape (its schema inputs are locked)",
   "./outputAddress#outputBlobPath": "function: behaviour, not a shape (its schema inputs are locked)",
   "./outputDownload#readOutputDownloadIndex": "function: behaviour, not a shape (its schema inputs are locked)",

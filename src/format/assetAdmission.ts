@@ -2,7 +2,7 @@ import { acceptsShardfileCost, textureLibrarySource } from './deviceMemoryCost.t
 import { retainedActorIds } from './retained-actors.ts';
 import { creaturePerchAdmissionRows } from './creature-perch.ts';
 import { admitScriptContract, decisionModuleContracts, type ScriptAdmissionRows } from './scriptContract.ts';
-import { isNumericContract } from './numeric-frame-v2.ts';
+import { isNumericContract, withoutNumericModules } from './numeric-frame-v2.ts';
 import type { TextureTranscodeSupport } from './contentBounds.ts';
 import { overHardLine } from './memory-line.ts';
 import { admitScript } from './scriptAdmission.ts';
@@ -237,7 +237,8 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
     scriptMemory += admission.maximumPages * 65536 * 3;
   }
   let decisionSim = 0, decisionView = 0;
-  for (const [hash, contract] of contracts) {
+  // WASM-HOST H13: a numeric module keeps the placement and memory rules of the host that names it (above).
+  for (const [hash, contract] of withoutNumericModules(contracts)) {
     if (scripts.some(row => row.module === `blobs/wasm/${hash}.wasm` && row.side === 'sim')) {
       if (!critical.has(hash) || library.has(hash)) throw new Error('Decision sim module must be critical, outside the render library');
       decisionSim += contract.pages * 65536 * 2;

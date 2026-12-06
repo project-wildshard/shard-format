@@ -69,6 +69,23 @@ function isNumericContract(
     contract.ioBytes === numericLayoutV2(contract.pages).bytes
   )
 }
+/** The contracts that are not a numeric module's, as [hash, contract] pairs. */
+function withoutNumericModules<
+  Contract extends Readonly<{
+    abi: number
+    lane?: string
+    pages?: number
+    ioBytes?: number
+  }>,
+>(contracts: ReadonlyMap<string, Contract>): [string, Contract][] {
+  const out: [string, Contract][] = []
+  for (const [hash, contract] of contracts) {
+    if (!isNumericContract(contract)) {
+      out.push([hash, contract])
+    }
+  }
+  return out
+}
 /** Each id and each module path once. */
 function uniqueModules(rows: readonly Readonly<OwnedSimModuleRows>[]): boolean {
   const ids = new Set<string>()
@@ -122,4 +139,5 @@ export {
   numericContract,
   numericLayoutV2,
   SimModulesSchema,
+  withoutNumericModules,
 }
