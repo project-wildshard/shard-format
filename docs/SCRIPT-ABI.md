@@ -395,7 +395,7 @@ of binding identity, seed stream and save compatibility.
 
 | Limit | Built behavior | Source |
 |---|---|---|
-| Scheduling | Fixed steps are consecutive 60 Hz ticks; decisions only on every sixth tick (~10 Hz), only with queued events; optional tick events at 1/2/5/10 Hz | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
+| Scheduling | Fixed steps are consecutive 60 Hz ticks; decisions only on every sixth tick (~10 Hz), only with queued events (or, for an `inputs` row, waiting edges); optional tick events at 1/2/5/10 Hz, and 30 Hz (every second tick) for an abi '2.0' row with its `tickReason` (H8) | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
 | Calls | At most 64 binding calls per decision tick, in ascending binding ID; fuel exhaustion carries later queues | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
 | Rows/modules | Schema ≤ 64 rows, ≤ 8 distinct modules; host ≤ 8 module instances | [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/engine/script/decision.ts` |
 | Inbox | ≤ 16 events delivered per call; remainder carried; **pending queue grows, no total queue cap here** | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
@@ -710,6 +710,19 @@ checks, and every published float is checked again by the host. NaN/infinity and
 local abort trap without crossing into JS. H0 measures charge overhead; the
 chosen charge granularity belongs to the versioned compiler/admission pair.
 
+Charges are precharged per region (WASM-HOST H2c): the function body and each
+loop body are regions, and each charge must cover its region's longest path
+through the control flow, not every instruction it holds, so an if/else or a
+switch pays for its longest arm and a call never runs more than it paid. A
+split point (an `if` or `else` arm, the fall-through after a `br_if`, the join
+after an `end`) may carry its own charge, priced at its own longest path, so a
+call that skips that arm does not pay for it; admission reads the splits from
+where the charges stand. sharddev splits where the split's own path reaches
+its lane's floor (`V2_SPLIT_FLOORS`: views 136, sims and projections 512).
+Admission takes any charge at least its price, so modules charged by whole
+region still admit. Source: [format/script-fuel-path-v2.ts](../src/format/script-fuel-path-v2.ts),
+[format/scriptFuelV2.ts](../src/format/scriptFuelV2.ts).
+
 ### Header and region directory
 
 Offsets below are relative to `ws_io()`. The header is exactly 128 bytes.
@@ -894,6 +907,12 @@ lag to six ticks. View dt, alpha, camera, tier and wall time are absent from sim
 and sim-projection frames (their header dt/alpha/frame sequence are zero).
 
 Sim divisors are six for 10 Hz or two for an explicitly approved 30 Hz binding.
+An event decision row (abi '2.0') is the shard-owned sim row (WASM-HOST H8): it
+steps at 10 Hz, or at 30 Hz with `tick: 30` and its written `tickReason`, and a
+row with `inputs: true` reads up to eight seats (bank 7, its target first) and
+their input edges (bank 8, up to 32) in a frame widened by those two banks.
+Source: [format/decisionScripts.ts](../src/format/decisionScripts.ts),
+[format/decision-frame-v2.ts](../src/format/decision-frame-v2.ts).
 All bindings in a sim module share its admitted divisor; a module runs only when
 `absoluteTick % divisor == stableModuleOrdinal % divisor`. This ordinal is a
 saved declared registry identity, not a load-order index. Finer binding staggering
