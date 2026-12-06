@@ -4,6 +4,12 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.87.0 (2026-12-06)
+
+- A `project` row in `actors/return-scripts` may be side `view`: a page-only program that carries `v2` (WASM-HOST H13).
+- New `sim/reads` platform section: the modules that say what the sim reads (WASM-HOST H18).
+- `sim/reads` joins the runtime contract, the headless list and the JSON Schema export `./sim-reads-v2`.
+
 ## v0.86.0 (2026-12-06)
 
 - A return projection may declare `queries: ['groundHeight']`: its owner host answers missing heights (WASM-HOST H13).
