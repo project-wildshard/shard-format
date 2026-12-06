@@ -419,24 +419,29 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 ## 5. Scripts
 
 A shard's only code is Wasm, compiled from AssemblyScript by the SDK and admitted by reading its bytes, never by
-running them ([SCRIPT-ABI.md](SCRIPT-ABI.md)). Scripts are declared in:
+running them. Every module speaks ABI v2 ([SCRIPT-ABI.md](SCRIPT-ABI.md)): it imports only its memory, meters its own
+fuel, and runs in one lane, `sim`, `project` or `view`. Scripts are declared in:
 
-| Where | What runs it | Side |
-|---|---|---|
-| `sim/scripts` (ABI v1, `side: "sim"`) | engine's decision host | both: the server owns the gameplay |
-| `sim/scripts` (ABI v1, `side: "view"`) | refused: only the server's decision host reads `sim/scripts` | — |
-| `actors/return-scripts` | engine's return program (shared code) | both |
-| `actors/spawn-scripts` | engine's spawn script host | server |
-| `sim/modules` | a numeric host (script lane, item hook, director, brain, mover, client script) over the numeric frame | where its host runs |
-| `view/modules` | the page's view program (the `view.program` kind); a pose view also runs on the server | view, `view.program` is both |
-| ABI v2 lanes `sim` / `project` / `view` | the server's batch / both / the page | server / both / view |
+| Where | Lane | What runs it | Side |
+|---|---|---|---|
+| `sim/scripts` (`abi: '2.0'`, `side: "sim"`) | sim | engine's decision host | server |
+| `sim/modules` | sim | a numeric host (script lane, item hook, director, brain, mover, client script) | where its host runs |
+| `actors/spawn-scripts` | sim | engine's spawn script host | server |
+| `actors/return-scripts` | project | engine's return program; `.page` rows run on the page | both |
+| `sim/reads` | project | engine's sim reads, at the sim rate | server |
+| `view/modules` | view | the page's view program (the `view.program` kind) | view |
 
 A `view` row may command only `timer`, `cue` and `channel`. A `sim` row that only a page-only feature runs is refused
-(Pine's live shard is the one grandfathered exception). Admission refuses `memory.grow`, tables, start sections, passive
-data, indirect calls and bulk operations. Engine enforces these call limits at run time (engine's decision host; the
-numbers and sources are in SCRIPT-ABI.md's limits table): fuel 400,000 per call and 2,000,000 per decision tick; at most
-64 binding calls per decision tick; at most 16 events delivered and 32 commands per call, 128 commands per tick; at most
-4 spawns and 8 timers per call; the third refusal disables a binding.
+(Pine's live shard is the one grandfathered exception), and the server admits no `view` module. Admission refuses
+function imports, `memory.grow`, tables, start sections, passive data, indirect calls, bulk operations and SIMD. Engine
+enforces these call limits at run time (numbers and sources in SCRIPT-ABI.md's fuel and decision limits tables): a
+decision call gets 400,000 fuel and a decision tick 2,000,000; at most 64 binding calls per decision tick; at most 16
+events delivered and 32 commands per call, 128 commands per tick; at most 4 spawns and 8 timers per call; the third
+failed call disables a binding, and the third strike a module.
+
+*Until H13:* `sim/scripts` rows may still declare `abi: "1.0"`; `sim/sim`, `sim/hooks` and `sim/client-scripts` may
+still carry ABI 0 modules; and a pose view still runs on the server (`view.program` is both). WASM-HOST H13 deletes
+ABI 0 and 1, after which such a module is refused.
 
 ## 6. Budgets
 

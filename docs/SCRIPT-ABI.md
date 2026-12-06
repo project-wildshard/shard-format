@@ -1,29 +1,57 @@
-# Script ABI — v0, v1 and v2 as built
+# Script ABI v2 — as built
 
 **What a shard may declare, and which engine host runs it:** [RUNTIME-CONTRACT.md](RUNTIME-CONTRACT.md).
 
-Three ABIs ship today. v0 (the legacy lane, [Legacy v0](#legacy-v0)) and
-v1 (event-driven decisions, the sections below) run until WASM-HOST H13
-ports every shard script to v2 and deletes them (Jake, W5). v2 ([ABI v2
-wire contract](#abi-v2-wire-contract-wasm-host-h0b)) is the only ABI new
-zone logic is written on. Engine host code lives in the engine repo and
-the authoring SDK in sharddev; this doc names those files by repo and
-path, with no line numbers, since they move.
+A shard's only runtime code is AssemblyScript compiled to Wasm. ABI v2 is
+the one contract between such a module and the engine: the module imports
+only its memory, meters its own fuel, and reads and writes one fixed frame
+its host lays out. Engine host code lives in the engine repo and the
+authoring SDK in sharddev; this doc names their files by repo and path,
+with no line numbers, since they move.
 
-The v1 sections were first reviewed at singleplayer `74cc3361d`,
-2026-10-17, for G484(b), and re-pointed at the split repos on 2026-12-05
-(WASM-HOST H12, first pass); the second pass, 2026-12-06, adds H7, H8,
-H20, H21, H24 and format 0.86 as landed, and the final pass follows H13.
-This is the executable contract, including its gaps. The design and
-future feature ownership are recorded in G484 (meta
-`project/archive/MULTI-REPO-SAGA/decisions/`). Z9 retires the unused
-client-field fallback; weather step rows supply eased presentation state
-(G484/G486).
+> **Until H13.** ABI v0 (the old numeric lane) and v1 (event decisions over
+> `ws_read`/`ws_list` imports) still run beside v2 today. WASM-HOST H13
+> ports every shard script to v2 and deletes both in one release (Jake, W5
+> and W16); old script state restarts from its declared start (W17). Every
+> sentence marked *Until H13:* describes what goes then; the final pass
+> deletes those sentences and this note, and nothing else.
+
+Written as the v2 end state on 2026-12-06 (WASM-HOST H12, third pass)
+against engine `c0b9f4fee`, shard-format `d77fbca` and sharddev `1eaa8f84`.
+The event decision contract was first reviewed at singleplayer `74cc3361d`
+(2026-10-17, G484(b)); the design and future feature ownership are recorded
+in G484 (meta `project/archive/MULTI-REPO-SAGA/decisions/`). The plan is
+meta `docs/plans-jake/2026-10-20-opus-wasm-host-PLAN.md`; its W numbers
+are Jake's decisions.
+
+## Words
+
+One word per concept, used the same way throughout.
+
+| Word | Means |
+|---|---|
+| module | One admitted Wasm file, named by its SHA-256 |
+| row | A declaration in a section that names a module |
+| lane | What a module does: `sim`, `project` or `view` |
+| host | The engine owner that runs a lane's modules |
+| binding | One thing a host calls a module for |
+| call | One entry into a module, under one fuel budget |
+| frame | The I/O area the host writes before a call |
+| region | One kind in the frame's directory (code: bank) |
+| block | A function body or loop body, charged on entry |
+| fuel | The instruction budget of one call |
+| miss | A read or query the frame could not answer |
+| round | One step of a call; a miss asks for another |
+| strike | One fault counted against a module |
+| tick | One 60 Hz fixed step of the sim |
+| cell | One zone's world on the server |
+| seat | One player in a cell |
+| edge | One input press or release of a seat |
 
 ## Superseded picks (WASM-HOST H12)
 
 Jake's WASM-HOST decisions (meta plan, `## Decisions`) replace these
-older picks; the v1 sections below still describe what ships until H13.
+older picks.
 
 | Old pick | What it said | Replaced by |
 |---|---|---|
@@ -39,267 +67,364 @@ on every device; views run per frame. W5 and W16: every script ports to
 v2 and v0 and v1 are deleted, landing as code with one release at the
 cutover.
 
+## Lanes
+
+| Lane | Entry | Rate | Memory | Runs on |
+|---|---|---|---|---|
+| sim | `ws_step` | 10 or 30 Hz | rewound | the server |
+| project | `ws_project` | when asked | rewound | the server; page |
+| view | `ws_view` | per frame | kept | the page |
+
+- **sim** steps state the sim owns, at 10 Hz (divisor 6), or 30 Hz
+  (divisor 2) with a written `tickReason` (W9). It runs only in server
+  code: a dedicated cell or the page's in-page server worker, which boot
+  the same `openCellWorld`. The same admitted bytes and the same frame
+  give identical outputs in Node and in WebKit (WASM-HOST H17, engine
+  `test/script-trace-replay.test.ts`). No client-only value (wall clock,
+  frame `dt`, display rate, tier, camera, `Math.random`) reaches a sim
+  call (`test/sim-inputs.test.ts`). A numeric module whose host is on the
+  page (a client script, the chapter director's page copy) uses the same
+  lane there and writes nothing the sim reads.
+- **project** is a stateless call-and-return inside a host's own code:
+  the host writes a request, the module answers channels, and the host
+  uses them in the same call. A family the sim reads runs on the server
+  (`.native`); a `.page` family computes only page-local values, and one
+  that computes a gameplay number needs a `.native` twin (H23).
+- **view** is client-only: it runs per displayed frame, keeps its memory
+  between frames, is never saved and freezes on a trap. The server admits
+  no view module (H18).
+  *Until H13:* two server hosts still run a view module,
+  `boss/slotHeights.ts` and `boss/headlessArenaPose.ts`; they go once
+  Nalati's `sim/reads` rows ship with the cutover's release.
+- **bake** is not a lane. Generators (`shard.config.ts`, `generators/`)
+  run at build time in Node; only what they output ships, and no bake
+  module is admitted.
+
+Before every sim and project call (and every round of one), the host
+restores the module's whole memory image and every mutable global it
+captured after `ws_init`, so no byte survives between calls; state a
+module keeps lives in host-owned columns outside its memory (H3, H7).
+
+## Where a shard declares scripts
+
+| Section | Lane | Host (engine) |
+|---|---|---|
+| `sim/scripts` | sim | decision rows, `DecisionHost` |
+| `sim/modules` | sim | numeric modules, `ScriptHost` |
+| `actors/spawn-scripts` | sim | spawn scripts, `SpawnScript` |
+| `actors/return-scripts` | project | return projections, `ReturnProgram` |
+| `sim/reads` | project | sim reads, `installSimReads` |
+| `view/modules` | view | view programs, `ViewLane` |
+
+A group step (H4) is a return projection row that declares `groups`: its
+host borrows the same module for its group calls. Each kind has its own
+section below. A section's admission and its full field list are in
+[SHARDFILE.md](SHARDFILE.md) and RUNTIME-CONTRACT §5.
+
 ## Authoring, compilation and admission
 
-A v1 row in `sim/scripts` declares `abi: "1.0"`, `side`, an authored
-`behaviour/*.as` source, a `blobs/wasm/<sha256>.wasm` module, binding, capabilities,
-state, parameters, pages and fallback. Only `side: "sim"` reaches `ShardDecisions`;
-the simulation owner rejects view bindings. The unused client-only field
-fallback was retired with Z9. Weather field rows are ordinary presentation
-data and do not start a view script.
+Authors write AssemblyScript in `behaviour/*.as` and never write a memory
+offset: sharddev generates the frame code. The pinned toolchain is
+AssemblyScript 0.28.20 and Binaryen 132.0.0.
 
-### Declared side (SERVER-PARITY SS7, 2026-11-12)
+| Build entry (sharddev) | Makes |
+|---|---|
+| `buildDecisionScripts` | `sim/scripts` rows, `abi: '2.0'` |
+| `compileNumericScript` | a `sim/modules` module from `onTick` |
+| `compileScriptV2` | any lane, from source over `as/wsV2.ts` |
 
-`side` is `"sim"` or `"view"`, in SS2's words (`feature-sides.ts`):
+- `buildDecisionScripts(project, rows, registries, options)` inspects all
+  authored AS, requires the exported `on…` handlers to match `on`, writes
+  the bindings (`decisionScriptBindingsV2.ts`: `Read`, `Do`, `State`,
+  `Params`, `Clock`, `Event`, `List`, `Input` and the id namespaces),
+  compiles with `compileScriptV2` over the decision frame and names the
+  module `behaviour/<id>.wasm`. The source counts against an explicit
+  line ceiling (`asLineCeiling`, or legacy lines / 10).
+- `compileNumericScript(entry, sources, { pages })`
+  (`numericScriptV2.ts`) compiles a source that exports
+  `onTick(): void` against `./sdk/as/wsNumeric`: `input(i)`, `inputs()`,
+  `events()`, `eventType(i)`, `eventTarget(i)`, `eventValue(i)`,
+  `effect(op, a, b, c, d)`, `query(kind, a…g)` with `reply(i)`, and
+  `state(i)` / `setState(i, v)` over 16 slots. A generator passes it as
+  `ctx.compileNumericScript` and declares the module in `sim/modules`.
+- `compileScriptV2(source, { lane, maximumPages, ioBytes })`
+  (`bake/compileScriptV2.ts`) keeps the lane's one work entry, `ws_init`
+  and the getters. Return projections and group steps compile through it
+  (`as/groupStepV2.ts`, `as/groupBankV2.ts`).
 
-| Script | Side word | Where it runs |
+Every module carries metadata (`ScriptArtifactV2Schema`): abi 2, minor 0,
+compiler revision 1, admission revision 1, its hash, lane, fixed page
+count and full I/O byte length. Unknown revisions refuse; nothing falls
+back to another compiler or admission path. `admitScriptV2(bytes,
+{ lane, ioBytes })` ([scriptAdmissionV2.ts](../src/format/scriptAdmissionV2.ts))
+reads the bytes without running them; a hash alone is not admission, and
+a refused module is never instantiated. What admission checks is under
+[Exports and entry order](#exports-and-entry-order).
+
+*Until H13:* `compileScript` still builds v0 by default and v1 with
+`abi: 1` (`bake/compileScript.ts`, `buildBehaviour.ts`), v1 rows declare
+`abi: "1.0"`, and [scriptAdmission.ts](../src/format/scriptAdmission.ts)
+admits their imported `enter`, `leave`, `fuel`, `finite32` and
+`finite64` calls. Mover kernels (`moverPrograms.ts`) and the director's
+accessor (`generateDirectorAbi`) are still v0; they port or go at H13.
+
+### Declared side (SERVER-PARITY SS7)
+
+A row's `side` is `"sim"` or `"view"`; a v2 module's lane maps onto SS2's
+side words (`SCRIPT_V2_LANE_SIDES` in `script-sides.ts`):
+
+| Lane | Side word | Where it runs |
 |---|---|---|
-| v1 `sim` | `both` | the server owns the gameplay; return programs also project on the page |
-| v1 `view` | `view` | the page only; writes no gameplay |
-| v2 `sim` lane | `server` | the server's owned batch only |
-| v2 `project` lane | `both` | both sides; the server owns the gameplay |
-| v2 `view` lane | `view` | the page only (a server pose view is `view.program`'s `both` entry) |
+| `sim` | `server` | the server's hosts only |
+| `project` | `both` | both; the server owns the gameplay |
+| `view` | `view` | the page only |
 
-The maps are `SCRIPT_V1_FEATURE_SIDES` and `SCRIPT_V2_LANE_SIDES` in
-`script-sides.ts`. Admission refuses:
+An `abi: '2.0'` decision row is `side: "sim"`. Admission refuses:
 
-- a `view` row with any command but `timer`, `cue` or `channel` (a row rule in
-  `decisionScripts.ts`);
-- a page-only feature's program (`page.life`'s `program.script`) that is not,
-  value for value, its `actors/return-scripts` row, so its side and rules are
-  the admitted row's;
-- a `sim` row that a page-only feature runs, since no server host runs that
-  binding. Pine's live product is the one exception: `SCRIPT_SIDE_GRANDFATHER`
-  in `script-side-grandfather.ts` names it by slug, source hash and script id
-  (`pine.life`, whose secret SS5 also runs on the server), and both validators
-  admit it with a warning (`warnings` on their result; `shard-format validate`
-  prints it). Any other product, a new Pine upload included, is refused.
-  SERVER-PARITY SS11 moves Pine's page half to a `view` row and deletes the
-  entry;
-- a `view` row in `sim/scripts`, which only the server's decision host runs;
-- a program (an object whose `script` names a `module`) that runs a `view`
-  `actors/return-scripts` row's module anywhere but a page-only host's
-  program path (SERVER-PARITY SS12), inline bytes or not. The server drops view
-  rows before it lends return modules (engine `serverReturnRows`, `1e99d663`),
-  so a server-read program would fail at install with `Missing admitted raw
-  return module loan`. Format cannot tell which named files the server reads,
-  so it admits a view row only where `PAGE_ONLY_PROGRAM_HOSTS` puts it. Only a
-  product with a view return row is walked.
+- a `view` row with any command but `timer`, `cue` or `channel` (a row rule
+  in `decisionScripts.ts`);
+- a page-only feature's program (`page.life`'s `program.script`) that is
+  not, value for value, its `actors/return-scripts` row;
+- a `sim` row that a page-only feature runs, since no server host runs it.
+  Pine's live product is the one exception: `SCRIPT_SIDE_GRANDFATHER`
+  (`script-side-grandfather.ts`) names it by slug, source hash and script
+  id (`pine.life`), and both validators admit it with a warning. SERVER-PARITY
+  SS11 moves Pine's page half to a `view` row and deletes the entry;
+- a `view` row in `sim/scripts`;
+- a program that runs a `view` return row's module anywhere but a
+  page-only host's program path (`PAGE_ONLY_PROGRAM_HOSTS`, SS12). The
+  server drops view rows before it lends return modules (engine
+  `serverReturnRows`).
 
-Both validators run the product checks (`script-sides.ts`) once the sections
-are read, on named files whose size and hash match the index.
+Both validators run these product checks once the sections are read. The
+cell's load path runs them again (engine `scriptSidesAtLoad.ts`, H23), so
+a shard that slipped past cook is refused, not run half.
 
-Open edges, for the rows that use `view`: a v1 `view` module belongs in the
-render library (`assetAdmission.ts` refuses it as critical). Engine's native
-loans (`nativeRuntimeLoans.ts`) skip `view` rows since SS12 (`1e99d663`), and
-its `DecisionScript.side` stays the literal `'sim'`, narrowed by
-`simDecisionRow`. `practice.course` also runs a `sim` row on the page alone;
-it is cosmetic, and joins `PAGE_ONLY_PROGRAM_HOSTS` (path `practice.program`)
-in the same change that declares Nalati's and Nine Dragon's rows `view`, or
-the SS12 check refuses them.
+## Fuel
 
-Use `buildDecisionScripts(project, rows, registries, options)` (or
-`compileDecisionScripts` with in-memory sources). It inspects all authored AS,
-requires the exported `on…` handlers to match `on` exactly, generates binding
-constants and glue, compiles with `abi: 1`, admits the actual bytes, and names
-immutable Wasm blobs. Glue is virtual compiler input, not shard runtime TS.
-Project intake replaces `sim/scripts` with these freshly compiled rows.
-sharddev `packages/sdk/src/sharddev/buildDecisionScripts.ts` sharddev `packages/sdk/src/sharddev/buildDecisionScripts.ts` sharddev `packages/sdk/src/sharddev/buildDecisionScripts.ts` sharddev `packages/sdk/src/sharddev/decisionSource.ts` sharddev `packages/sdk/src/sharddev/projectDecisions.ts`
+A module meters itself. Each work entry sets a private fuel global from
+its `fuel` argument once, every block subtracts its charge on entry, a
+block that would go below zero traps inside Wasm, and the entry returns
+what is left; the host accepts only `0 <= left <= budget`. No guest
+function is imported, so no call leaves Wasm to pay.
 
-`compileScript` defaults to **v0** unless passed `abi: 1`. For v1 it uses fixed
-initial/maximum memory (default one page, allowed 1–4), the stub AS runtime,
-imported memory, `-O3`, explicit `__start` and disabled bulk-memory lowering.
-The pinned toolchain is AssemblyScript 0.28.20 / Binaryen 132.0.0.
-`buildBehaviour` is the retained v0/native build path, not the v1 row compiler.
-sharddev `packages/sdk/src/sharddev/bake/compileScript.ts` [format/scriptAbi.ts](../src/format/scriptAbi.ts) sharddev `packages/sdk/src/sharddev/buildBehaviour.ts` sharddev `packages/sdk/src/sharddev/buildBehaviour.ts`
+Each block is precharged its **longest path** through its control flow
+(WASM-HOST H2c), not every instruction it holds: an if/else or a switch
+pays for its longest arm. An arm a call may skip (an `if` or `else` arm,
+the fall-through after a `br_if`, the join after an `end`) may carry its
+own charge, priced at its own longest path, so a call that skips it does
+not pay for it. Admission takes any charge at least its price
+([script-fuel-path-v2.ts](../src/format/script-fuel-path-v2.ts),
+[scriptFuelV2.ts](../src/format/scriptFuelV2.ts)); the compiler splits an
+arm where its own path reaches its lane's floor (`V2_SPLIT_FLOORS`: views
+136, sims and projections 512). Every shipped module reads at most 1.96×
+its executed instructions at p99 (meta `support/wasm-host/H2C-RATIOS`).
+*Until H13:* sharddev still charges each block its whole instruction
+count, which admission takes; its compiler adopts these prices with the
+cutover's recompile.
 
-Admission reads bytes without running them: it checks signatures, structural
-meter/depth wrappers, function and loop fuel charges, finite-float guards and
-mutable-global exports. V1 also refuses `memory.grow`; tables, start sections,
-passive data, indirect calls, bulk operations and non-numeric features are
-outside the admitted instruction/section whitelist. A hash alone is not
-admission. [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptContract.ts](../src/format/scriptContract.ts)
+Fuel is a count, not time. Each host gives a call its budget:
 
-## Transport and call order
-
-All function imports are from `env`; `env.memory` is the host-owned memory
-import. These are the complete v1 function interfaces. [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts)
-
-| Direction | Name | Signature / meaning | Source |
-|---|---|---|---|
-| Export | `ws_abi` | `() → i32`, must return 1 | engine `src/shared/engine/script/decisionModule.ts` |
-| Export | `ws_init` | `(lo: i32, hi: i32) → void`; generated glue initializes IO, ignores seed arguments | sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| Export | `ws_io` | `() → i32`, aligned byte address of IO | engine `src/shared/engine/script/decisionModule.ts` |
-| Export | `ws_handle` | `() → i32`, returns command count | sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| Import | `ws_read` | `(op: i32, a: f64, b: f64) → f64` | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) |
-| Import | `ws_list` | `(op: i32, a: f64, b: f64, out: i32, cap: i32) → i32`; count is f64 slots, not points | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/decision.ts` |
-| Import | `enter`, `leave` | `() → void`, metered call-depth guards | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/shared/engine/script/decisionModule.ts` |
-| Import | `fuel` | `(cost: i32) → void` | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) |
-| Import | `abort` | `(i32, i32, i32, i32) → void`, traps | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/shared/engine/script/decisionModule.ts` |
-| Import | `finite32`, `finite64` | `(f32) → f32`, `(f64) → f64`; charge and trap on NaN/infinity | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/shared/engine/script/decisionModule.ts` |
-
-At module construction the host admits, instantiates, calls optional `__start`,
-checks `ws_abi`, calls `ws_init`, reads `ws_io`, then captures the initialized
-memory image and mutable globals. There is one instance per module key **within
-a DecisionHost**, shared by that host's bindings. engine `src/shared/engine/script/decisionModule.ts` engine `src/server/engine/script/decision.ts`
-
-Before each call it rewinds the entire memory image and globals, writes inputs,
-then invokes `ws_handle` once for the event batch. Generated glue dispatches
-handlers in inbox order. Scratch globals/heap changes do not survive to the next
-call. engine `src/shared/engine/script/decisionModule.ts` engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts`
-
-| IO area | Little-endian f64 slots, relative to `ws_io()` | Source |
+| Host | Per call | Per tick |
 |---|---|---|
-| Header | 0 tick; 1 elapsed seconds since last successful call (first: tick/60); 2 binding id; 3 self handle; 4 event count; 5–7 zeroed/reserved | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/as/ws.ts` |
-| State | Starts at slot 8, in row declaration order; bool is 0/1 | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
-| Params | After actual state slots, names sorted lexically | [format/decisionBindings.ts](../src/format/decisionBindings.ts) engine `src/server/engine/script/decision.ts` |
-| Inbox | After actual params; 16 reserved records of `[kind, subject, a, b, c, d]` | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) |
-| Outbox | After all 96 inbox slots; 32 reserved records of `[op, target, a, b, c]` | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) |
+| decision rows | 400,000 (cap 2M) | 2,000,000 (cap 8M) |
+| spawn scripts | 2,000,000 | 8,000,000 |
+| numeric modules | 2,000,000 | 8,000,000 a level |
+| return projections, sim reads | 400,000 | — |
+| views, group steps, sim batches | the row's `fuel` | — |
 
-Successful calls stage commands, declared slots, timers and RNG together; the
-**next fixed step** commits them. Every command and state value must validate
-before preparation succeeds. A trap/refusal publishes none of that call's
-staged changes; its consumed inbox batch is not retried automatically.
-engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts`
+Sources: engine `server/engine/script/decision.ts`,
+`server/game/population/spawnScript.ts`, `shared/engine/script/host.ts`
+with [scriptLimits.ts](../src/format/scriptLimits.ts),
+`shared/game/population/returnProjectionV2.ts`. Running out refuses that
+call and is a strike (see [Faults](#faults-and-strikes)), never the cell.
+Priced on the MacBook, a whole 8M tick is 0.13 to 0.38 ms (meta
+`support/wasm-host/H21-SCRIPT-BUDGET`).
 
-## Events
+## Decision rows (`sim/scripts`)
 
-IDs are defined by `scriptAbiV1.ts:2`; handler argument positions come from the
-generated bindings (`Event.subject` remains available for implicit subjects).
-**Works** means a production route exists, not that every shard subscribes.
-**Not wired** means an id/handler exists but lacks its delivering lane or producer.
-[format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts`
+An event decision row is a sim module that hears events and emits
+commands. Its host, `DecisionHost` (engine
+`server/engine/script/decision.ts`), keeps the row's scheduler, declared
+state, timers, RNG counter and command checks; `DecisionModuleV2`
+(`shared/engine/script/decisionModuleV2.ts`) runs one binding per call
+through the module.
 
-| Id | Event / generated handler | Status and actual payload / producer | Source |
-|---|---|---|---|
-| 1 | `start` / `onStart()` | Works: binding activates | engine `src/server/game/shardfile/decisions.ts` |
-| 2 | `tick` / `onTick(dt)` | Works: explicit `tick: 1, 2, 5, 10`; no subscription means no periodic event | [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/engine/script/decision.ts` |
-| 3 | `timer` / `onTimer(timer)` | Works: timer deadline reached; subject is timer id | engine `src/server/engine/script/decision.ts` |
-| 4 | `zone.enter` / `onZoneEnter(zone, actor)` | Works: quest region boundary, subject zone / a actor | engine `src/server/game/shardfile/decisions.ts` |
-| 5 | `zone.leave` / `onZoneLeave(zone, actor)` | Works: same region observation | engine `src/server/game/shardfile/decisions.ts` |
-| 6 | `interact` / `onInteract(target, player, verb)` | Works in native simulation: picker validates selected target, then queues target / player / verb=0; G484 still requires its first-script proof | engine `src/server/game/plugin/simulation.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 7 | `hit` / `onHit(by, amount, hpShare)` | Works: damage dealt; subject damaged actor | engine `src/server/game/shardfile/decisions.ts` |
-| 8 | `threshold` / `onThreshold(index)` | Works: encounter/borrowed phase changes; subject actor; phase index in a | engine `src/server/game/shardfile/decisions.ts` |
-| 9 | `death` / `onDeath(by)` | Works: actor death; subject dead actor | engine `src/server/game/shardfile/decisions.ts` |
-| 10 | `move.done` / `onMoveDone(move, ok)` | Works: move completion; subject actor | engine `src/server/game/shardfile/decisions.ts` |
-| 11 | `strike.done` / `onStrikeDone(strike, hit)` | Works: runner finished or start refused; subject actor | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 12 | `flag` / `onFlag(flag, value)` | Works: world flag change; subject flag / a 0 or 1; player-flag writes do not emit this event | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 13 | `signal` / `onSignal(signal, value, source)` | Works: signal command or mover end; subject signal / a value / b source actor (0 for mover end) | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 14 | `strike.target` / `onStrikeTarget(target, by, strike)` | Not wired: handler/id reserved; decision owner has no strike-target event producer | sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 15 | `player.join` / `onPlayerJoin(player)` | Works as binding activation notification for the local player; not a network membership event | engine `src/server/game/shardfile/decisions.ts` |
-| 16 | `player.leave` / `onPlayerLeave(player)` | Works as binding deactivation notification | engine `src/server/game/shardfile/decisions.ts` |
-| 17 | `spawned` / `onSpawned(spawn)` | Spawn-owned programs deliver it to the declared actor binding after a committed spawn | engine `src/server/game/population/spawnScript.ts` |
-| 18 | `stop` / `onStop()` | Works: binding deactivates | engine `src/server/game/shardfile/decisions.ts` |
-| 20 | `wake` / `onWake(seconds)` | WASM-HOST H25 (W27): a subscribed sim binding hears once how long its cell slept (`world.slept`), at its next call; timers keep counting sim ticks, the script decides its catch-up; v2 reads it as event kind 20, value 0 | engine `src/server/engine/script/decision.ts` engine `src/server/game/population/spawnScript.ts` |
-| 30 | `field` / `onField(actor, field, value)` | Not wired: no v1 view lane; refused by sim host | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 31 | `cue` / `onCue(cue, actor)` | Not wired: same view-lane restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 32 | `channel` / `onChannel(channel, value)` | Not wired: same view-lane restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
+A row declares `id`, `abi: '2.0'`, `side: 'sim'`, `module`, `source`,
+`binding`, `pages` (1 to 4), `onFail`, `on` (its events), `tick`, and its
+`reads`, `commands`, `state`, `params` and aliases (`actors`, `moves`,
+`strikes`, `fields`, `flags`, `zones`, `spots`, `targets`, `spawns`,
+`signals`, `facts`, `rewards`, `channels`, `cues`, `timers`).
+`tick: 30` needs `tickReason`; `inputs: true` adds the seat and edge
+regions ([decisionScripts.ts](../src/format/decisionScripts.ts)).
 
-Enqueue never calls Wasm synchronously. Unsubscribed events are ignored; active
-game bindings receive publications, and the decision scheduler drains up to
-16 events per binding per decision tick. Disabling a binding cancels staged
-work/timers but still allows queued lifecycle events to drain.
-engine `src/server/game/shardfile/decisions.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts`
+**The decision frame** ([decision-frame-v2.ts](../src/format/decision-frame-v2.ts))
+starts at I/O offset 0, so its size follows from the pages alone:
 
-## Read whitelist
+| Region | Kind | Capacity |
+|---|---|---|
+| bindings | 1 | 1 |
+| state, candidate state | 2, 3 | 16 |
+| parameters | 4 | 32 |
+| players (`inputs` rows) | 7 | 8 |
+| input edges (`inputs` rows) | 8 | 32 |
+| events | 9 | 16 |
+| commands | 10 | 32 |
+| misses | 11 | 32 |
+| replies, reply data | 12, 13 | 128, 512 |
+| RNG, candidate RNG | 21, 22 | 1 |
 
-Only capabilities listed in the row's `reads` may run. The host checks finite
-arguments, declared namespace IDs and observed actor handles. Binding-owned
-actors are observed initially; event actors, `nearestPlayer` and actor/player
-lists extend visibility for the current call. Observation alone does not grant
-body ownership. Each scalar/list query charges 256 fuel. engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/shared/engine/script/decisionModule.ts`
+**Reads are misses answered in rounds.** A read the frame cannot answer
+yet is a miss: the guest records it (op, a, b) in region 11 and goes on
+with zero. A round with a miss, trapped or not, is answered by the host's
+own checked read or list (region 12: op, a, b, value; list values in
+region 13; list replies keyed 1000 + list op), and the call steps again
+from the rewound image. A round with no miss is final: its state and
+commands publish, or its trap is the call's failure. A call has at most 16
+rounds (`DECISION_V2_ROUNDS`). `random()` draws inside Wasm from region 21
+(algorithm 2, below), so it never misses.
 
-Scalar op IDs are a separate namespace from list op IDs. Generated `Read`
-methods have these argument shapes; omitted wire arguments are zero.
-[format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` sharddev `packages/sdk/src/sharddev/as/ws.ts`
+**Calls and commits.** The host drains up to 16 events per binding per
+call, calls bindings in ascending binding id, at most 64 calls a tick, and
+stages the call's commands, state, timers and RNG together; the **next
+tick** commits them. Every command and state value is checked before the
+call's changes stage; a trap or refusal stages nothing, and its consumed
+events are not retried.
 
-| Id | Scalar `Read` | Result as built | Source |
-|---|---|---|---|
-| 1 | `x(actor)` | Position x | engine `src/server/game/shardfile/decisions.ts` |
-| 2 | `y(actor)` | Position y | engine `src/server/game/shardfile/decisions.ts` |
-| 3 | `z(actor)` | Position z | engine `src/server/game/shardfile/decisions.ts` |
-| 4 | `yaw(actor)` | Actor/player yaw | engine `src/server/game/shardfile/decisions.ts` |
-| 5 | `hpShare(actor)` | Current/max health | engine `src/server/game/shardfile/decisions.ts` |
-| 6 | `alive(actor)` | bool | engine `src/server/game/shardfile/decisions.ts` |
-| 7 | `field(actor, field)` | Declared public numeric actor field; unavailable/private/string fields refuse | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 8 | `distance(actor, target)` | Horizontal xz distance | engine `src/server/game/shardfile/decisions.ts` |
-| 9 | `nearestPlayer(actor)` | Local living player handle or 0; encounter bindings return 0 outside their spherical arena | engine `src/server/game/shardfile/decisions.ts` |
-| 10 | `flag(flag)` | World bool flag | engine `src/server/game/shardfile/decisions.ts` |
-| 11 | `timerLeft(timer)` | Nonnegative seconds remaining; local declared timer | engine `src/server/engine/script/decision.ts` |
-| 12 | `random()` | Seeded engine `src/server/engine/script/decision.ts` |
-| 13 | `actorInZone(actor, zone)` | bool; circular xz quest region | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 14 | `playersInZone(zone)` | 0 or 1 for the single local player | engine `src/server/game/shardfile/decisions.ts` |
-| 15 | `moving(actor)` | Whether decision owner has a move runner | engine `src/server/game/shardfile/decisions.ts` |
-| 16 | `strikeState(actor)` | 0 idle, 1 windup, 2 active, 3 recover, 4 cooldown | engine `src/server/game/shardfile/decisions.ts` |
-| 17 | `playerFlag(player, flag)` | Local player's decision-owned flag; another player refuses | engine `src/server/game/shardfile/decisions.ts` |
-| 18 | `spawnGroupAlive(spawn)` | Live member count for a declared creature group or script spawn group; an actor spawn id returns 0/1 | engine `src/server/game/shardfile/decisions.ts` [format/decisionBindings.ts](../src/format/decisionBindings.ts) [format/decisionBindings.ts](../src/format/decisionBindings.ts) |
-| 19 | `bearing(actor, target)` | `atan2(dx, dz)` | engine `src/server/game/shardfile/decisions.ts` |
+### Events
 
-`ws_list` writes at most 96 finite f64 slots to an aligned in-memory range;
-generated `Read` list calls return the slot count and `List.at(index)` retrieves
-values until the next list call. Ground/navigation xz inputs must stay within
-±250; navigation requires the supplied navigation owner.
-engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/as/ws.ts` engine `src/server/game/shardfile/decisions.ts`
+Ids are [scriptAbiV1.ts](../src/format/scriptAbiV1.ts)'s
+`SCRIPT_V1_EVENTS` (the decision id file keeps its name); handler
+arguments come from the generated bindings.
 
-| Id | List `Read` | Response | Source |
-|---|---|---|---|
-| 1 | `actorsInZone(zone)` | Non-player actor handles, sorted ascending, truncated to capacity | engine `src/server/game/shardfile/decisions.ts` |
-| 2 | `playersWithin(actor, radius)` | Local living player handle if within 3D radius; radius ≥ 0 | engine `src/server/game/shardfile/decisions.ts` |
-| 3 | `groundHeight(x, z)` | One y value (or none at zero capacity) | engine `src/server/game/shardfile/decisions.ts` |
-| 4 | `nearestWalkable(x, z)` | xyz triple or empty | engine `src/server/game/shardfile/decisions.ts` |
-| 5 | `path(actor, target)` | At most 32 xyz triples / 96 slots; agent body radius, search bound 128 | engine `src/server/game/shardfile/decisions.ts` |
-| 6 | `radial(yaw, radius)` | xz offset `[sin(yaw) * radius, cos(yaw) * radius]`; radius 0–10,000 | engine `src/server/game/population/spawnScript.ts` |
+| Id | Handler | Delivered when |
+|---|---|---|
+| 1 | `onStart()` | the binding activates |
+| 2 | `onTick(dt)` | every `tick` period: 1, 2, 5, 10 or 30 Hz |
+| 3 | `onTimer(timer)` | a declared timer's deadline |
+| 4 | `onZoneEnter(zone, actor)` | an actor enters a quest region |
+| 5 | `onZoneLeave(zone, actor)` | an actor leaves it |
+| 6 | `onInteract(target, player, verb)` | a seat uses a picked target |
+| 7 | `onHit(by, amount, hpShare)` | an actor takes damage |
+| 8 | `onThreshold(index)` | an encounter phase changes |
+| 9 | `onDeath(by)` | an actor dies |
+| 10 | `onMoveDone(move, ok)` | a move ends |
+| 11 | `onStrikeDone(strike, hit)` | a strike ends or is refused |
+| 12 | `onFlag(flag, value)` | a world flag changes |
+| 13 | `onSignal(signal, value, source)` | a signal, or a mover ends |
+| 14 | `onStrikeTarget(…)` | never: no producer yet |
+| 15 | `onPlayerJoin(player)` | the binding activates for a seat |
+| 16 | `onPlayerLeave(player)` | it deactivates for that seat |
+| 17 | `onSpawned(spawn)` | a spawn script's spawn commits |
+| 18 | `onStop()` | the binding deactivates |
+| 19 | `onPartBroken(volume)` | a brain-hooked creature breaks one |
+| 20 | `onWake(seconds)` | its slept cell seats a player (H25) |
+| 30–32 | field, cue, channel | never: view ids, a sim row refuses |
 
-There is **no v1 raycast/overlap query**. Those belong to v0's separate
-`env.query` protocol (`raycast=1`, `overlap=2`, `nearest=3`, `path=4`).
-[format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/queries.ts`
+`wake` (W27) reaches a subscribed binding once, at its next call, with the
+seconds its cell slept (`world.slept`); timers keep counting sim ticks,
+and the script decides its own catch-up. A hit's last value is the mask of
+the row's `tags` the hit carried. Unsubscribed events are ignored;
+disabling a binding cancels its staged work and timers but lets queued
+lifecycle events drain. Sources: engine
+`server/game/shardfile/decisions.ts`, `server/engine/script/decision.ts`,
+`server/game/population/spawnScript.ts`.
 
-## Commands and authority
+### Reads
 
-The row's `commands` is a capability whitelist; IDs, finite values, owned
-actors, observed targets and mechanic-specific bounds are checked before the
-batch can stage. Generated `Do` helpers write the following records (unused
-trailing slots are zero). The game handlers currently read `[op,target,a,b]`;
-this does not promise validation of every unused slot.
-engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` sharddev `packages/sdk/src/sharddev/as/ws.ts` engine `src/server/game/shardfile/decisions.ts`
+Only reads listed in the row's `reads` may run. The host checks finite
+arguments, declared ids and observed actor handles. Binding-owned actors
+are observed from the start; event actors, `nearestPlayer` and actor or
+player lists extend what the call may observe. Observing a body never
+grants ownership of it.
 
-| Id | Command / record after op | Status and authority | Source |
-|---|---|---|---|
-| 1 | `move`: `[actor, move, target, 0]` | Works: own body, declared engine move; target required for stalk/dive/takeoff/ring-run; engine runs motion each fixed step | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 2 | `strike`: `[actor, strike, target, 0]` | Works: own actor, declared strike, nonzero target; actual strike owner may decline and emit done/false | engine `src/server/game/shardfile/decisions.ts` |
-| 3 | `stop`: `[actor, 0, 0, 0]` | Works: stops own move; cancels a windup, does not forcibly cancel later strike phases | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 4 | `field`: `[actor, field, value, 0]` | Works: own actor, declared public numeric shared field, type/bounds checked | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 5 | `spawn`: `[0, spawn, 0, 0]` | Spawn owner resolves declared recipe/species/site and available capacity; a group binding creates only its own slot | engine `src/server/game/population/spawnScript.ts` |
-| 6 | `despawn`: `[actor, 0, 0, 0]` | Spawn owner retires its bound body through the real roster/manager | engine `src/server/game/population/spawnScript.ts` |
-| 7 | `flag`: `[playerOr0, flag, bool, 0]` | Works: 0 means world; otherwise only observed local player | engine `src/server/game/shardfile/decisions.ts` |
-| 8 | `timer`: `[0, timer, seconds, 0]` | Works: own declared timer, ≥ 0 seconds; 0 cancels, deadline must fit safe tick range | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
-| 9 | `signal`: `[0, signal, value, 0]` | Works: declared signal; game catalogue currently supplies mover-end IDs | engine `src/server/game/shardfile/decisions.ts` [format/decisionBindings.ts](../src/format/decisionBindings.ts) |
-| 10 | `grant`: `[playerOr0, fact, 0, 0]` | Works with authoritative fact port; dedupe by binding, target, fact | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 11 | `reward`: `[playerOr0, reward, 0, 0]` | Works through same ledger fact port/dedupe; only local player or 0 | engine `src/server/game/shardfile/decisions.ts` |
-| 12 | `cue`: `[actorOr0, cue, 0, 0]` | Works: a `decision.cue:<id>` view call to every page (H22, below) | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 13 | `channel`: `[0, channel, value, 0]` | Works: a standing `decision.channel:<id>` view call (H22, below) | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` |
-| 14 | `impulse`: `[target, impulse, 0, 0]` | Refused at installation; **boss host** feature commit must own it; registry has no impulse IDs yet | engine `src/server/game/shardfile/decisions.ts` [format/decisionBindings.ts](../src/format/decisionBindings.ts) Jake's G484 |
-| 15 | `encounter`: `[0, verb, value, 0]` | Works only for own encounter binding: 1 phase, 2 win, 3 fail; encounter validates value | engine `src/server/engine/script/decision.ts` engine `src/server/game/shardfile/decisions.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 16 | `weather`: `[0, weather, 0, 0]` | Refused at installation; **weather reactions** feature commit must own it | engine `src/server/game/shardfile/decisions.ts` Jake's G484 |
-| 28 | `actorChannel`: `[ownActor, index, value, 0]` | ONE-FORMAT CC28: sets the creature's own actor channel `index` (0..3, its body's `channels` order) to `value` (0..1); the wire carries it to every page as animal fields 25 to 28 | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) |
-| 100 | `view.channel`: `[0, channel, value, 0]` | Not wired: no v1 view runner; refused by sim host | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 101 | `view.clip`: `[actor, clip, 0, 0]` | Not wired: same restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 102 | `view.vfx`: `[actor, cue, 0, 0]` | Not wired: same restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 103 | `view.sound`: `[actor, cue, 0, 0]` | Not wired: same restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 104 | `view.visible`: `[actor, bool, 0, 0]` | Not wired: same restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
-| 105 | `view.field`: `[0, fieldId, value, 0]` | Reserved; no runtime adapter after Z9. Simulation bindings refuse it. | engine `src/shared/engine/world/easedFields.ts` |
+| Id | Read | Answer |
+|---|---|---|
+| 1–3 | `x`, `y`, `z(actor)` | position |
+| 4 | `yaw(actor)` | yaw |
+| 5 | `hpShare(actor)` | health over max health |
+| 6 | `alive(actor)` | 0 or 1 |
+| 7 | `field(actor, field)` | a declared public numeric field |
+| 8 | `distance(actor, target)` | horizontal xz distance |
+| 9 | `nearestPlayer(actor)` | the nearest living seat, or 0 |
+| 10 | `flag(flag)` | a world flag |
+| 11 | `timerLeft(timer)` | seconds left on a declared timer |
+| 12 | `random()` | a seeded draw, inside Wasm |
+| 13 | `actorInZone(actor, zone)` | 0 or 1, circular xz region |
+| 14 | `playersInZone(zone)` | seats in a quest region |
+| 15 | `moving(actor)` | whether a move runs |
+| 16 | `strikeState(actor)` | 0 idle … 4 cooldown |
+| 17 | `playerFlag(player, flag)` | a seat's decision-owned flag |
+| 18 | `spawnGroupAlive(spawn)` | live members of a spawn group |
+| 19 | `bearing(actor, target)` | `atan2(dx, dz)` |
+| 20–25 | `bodyX` … `bodyVisible(body)` | a declared body's pose |
+| 26 | `playerIntent(axis)` | the seat's move intent, x or z |
 
-These four refused sim commands fail even if never executed: listing the
-capability is sufficient to refuse `ShardDecisions` construction. There is no
-`mover` command. G484 keeps winch/well behavior in interaction rows; `view.field`
-105 remains the optional future fallback. G484 keeps Signal dusk on an
-eased-field row by preference.
-engine `src/server/game/shardfile/decisions.ts` [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) Jake's G484
+`strikeState` is 0 idle, 1 windup, 2 active, 3 recover, 4 cooldown. An
+encounter binding's `nearestPlayer` is 0 outside its arena. Body reads
+(`bodyX`, `bodyY`, `bodyZ`, `bodyAlive`, `bodyYaw`, `bodyVisible`) and
+`playerIntent` come from the declared body owner (engine
+`server/game/quest/bodyOps.ts`).
 
-Z9 removes the unused isolated `ViewFieldHost` and its tests. The approved
-weather field table selects first-match flag targets, snaps on loaded saves
-and eases during play. It does not own simulation flags, saves or replication.
-[Weather field rows](../src/format/easedFields.ts)
+| Id | List | Answer, at most 96 values |
+|---|---|---|
+| 1 | `actorsInZone(zone)` | non-player handles, ascending |
+| 2 | `playersWithin(actor, radius)` | seats within a 3D radius |
+| 3 | `groundHeight(x, z)` | one y |
+| 4 | `nearestWalkable(x, z)` | an xyz triple, or none |
+| 5 | `path(actor, target)` | up to 32 xyz points |
+| 6 | `radial(yaw, radius)` | `[sin(yaw)·r, cos(yaw)·r]` |
+| 7 | `declaredFloor(x, z)` | one y over declared bodies |
+
+Ground and navigation xz stay within ±250; `path` uses the agent's body
+radius and a search bound of 128. A decision row has no ray or overlap
+read: a group step asks for those through the query ring
+([Query operation and reply records](#query-operation-and-reply-records)).
+*Until H13:* a v1 module asks these through the imported `ws_read` and
+`ws_list`, 256 fuel each.
+
+### Commands
+
+The row's `commands` is a whitelist; ids, finite values, owned actors,
+observed targets and each mechanic's bounds are checked before the call's
+commands stage. A command record is region 10's
+`binding, op, target, request, a…f`; a decision command uses `a`, `b`,
+`c`.
+
+| Id | Command | What it does |
+|---|---|---|
+| 1 | `move(actor, move, target)` | starts a declared move |
+| 2 | `strike(actor, strike, target)` | starts a declared strike |
+| 3 | `stop(actor)` | stops a move, cancels a windup |
+| 4 | `field(actor, field, value)` | sets a public numeric field |
+| 5 | `spawn(spawn)` | spawns a declared slot (spawn scripts) |
+| 6 | `despawn(actor)` | retires a bound body (spawn scripts) |
+| 7 | `flag(playerOr0, flag, bool)` | sets a world or seat flag |
+| 8 | `timer(timer, seconds)` | sets a timer; 0 cancels |
+| 9 | `signal(signal, value)` | raises a declared signal |
+| 10 | `grant(playerOr0, fact)` | grants a ledger fact once |
+| 11 | `reward(playerOr0, reward)` | gives a declared reward once |
+| 12 | `cue(actorOr0, cue)` | a `decision.cue:<id>` view call |
+| 13 | `channel(channel, value)` | a standing channel view call |
+| 14 | `impulse` | refused at install: no owner |
+| 15 | `encounter(verb, value)` | 1 phase, 2 win, 3 fail |
+| 16 | `weather` | refused at install: no owner |
+| 17–22 | `body.*`, `collider.enabled` | declared bodies and colliders |
+| 23 | `lockable(actor, on)` | lock-on allowed or not |
+| 24 | `heal(actor, hp)` | heals its own actor |
+| 25 | `pull(player, metres, actor)` | pulls a seat toward it |
+| 26 | `root(player, seconds)` | roots a seat |
+| 27 | `ability(actor, strike)` | picks a brain's next ability |
+| 28 | `actorChannel(actor, index, v)` | sets actor channel 0–3 to 0–1 |
+| 100–105 | `view.*` | never: a sim row refuses them |
+
+Body commands are `body.spawn` 17, `body.teleport` 18, `collider.enabled`
+19, `body.place` 20, `body.visible` 21 and `body.retire` 22 (engine
+`bodyOps.ts`). Listing a refused command (14, 16, 100–105) refuses the
+row at install even if it never runs. A `brain` binding (CC59) hooks a
+brain-owned creature: the brain keeps its body, so the row may not move,
+strike or stop it. There is no mover command: a mover is native and
+driven by motion data.
 
 ### Where each output reaches the page (WASM-HOST H22)
 
@@ -308,7 +433,7 @@ wire. Each row names its path and the engine test that seats pages on a
 room and sees it arrive. A *view* is a view call (a `NetView`, by name);
 a *row* is an entity row of the animal, script, state or flag class.
 
-| Output (v1 id) | Reaches the page as | Proof (engine test) |
+| Command (id) | Reaches the page as | Proof (engine test) |
 |---|---|---|
 | move 1, stop 3 | animal row: position, state | encounter-room |
 | strike 2 | animal row (hp), combat event | script-outputs-page |
@@ -330,10 +455,9 @@ a *row* is an entity row of the animal, script, state or flag class.
 | ability 27 | animal row, strike tell view | net-ability-tell |
 | view.* 100 to 105 | page side only: a sim row refuses them | none |
 
-| Output (v2) | Reaches the page as | Proof (engine test) |
+| Other output | Reaches the page as | Proof (engine test) |
 |---|---|---|
-| state, fields (kinds 2, 6) | as v1 field 4 | net-pose-inputs |
-| commands (kind 10), v1 ops | as that op's v1 row above | (above) |
+| state, fields (regions 2, 6) | as field 4 | net-pose-inputs |
 | world impulse 14 | player motion, through the player loan | none on a cell |
 | world dismount 23 | `dismount` ride event | net-ride |
 | world ignite 24 | the cell field owner's own rows | none on a cell |
@@ -343,313 +467,351 @@ a *row* is an entity row of the animal, script, state or flag class.
 
 A signal moves only what the sim owns; a mover it moves is its own
 `script:<id>` row. A cue view's args are where its actor stood, or none
-for actor 0.
+for actor 0; a channel names its `clientChannels` id and value and
+stands, so a page that joins later hears the last value. No pin script
+emits `cue` today, and the one `channel` user is Driftwood's returns
+program, so no pin page presents either yet.
 
-A decision's `cue` and global `channel` reached only `publication()`,
-which only the bake reads, so from a cell no page heard them (MMO audit
-M8). H22 sends them through the existing view calls, with no new wire
-field: a cue names its `audio.cues` id and where its actor stood; a
-channel names its `clientChannels` id and its value, and stands, so a
-page that joins later hears the last value. No pin page presents either
-today: no pin script emits `cue`, and the one `channel` user is
-Driftwood's returns program, which runs in its keeper bake.
-
-No pin declares a v2 world action or an op25 page output yet, and a cell
+No pin declares a world action or an op25 page output yet, and a cell
 lends no owner for them: `nativeAssemblyHosts.ts` installs spawn scripts
 with no world loans, and `eliteFeature.ts` builds elites with no page
 effect owner. A script that declares one is refused at install, never
-dropped. The H13 port that first declares one lends its owner and adds
-its page test, as the taming owner did.
+dropped. The port that first declares one lends its owner and adds its
+page test, as the taming owner did.
 
-## Bindings: bodies, lifetimes and IDs
+### Bindings: bodies, lifetimes and ids
 
-The built schema accepts exactly one of `{encounter: id}`, `{quest: id}`,
-`{zone: id}`, `{shard: true}`. These choose lifetime; the row's `actors` aliases
-choose the bodies it controls. Encounter self is its entity handle (which must
-also be owned); other built binding kinds use self=0. Therefore actor/player
-scoped slots currently require an encounter self, whereas binding-scoped slots
-work with any kind. [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/engine/script/decision.ts`
+A row's `binding` is exactly one of `{encounter: id}`, `{quest: id}`,
+`{zone: id}`, `{shard: true}`, `{spawnGroup: id}` or `{brain: id}`. It
+chooses the lifetime; the row's `actors` aliases choose the bodies it
+controls.
 
-| Binding | Active when | Source |
+| Binding | Active when |
+|---|---|
+| encounter | its boss state is `fight` |
+| quest | started and not complete |
+| zone | a seat is inside the declared region |
+| shard | always, while installed |
+| spawn group | one binding per declared actor, actor-scoped slots |
+| brain | it rides its brain-owned creature (CC59) |
+| borrowed body | the body's controller says it fights |
+
+An encounter's self is its entity handle; other kinds use self 0, so
+actor- and player-scoped slots need an encounter or spawn group self. An
+actor has at most one decision controller; native actors must have
+`brain: null`, and borrowed actors resolve to existing spawn declarations
+(engine `server/game/shardfile/borrowedDecisions.ts`). Aliases resolve
+through the platform's registries, never row order: the player handle is
+`0x7fffffff`, 0 means no target, timers are sorted names from id 1, and
+binding ids are row index + 1 with instance 0, so row order is part of a
+binding's identity, its RNG stream and its save
+([decisionBindings.ts](../src/format/decisionBindings.ts)).
+
+### Limits and failures
+
+| Limit | Built |
+|---|---|
+| rate | every 6th tick (10 Hz); 30 Hz rows every 2nd |
+| calls | ≤ 64 binding calls a tick, ascending binding id |
+| rows, modules | ≤ 64 rows, ≤ 9 modules a product |
+| events | ≤ 16 a call; the rest carried, no total cap |
+| commands | ≤ 32 a call, ≤ 128 a tick; excess refuses the call |
+| spawns, timers | ≤ 4 spawns, ≤ 8 timer commands a call |
+| state, params | ≤ 16 declared slots, ≤ 32 finite parameters |
+| rounds | ≤ 16 a call |
+| failures | the 3rd failed call disables the binding |
+
+A call is due only with queued events, or for an `inputs` row with
+waiting edges. On disable, the row's `onFail` runs once: `hold` leaves the
+mechanics alone, `reset` stops owned actors and retries an encounter,
+`skip` stops owned actors without advancing a quest or encounter. A later
+`start` clears failures and resets slots, timers and RNG; a plain stop and
+start keeps healthy state.
+
+### State, saves and determinism
+
+Durable script state is only the declared bool, i32 and f64 slots, stored
+by name per binding and checked after every call and on restore. The host
+saves tick, binding and script identities, the `stateVersion`, named
+slots, timers left, RNG counters, failures, enabled state, pending events,
+last-call tick and staged commands. It never saves guest memory or
+globals. Restore checks and re-prepares staged work without calling Wasm,
+and needs the same `stateVersion`.
+
+A seat's book part saved under an older script contract throws
+`ScriptStateMismatchError`: the part restarts from its declared start and
+the seat sits with the rest of its doc (WASM-HOST H7, W17). A v2 lane's
+part holds its declared state slots: the Driftwood director's fell from
+136,976 characters to 5,797. Loading never replays `start`, rewards or
+presentation edges.
+
+Time is integer ticks; timers use tick deadlines and `Clock.dt` is elapsed
+sim time. The seed is `[identity.seed >>> 0, 0]`, mixed with binding id,
+instance and the saved draw counter (RNG algorithm 2, below). A failed
+call advances no draw. A module imports no clock, entropy or host call;
+the same bytes, binding identities, event order and read answers give the
+same outputs.
+
+## Numeric modules (`sim/modules`)
+
+A numeric host keeps the call it always made: an input row, events,
+effect records and queries. Its v2 module runs one call per entry over the
+numeric frame ([numeric-frame-v2.ts](../src/format/numeric-frame-v2.ts)):
+
+| Region | Kind | Capacity |
 |---|---|---|
-| Encounter | Boss state is `fight` | engine `src/server/game/shardfile/decisions.ts` |
-| Quest | Started and incomplete | engine `src/server/game/shardfile/decisions.ts` |
-| Zone | Local player is inside the declared region | engine `src/server/game/shardfile/decisions.ts` |
-| Shard | Always while installed | engine `src/server/game/shardfile/decisions.ts` |
-| Borrowed body | Existing body's controller says fighting; original owner supplies body, combat, fixed-step and save ports | engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts` |
-| Spawn group | One logical binding per declared actor, with actor-scoped slots and an owned self handle | [format/decisionScripts.ts](../src/format/decisionScripts.ts) [format/decisionScripts.ts](../src/format/decisionScripts.ts) |
+| bindings | 1 | 1 |
+| state, candidate state | 2, 3 | 16 |
+| inputs (field = input index) | 6 | 32 |
+| events | 9 | 32 |
+| effect records | 10 | 128 |
+| query misses | 11 | 16 |
+| replies, reply data | 12, 13 | 16, 1,536 |
 
-An actor/body cannot have two decision controllers. Native actors must have
-`brain: null`; borrowed actors must resolve to existing runtime spawn declarations.
-No row creates a replacement body. Borrowed decision owners can use separate
-DecisionHosts, so sharing one Wasm instance is not a shard-wide guarantee.
-engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts`
+What a module kept in its memory between calls it now keeps in the 16
+state slots, which its host owns, saves and restores. A query the frame
+cannot answer is a miss (its kind and seven inputs); the host answers each
+from its own query port (the reply data holds the request, then the
+answer) and steps the call again, up to 8 rounds (`NUMERIC_V2_ROUNDS`). A
+refused query traps. The hosts are the script lane and its composition,
+item hooks, the chapter director, species brains, mover drivers and client
+scripts (engine `shared/engine/script/host.ts`,
+`numericModuleV2.ts`); `sim/modules` holds at most 64 rows, each a sim
+module over this frame for its pages. A host picks v2 when the module
+exports `ws_step` (`numericModuleIsV2`).
+*Until H13:* the same hosts still run ABI 0 modules (`on_tick`, `env.query`,
+v0 memory checkpoints); `test/script-numeric-ports.test.ts` proves each v2
+port makes its v0 twin's effects.
 
-Aliases resolve through real platform registries, not row order or guessed IDs.
-Most catalogues sort stable names and allocate positive handles; public field IDs
-come directly from declared state. Player handle is `0x7fffffff`; 0 is the
-no-target sentinel. Timers are sorted local names with IDs starting at 1.
-The game allocates binding IDs as row index+1 and instance=0, so row order is part
-of binding identity, seed stream and save compatibility.
-[format/decisionBindings.ts](../src/format/decisionBindings.ts) [format/decisionBindings.ts](../src/format/decisionBindings.ts) [format/decisionBindings.ts](../src/format/decisionBindings.ts) [format/decisionBindings.ts](../src/format/decisionBindings.ts) engine `src/server/game/shardfile/decisions.ts`
+## Spawn scripts (`actors/spawn-scripts`)
 
-## Limits, cadence and failures
+A spawn script runs an owned sim batch (engine
+`server/engine/script/ownedSimBatchV2.ts`) over its own decision host:
+the host keeps state, RNG, staged commands and timers, the batch keeps the
+saved input queue and the Wasm call. A group binding creates only its own
+slot through its recipe, species and site rows; declared strikes bind the
+fixed-step strike runner (engine `scriptStrikes.ts`). The batch steps at
+its divisor on its stagger ordinal (below) and sees up to 8 seats and
+their edges (H20). Saves are H7's declared columns: pending events,
+timers, RNG and failures, never guest memory
+(`test/spawn-script-v2-queries.test.ts`). Named encounters (elites, G473)
+use the same owner ([eliteFeature.ts](../src/format/eliteFeature.ts)).
+*Until H13:* a spawn script may still be a v1 row.
 
-| Limit | Built behavior | Source |
-|---|---|---|
-| Scheduling | Fixed steps are consecutive 60 Hz ticks; decisions only on every sixth tick (~10 Hz), only with queued events (or, for an `inputs` row, waiting edges); optional tick events at 1/2/5/10 Hz, and 30 Hz (every second tick) for an abi '2.0' row with its `tickReason` (H8) | [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
-| Calls | At most 64 binding calls per decision tick, in ascending binding ID; fuel exhaustion carries later queues | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
-| Rows/modules | Schema ≤ 64 rows, ≤ 8 distinct modules; host ≤ 8 module instances | [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/engine/script/decision.ts` |
-| Inbox | ≤ 16 events delivered per call; remainder carried; **pending queue grows, no total queue cap here** | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
-| Commands | ≤ 32 per call, ≤ 128 per decision tick; quota excess refuses the call | engine `src/server/engine/script/decision.ts` |
-| Spawns/timers | ≤ 4 spawn commands / ≤ 8 timer commands per call; spawn-owned recipe and capacity checks; ≤ 64 declared timer names | engine `src/server/engine/script/decision.ts` engine `src/server/game/population/spawnScript.ts` [format/decisionScripts.ts](../src/format/decisionScripts.ts) |
-| Fuel | Default 400,000/call, 2,000,000/decision tick; configured ceilings 2,000,000 and 8,000,000 | engine `src/server/engine/script/decision.ts` |
-| Query cost | 256 fuel per scalar/list; no separate v1 query-count quota | engine `src/shared/engine/script/decisionModule.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
-| Depth/structure | Depth 64; ≤ 256 KiB module, 512 functions/types, 128 globals, 1,024 locals/function | [format/scriptAbi.ts](../src/format/scriptAbi.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) |
-| Memory | Fixed 1–4 × 64 KiB per module; memory.grow refused; initialized image retained alongside live memory, plus module/global bookkeeping; not v0's three-copy 24 MB policy | [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) [format/scriptAdmission.ts](../src/format/scriptAdmission.ts) engine `src/shared/engine/script/decisionModule.ts` engine `src/shared/engine/script/decisionModule.ts` |
-| State/params | ≤ 16 declared slots, ≤ 32 finite parameters | [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/engine/script/decision.ts` |
-| AS source | Compiler requires explicit standalone ceiling or floor(legacy lines / 10); counts every authored .as including unused imports/sources, excluding comments/blank lines | sharddev `packages/sdk/src/sharddev/buildDecisionScripts.ts` sharddev `packages/sdk/src/sharddev/buildDecisionScripts.ts` sharddev `packages/sdk/src/sharddev/buildDecisionScripts.ts` sharddev `packages/sdk/src/sharddev/decisionSource.ts` |
-| Failure budget | Third accumulated refusal disables binding; successful calls do not clear prior failures; fallback is invoked once on disable | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` |
+## Return projections (`actors/return-scripts`)
 
-Metering is deliberately coarse: compilation inserts a positive charge at every
-implementation entry and loop header (`bytes.length * 4 + 128 * functionCount +
-1024`); every function is wrapped with enter/leave. No optimization follows
-instrumentation. Finite guards also charge one fuel. Fuel is an accounting
-budget, not milliseconds or an exact instruction count.
-sharddev `packages/sdk/src/sharddev/bake/compileScript.ts` sharddev `packages/sdk/src/sharddev/bake/compileScript.ts` sharddev `packages/sdk/src/sharddev/bake/compileScript.ts` sharddev `packages/sdk/src/sharddev/bake/compileScript.ts` engine `src/shared/engine/script/decisionModule.ts`
+A return projection is a project module its host calls inside its own
+code: engine `ReturnProgram` (`shared/game/population/returnProgram.ts`)
+over `ReturnProjectionV2`. The host writes a signal, its observations and
+up to eight candidates; the module answers declared channels in the same
+call. It has no clock, no saved state and no actor writes of its own; an
+RNG it uses is the caller's stream, lent for the call and rewound on
+refusal. Only declared channels publish; unknown or invalid ones refuse
+the call ([returnProjectionV2.ts](../src/format/returnProjectionV2.ts)).
 
-The game's fallback behavior is literal: `hold` leaves existing mechanics alone;
-`reset` stops owned actors and retries an encounter binding; `skip` stops owned
-actors, without advancing a quest or encounter. All three leave the script
-disabled. A later `start` enqueue can clear disabled/failures, reset slots,
-timers and RNG; ordinary stop/start does not reset healthy slots/RNG.
-engine `src/server/game/shardfile/decisions.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts`
+| Method | Answers |
+|---|---|
+| `project(signal, observations)` | one request |
+| `prepareBatch(requests)` | many independent requests |
+| `prepareWorld(…)` | one request with world actions |
+| `prepareGroup(…)` | a group step (H4) |
 
-## State, save behavior and determinism
+- **Batching** (format 0.86, R1-17). A row that declares
+  `batch: { requests, rows }` (2 to 64 requests, 1 to 8,192 rows) answers
+  up to `requests` independent requests in one call: one reset, one
+  crossing. Each request has three parameters (its signal, first field
+  row and row count) and its fields as sparse rows; each output carries
+  its request index. A host that has many requests on one tick calls
+  `prepareBatch` (engine `quest/serverChapters.ts`, the chapter round;
+  `weather/reactions.ts`, the weather broadcast). A batch never takes a
+  random stream.
+- **Ground height** (format 0.86). A row that declares
+  `queries: ['groundHeight']` gets miss, reply and reply-data regions
+  (11 to 13). A height the frame does not answer is a miss (query kind 3,
+  x, z); the owner host answers from its own ground, never the page's
+  terrain, and runs the request again, up to 8 rounds.
+- **Sides.** `.native` families run on the server and own the gameplay;
+  `.page` families compute page-local values only (format
+  `d77fbca`: page-only v2 return projections). A `view` return row runs
+  only on a page-only host's program path (SS12).
 
-Only declared bool/i32/f64 slots are durable guest state, stored by name per
-logical binding. Bounds and types are checked after the call and on restore.
-Scope (`binding`/`actor`/`player`) imposes ownership checks; the host does not
-create a separate player-indexed storage bank. `local` is accepted only by the
-isolated client view host, and never by the simulation owner. [format/decisionScripts.ts](../src/format/decisionScripts.ts) [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/game/shardfile/decisions.ts`
-
-The engine snapshot includes tick, binding/script/stateVersion identities,
-named slots, remaining timers, RNG counters, failures/disabled/enabled state,
-pending events, last-call tick, and staged commands plus their next slots/timers/
-RNG and observed handles. It excludes guest memory/globals and metrics. Restore
-validates and re-prepares staged transactions without invoking Wasm, then installs
-the continuation. It requires the **same** stateVersion; format migration-chain
-validation is not automatic migration of these snapshots.
-engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` [format/decisionScripts.ts](../src/format/decisionScripts.ts)
-
-The game additionally saves enabled bindings, public actor fields, channels,
-player flags, zone/phase observations, move-runner state and strike tracking.
-Body/encounter/strike-runner state belongs to the existing owners; the game
-registers its continuation with `SimHost.onStep`. Borrowed owners explicitly
-save/restore both decision and real strike-runner continuation. Loading does not
-replay init, start handlers, rewards or presentation edges. Contract mismatches
-refuse, with a narrow exception for mechanically equivalent borrowed view-channel
-program edits. A seat's book part saved under an older script contract is the
-other exception: it throws `ScriptStateMismatchError`, the part restarts from
-its declared start and the seat sits with the rest of its doc (WASM-HOST H7,
-W17). A v2 lane's part holds its declared state slots, never guest memory: the
-Driftwood director's fell from 136,976 characters to 5,797. engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/borrowedDecisions.ts`
-
-Simulation time is integer ticks; timers use tick deadlines and generated
-`Clock.dt` is elapsed simulation time. The production seed is
-`[identity.seed >>> 0, 0]`, with binding id, instance (currently 0) and saved RNG
-counter mixed into `Read.random()`. Failed calls discard the staged RNG advance;
-restoring preserves its continuation. Author globals cannot retain hidden RNG
-state because the module rewinds every call. engine `src/server/game/shardfile/decisions.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/shared/engine/script/decisionModule.ts`
-
-The import whitelist exposes no wall clock, entropy, DOM, filesystem or arbitrary
-host call. Deterministic continuation requires the same admitted bytes, binding
-identities, event order and authoritative read/list replies; it does not make
-physics/navigation or host `Math.atan2` results bit-identical across platforms.
-Lists sort returned handles; trace ports can record exact read/list replies.
-[format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts`
-
-## Legacy v0
-
-V0 remains a separate numeric protocol: `abi_version`, `init`, `in_ptr/in_cap`,
-`out_ptr/out_cap/out_count`, `on_tick`, `__start`; `env.query` instead of v1 reads/
-lists. `ScriptLane`/`ScriptComposition`, native behavior builds, client scripts
-and `DirectorLane` still use it. Director events are typed input/output rows,
-not v1 command/event IDs: the director admits event-only effects, can dispatch
-at zero elapsed time using the same tick allowances, and saves guest memory/
-globals with its host checkpoint. V0 is retired per shard and deleted with its
-last user (G484), not silently reinterpreted as v1.
-[format/scriptAbi.ts](../src/format/scriptAbi.ts) engine `src/server/game/shardfile/scriptComposition.ts` engine `src/client/game/shardfile/clientScripts.ts` sharddev `packages/sdk/src/sharddev/buildBehaviour.ts` engine `src/shared/game/plugin/director.ts` engine `src/shared/game/plugin/director.ts` engine `src/shared/game/plugin/director.ts` engine `src/shared/game/plugin/director.ts` Jake's G484
-
-## Gaps between the design and code
-
-These are findings, not additional API promises or code changes:
-
-- **Interaction:** the design says no caller, but native simulation already
-  routes picker-selected interactions to `ShardDecisions.interact`. G484's
-  first-script proof remains required.
-  the 2026-10-17 WASM API design note (singleplayer, retired) engine `src/server/game/plugin/simulation.ts` engine `src/server/game/shardfile/decisions.ts` Jake's G484
-- **Membership:** `player.join/leave` are delivered on binding lifetime changes,
-  despite the design's “id only” status. They do not prove multiplayer joins.
-  Spawn-owned programs produce `spawned`; `strike.target` still lacks a
-  producer in the decision owner.
-  the 2026-10-17 WASM API design note (singleplayer, retired) engine `src/server/game/shardfile/decisions.ts` engine `src/server/game/shardfile/decisions.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts`
-- **Group API:** G484(a)'s spawn-group binding and skitterer port landed in
-  `9c6361f6b` / `74c87e851`. A `{ spawnGroup: id }` binding expands into one
-  logical binding per declared actor, with actor-scoped slots and an owned
-  self handle. `spawnGroupAlive` counts live members of creature groups or
-  declared script groups; actor spawn ids retain their 0/1 behavior.
-  [format/decisionScripts.ts](../src/format/decisionScripts.ts) [format/decisionScripts.ts](../src/format/decisionScripts.ts) [format/decisionBindings.ts](../src/format/decisionBindings.ts) engine `src/server/game/shardfile/decisions.ts`
-- **Refused operations:** generic decision rows still refuse spawn/despawn;
-  owned population/elite programs bind them to concrete native/page bodies.
-  Impulse and weather remain install-time refusals. No mover command exists. View
-  ids 100–105 lack runtime adapters after Z9; weather field tables supply
-  eased presentation state without a view guest. engine `src/server/game/shardfile/decisions.ts` [format/scriptAbiV1.ts](../src/format/scriptAbiV1.ts) engine `src/server/engine/script/decision.ts` Jake's G484
-- **Saves:** migration chains are checked by format admission, but decision
-  restore requires exact stateVersion; it does not run those migrations.
-  Player-scoped state is per binding with owner validation, not a multiplayer
-  player map. [format/decisionScripts.ts](../src/format/decisionScripts.ts) engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts`
-- **Bounds/fallbacks:** 16 events bounds a delivered batch, not total queued
-  events. `hold` does not freeze an already-running move; `skip` does not
-  advance story state. These are the actual implementations, not guarantees
-  of queue boundedness or story recovery. engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` engine `src/server/game/shardfile/decisions.ts`
-
-## Stateless return projections (G475)
-
-ReturnProgram is an additive event-only owner of ABI-v1 modules, separate from
-DecisionHost's scheduled and saved bindings. It runs a single signal event in
-the caller's existing death/one-second queue phase. There are no durable state
-slots, timers, tick subscription, actor writes or second simulation scheduler.
-The actors/return-scripts catalogue admits the module as a critical Wasm blob
-in the official product inventory and native worker context. Embedded bytes must
-hash to the named module. The IO layout, generated handlers, byte admission,
-scratch rewind, finite guards, 400,000-fuel call bound and 32-command output
-bound are the same v1 transport.
-
-The only scalar reads are declared numeric field(0, field) observations and
-random() from the explicitly lent real spawn stream. The only lists are
-groundHeight(x,z) from the built-in native/page terrain and radial(yaw,radius)
-with the existing [sin(yaw)*radius, cos(yaw)*radius] convention. Fields, signals
-and result channels resolve in sorted declared-target order. Only declared
-channel outputs may publish; duplicate/unknown channels and invalid values
-refuse. A refusal rewinds the borrowed RNG and publishes nothing. The projection
-has no private save payload: the caller's existing queue and RNG continuation are
-still authoritative. Scheduled decision bindings retain next-step commit rules.
-
-Driftwood uses this for scheduling, return eligibility and terrain retry policy.
-Its v8 keeper adapter retains every saved field and actor/adapter order. The page
-uses the same guest on its existing update clock. The generic corpse ReturnGate
-is fixed-step engine mechanics driven by delay, distance and fade rows.
+Driftwood uses return projections for scheduling, return eligibility and
+terrain retry; Pine's `behaviour/life.as` for its forest rules on the page
+(`arrival`, `carcass`, `guide`, at most 10 Hz); Driftwood's `perchScore`
+and `perchHeight` and Pine's `shelterScore` and `shelterPlace` score sites
+in batches of eight candidates. A candidate record is not an actor handle:
+`field(0, id)` reads the request, `field(n, id)` candidate `n − 1`.
+Native and page factories share one admitted module in one owner scope;
+a conflicting declaration for the same module refuses.
+*Until H13:* a return row may still carry its v1 module (or its inline
+ABI 1 witness beside the v2 candidate), run through the v1 transport.
 
 ### Owned elite programs (G473, G484)
 
-Named encounters use the same concrete native/page `SpawnScript` owner as
-population directors. A `spawnGroup` catalogue assigns one actor-scoped v1
-binding to each declared slot. Guest spawn commands may create only their own
-slot through its recipe, species and site rows. Group liveness counts the
-currently bound living bodies; detached rivals leave the group.
-
-Declared strike rows bind the existing fixed-step StrikeRunner. A guest starts
-an attack with `strike`; `strikeState` observes its phase, and `stop` cancels
-contact and movement. Finite observed fields expose encounter phase, engagement,
-leash and day weights. Data field steering remains bounded by the admitted
-move's speed and turn limits. Native/page authorities retain all identity,
-physics, damage and retirement operations; no shard TypeScript port is accepted.
-See engine `src/server/game/population/spawnScript.ts`,
-engine `src/server/game/population/scriptStrikes.ts`, and
+Named encounters use the same `SpawnScript` owner as population
+directors. A `spawnGroup` catalogue assigns one actor-scoped binding to
+each declared slot. Guest spawn commands may create only their own slot;
+group liveness counts the bound living bodies, and detached rivals leave
+the group. A guest starts an attack with `strike`, observes it with
+`strikeState` and cancels it with `stop`. Native authorities keep all
+identity, physics, damage and retirement; no shard TypeScript is accepted.
+See engine `server/game/population/spawnScript.ts`,
+`server/game/population/scriptStrikes.ts` and
 [elite admission](../src/format/eliteFeature.ts).
 
-### Client ambient projections
+## Sim reads (`sim/reads`, WASM-HOST H18)
 
-The client-only `game/population/pageLife` presenter also uses `ReturnProgram`:
-`arrival`, `carcass` and `guide` requests supply finite observations and receive
-validated channels. Carcass/guide decisions run at most 10 Hz; object lifetime,
-flock pose packing and timed-tool interpolation remain native. Pine's
-`behaviour/life.as` contains its forest rules. The product admits the same
-fixed-page Wasm bytes through `actors/return-scripts`; the existing page
-decision authority prepares its memory before construction. The guest owns no clock, actor or durable save state.
+A sim read is how a value the sim reads leaves the view lane (W18):
+whatever the sim reads of a body or a slot runs on the server as a
+stateless project module at the sim rate, 10 Hz or 30 Hz with its reason.
 
+- A `species` read asks once per live body of that species, up to its
+  `count`; its fields are the body's (`dt`, `alive`, `ground`, `x`, `y`,
+  `z`, `yaw`, `seed`, `scale`, `attackPhase`, `mem:<key>`, `has:<key>`)
+  and it writes `yOffset`, the body's height over its ground, which the sim
+  reads (its y, weak-point hits, snapshots).
+- A `slot` read asks once for a slot a native owner lends by name
+  (`lendSimReadSlot`), reading `source:<name>` and writing `cell:<name>`.
+- Each `carry` name is a field and a channel `carry:<name>`, kept per body
+  or slot and saved as a named column, never guest memory (H7).
 
-### Stateless population site projections
+The server runs each read on its stagger ordinal; a refusal is the
+module's strike, and after three the sim keeps its last values. The page
+keeps its own view modules for what it draws. Sources:
+[sim-reads-v2.ts](../src/format/sim-reads-v2.ts), engine
+`server/game/shardfile/simReads.ts`, `test/sim-reads-nalati.test.ts`.
+*Until H13:* the engine reads the section with its own schema until it
+takes `SimReadsV2Schema` with the cutover's format release.
 
-DW declares `perchScore` and `perchHeight`; Pine declares `shelterScore` and
-`shelterPlace`. Site traversal supplies native `Math.hypot` distances and
-preserves candidate/RNG order. Only scoring and site decisions enter AS.
-Per-frame root integration remains counted native TypeScript at its original
-near-pose phase, preserving absent old-save memory keys and the v8 wire (G457).
+## The server: rate, seats, budget and checks
 
-A projection may receive at most eight transient numeric candidate records.
-`field(0, id)` reads the request; `field(n, id)` reads candidate `n - 1`.
-These are not actor handles. Undeclared fields and out-of-range indices refuse.
-The records are cleared on every exit and never enter guest or host save state.
-Site selection divides its admitted list into eight-site batches, preserving
-source order and the existing 400,000 coarse fuel cap per guest call.
+A dedicated cell (engine `cellHost.ts` → `dedicatedRoom.ts` →
+`openWorld.ts`) and the in-page server worker open the same world through
+`openCellWorld`, so every sim and project call that feeds the sim runs in
+server code. One worker steps its awake cells in turn on one 60 Hz clock
+and drops its backlog after 3 late steps.
 
-Native and page factories share an admitted module inside the same owner scope.
-An inconsistent declaration for the same module refuses; disposal releases the
-scope's instance. No extra scheduler, actor controller or instance is installed.
+- **Stagger.** All bindings of a sim module share its divisor; the module
+  runs on ticks where `tick % divisor == ordinal % divisor`. The ordinal
+  is the module's declared identity hashed (FNV-1a, engine
+  `scriptOrdinalV2`, `server/engine/script/scriptStagger.ts`), never a
+  load-order index, so a cell and the in-page server give a module the
+  same ticks whatever else they load. Per-seat 10 Hz projections (riding,
+  polearm, stealth, the arena door) start each new seat on a hashed turn
+  of the six steps (`seatCadenceStart`, from its cadence and player id),
+  so seats that arrive together do not all project on one step; only when
+  the call happens moves, never its rate or its dt (H21).
+- **Seats and edges** (H20, W28). A row with `inputs: true`, and every
+  owned sim batch, sees up to 8 seats of its cell, nearest its body first,
+  the nearest as its target, so a script written for one player plays the
+  same with many. Each seat's stepped commands become press and release
+  edges, an attack carrying its aim; an edge is stamped with its claimed
+  tick inside a 6-tick window, else with its receipt
+  (`server/engine/script/scriptSeatsV2.ts`). A seat that leaves keeps no
+  handle and drops its pending edges. Quotas stay per module and per cell,
+  never per seat. The in-page server fills one seat.
+- **Budget** (H21, W26). The bar is p99 ≤ 1 ms of script time per cell
+  per 60 Hz tick with 32 seats in it, modules staggered. Each awake cell's
+  reading and `/metrics` carry its script time
+  (`wildshard_cell_script_seconds`: mean, p99, max and steady p99). Read on
+  engine `f2373e9ad` with 32 bots per pin, Nalati's steady p99 is 0.41 to
+  0.61 ms and Pine's 0.20 to 0.35 ms, and every other pin is under it
+  (meta `support/wasm-host/H21-PROFILE-2026-12-06.md`). The page's bar is
+  W12's: p99 ≤ 1 ms a frame for 20 bindings, read at 0.92 ms on the iOS
+  Simulator (H14).
+- **Parity** (H23, W18). Engine `test/script-parity.test.ts` boots every
+  pin as a cell does, with a module census armed (`scriptCensus.ts`), and
+  fails when a `sim` row has no server owner that instantiated it, a
+  server owner admitted a `view` module, a view program moves an object a
+  player stands on, or a `.page` family that computes a gameplay number
+  has no `.native` twin. Open gaps are exact `KNOWN` lines naming their
+  row.
+- **ABI census** (H13). Engine `test/script-abi-census.test.ts` reads
+  every pin's sections and blobs and fails on any program row without v2,
+  any `sim/scripts` row that is not `abi: '2.0'`, any return module that
+  is not ABI 2 and any blob that exports `on_tick`.
+  *Until H13:* its `KNOWN` list names each pin's remaining lines; ports
+  delete theirs as they re-pin, and the deletion lands once it is empty.
+
+### Faults and strikes
+
+A trap, a refused output, running out of fuel and a refusal around a guest
+(a refused capture, a native event naming a retired actor, a refused
+return request, a read of a channel its module never wrote) are each one
+strike on that module; the third disables it (`SCRIPT_STRIKES`). A healthy
+call does not clear earlier strikes. A refusal around a guest is thrown as
+a `ScriptFaultError`, which the sim host contains around each step, body
+and seat, and the worker around each cell: one bad module stops only
+itself (WASM-HOST H24, H24b; engine `shared/engine/script/scriptFault.ts`,
+`test/dedicated-bad-module.test.ts`). Any other throw still ends the
+process. On the server, return projections of different shards hold
+separate memories. Fuel is the only bound on a call (W2): there is no
+wall-clock limit.
+
+### Saves on the server
+
+The dedicated server saves no world state (C7): a process restart, a
+release or a new upload restarts every cell-owned script from its
+declared start. Only per-seat script state persists, as declared slots in
+the seat's player doc (H7). The in-page server alone saves its region
+(engine `grid/durability.ts`).
+
+## Gaps between the design and code
+
+These are findings, not promises:
+
+- **Interaction.** Native simulation routes picker-selected interactions
+  to the decision owner; G484's first-script proof is still owed.
+- **Membership.** `player.join` and `player.leave` fire on binding
+  lifetime changes, not network joins. `strike.target` has no producer.
+- **Refused commands.** `impulse` and `weather` refuse at install; view
+  ids 100–105 have no adapter after Z9 (weather field tables supply eased
+  presentation state with no script).
+- **Saves.** Format admission checks migration chains, but decision
+  restore needs the exact `stateVersion` and runs no migration.
+- **Bounds.** 16 events bound one call, not the queue. `hold` does not
+  freeze a running move; `skip` does not advance story state.
+- **Rounds.** A decision call's tick fuel is what its final round spent;
+  earlier rounds each run under the call's budget but are not charged to
+  the tick (engine `decision.ts`), so a call may run up to 16 rounds.
 
 ## ABI v2 wire contract (WASM-HOST H0b)
 
-v2 is built and ships beside v0/v1: views on Driftwood Isle, Nalati and
-Nine Dragon, and Nalati's return projections; the sim lane is built and
-tested but no pinned shard ships a sim module yet (2026-12-05). A
-row selects v2 by its own declaration (ABI 2.0 metadata); adding v2 never
-changes a v0/v1 compilation, admission, module hash or save. H13 owns the
-cutover. See meta `docs/plans-jake/2026-10-20-opus-wasm-host-PLAN.md`.
+The rest of this doc is the byte contract every v2 host and module share:
+encoding, exports, the frame's header and regions, queries, ticks,
+outputs, RNG and the view lane, then the group step (H4) details. The
+frame kinds above (decision, numeric, projection) are fixed layouts of
+these regions. `admitScriptV2` verifies actual bytes before execution;
+the structural reader or fuel inspector alone grants nothing.
 
-The implemented build entry is
-sharddev `packages/sdk/src/sharddev/bake/compileScriptV2.ts`.
-Select `sim`, `project` or `view`; inference is allowed only when one authored
-work export exists. The compiler keeps that work export, init and the getters.
-[`admitScriptV2(bytes, { lane, ioBytes })`](../src/format/scriptAdmissionV2.ts)
-verifies actual bytes before execution; the structural reader or fuel inspector
-alone does not grant execution.
+The host supplies the full host-owned I/O byte length (656 for the header
+and directory alone), which the compiler also uses to place its static
+data and stack outside the wire area. The engine primitive
+(`shared/engine/script/moduleV2.ts`) admits one sim or project lane per
+instance and rewinds the whole image and globals before every call;
+output checks belong to each host. A native owner reads a row's v2
+declaration as strict versioned metadata, verifies and copies the bytes,
+admits that copy with its lane, I/O size and revisions, compiles the same
+copy, then calls the getters and `ws_init`. Refusal never instantiates a
+guest; there is no Developer switch (removed in singleplayer
+`2cfb0ffc52`).
 
-H13 v2 artifact metadata requires ABI 2.0, compiler revision 1 and admission
-revision 1, a content hash, lane, fixed page count and full IO byte length.
-`parseScriptArtifactV2` returns a frozen checked snapshot; unknown revisions
-refuse, rather than selecting a different compiler or admission path. Both
-`compileScriptV2` and `admitScriptV2` accept explicit revision requests and
-refuse unsupported values before entering their pipelines. Metadata parsing
-does not execute Wasm or verify the content hash: the native asset owner still
-verifies bytes and executable admission before constructing its selected lane. The host supplies the full host-owned IO byte
-length (default 656 for header/directory only), also used to reserve compiler
-static data and stack outside the wire area. The
-engine `src/shared/engine/script/moduleV2.ts` primitive admits one sim or
-projection lane per instance and rewinds the complete image/globals before
-every call. Output domain/authority validation and the remaining lane
-integration below still belong to their defining hosts. Shipped v0/v1 loaders
-continue to select their original paths.
-
-The native entry owner reads a row's optional v2 declaration as strict
-versioned metadata; there is no Developer switch (removed in singleplayer
-`2cfb0ffc52`). Metadata grants no execution authority: the owner verifies
-and copies bytes, admits that copy with its lane, host-owned IO size and
-explicit compiler/admission revisions, compiles the same copy, then calls
-the getters and ws_init. Refusal never instantiates a guest.
-
-The build-only compileDualScriptV2 (sharddev
-`packages/sdk/src/sharddev/test/compileDualScriptV2.ts`) receives one captured authored closure
-and separate v1/v2 adapters, requires both adapters to reach every authored
-file, and returns independently admitted shadow artifacts with source hashes.
-It never publishes either artifact or replaces a shipping producer. CI's
-test/script-v2-ports.test.ts discovers each .dual.ts port fixture, repeats
-v1 compilation after v2 to check unchanged bytes, and runs the port's artifact
-exercise. The initial Pine contract-helper pair is enrolled; unported AS
-families still need their own adapters before H13's full-coverage cutover.
+*Until H13:* sharddev's build-only `compileDualScriptV2`
+(`test/compileDualScriptV2.ts`, exercised by `bake/script-v2-dual.test.ts`)
+compiles one source for both ABIs and checks that the v1 bytes stay the
+same; it goes with v1.
 
 ### Encoding, authority and memory
 
 All multibyte values are little-endian. `u16` occupies two bytes,
 `u32`/`i32` occupy four bytes, `f32` four,
 and `f64` eight; bool columns are f64 0 or 1. Durable numeric columns are f64,
-including integers, so every valid v1 i32/f64 slot round-trips without narrowing
+including integers, so every valid i32/f64 state slot round-trips without narrowing
 or normalizing negative zero. Values must be
 finite; integer and declared range checks precede commit. Handles are positive
 local i32 values, zero means absent. The host maps them to stable declared
 identities; a wire handle is never the identity stored in a save. This preserves
-v1 identities that exceed 32 bits and permits remapping on restore.
+identities that exceed 32 bits and permits remapping on restore.
 
 There is one fixed, unshared memory per admitted module **per lane**, imported
 as `env.memory`, with equal initial/maximum page counts. Sim/projection and view
@@ -809,7 +971,7 @@ before reading a group. View-sample bit 0 means previous/current columns present
 bit 1 permits interpolation. Binding flags are enabled=1 and due=2; all other
 bits are reserved. Input phases are press=1, release=2, analogue=3. Query status
 is ok=1, unavailable=2, refused=3; non-ok replies have no data payload. Other
-numeric enums use their v1 operation/event ids where an operation exists; new
+numeric enums use the decision command and event ids where an operation exists; new
 operations require an explicit defining table before admission can accept them.
 A numeric field has present=0 or 1; absent values are zero and a guest read of
 an absent field traps locally. A projection's candidateCount is at most eight;
@@ -840,7 +1002,7 @@ engine `src/shared/engine/script/viewProgram.ts` engine `src/client/game/shardfi
 
 ### Query operation and reply records
 
-Query ids 4 and 5 retain the v1 list ids; 8 through 11 are v2 query ids.
+Query ids 4 and 5 are the decision list ids; 8 through 13 are query-ring ids.
 Flags are zero on request headers; only the bounded point-list continuation
 records described below use flags=1. A request's atTick equals its issuing entry tick. A
 nonzero target is an observed body to exclude, resolved to its stable identity
@@ -884,7 +1046,7 @@ explicit status refused with no partial data.
 
 After all module candidates validate, acceptance atomically consumes the
 eligible delivered replies and queues new pure query work. World commands and
-columns still commit at the next fixed step. One afterBodies resolver receives
+columns still commit at the next tick. One afterBodies resolver receives
 all modules' requests in stable module/binding/id order; all reply batches
 validate before any ring publishes. Excluded/inactive bindings retain their
 undelivered replies. Query continuations retain pending/ready phases and ids;
@@ -959,7 +1121,7 @@ only bound on a call (W2). No guest can refill fuel by calling
 another export or invent a binding by rewriting its directory.
 
 Validate every candidate column, command, capability, ownership reference,
-integer, count and RNG continuation before staging anything. Preserve the v1
+integer, count and RNG continuation before staging anything. Keep the decision
 quotas: 32 commands per call, 128 per tick, four spawns and eight timers, enforced
 by the host over all bindings/calls in its authority. A full output/request ring
 refuses that call atomically; no partial prefix, truncation or overwrite of
@@ -967,8 +1129,8 @@ pending work. Requests and replies use unique nonzero request ids scoped to the
 stable binding. Their capacities are declared by host metadata and must fit the
 fixed memory; no guest chooses an allocation size.
 
-Sim commits the validated transaction at the next fixed step, retaining v1's
-ordering. Queries are answered in that tick's `afterBodies` phase and delivered
+Sim commits the validated transaction at the next tick, in the decision host's
+order. Queries are answered in that tick's `afterBodies` phase and delivered
 to the next eligible sim entry, not synchronously. Pending queries, input/events,
 staged commands, timers, columns, RNG and failure state belong to the saved host
 continuation, keyed by stable identities. Restore validates and re-prepares it
@@ -1003,8 +1165,8 @@ The production actor owner stages commands in nondecreasing binding order,
 retaining each binding's emitted order and the existing 32/128 quotas.
 
 Only explicitly external/v2 staged records carry bounded six-word command
-records inside the same native continuation. V1 staged/save bytes remain
-unchanged. Native commit prepares the page bank for the original entered
+records inside the same native continuation. *Until H13:* v1 staged and saved
+bytes stay unchanged. Native commit prepares the page bank for the original entered
 post-update drain; it does not execute those page effects early. Actor pointers
 are transient original declared-slot references, never saved or resolved again
 mid-bank. In-memory f64 values preserve signed zero; JSON persistence retains
@@ -1016,29 +1178,9 @@ never a reentrant guest callback. A failed batch publishes no channel or RNG
 advance. Families are explicitly tagged sim or view: sim observations and ground
 are renderer-free; view families cannot write simulation or durable columns.
 
-Format 0.86 adds two opt-ins to a v2 return projection (WASM-HOST H13). A row
-that declares `batch: {requests, rows}` answers up to that many independent
-requests in one call, one reset and one crossing: per request its signal and a
-slice of sparse field rows (kinds 4 and 6), each output tagged with its request
-index; misses and replies scale with the requests. A row that declares
-`queries: ['groundHeight']` gets miss, reply and reply-data banks (kinds 11 to
-13), answered by its owner host, and is re-run for up to 8 rounds. Rows with
-neither keep their frame. Weather reaction rows take an optional v2 candidate
-beside their v1 witness, checked by the same schema.
-Source: [format/returnProjectionV2.ts](../src/format/returnProjectionV2.ts).
-
-A sim read (WASM-HOST H18, W18; section `sim/reads`) is how a sim-read value
-leaves the view lane: whatever the sim reads of a body or a slot runs on the
-server as a stateless v2 project module at the sim rate (10 Hz, or 30 Hz with
-its reason). A `species` read asks once per live body of that species, its
-fields the body's (`dt`, `alive`, `ground`, `x`, `y`, `z`, `yaw`, `seed`,
-`scale`, `attackPhase`, `mem:<key>`, `has:<key>`), and writes its `yOffset`.
-A `slot` read asks once for a slot a native owner lends, reading
-`source:<name>` and writing `cell:<name>`. Each `carry` name is a field and a
-channel `carry:<name>`, kept per body or slot and saved as a named column,
-never guest memory. The page keeps its view modules for what it draws; the
-server runs no view module.
-Source: [format/sim-reads-v2.ts](../src/format/sim-reads-v2.ts).
+Batching, ground-height queries and sim reads are described above, under
+[Return projections](#return-projections-actorsreturn-scripts) and
+[Sim reads](#sim-reads-simreads-wasm-host-h18).
 
 ### View persistence, interpolation and rate control
 
@@ -1080,10 +1222,8 @@ claiming a phone measurement. H14's ≤1 ms/20-binding acceptance remains separa
 H1–H6 rejection coverage must include forged lengths/offsets, arithmetic overflow,
 NaN/reinterpret stores, unmetered paths, direct entry-to-entry fuel refill,
 recursive/deep calls, hidden memory/global state, stale player handles, per-binding
-sample stamps, ring overflow and mixed valid/invalid transaction output. No v1
-fallback is permitted for a refused v2 binary, and no shipped v1 bytes change
-merely because this additional contract is present.
-
+sample stamps, ring overflow and mixed valid/invalid transaction output. No
+fallback to another ABI is permitted for a refused v2 binary.
 
 ### H4 native actor projection bindings
 
@@ -1101,8 +1241,6 @@ This is distinct from SimBatchV2's staged actor commands. Group decisions that
 need AS-chosen queries must use the bounded H5 request/reply protocol and their
 original group continuation; they are not silently implemented as synchronous
 imports or as a second per-member clock.
-
-
 
 H4 actor steps support explicit caller-dt rows as well as elapsed-clock rows.
 Cadence checks precede all observation capture. Crowd and nearest-roster
@@ -1175,8 +1313,9 @@ mounting and bond publication retain their original order in the same call.
 prepared channels, world actions and acceptance function. An optional RNG
 loan is its original stream. The caller validates its complete continuation
 and native bank before acceptance. Pure projection calls supply no action
-rights. Nalati replaces its mounted executable with one ABI2 projection;
-its original ABI1 witness remains inline, without a ninth executable.
+rights. Nalati replaces its mounted executable with one ABI2 projection.
+*Until H13:* its original ABI1 witness remains inline, without a ninth
+executable.
 
 ### Ordered group projection transport (H4, G621 R10a)
 
@@ -1297,12 +1436,13 @@ Each branch still enforces its own output quota and operation rights. Numeric
 calls refuse group-state/query output; group calls refuse undeclared operations
 or an over-quota bank even when the common physical bank is larger. Captures
 cannot reenter the other side of the shared programme. Existing descriptors
-without groups keep their original layout, compiler bytes and v1 behavior.
+without groups keep their original layout and compiler bytes.
 
 This API enables a coherent shared executable selection; it does not itself
 activate pack/herd laws or change shipping admission rows. The producer must
-supply the SAME complete selected descriptor to every numeric/group consumer,
-preserve the inline ABI1 witness and prove the original numeric outputs/RNG.
+supply the SAME complete selected descriptor to every numeric/group consumer
+and prove the original numeric outputs/RNG. *Until H13:* it also keeps the
+inline ABI1 witness.
 
 ### Native group sense columns (H4, G621 R10a)
 
