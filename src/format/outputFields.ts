@@ -66,6 +66,7 @@ const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   "server/world": true,
   "view/modules": true,
   "sim/modules": true,
+  "sim/reads": true,
   "held/arms": true,
   "held/gear": true,
   "held/finishes": true,

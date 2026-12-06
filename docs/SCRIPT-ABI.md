@@ -1027,6 +1027,19 @@ neither keep their frame. Weather reaction rows take an optional v2 candidate
 beside their v1 witness, checked by the same schema.
 Source: [format/returnProjectionV2.ts](../src/format/returnProjectionV2.ts).
 
+A sim read (WASM-HOST H18, W18; section `sim/reads`) is how a sim-read value
+leaves the view lane: whatever the sim reads of a body or a slot runs on the
+server as a stateless v2 project module at the sim rate (10 Hz, or 30 Hz with
+its reason). A `species` read asks once per live body of that species, its
+fields the body's (`dt`, `alive`, `ground`, `x`, `y`, `z`, `yaw`, `seed`,
+`scale`, `attackPhase`, `mem:<key>`, `has:<key>`), and writes its `yOffset`.
+A `slot` read asks once for a slot a native owner lends, reading
+`source:<name>` and writing `cell:<name>`. Each `carry` name is a field and a
+channel `carry:<name>`, kept per body or slot and saved as a named column,
+never guest memory. The page keeps its view modules for what it draws; the
+server runs no view module.
+Source: [format/sim-reads-v2.ts](../src/format/sim-reads-v2.ts).
+
 ### View persistence, interpolation and rate control
 
 Each view binding receives its own previous/current sample ticks and declared

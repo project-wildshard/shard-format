@@ -35,6 +35,8 @@ import { WorldPhysicsSchema, type WorldPhysics } from './worldPhysics.ts';
 import { WorldTargetsSchema, type WorldTargets } from './worldTargets.ts';
 import { WorldMoversSchema } from './movers.ts';
 import { SimModulesSchema } from './numeric-frame-v2.ts';
+import { SimReadsV2Schema } from './sim-reads-v2.ts';
+import type { SimReadV2Row } from './sim-reads-v2.ts';
 import { ReturnModulesSchema, type ReturnModuleRow, ViewModulesSchema, type ViewModuleRow } from './scriptContract.ts';
 import { NativeRuntimePlanSchema, type NativeRuntimePlanData } from './nativeRuntimePlan.ts';
 import { TreeSetSchema, type TreeSetRows } from './treeSetRows.ts';
@@ -63,6 +65,8 @@ export interface PlatformDataSections {
   'server/world': ServerWorld;
   'view/modules': ViewModuleRow[];
   'sim/modules': v.InferOutput<typeof SimModulesSchema>;
+  /** WASM-HOST H18: what the sim reads of a body or slot, as project modules the server runs (simReadsV2.ts). */
+  'sim/reads': SimReadV2Row[];
   'held/arms': HeldArmsRows;
   'held/gear': HeldGearRows;
   'held/finishes': HeldFinishesRows;
@@ -106,6 +110,7 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'server/world': { schema: ServerWorldSchema },
   'view/modules': { schema: ViewModulesSchema },
   'sim/modules': { schema: SimModulesSchema },
+  'sim/reads': { schema: SimReadsV2Schema },
   'held/arms': { schema: HeldArmsSchema },
   'held/gear': { schema: HeldGearSchema },
   'held/finishes': { schema: HeldFinishesSchema },

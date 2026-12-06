@@ -6,6 +6,7 @@ import { parsePlatformDataSection } from './platformDataSections.ts'
 export const HEADLESS_CONTEXT_SECTIONS = [
   'view/modules',
   'sim/modules',
+  'sim/reads',
   'sim/scripts',
   'actors/spawn-scripts',
   'actors/return-scripts',

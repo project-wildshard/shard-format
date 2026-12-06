@@ -14,6 +14,7 @@ import type { ServerHosts } from './server-hosts.ts';
 import type { ServerWorld } from './server-world.ts';
 import type { NativeSweptPolicyRows } from './items.ts';
 import type { OwnedSimModuleRows, ReturnModuleRow, ViewModuleRow } from './scriptContract.ts';
+import type { SimReadV2Row } from './sim-reads-v2.ts';
 import type { WorldScenesSection } from './worldScenes.ts';
 import type { TreeSetRows } from './treeSetRows.ts';
 import type { Vehicles } from './vehicles.ts';
@@ -56,6 +57,8 @@ export interface PlatformSections {
   'view/modules': ViewModuleRow[];
   /** WASM-HOST H13: the ABI v2 modules numeric hosts run. */
   'sim/modules': OwnedSimModuleRows[];
+  /** WASM-HOST H18: what the sim reads of a body or slot, as project modules the server runs. */
+  'sim/reads': SimReadV2Row[];
   /** Client-only ordered model references, ignored by simulation. */
   'explore/catalogue': ExplorerCatalogue;
   'look/toon': ToonLookRow;
