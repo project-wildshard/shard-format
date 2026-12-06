@@ -3299,15 +3299,15 @@
    "unicorn(max-nested-calls)": 12
   },
   "src/format/returnProjectionV2.ts": {
-   "eslint(curly)": 8,
+   "eslint(curly)": 7,
    "eslint(id-length)": 2,
    "eslint(max-params)": 1,
-   "eslint(no-magic-numbers)": 34,
+   "eslint(no-magic-numbers)": 20,
    "eslint(no-use-before-define)": 1,
    "eslint(require-unicode-regexp)": 1,
    "eslint(sort-vars)": 2,
    "import(consistent-type-specifier-style)": 2,
-   "import(exports-last)": 5,
+   "import(exports-last)": 4,
    "import(group-exports)": 6,
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 4,
