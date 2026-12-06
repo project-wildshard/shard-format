@@ -107,6 +107,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `sim/hooks` | `wildshard:sim/hooks@1` | root `hooks` | `createShardfileScriptLane` (server) |
 | `sim/modules` | `wildshard:sim/modules@1` | plain value | `SimModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `sim/plumbing` | `wildshard:sim/plumbing@1` | root `plumbing` | `installDeclaredPlumbing` (page) |
+| `sim/reads` | `wildshard:sim/reads@1` | plain value | `installSimReads` (server), `SimReadsV2Schema` (shard-format) |
 | `sim/runtime-plan` | `wildshard:sim/runtime-plan@1` | plain value | `prepareProductRuntimePlan` (server) |
 | `sim/scripts` | `wildshard:sim/scripts@1` | plain value | `DecisionHost` (server), `parseDecisionScripts` (shard-format) |
 | `sim/sim` | `wildshard:sim/sim@1` | root `sim` | `createShardfileScriptLane` (server) |
