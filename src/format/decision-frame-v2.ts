@@ -26,16 +26,32 @@ for (const [kind, capacity] of Object.entries(CAPACITY)) {
   capacities.set(Number(kind), capacity)
 }
 const DECISION_V2_CAPACITIES: ReadonlyMap<number, number> = capacities
+/** WASM-HOST H8: a row with `inputs` adds the player bank (8 seats, W28) and 32 input edges to the frame. */
+const INPUT_CAPACITY: Readonly<Record<number, number>> = {
+  ...CAPACITY,
+  7: 8,
+  8: 32,
+}
+const inputCapacities = new Map<number, number>()
+for (const [kind, capacity] of Object.entries(INPUT_CAPACITY)) {
+  inputCapacities.set(Number(kind), capacity)
+}
+const DECISION_V2_INPUT_CAPACITIES: ReadonlyMap<number, number> =
+  inputCapacities
 /** List replies are keyed `DECISION_V2_LIST_KEY + list op`, apart from read ops. */
 const DECISION_V2_LIST_KEY = 1000
 const DECISION_V2_IO = 0
-/** The I/O frame a decision module of `pages` pages admits under. */
-function decisionLayoutV2(pages: number): V2Layout {
-  return layoutV2(DECISION_V2_IO, pages, DECISION_V2_CAPACITIES)
+/** The I/O frame a decision module of `pages` pages admits under; `inputs` adds the seat and edge banks. */
+function decisionLayoutV2(pages: number, inputs = false): V2Layout {
+  return layoutV2(
+    DECISION_V2_IO,
+    pages,
+    inputs ? DECISION_V2_INPUT_CAPACITIES : DECISION_V2_CAPACITIES,
+  )
 }
 /** A decision row's byte contract: ABI 1 by its pages, or (abi '2.0') the ABI 2 sim lane over its fixed decision frame. */
 function decisionContract(
-  row: Readonly<Pick<DecisionScriptRow, 'abi' | 'pages'>>,
+  row: Readonly<Pick<DecisionScriptRow, 'abi' | 'inputs' | 'pages'>>,
 ): Extract<ScriptContract, { pages: number }> {
   if (row.abi === '1.0') {
     return { abi: 1, pages: row.pages }
@@ -44,7 +60,7 @@ function decisionContract(
     abi: 2,
     lane: 'sim',
     pages: row.pages,
-    ioBytes: decisionLayoutV2(row.pages).bytes,
+    ioBytes: decisionLayoutV2(row.pages, row.inputs === true).bytes,
     compilerRevision: SCRIPT_V2_REVISIONS.compiler,
     admissionRevision: SCRIPT_V2_REVISIONS.admission,
   }
@@ -52,6 +68,7 @@ function decisionContract(
 
 export {
   DECISION_V2_CAPACITIES,
+  DECISION_V2_INPUT_CAPACITIES,
   DECISION_V2_IO,
   DECISION_V2_LIST_KEY,
   decisionContract,

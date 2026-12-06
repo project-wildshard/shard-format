@@ -135,6 +135,7 @@
   "./decisionBindings#decisionBindingMap": "function: behaviour, not a shape (its schema inputs are locked)",
   "./decisionBindings#decisionSpawnGroups": "function: behaviour, not a shape (its schema inputs are locked)",
   "./decisionFrameV2#DECISION_V2_CAPACITIES": "not plain data: a class instance or a record holding functions",
+  "./decisionFrameV2#DECISION_V2_INPUT_CAPACITIES": "not plain data: a class instance or a record holding functions",
   "./decisionFrameV2#decisionContract": "function: behaviour, not a shape (its schema inputs are locked)",
   "./decisionFrameV2#decisionLayoutV2": "function: behaviour, not a shape (its schema inputs are locked)",
   "./decisionScripts#actorDecisionRows": "function: behaviour, not a shape (its schema inputs are locked)",

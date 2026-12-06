@@ -82,3 +82,35 @@ it('keeps an abi 2.0 row on the sim side and out of v1 memory', (): void => {
   expect(rows[0]?.abi).toBe('2.0')
   expect(decisionMemoryPreparationPages(sections)).toEqual([])
 })
+
+const parses = (row: object): boolean =>
+  safeParse(DecisionScriptsSchema, [row]).success
+
+// WASM-HOST H8 (W9, W28): the decision row is the shard-owned sim row. 10 Hz is its rate; 30 Hz needs a written
+// reason, and a row with `inputs` reads its seats and their input edges in a wider frame.
+it('takes 30 Hz only on an ABI 2 row with its written reason', (): void => {
+  const fast = { ...ROW, on: ['start', 'tick'], tick: 30 }
+  expect(parses({ ...fast, tickReason: 'a combo window is 50 ms' })).toBe(true)
+  expect(parses(fast)).toBe(false)
+  expect(
+    parses({ ...ROW, on: ['start', 'tick'], tick: 10, tickReason: 'x' }),
+  ).toBe(false)
+  expect(parses({ ...fast, abi: '1.0', tickReason: 'x' })).toBe(false)
+  expect(parses({ ...ROW, on: ['start', 'tick'], tick: 10 })).toBe(true)
+})
+
+it('gives a row with inputs the seat and edge banks, on ABI 2 only', (): void => {
+  const [script] = parseDecisionScripts([{ ...ROW, inputs: true }])
+  if (script === undefined) {
+    throw new Error('Missing row')
+  }
+  const wide = decisionLayoutV2(1, true)
+  expect(wide.regions[6]?.capacity).toBe(8)
+  expect(wide.regions[7]?.capacity).toBe(32)
+  expect(decisionLayoutV2(1).regions[7]?.capacity ?? 0).toBe(0)
+  expect(decisionContract(script)).toMatchObject({ ioBytes: wide.bytes })
+  expect(
+    safeParse(DecisionScriptsSchema, [{ ...ROW, abi: '1.0', inputs: true }])
+      .success,
+  ).toBe(false)
+})

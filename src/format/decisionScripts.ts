@@ -11,6 +11,8 @@ const local = v.pipe(v.string(), v.regex(/^[A-Za-z_][A-Za-z0-9_.-]*$/u), v.maxLe
 const finite = v.pipe(v.number(), v.finite());
 const positive = v.pipe(finite, v.integer(), v.minValue(1), v.maxValue(0x7fffffff));
 const HIT_TAG_LENGTH = 64;
+/** WASM-HOST H8 (W9): the sim lane's fast rate, and the most a row writes for why it needs it. */
+const SIM_RATE = { fast: 30, reason: 200 } as const;
 const HIT_TAGS = 16;
 const hitTag = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)+$/u), v.maxLength(HIT_TAG_LENGTH));
 const hitTags = v.pipe(v.record(local, hitTag), v.check((value: Readonly<Record<string, string>>): boolean => Object.keys(value).length <= HIT_TAGS, 'at most 16 hit tags'));
@@ -35,7 +37,11 @@ const rowEntries = {
   binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id })]),
   pages: v.optional(v.pipe(positive, v.maxValue(4)), 1), onFail: v.picklist(['hold', 'reset', 'skip']),
   on: v.pipe(v.array(v.picklist(keys(SCRIPT_V1_EVENTS))), v.minLength(1), v.maxLength(23), v.check(values => unique(values), 'unique subscribed events')),
-  tick: v.optional(v.nullable(v.picklist([1, 2, 5, 10])), null),
+  // WASM-HOST H8 (W9): 10 Hz is the sim lane's rate; 30 Hz needs an ABI 2 row and its written reason.
+  tick: v.optional(v.nullable(v.picklist([1, 2, 5, 10, SIM_RATE.fast])), null),
+  tickReason: v.exactOptional(v.pipe(v.string(), v.nonEmpty(), v.maxLength(SIM_RATE.reason))),
+  // WASM-HOST H8: an ABI 2 row that reads its seats and their input edges (W28) in its v2 frame.
+  inputs: v.exactOptional(v.literal(true)),
   reads: v.pipe(v.array(v.picklist(readNames)), v.maxLength(readNames.length), v.check(values => unique(values), 'unique script reads')),
   commands: v.pipe(v.array(v.picklist(keys(SCRIPT_V1_COMMANDS))), v.maxLength(21), v.check(values => unique(values), 'unique script commands')),
   actors: v.optional(aliases, {}), moves: v.optional(aliases, {}), strikes: v.optional(aliases, {}), cues: v.optional(aliases, {}),
@@ -72,7 +78,9 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
   const errors: string[] = [];
   if ('spawnGroup' in script.binding && (Object.keys(script.actors).length === 0 || script.state.some(slot => slot.scope !== 'actor')))
     errors.push('spawn groups declare members and actor-scoped simulation state');
-  if ((script.tick !== null) !== script.on.includes('tick')) errors.push('tick subscription has a declared 1/2/5/10 Hz rate');
+  if ((script.tick !== null) !== script.on.includes('tick')) errors.push('tick subscription has a declared 1/2/5/10/30 Hz rate');
+  if ((script.tick === SIM_RATE.fast) !== (script.tickReason !== undefined)) { errors.push('a 30 Hz row, and only one, gives its written reason (W9)'); }
+  if ((script.tick === SIM_RATE.fast || script.inputs === true) && script.abi !== '2.0') { errors.push('30 Hz and input edges are ABI 2 sim rows'); }
   if ('brain' in script.binding && (!Object.values(script.actors).includes(script.binding.brain)
     || script.commands.some((name): boolean => name === 'move' || name === 'strike' || name === 'stop'))) {
     errors.push('a brain hook names its creature and leaves move, strike and stop to the brain');
@@ -228,7 +236,9 @@ interface DecisionScriptRowInputFields {
     pages?: number | undefined;
     onFail: 'hold' | 'reset' | 'skip';
     on: (keyof typeof SCRIPT_V1_EVENTS)[];
-    tick?: (1 | 2 | 5 | 10) | null | undefined;
+    tick?: (1 | 2 | 5 | 10 | typeof SIM_RATE.fast) | null | undefined;
+    tickReason?: string;
+    inputs?: true;
     reads: ((typeof readNames)[number])[];
     commands: (keyof typeof SCRIPT_V1_COMMANDS)[];
     actors?: Record<string, string> | undefined;
@@ -286,7 +296,9 @@ interface DecisionScriptRowFields {
     pages: number;
     onFail: 'hold' | 'reset' | 'skip';
     on: (keyof typeof SCRIPT_V1_EVENTS)[];
-    tick: (1 | 2 | 5 | 10) | null;
+    tick: (1 | 2 | 5 | 10 | typeof SIM_RATE.fast) | null;
+    tickReason?: string;
+    inputs?: true;
     reads: ((typeof readNames)[number])[];
     commands: (keyof typeof SCRIPT_V1_COMMANDS)[];
     actors: Record<string, string>;
