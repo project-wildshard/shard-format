@@ -1,0 +1,14 @@
+{
+  "./numericFrameV2#NUMERIC_V2_IO": 0,
+  "./numericFrameV2#SimModulesSchema": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64},{"kind":"validation","type":"check","expects":null,"requirement":"fn:14934370a4da44d0"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:42a63be3cf32936c"}]},
+  "./numericFrameV2#SimModulesSchema[]": {"type":"strict_object","expects":"Object"},
+  "./numericFrameV2#SimModulesSchema[].abi": {"type":"literal","expects":"2","literal":2},
+  "./numericFrameV2#SimModulesSchema[].admissionRevision": {"type":"literal","expects":"1","literal":1},
+  "./numericFrameV2#SimModulesSchema[].compilerRevision": {"type":"literal","expects":"1","literal":1},
+  "./numericFrameV2#SimModulesSchema[].id": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
+  "./numericFrameV2#SimModulesSchema[].ioBytes": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=656","requirement":656},{"kind":"validation","type":"max_value","expects":"<=262144","requirement":262144}]},
+  "./numericFrameV2#SimModulesSchema[].lane": {"type":"literal","expects":"\"sim\"","literal":"sim"},
+  "./numericFrameV2#SimModulesSchema[].module": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^blobs\\/wasm\\/[a-f0-9]{64}\\.wasm$/u","requirement":"re:/^blobs\\/wasm\\/[a-f0-9]{64}\\.wasm$/u"}]},
+  "./numericFrameV2#SimModulesSchema[].pages": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=4","requirement":4}]},
+  "./numericFrameV2#SimModulesSchema[].side": {"type":"literal","expects":"\"sim\"","literal":"sim"}
+}

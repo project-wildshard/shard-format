@@ -118,6 +118,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `ui/level` | `wildshard:ui/level@1` | root `manifest` | none: Metadata read by another host. |
 | `ui/strings` | `wildshard:ui/strings@1` | plain value | none: Read by an explicitly imported consumer, not executed. |
 | `ui/ui` | `wildshard:ui/ui@1` | root `ui`, `targets` | `mountDeclaredUi` (page), `installDeclaredTargets` (page) |
+| `sim/modules` | `wildshard:sim/modules@1` | plain value | `SimModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `view/modules` | `wildshard:view/modules@1` | plain value | `ViewModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `world/collision` | `wildshard:world/collision@1` | root `meshCollision` | `installShardfileColliders` (both) |
 | `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) |
@@ -425,6 +426,7 @@ running them ([SCRIPT-ABI.md](SCRIPT-ABI.md)). Scripts are declared in:
 | `sim/scripts` (ABI v1, `side: "view"`) | refused: only the server's decision host reads `sim/scripts` | — |
 | `actors/return-scripts` | engine's return program (shared code) | both |
 | `actors/spawn-scripts` | engine's spawn script host | server |
+| `sim/modules` | a numeric host (script lane, item hook, director, brain, mover, client script) over the numeric frame | where its host runs |
 | `view/modules` | the page's view program (the `view.program` kind); a pose view also runs on the server | view, `view.program` is both |
 | ABI v2 lanes `sim` / `project` / `view` | the server's batch / both / the page | server / both / view |
 

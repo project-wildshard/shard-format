@@ -148,6 +148,12 @@
     "sim/hooks": {
       "hosts": ["server createShardfileScriptLane"]
     },
+    "sim/modules": {
+      "hosts": [
+        "shard-format SimModulesSchema",
+        "shard-format admitScriptContract"
+      ]
+    },
     "sim/plumbing": {
       "hosts": ["page installDeclaredPlumbing"]
     },

@@ -192,6 +192,7 @@ import {
   QuestNpcBindingSchema,
   QuestNpcBindingsSchema,
 } from './npcs.ts'
+import { SimModulesSchema } from './numeric-frame-v2.ts'
 import { PageLifeSchema } from './pageLife.ts'
 import {
   PaintedAirSchema,
@@ -572,6 +573,7 @@ const finiteNumbers = new Set<object>([
 // Only the exact retained defining roots grant action bridges. A caller's new check or transform never joins.
 const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'audioScene.AudioScene': AudioSceneSchema,
+  'numericFrameV2.SimModules': SimModulesSchema,
   'forestPage.LivingPageSites': LivingPageSitesSchema,
   'fixedDraws.FixedDrawRows': FixedDrawRowsSchema,
   'forestPage.ForestPage': ForestPageSchema,

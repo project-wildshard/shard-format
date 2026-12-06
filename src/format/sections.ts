@@ -13,7 +13,7 @@ import type { QuestServer } from './quest-server.ts';
 import type { ServerHosts } from './server-hosts.ts';
 import type { ServerWorld } from './server-world.ts';
 import type { NativeSweptPolicyRows } from './items.ts';
-import type { ReturnModuleRow, ViewModuleRow } from './scriptContract.ts';
+import type { OwnedSimModuleRows, ReturnModuleRow, ViewModuleRow } from './scriptContract.ts';
 import type { WorldScenesSection } from './worldScenes.ts';
 import type { TreeSetRows } from './treeSetRows.ts';
 import type { Vehicles } from './vehicles.ts';
@@ -54,6 +54,8 @@ export interface PlatformSections {
   'models/island-library': ResolvedIslandLibraryRows;
   'player/stealth':StealthRows;
   'view/modules': ViewModuleRow[];
+  /** WASM-HOST H13: the ABI v2 modules numeric hosts run. */
+  'sim/modules': OwnedSimModuleRows[];
   /** Client-only ordered model references, ignored by simulation. */
   'explore/catalogue': ExplorerCatalogue;
   'look/toon': ToonLookRow;

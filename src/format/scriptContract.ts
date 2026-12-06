@@ -85,7 +85,7 @@ export function scriptAdmissionRows(sections?: ReadonlyMap<string, unknown>): Sc
   const decisions = parseDecisionScripts([...decisionScriptsFromSections(sections), ...spawn.map(row => row.script),
     ...returns.filter(row=>row.abi!==2)]);
   const owned = spawn.flatMap(row => row.v2 === undefined ? [] : [{ abi: 2 as const,id: `${row.step}:v2`,side: 'sim' as const,lane: 'sim' as const,module: `blobs/wasm/${row.v2.artifact.hash}.wasm`,pages: row.v2.artifact.pages,ioBytes: row.v2.artifact.ioBytes,compilerRevision: row.v2.artifact.compilerRevision,admissionRevision: row.v2.artifact.admissionRevision }]);
-  return [...decisions, ...v.parse(ViewModulesSchema, sections?.get('view/modules') ?? []),...owned,...returns.filter(row=>row.abi===2)];
+  return [...decisions, ...v.parse(ViewModulesSchema, sections?.get('view/modules') ?? []), ...v.parse(v.array(OwnedSimModuleSchema), sections?.get('sim/modules') ?? []),...owned,...returns.filter(row=>row.abi===2)];
 }
 
 /** Fresh v1 memory is consumed only by stateful sim decisions, once per module.
