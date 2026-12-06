@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.86.0 (2026-12-06)
+
+- A return projection may declare `queries: ['groundHeight']`: its owner host answers missing heights (WASM-HOST H13).
+- A return projection may declare `batch: {requests, rows}` and answer many independent requests in one call (WASM-HOST H13).
+- Rows that declare neither keep the frame and ioBytes they had.
+- Weather reaction rows may carry a `v2` return projection beside their ABI-1 witness (WASM-HOST H13).
+
 ## v0.85.0 (2026-12-06)
 
 - Decision rows may step at 30 Hz with a written tickReason, and may read declared input banks (WASM-HOST H8).
