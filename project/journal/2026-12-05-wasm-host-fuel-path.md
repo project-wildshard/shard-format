@@ -21,5 +21,9 @@
   a split region (an `if` or `else` arm, after a `br_if`, the join after
   an `end`) may carry its own charge; admission reads the split points
   from the charges. sharddev picks splits whose own longest path is at
-  least `V2_SPLIT_FLOORS` of its lane: 128 for views, 512 for sims and
+  least `V2_SPLIT_FLOORS` of its lane: 136 for views, 512 for sims and
   projections, where lower floors added charges past twice today's.
+- The view floor moved from 128 to 136: at 128 Nine's view charged
+  13.4 per 1,000 instructions against 6.0 today (2.2x); at 136 it reads
+  12.0 (2.0x) while every view stays at most 1.96x at p99. 144 and up
+  leave Nalati's e3410221 at 6.05x.
