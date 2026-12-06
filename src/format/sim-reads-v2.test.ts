@@ -41,8 +41,8 @@ const heights = {
   carry: ['sink'],
   id: 'heights',
   projection: projection({
-    channels: ['yOffset', 'carry:sink'],
-    fields: ['dt', 'alive', 'ground', 'mem:rise', 'has:rise', 'carry:sink'],
+    channels: ['carry:sink', 'yOffset'],
+    fields: ['alive', 'carry:sink', 'dt', 'ground', 'has:rise', 'mem:rise'],
   }),
   target: { count: 16, kind: 'species', species: 'balbal' },
   tick: 10,
