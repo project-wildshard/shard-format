@@ -4,6 +4,11 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.84.0 (2026-12-06)
+
+- Numeric scripts (script lane, item hooks, client scripts, directors) can ship as ABI v2 modules over the new numeric frame.
+- New sim/modules section declares each such module with its v2 contract; numericFrameV2 exports the frame and its schema.
+
 ## v0.83.0 (2026-12-05)
 
 - Decision rows can declare abi 2.0: the row then ships one ABI v2 sim module over a fixed decision frame.
