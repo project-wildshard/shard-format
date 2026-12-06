@@ -1,0 +1,10 @@
+# Projections may ask for ground heights (WASM-HOST H13)
+
+Nalati's weather reads the ground under a dozen points in one request
+(its strike pick and its GET LOW test), and Pine's perch reads it too.
+A v1 return program asks its host synchronously; the v2 project lane
+had no way to ask at all. A row that declares `queries: ['groundHeight']`
+now gets the same miss and reply banks the numeric frame has (kinds 11,
+12 and 13): the guest records each height it lacks, the owner host
+answers every one, and the request runs again (8 rounds at most). Rows
+without `queries` keep the frame and ioBytes they had.

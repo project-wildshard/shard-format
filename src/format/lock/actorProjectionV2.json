@@ -503,6 +503,9 @@
   "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.groups?.signals": {"ref":"./actorProjectionV2#ActorProjectionV2Schema.program.v2?.groups?.profiles?[].signals"},
   "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.outputCapacity": {"type":"exact_optional","expects":"number"},
   "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.outputCapacity?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=128","requirement":128}]},
+  "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.queries": {"type":"exact_optional","expects":"Array"},
+  "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.queries?": {"type":"strict_tuple","expects":"Array"},
+  "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.queries?[0]": {"type":"literal","expects":"\"groundHeight\"","literal":"groundHeight"},
   "./actorProjectionV2#ActorProjectionV2Schema.program.v2?.signals": {"ref":"./actorProjectionV2#ActorProjectionV2Schema.program.v2?.channels"},
   "./actorProjectionV2#ActorProjectionV2Schema.step": {"type":"exact_optional","expects":"Object"},
   "./actorProjectionV2#ActorProjectionV2Schema.step?": {"ref":"./actorProjectionV2#ActorProjectionStepV2Schema"}

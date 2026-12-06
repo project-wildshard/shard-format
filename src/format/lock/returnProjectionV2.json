@@ -1,3 +1,4 @@
 {
+  "./returnProjectionV2#RETURN_PROJECTION_V2_QUERIES": {"key":8,"misses":16,"replies":32,"rounds":8},
   "./returnProjectionV2#ReturnProjectionV2Schema": {"ref":"./actorProjectionV2#ActorProjectionV2Schema.program.v2?"}
 }
