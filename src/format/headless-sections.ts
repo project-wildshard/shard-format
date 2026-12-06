@@ -6,7 +6,6 @@ import { parsePlatformDataSection } from './platformDataSections.ts'
 export const HEADLESS_CONTEXT_SECTIONS = [
   'view/modules',
   'sim/modules',
-  'sim/reads',
   'sim/scripts',
   'actors/spawn-scripts',
   'actors/return-scripts',
@@ -21,6 +20,8 @@ export const HEADLESS_CONTEXT_SECTIONS = [
   'client/plan',
   // SHARD-COMPAT HS6: the server reads its feature rows (the portal ride among them) from its own plan only.
   'server/plan',
+  // WASM-HOST H18: what the sim reads of a body or a slot, which the server runs as project modules.
+  'sim/reads',
 ] as const
 
 /** Explicit admitted decision/move context crossing the worker boundary; no ABI is inferred from bytes. */

@@ -38,6 +38,7 @@ describe('small laws match the engine', () => {
       ...golden.sectionNames.slice(8),
       'client/plan',
       'server/plan',
+      'sim/reads',
     ])
     const product = (
       pairs: readonly (readonly [string, unknown])[],
