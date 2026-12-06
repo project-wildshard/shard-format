@@ -545,6 +545,8 @@
   "./scriptContract#decisionScriptsFromSections": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptContract#scriptAdmissionRows": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptFuelPathV2#v2PathCosts": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./scriptFuelPathV2#v2SplitPoints": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./scriptFuelPathV2#v2SplitStarts": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptFuelV2#inspectV2Fuel": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptFuelV2#v2BlockCosts": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptFuelV2#v2Lane": "function: behaviour, not a shape (its schema inputs are locked)",

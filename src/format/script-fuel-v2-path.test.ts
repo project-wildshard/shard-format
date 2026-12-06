@@ -1,10 +1,14 @@
-/* oxlint-disable capitalized-comments, complexity, curly, id-length, max-lines-per-function, max-params, max-statements, no-bitwise, no-inline-comments, no-negated-condition, no-plusplus, sort-vars, typescript/explicit-function-return-type, typescript/prefer-readonly-parameter-types, unicorn/max-nested-calls, unicorn/no-array-sort, unicorn/no-negated-condition, unicorn/number-literal-case, unicorn/numeric-separators-style -- a hand-built opcode interpreter and random program maker, written in script-fuel-path-v2.ts's form */
+/* oxlint-disable capitalized-comments, complexity, curly, id-length, max-lines, max-lines-per-function, max-params, max-statements, no-bitwise, no-inline-comments, no-negated-condition, no-plusplus, sort-vars, typescript/explicit-function-return-type, typescript/prefer-readonly-parameter-types, unicorn/max-nested-calls, unicorn/no-array-sort, unicorn/no-negated-condition, unicorn/number-literal-case, unicorn/numeric-separators-style -- a hand-built opcode interpreter and random program maker, written in script-fuel-path-v2.ts's form */
 // WASM-HOST H2c: each v2 fuel region is priced at its longest path, not every instruction it holds. These tests run
 // random structured programs through a small interpreter and prove a module charged that way never runs an instruction
 // it has not paid for, and never pays more than H0's whole-region price.
 import { describe, expect, test } from 'vitest'
 
-import { v2PathCosts } from './script-fuel-path-v2.ts'
+import {
+  v2PathCosts,
+  v2SplitPoints,
+  v2SplitStarts,
+} from './script-fuel-path-v2.ts'
 import { v2BlockCosts } from './scriptFuelV2.ts'
 
 import type { V2Instruction } from './scriptModuleV2.ts'
@@ -241,5 +245,59 @@ describe('WASM-HOST H2c longest-path regions', () => {
     const costs = v2PathCosts(code, calls)
     expect(costs.get(2)).toBe(4) // add, br_if, add, br: the loop's end is never reached
     expect(costs.get(0)).toBe(1 + 1 + 10 + 1 + 1)
+  })
+  test('with splits at any floor, no run executes an instruction it has not paid for', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const code = program(rng(seed))
+      for (const splits of [
+        v2SplitPoints(code),
+        v2SplitStarts(code, calls, 1),
+        v2SplitStarts(code, calls, 8),
+        v2SplitStarts(code, calls, 40),
+      ]) {
+        const costs = v2PathCosts(code, calls, splits)
+        for (let run = 0; run < 6; run++)
+          expect(
+            slack(code, costs, rng(seed * 100 + run), 2),
+            `seed ${seed} run ${run}`,
+          ).toBeGreaterThanOrEqual(0)
+      }
+    }
+  })
+  test('a split outside a split point is refused', () => {
+    const code = [op(0x6a), op(0x6a), op(0x0b)]
+    expect(() => v2PathCosts(code, calls, new Set([1]))).toThrow(
+      'V2 split outside a split point',
+    )
+  })
+  test('a big arm a call skips is split off, so skipping it costs nothing', () => {
+    // add, if (60 adds) end, add, end: the arm is its own region, priced 60 plus its end
+    const code = [
+      op(0x6a),
+      op(0x04, 0x40),
+      ...Array.from({ length: 60 }, () => op(0x6a)),
+      op(0x0b),
+      op(0x6a),
+      op(0x0b),
+    ]
+    const splits = v2SplitStarts(code, calls, 48),
+      costs = v2PathCosts(code, calls, splits)
+    expect([...splits]).toEqual([2])
+    expect(costs.get(0)).toBe(1 + 1 + 1 + 1)
+    expect(costs.get(2)).toBe(61)
+  })
+  test('a run of small br_ifs guarding one big tail pays one split, not one each', () => {
+    const guards = Array.from({ length: 5 }, () => [
+      op(0x6a),
+      op(0x0d, 0),
+    ]).flat()
+    const code = [
+      op(0x02, 0x40),
+      ...guards,
+      ...Array.from({ length: 60 }, () => op(0x6a)),
+      op(0x0b),
+      op(0x0b),
+    ]
+    expect([...v2SplitStarts(code, calls, 48)]).toEqual([11])
   })
 })

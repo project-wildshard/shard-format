@@ -16,3 +16,10 @@
   scriptFuelV2.ts's counts and the new test was unformatted. It moved to
   `script-fuel-path-v2.ts` (exported `./scriptFuelPathV2`) with a header
   naming the rules its walk keeps; scriptFuelV2.ts is back at baseline.
+- Longest paths alone left two Nalati views at 12.6x and 6.2x: their
+  loop bodies hold many `if` arms with no `else` that a frame skips. So
+  a split region (an `if` or `else` arm, after a `br_if`, the join after
+  an `end`) may carry its own charge; admission reads the split points
+  from the charges. sharddev picks splits whose own longest path is at
+  least `V2_SPLIT_FLOORS` of its lane: 128 for views, 512 for sims and
+  projections, where lower floors added charges past twice today's.

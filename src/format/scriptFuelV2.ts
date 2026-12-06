@@ -2,7 +2,7 @@
  * not permission to instantiate an image by itself. */
 import { SCRIPT_ABI } from './scriptAbi.ts';
 import { readV2Module,type V2Instruction,type V2Module,type V2Signature } from './scriptModuleV2.ts';
-import { v2PathCosts } from './script-fuel-path-v2.ts';
+import { v2PathCosts,v2SplitPoints } from './script-fuel-path-v2.ts';
 
 export const V2_ENTRY_SIGNATURES: Readonly<Record<string,readonly number[]>> = Object.freeze({
   ws_init: [0x7f,0x7f,0x7f], ws_step: [0x7f,0x7f], ws_project: [0x7f], ws_view: [0x7c,0x7c,0x7f],
@@ -108,8 +108,9 @@ export function inspectV2Fuel(bytes: Uint8Array,options: { readonly lane?: V2Lan
       }
       plain.push(value);
     }
-    // H2c: each region pays at least its longest path (script-fuel-path-v2.ts); H0's whole-region price is no less
-    const costs = v2PathCosts(plain,new Map([...getters].map(target => [target,2])));
+    // H2c: each region, and each split a charge stands on, pays at least its longest path (script-fuel-path-v2.ts)
+    const points = v2SplitPoints(plain);
+    const costs = v2PathCosts(plain,new Map([...getters].map(target => [target,2])),new Set([...charges.keys()].filter((at: number): boolean => points.has(at))));
     if (costs.size !== charges.size || [...costs].some(([at,cost]) => (charges.get(at) ?? Number.NEGATIVE_INFINITY) < cost)) throw new Error('Missing or underpriced v2 basic block region');
     unmetered.push(plain); calls.push(edges);
   }
