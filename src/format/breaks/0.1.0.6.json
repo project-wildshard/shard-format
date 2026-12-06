@@ -260,6 +260,14 @@
     {
       "path": "./viewDraws#VIEW_DRAWS",
       "noFileChange": "meta ZONE-SIZE-LIMITS ZL32, D4 and D5 (Jake, 2026-11-30): the phone view line rises from 150 to 320 draws, a provisional warning only (perf-tile-draws); no shardfile field changes and no writer or reader moves"
+    },
+    {
+      "path": "./weatherBundle#WeatherBundleSchema.reactions.script.abi",
+      "noFileChange": "WASM-HOST H13: the decision row's abi widens from '1.0' to '1.0' | '2.0' (the same row compiled as an ABI v2 sim module); every kept '1.0' file still reads exactly as before, and nothing writes '2.0' until the H13 cutover release"
+    },
+    {
+      "path": "./weatherBundle#WeatherDocumentSchema|1.reactions.script.abi",
+      "noFileChange": "WASM-HOST H13: the decision row's abi widens from '1.0' to '1.0' | '2.0' (the same row compiled as an ABI v2 sim module); every kept '1.0' file still reads exactly as before, and nothing writes '2.0' until the H13 cutover release"
     }
   ]
 }
