@@ -542,6 +542,7 @@
   "./scriptFuelV2#inspectV2Fuel": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptFuelV2#v2BlockCosts": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptFuelV2#v2Lane": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./scriptFuelV2#v2PathCosts": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptGroupBankV2#groupBankWidthV2": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptGroupBankV2#parseGroupBankV2": "function: behaviour, not a shape (its schema inputs are locked)",
   "./scriptGroupStepV2#groupNativeTargetV2": "function: behaviour, not a shape (its schema inputs are locked)",

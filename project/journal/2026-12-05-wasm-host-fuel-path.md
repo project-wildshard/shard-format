@@ -1,0 +1,14 @@
+# 2026-12-05 WASM-HOST H2c: price v2 regions by their longest path
+
+- H2b read v2's region precharge billing up to 4.18x what a call ran on
+  the hot path: a region paid every instruction it held, so an if/else
+  or a switch paid for all its arms.
+- `v2PathCosts` prices each region (the body, each loop body) at its
+  longest path instead: no new charge, same places, and a call that
+  takes one arm can run no more than the path. Admission now takes a
+  charge at least that price, so H0-priced modules still admit.
+- Split regions with a size floor were read first (engine
+  `wasm-fuel-ratio`): ratio fell but charges per 1,000 instructions
+  rose from ~3 to 6-45 at every floor, so they were dropped.
+- sharddev's `v2Fuel.ts` charges `v2PathCosts` once engine admits them,
+  in the cutover's release (W16): engine takes this format first.
