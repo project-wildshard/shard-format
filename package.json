@@ -114,6 +114,7 @@
     "./dayCycle": "./src/format/dayCycle.ts",
     "./dayLook": "./src/format/dayLook.ts",
     "./decisionBindings": "./src/format/decisionBindings.ts",
+    "./decisionFrameV2": "./src/format/decision-frame-v2.ts",
     "./decisionPublication": "./src/format/decisionPublication.ts",
     "./decisionScripts": "./src/format/decisionScripts.ts",
     "./declaredQuestPage": "./src/format/declaredQuestPage.ts",

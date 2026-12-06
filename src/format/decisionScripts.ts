@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { decisionContract } from './decision-frame-v2.ts';
 import { isJsonData } from './json.ts';
 import { SCRIPT_V1_COMMANDS, SCRIPT_V1_EVENTS, SCRIPT_V1_LISTS, SCRIPT_V1_READS } from './scriptAbiV1.ts';
 import { SCRIPT_LIMITS } from './scriptLimits.ts';
@@ -24,7 +25,8 @@ export type ScriptV1ReferenceKind = typeof SCRIPT_V1_REFERENCE_KINDS[number];
 const rowEntries = {
   // SERVER-PARITY SS7: `sim` is server-owned gameplay; `view` runs on the page only and writes no gameplay (row rules).
   // Per-frame view is still the v2 view lane's (view/modules, client view.program).
-  id, abi: v.literal('1.0'), side: v.picklist(SCRIPT_V1_SIDES),
+  // WASM-HOST H13: '2.0' is the same row compiled as an ABI v2 sim module (scriptWireV2 decisionLayoutV2).
+  id, abi: v.picklist(['1.0', '2.0']), side: v.picklist(SCRIPT_V1_SIDES),
   module: v.pipe(v.string(), v.regex(/^blobs\/wasm\/[a-f0-9]{64}\.wasm$/u)),
   source: v.pipe(v.string(), v.maxLength(256), v.regex(/^behaviour\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.as$/u),
     v.check(value => !value.split('/').includes('generated'), 'authored script source, not generated glue')),
@@ -78,6 +80,7 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
   if (script.tags !== undefined && !validNames(Object.keys(script.tags))) { errors.push('unique nonreserved generated binding names'); }
   if (script.on.some(name => SCRIPT_V1_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_V1_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');
   if (script.side === 'view' && !script.commands.every(isViewCommand)) { errors.push(VIEW_WRITES_GAMEPLAY); }
+  if (script.abi === '2.0' && script.side !== 'sim') { errors.push('an ABI 2 decision row is a sim module'); }
   for (const names of [...SCRIPT_V1_REFERENCE_KINDS.map(kind => Object.keys(script[kind] ?? {})), script.timers, script.state.map(slot => slot.name), Object.keys(script.params)]) {
     if (!validNames(names)) errors.push('unique nonreserved generated binding names');
   }
@@ -173,7 +176,7 @@ export function decisionScriptRules(scripts: readonly DecisionScriptRow[], refer
   for (const script of scripts) {
     errors.push(...decisionScriptRowRules(script));
     const module = references.modules.get(script.module);
-    if (module?.abi !== 1 || module.pages !== script.pages) errors.push('script module has matching admitted ABI and fixed pages');
+    if (module?.abi !== decisionContract(script).abi || module.pages !== script.pages) errors.push('script module has matching admitted ABI and fixed pages');
     for (const kind of SCRIPT_V1_REFERENCE_KINDS) for (const value of Object.values(script[kind] ?? {})) {
       if (references.ids[kind]?.has(value) !== true) errors.push(`script ${kind} reference resolves in its platform section`);
     }
@@ -204,7 +207,7 @@ export type BorrowedDecision = v.InferOutput<typeof BorrowedDecisionSchema>;
 /** Admitted data contracts, independent of validator implementation metadata. */
 interface DecisionScriptRowInputFields {
     id: string;
-    abi: '1.0';
+    abi: '1.0' | '2.0';
     side: 'sim' | 'view';
     module: string;
     source: string;
@@ -262,7 +265,7 @@ interface DecisionScriptRowInputFields {
 export type DecisionScriptRowInput = { [Key in keyof DecisionScriptRowInputFields]: DecisionScriptRowInputFields[Key] };
 interface DecisionScriptRowFields {
     id: string;
-    abi: '1.0';
+    abi: '1.0' | '2.0';
     side: 'sim' | 'view';
     module: string;
     source: string;

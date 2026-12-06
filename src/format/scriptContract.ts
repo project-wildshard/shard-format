@@ -4,6 +4,7 @@ import * as v from 'valibot';
 import { admitScript, type ScriptAdmission } from './scriptAdmission.ts';
 import { admitScriptV2, SCRIPT_V2_REVISIONS, type ScriptAdmissionV2 } from './scriptAdmissionV2.ts';
 import { DecisionScriptsSchema, parseDecisionScripts, type DecisionScripts } from './decisionScripts.ts';
+import { decisionContract } from './decision-frame-v2.ts';
 
 /** Fixed ABI2 byte admission metadata, independent of execution or source sniffing. */
 export const ScriptV2ContractSchema: v.StrictObjectSchema<{ readonly abi: v.GenericSchema<ScriptV2ContractRowsInput['abi'], ScriptV2ContractRows['abi']>; readonly lane: v.GenericSchema<ScriptV2ContractRowsInput['lane'], ScriptV2ContractRows['lane']>; readonly pages: v.GenericSchema<ScriptV2ContractRowsInput['pages'], ScriptV2ContractRows['pages']>; readonly ioBytes: v.GenericSchema<ScriptV2ContractRowsInput['ioBytes'], ScriptV2ContractRows['ioBytes']>; readonly compilerRevision: v.GenericSchema<ScriptV2ContractRowsInput['compilerRevision'], ScriptV2ContractRows['compilerRevision']>; readonly admissionRevision: v.GenericSchema<ScriptV2ContractRowsInput['admissionRevision'], ScriptV2ContractRows['admissionRevision']>; }, undefined> = v.strictObject({ abi: v.literal(2), lane: v.picklist(['sim', 'project', 'view']), pages: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
@@ -69,7 +70,7 @@ export function decisionModuleContracts(input: ScriptAdmissionRows, files: reado
     const file = files.find(value => value.kind === 'wasm' && `blobs/wasm/${value.hash}.wasm` === row.module && (value.path === undefined || value.path === row.module));
     if (file === undefined) throw new Error('Decision script module is not an exact declared Wasm path');
     const contract = row.abi === 2 ? v.parse(ScriptV2ContractSchema, { abi: row.abi, lane: row.lane, pages: row.pages, ioBytes: row.ioBytes,
-      compilerRevision: row.compilerRevision, admissionRevision: row.admissionRevision }) : { abi: 1 as const, pages: row.pages };
+      compilerRevision: row.compilerRevision, admissionRevision: row.admissionRevision }) : decisionContract(row);
     const old = contracts.get(file.hash);
     if (old !== undefined && (JSON.stringify(old) !== JSON.stringify(contract) || sides.get(file.hash) !== row.side)) throw new Error('Conflicting decision module contracts');
     contracts.set(file.hash, contract); sides.set(file.hash, row.side);
@@ -95,7 +96,7 @@ export function decisionMemoryPreparationPages(sections?: ReadonlyMap<string, un
   const decisions = new Set(decisionScriptsFromSections(sections).map(row => row.id));
   const modules = new Map<string, number>();
   for (const row of inventory) {
-    if (row.abi === 2 || !decisions.has(row.id)) continue;
+    if (row.abi === 2 || row.abi === '2.0' || !decisions.has(row.id)) continue;
     const previous = modules.get(row.module);
     if (previous !== undefined && previous !== row.pages) throw new Error('Conflicting decision memory pages');
     modules.set(row.module, row.pages);
