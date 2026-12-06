@@ -188,6 +188,7 @@ generated bindings (`Event.subject` remains available for implicit subjects).
 | 16 | `player.leave` / `onPlayerLeave(player)` | Works as binding deactivation notification | engine `src/server/game/shardfile/decisions.ts` |
 | 17 | `spawned` / `onSpawned(spawn)` | Spawn-owned programs deliver it to the declared actor binding after a committed spawn | engine `src/server/game/population/spawnScript.ts` |
 | 18 | `stop` / `onStop()` | Works: binding deactivates | engine `src/server/game/shardfile/decisions.ts` |
+| 20 | `wake` / `onWake(seconds)` | WASM-HOST H25 (W27): a subscribed sim binding hears once how long its cell slept (`world.slept`), at its next call; timers keep counting sim ticks, the script decides its catch-up; v2 reads it as event kind 20, value 0 | engine `src/server/engine/script/decision.ts` engine `src/server/game/population/spawnScript.ts` |
 | 30 | `field` / `onField(actor, field, value)` | Not wired: no v1 view lane; refused by sim host | engine `src/server/engine/script/decision.ts` engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
 | 31 | `cue` / `onCue(cue, actor)` | Not wired: same view-lane restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
 | 32 | `channel` / `onChannel(channel, value)` | Not wired: same view-lane restriction | engine `src/server/engine/script/decision.ts` sharddev `packages/sdk/src/sharddev/decisionScriptBindings.ts` |
