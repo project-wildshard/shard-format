@@ -9,8 +9,13 @@ import { layoutV2, type V2Layout } from './scriptWireV2.ts';
 const bindingName=v.pipe(v.string(),v.minLength(1),v.maxLength(512),v.regex(/^(?!__proto__$|prototype$|constructor$)/));
 const additionalNames=v.pipe(v.array(bindingName),v.maxLength(256));
 const names=v.pipe(v.array(bindingName),v.minLength(1),v.maxLength(256));
+const queryNames=v.strictTuple([v.literal('groundHeight')]);
+const queriesSchema=v.exactOptional(queryNames);
+const whole=(min:number,max:number)=>v.pipe(v.number(),v.integer(),v.minValue(min),v.maxValue(max));
+const batchRows=v.strictObject({requests:whole(2,64),rows:whole(1,8192)});
+const batchSchema=v.exactOptional(batchRows);
 export const ReturnProjectionV2Schema: v.GenericSchema<ReturnProjectionV2RowsInput, ReturnProjectionV2Rows> = v.strictObject({ artifact: v.strictObject({...ScriptArtifactV2Schema.entries,lane:v.literal('project')}),
-  fields: names,signals: names,channels: names,additional:v.exactOptional(v.strictObject({fields:additionalNames,signals:additionalNames,channels:additionalNames})),outputCapacity:v.exactOptional(v.pipe(v.number(),v.integer(),v.minValue(1),v.maxValue(128))),queries:v.exactOptional(v.strictTuple([v.literal('groundHeight')])),batch:v.exactOptional(v.strictObject({requests:v.pipe(v.number(),v.integer(),v.minValue(2),v.maxValue(64)),rows:v.pipe(v.number(),v.integer(),v.minValue(1),v.maxValue(8192))})),bytes: v.pipe(v.string(),v.maxLength(2_000_000)),groups: v.exactOptional(GroupStepV2Schema) });
+  fields: names,signals: names,channels: names,additional:v.exactOptional(v.strictObject({fields:additionalNames,signals:additionalNames,channels:additionalNames})),outputCapacity:v.exactOptional(v.pipe(v.number(),v.integer(),v.minValue(1),v.maxValue(128))),queries:queriesSchema,batch:batchSchema,bytes: v.pipe(v.string(),v.maxLength(2_000_000)),groups: v.exactOptional(GroupStepV2Schema) });
 
 /** Nine detached field frames retain actor zero plus the original eight ordered
  * candidates. Missing fields remain absent and refuse only if actually read. */
