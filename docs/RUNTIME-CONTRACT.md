@@ -105,6 +105,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `sim/client-channels` | `wildshard:sim/client-channels@1` | root `clientChannels` | `ClientScriptViews` (page) |
 | `sim/client-scripts` | `wildshard:sim/client-scripts@1` | root `clientScripts` | `createShardfileClientScripts` (page) |
 | `sim/hooks` | `wildshard:sim/hooks@1` | root `hooks` | `createShardfileScriptLane` (server) |
+| `sim/modules` | `wildshard:sim/modules@1` | plain value | `SimModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `sim/plumbing` | `wildshard:sim/plumbing@1` | root `plumbing` | `installDeclaredPlumbing` (page) |
 | `sim/runtime-plan` | `wildshard:sim/runtime-plan@1` | plain value | `prepareProductRuntimePlan` (server) |
 | `sim/scripts` | `wildshard:sim/scripts@1` | plain value | `DecisionHost` (server), `parseDecisionScripts` (shard-format) |
@@ -118,7 +119,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `ui/level` | `wildshard:ui/level@1` | root `manifest` | none: Metadata read by another host. |
 | `ui/strings` | `wildshard:ui/strings@1` | plain value | none: Read by an explicitly imported consumer, not executed. |
 | `ui/ui` | `wildshard:ui/ui@1` | root `ui`, `targets` | `mountDeclaredUi` (page), `installDeclaredTargets` (page) |
-| `sim/modules` | `wildshard:sim/modules@1` | plain value | `SimModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `view/modules` | `wildshard:view/modules@1` | plain value | `ViewModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `world/collision` | `wildshard:world/collision@1` | root `meshCollision` | `installShardfileColliders` (both) |
 | `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) |
