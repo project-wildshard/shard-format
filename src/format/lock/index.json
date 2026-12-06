@@ -623,6 +623,7 @@
   "./shardfileValidation#outputBlobKind": "function: behaviour, not a shape (its schema inputs are locked)",
   "./shardfileValidation#readCanonicalJson": "function: behaviour, not a shape (its schema inputs are locked)",
   "./shardfileValidation#validateShardfileFolder": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./sim-reads-v2#simReadProblems": "function: behaviour, not a shape (its schema inputs are locked)",
   "./sketch#parseSketchSvg": "function: behaviour, not a shape (its schema inputs are locked)",
   "./sketch#sketchReference": "function: behaviour, not a shape (its schema inputs are locked)",
   "./skinAssets#parseSkinFile": "function: behaviour, not a shape (its schema inputs are locked)",

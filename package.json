@@ -315,6 +315,7 @@
     "./registeredJson": "./src/format/registeredJson.ts",
     "./returnProgramDocument": "./src/format/returnProgramDocument.ts",
     "./returnProjectionV2": "./src/format/returnProjectionV2.ts",
+    "./sim-reads-v2": "./src/format/sim-reads-v2.ts",
     "./riding": "./src/format/riding.ts",
     "./riggedHulls": "./src/format/riggedHulls.ts",
     "./roamingBossProjection": "./src/format/roamingBossProjection.ts",

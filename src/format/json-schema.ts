@@ -325,6 +325,7 @@ import {
   FarSchema,
   SpawnSchema,
 } from './shardSections.ts'
+import { SimReadsV2Schema } from './sim-reads-v2.ts'
 import {
   CreatureSkinClipNameSchema,
   SkinClipNameSchema,
@@ -792,6 +793,7 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'practiceCourseRows.Controller': PracticeControllerSchema,
   'scalarChannel.ScalarTriplet': ScalarTripletSchema,
   'returnProjectionV2.ReturnProjectionV2': ReturnProjectionV2Schema,
+  'sim-reads-v2.SimReadsV2': SimReadsV2Schema,
   'scriptContract.ReturnModules': ReturnModulesSchema,
   'nativePhysics.NativeGroundFile': NativeGroundFileSchema,
   'worldAssembly.WorldAssembly': WorldAssemblySchema,
