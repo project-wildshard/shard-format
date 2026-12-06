@@ -2,6 +2,7 @@ import { acceptsShardfileCost, textureLibrarySource } from './deviceMemoryCost.t
 import { retainedActorIds } from './retained-actors.ts';
 import { creaturePerchAdmissionRows } from './creature-perch.ts';
 import { admitScriptContract, decisionModuleContracts, type ScriptAdmissionRows } from './scriptContract.ts';
+import { isNumericContract } from './numeric-frame-v2.ts';
 import type { TextureTranscodeSupport } from './contentBounds.ts';
 import { overHardLine } from './memory-line.ts';
 import { admitScript } from './scriptAdmission.ts';
@@ -100,7 +101,8 @@ function assetAdmission(input: unknown, memory: MemoryAdmission | undefined, scr
   const combined = [...scripts, ...perchRows];
   const contracts = decisionModuleContracts(combined, s.files);
   const legacyModules = new Set([...s.sim.scripts, ...s.clientScripts.bindings.map(row => row.module), ...s.movers.filter(row => row.execution !== 'native').map(row => row.module)]);
-  if ([...contracts.keys()].some(hash => legacyModules.has(hash))) throw new Error('Decision module cannot also use a legacy script host');
+  // WASM-HOST H13: a numeric host (script lane, client script, mover) runs ABI v2 modules over the numeric frame.
+  if ([...contracts.keys()].some(hash => legacyModules.has(hash) && !isNumericContract(contracts.get(hash) ?? { abi: 0 }))) throw new Error('Decision module cannot also use a legacy script host');
   preflightAssetGraph(s);
   const declared = preflightDeclaredCosts(s, memory).commons;
   const closure = (roots: readonly string[]): Set<string> => {

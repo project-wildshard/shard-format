@@ -416,6 +416,7 @@
   "./npcs#parseQuestNpcBinding": "function: behaviour, not a shape (its schema inputs are locked)",
   "./npcs#questNpcBindingRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./numericFrameV2#NUMERIC_V2_CAPACITIES": "not plain data: a class instance or a record holding functions",
+  "./numericFrameV2#isNumericContract": "function: behaviour, not a shape (its schema inputs are locked)",
   "./numericFrameV2#numericContract": "function: behaviour, not a shape (its schema inputs are locked)",
   "./numericFrameV2#numericLayoutV2": "function: behaviour, not a shape (its schema inputs are locked)",
   "./outputAddress#isOutputIndex": "function: behaviour, not a shape (its schema inputs are locked)",

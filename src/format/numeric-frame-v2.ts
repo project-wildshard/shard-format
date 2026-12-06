@@ -34,6 +34,8 @@ for (const [kind, capacity] of Object.entries(CAPACITY)) {
 }
 const NUMERIC_V2_CAPACITIES: ReadonlyMap<number, number> = capacities
 const NUMERIC_V2_IO = 0
+/** The ABI a numeric module speaks. */
+const NUMERIC_ABI = 2
 /** At most this many numeric modules in one shard. */
 const SIM_MODULE_LIMIT = 64
 /** The I/O frame a numeric module of `pages` pages admits under. */
@@ -43,13 +45,29 @@ function numericLayoutV2(pages: number): V2Layout {
 /** A numeric module's byte contract: the ABI 2 sim lane over the fixed numeric frame. */
 function numericContract(pages: number): ScriptV2ContractRows {
   return {
-    abi: 2,
+    abi: NUMERIC_ABI,
     lane: 'sim',
     pages,
     ioBytes: numericLayoutV2(pages).bytes,
     compilerRevision: SCRIPT_V2_REVISIONS.compiler,
     admissionRevision: SCRIPT_V2_REVISIONS.admission,
   }
+}
+/** A contract a numeric host may run: ABI 2's sim lane over the numeric frame. */
+function isNumericContract(
+  contract: Readonly<{
+    abi: number
+    lane?: string
+    pages?: number
+    ioBytes?: number
+  }>,
+): boolean {
+  return (
+    contract.abi === NUMERIC_ABI &&
+    contract.lane === 'sim' &&
+    contract.pages !== undefined &&
+    contract.ioBytes === numericLayoutV2(contract.pages).bytes
+  )
 }
 /** Each id and each module path once. */
 function uniqueModules(rows: readonly Readonly<OwnedSimModuleRows>[]): boolean {
@@ -98,6 +116,7 @@ const SimModulesSchema: GenericSchema<
 )
 
 export {
+  isNumericContract,
   NUMERIC_V2_CAPACITIES,
   NUMERIC_V2_IO,
   numericContract,

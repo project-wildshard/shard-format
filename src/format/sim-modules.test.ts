@@ -2,6 +2,7 @@ import { safeParse } from 'valibot'
 import { expect, it } from 'vitest'
 
 import {
+  isNumericContract,
   numericContract,
   numericLayoutV2,
   SimModulesSchema,
@@ -30,4 +31,11 @@ it('refuses a row off the numeric frame, a view lane and duplicates', (): void =
   ]) {
     expect(safeParse(SimModulesSchema, rows).success).toBe(false)
   }
+})
+
+it('names the numeric frame contract a numeric host may run', (): void => {
+  expect(isNumericContract(numericContract(3))).toBe(true)
+  expect(isNumericContract({ ...numericContract(3), ioBytes: 8 })).toBe(false)
+  expect(isNumericContract({ ...numericContract(3), lane: 'view' })).toBe(false)
+  expect(isNumericContract({ abi: 0 })).toBe(false)
 })
