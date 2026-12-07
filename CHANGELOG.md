@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.88.2 (2026-12-07)
+
+- The format now refuses ABI 0 and v1 script modules: a Wasm module needs an ABI v2 contract, and a sim/scripts row at abi '1.0' is refused.
+- No v1 imports are admitted (enter, leave, fuel, finite32, finite64); scriptAdmission and its admitScript export are removed.
+- A v2 program's names-only '1.0' script descriptor still loads, so every shard published today keeps validating.
+- 0.88.0 and 0.88.1 never reached npm (a startup_failure, then the corpus gate while v0.1.125 still placed v1 revisions).
+
 ## v0.88.1 (2026-12-07)
 
 - The format now refuses ABI 0 and v1 script modules: a Wasm module needs an ABI v2 contract, and a sim/scripts row at abi '1.0' is refused.
