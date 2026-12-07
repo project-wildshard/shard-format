@@ -9,15 +9,16 @@ its host lays out. Engine host code lives in the engine repo and the
 authoring SDK in sharddev; this doc names their files by repo and path,
 with no line numbers, since they move.
 
-> **Until H13.** ABI v0 (the old numeric lane) and v1 (event decisions over
-> `ws_read`/`ws_list` imports) still run beside v2 today. WASM-HOST H13
-> ports every shard script to v2 and deletes both in one release (Jake, W5
-> and W16); old script state restarts from its declared start (W17). Every
-> sentence marked *Until H13:* describes what goes then; the final pass
-> deletes those sentences and this note, and nothing else.
+> WASM-HOST H13 ported every shard script to v2 and deleted ABI v0 (the
+> old numeric lane) and v1 (event decisions over `ws_read`/`ws_list`
+> imports) from the engine (Jake, W5 and W16; engine `6021d1372`); old
+> script state restarts from its declared start (W17). What of v0 and v1
+> still lives in shard-format or sharddev is named where it lives.
 
 Written as the v2 end state on 2026-12-06 (WASM-HOST H12, third pass)
-against engine `c0b9f4fee`, shard-format `d77fbca` and sharddev `1eaa8f84`.
+against engine `c0b9f4fee`, shard-format `d77fbca` and sharddev `1eaa8f84`;
+checked after the cutover on 2026-12-07 against engine `46669905e`,
+shard-format `c80cbcb` and sharddev `41bf7d21`.
 The event decision contract was first reviewed at singleplayer `74cc3361d`
 (2026-10-17, G484(b)); the design and future feature ownership are recorded
 in G484 (meta `project/archive/MULTI-REPO-SAGA/decisions/`). The plan is
@@ -93,9 +94,6 @@ cutover.
 - **view** is client-only: it runs per displayed frame, keeps its memory
   between frames, is never saved and freezes on a trap. The server admits
   no view module (H18).
-  *Until H13:* two server hosts still run a view module,
-  `boss/slotHeights.ts` and `boss/headlessArenaPose.ts`; they go once
-  Nalati's `sim/reads` rows ship with the cutover's release.
 - **bake** is not a lane. Generators (`shard.config.ts`, `generators/`)
   run at build time in Node; only what they output ships, and no bake
   module is admitted.
@@ -161,12 +159,15 @@ reads the bytes without running them; a hash alone is not admission, and
 a refused module is never instantiated. What admission checks is under
 [Exports and entry order](#exports-and-entry-order).
 
-*Until H13:* `compileScript` still builds v0 by default and v1 with
-`abi: 1` (`bake/compileScript.ts`, `buildBehaviour.ts`), v1 rows declare
-`abi: "1.0"`, and [scriptAdmission.ts](../src/format/scriptAdmission.ts)
-admits their imported `enter`, `leave`, `fuel`, `finite32` and
-`finite64` calls. Mover kernels (`moverPrograms.ts`) and the director's
-accessor (`generateDirectorAbi`) are still v0; they port or go at H13.
+Left from v0 and v1 outside the engine: sharddev's `compileScript` still
+builds v0 by default and v1 with `abi: 1` (`bake/compileScript.ts`,
+`buildBehaviour.ts`), and its director accessor (`directorAbi.ts`,
+`generateDirectorAbi`) is still v0; the format still parses a decision
+row's `abi: "1.0"`, and [scriptAdmission.ts](../src/format/scriptAdmission.ts)
+still admits v1's imported `enter`, `leave`, `fuel`, `finite32` and
+`finite64` calls. The engine runs none of it: a module without `ws_step`
+refuses ("ABI 0 script modules were deleted"), and so does a `1.0`
+decision row no external v2 runner takes.
 
 ### Declared side (SERVER-PARITY SS7)
 
@@ -219,9 +220,9 @@ not pay for it. Admission takes any charge at least its price
 arm where its own path reaches its lane's floor (`V2_SPLIT_FLOORS`: views
 136, sims and projections 512). Every shipped module reads at most 1.96×
 its executed instructions at p99 (meta `support/wasm-host/H2C-RATIOS`).
-*Until H13:* sharddev still charges each block its whole instruction
-count, which admission takes; its compiler adopts these prices with the
-cutover's recompile.
+sharddev's build meter (`bake/v2Fuel.ts`) still charges each block its
+whole instruction count (`v2BlockCosts`), which admission takes as at
+least the price; it has not adopted `v2PathCosts`.
 
 Fuel is a count, not time. Each host gives a call its budget:
 
@@ -384,8 +385,6 @@ Ground and navigation xz stay within ±250; `path` uses the agent's body
 radius and a search bound of 128. A decision row has no ray or overlap
 read: a group step asks for those through the query ring
 ([Query operation and reply records](#query-operation-and-reply-records)).
-*Until H13:* a v1 module asks these through the imported `ws_read` and
-`ws_list`, 256 fuel each.
 
 ### Commands
 
@@ -582,10 +581,7 @@ item hooks, the chapter director, species brains, mover drivers and client
 scripts (engine `shared/engine/script/host.ts`,
 `numericModuleV2.ts`); `sim/modules` holds at most 64 rows, each a sim
 module over this frame for its pages. A host picks v2 when the module
-exports `ws_step` (`numericModuleIsV2`).
-*Until H13:* the same hosts still run ABI 0 modules (`on_tick`, `env.query`,
-v0 memory checkpoints); `test/script-numeric-ports.test.ts` proves each v2
-port makes its v0 twin's effects.
+exports `ws_step` (`numericModuleIsV2`) and refuses any other.
 
 ## Spawn scripts (`actors/spawn-scripts`)
 
@@ -600,7 +596,6 @@ their edges (H20). Saves are H7's declared columns: pending events,
 timers, RNG and failures, never guest memory
 (`test/spawn-script-v2-queries.test.ts`). Named encounters (elites, G473)
 use the same owner ([eliteFeature.ts](../src/format/eliteFeature.ts)).
-*Until H13:* a spawn script may still be a v1 row.
 
 ## Return projections (`actors/return-scripts`)
 
@@ -646,9 +641,9 @@ and `perchHeight` and Pine's `shelterScore` and `shelterPlace` score sites
 in batches of eight candidates. A candidate record is not an actor handle:
 `field(0, id)` reads the request, `field(n, id)` candidate `n − 1`.
 Native and page factories share one admitted module in one owner scope;
-a conflicting declaration for the same module refuses.
-*Until H13:* a return row may still carry its v1 module (or its inline
-ABI 1 witness beside the v2 candidate), run through the v1 transport.
+a conflicting declaration for the same module refuses, and so does a
+return module row that is not ABI 2 or a return program with no `v2`
+(engine `shared/game/population/returnProgram.ts`).
 
 ### Owned elite programs (G473, G484)
 
@@ -684,8 +679,8 @@ module's strike, and after three the sim keeps its last values. The page
 keeps its own view modules for what it draws. Sources:
 [sim-reads-v2.ts](../src/format/sim-reads-v2.ts), engine
 `server/game/shardfile/simReads.ts`, `test/sim-reads-nalati.test.ts`.
-*Until H13:* the engine reads the section with its own schema until it
-takes `SimReadsV2Schema` with the cutover's format release.
+The engine still reads the section with its own schema
+(`simReads.ts`), not yet `SimReadsV2Schema`.
 
 ## The server: rate, seats, budget and checks
 
@@ -734,8 +729,8 @@ and drops its backlog after 3 late steps.
   every pin's sections and blobs and fails on any program row without v2,
   any `sim/scripts` row that is not `abi: '2.0'`, any return module that
   is not ABI 2 and any blob that exports `on_tick`.
-  *Until H13:* its `KNOWN` list names each pin's remaining lines; ports
-  delete theirs as they re-pin, and the deletion lands once it is empty.
+  Its `KNOWN` list has been empty since the cutover's re-pins, so every
+  pin stays at ABI 2.
 
 ### Faults and strikes
 
@@ -797,10 +792,10 @@ copy, then calls the getters and `ws_init`. Refusal never instantiates a
 guest; there is no Developer switch (removed in singleplayer
 `2cfb0ffc52`).
 
-*Until H13:* sharddev's build-only `compileDualScriptV2`
+sharddev's build-only `compileDualScriptV2`
 (`test/compileDualScriptV2.ts`, exercised by `bake/script-v2-dual.test.ts`)
-compiles one source for both ABIs and checks that the v1 bytes stay the
-same; it goes with v1.
+still compiles one source for both ABIs and checks that the v1 bytes stay
+the same, though the engine no longer runs v1.
 
 ### Encoding, authority and memory
 
@@ -1166,8 +1161,7 @@ The production actor owner stages commands in nondecreasing binding order,
 retaining each binding's emitted order and the existing 32/128 quotas.
 
 Only explicitly external/v2 staged records carry bounded six-word command
-records inside the same native continuation. *Until H13:* v1 staged and saved
-bytes stay unchanged. Native commit prepares the page bank for the original entered
+records inside the same native continuation. Native commit prepares the page bank for the original entered
 post-update drain; it does not execute those page effects early. Actor pointers
 are transient original declared-slot references, never saved or resolved again
 mid-bank. In-memory f64 values preserve signed zero; JSON persistence retains
@@ -1314,9 +1308,8 @@ mounting and bond publication retain their original order in the same call.
 prepared channels, world actions and acceptance function. An optional RNG
 loan is its original stream. The caller validates its complete continuation
 and native bank before acceptance. Pure projection calls supply no action
-rights. Nalati replaces its mounted executable with one ABI2 projection.
-*Until H13:* its original ABI1 witness remains inline, without a ninth
-executable.
+rights. Nalati replaces its mounted executable with one ABI2 projection,
+witness-free since sdk 0.9.19.
 
 ### Ordered group projection transport (H4, G621 R10a)
 
@@ -1442,8 +1435,7 @@ without groups keep their original layout and compiler bytes.
 This API enables a coherent shared executable selection; it does not itself
 activate pack/herd laws or change shipping admission rows. The producer must
 supply the SAME complete selected descriptor to every numeric/group consumer
-and prove the original numeric outputs/RNG. *Until H13:* it also keeps the
-inline ABI1 witness.
+and prove the original numeric outputs/RNG.
 
 ### Native group sense columns (H4, G621 R10a)
 

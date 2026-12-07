@@ -439,9 +439,9 @@ decision call gets 400,000 fuel and a decision tick 2,000,000; at most 64 bindin
 events delivered and 32 commands per call, 128 commands per tick; at most 4 spawns and 8 timers per call; the third
 failed call disables a binding, and the third strike a module.
 
-*Until H13:* `sim/scripts` rows may still declare `abi: "1.0"`; `sim/sim`, `sim/hooks` and `sim/client-scripts` may
-still carry ABI 0 modules; and a pose view still runs on the server (`view.program` is both). WASM-HOST H13 deletes
-ABI 0 and 1, after which such a module is refused.
+WASM-HOST H13 deleted ABI 0 and 1 from the engine, and H18 the server's view modules. The format still parses a
+`sim/scripts` row's `abi: "1.0"` and an ABI 0 module in `sim/sim`, `sim/hooks` or `sim/client-scripts`; the engine
+refuses both (a `1.0` row runs only under an external v2 runner, which never calls its module).
 
 ## 6. Budgets
 
