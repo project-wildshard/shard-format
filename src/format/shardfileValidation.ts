@@ -5,7 +5,7 @@ import { checkDiscoveryMount, isDiscoveryMount } from './manifest-deprecations.t
 import { isPreparedCook, requireCookPreparation } from './cook-preparation.ts';
 import { declaredSourceMatches, parseIncomingIndex, validateIncomingSection } from './incoming.ts';
 import { assembleOutputShardfile, type OutputFile, type OutputIndex } from './outputIndex.ts';
-import { decisionModuleContracts, scriptAdmissionRows, type ScriptAdmissionRows, type ScriptContract } from './scriptContract.ts';
+import { decisionModuleContracts, scriptContractOf, scriptAdmissionRows, type ScriptAdmissionRows, type ScriptContract } from './scriptContract.ts';
 import { registeredJsonContract, validateRegisteredJson } from './registeredJson.ts';
 import { validatePlatformFile } from './platformFileFamilies.ts';
 import { parseNamedJson } from './json.ts';
@@ -271,7 +271,7 @@ export function validateShardfileFolder(files: ShardfileFiles, ports: ShardfileV
   const rawImages = new Set<string>();
   for (const entry of index.files) {
     const bytes = read({ path: entry.path, hash: entry.hash, bytes: entry.compressed });
-    coded('blob-invalid', (): void => { inspectBlob(entry, bytes, ports, entry.kind === 'wasm' ? contracts.get(entry.hash) ?? { abi: 0 } : undefined); });
+    coded('blob-invalid', (): void => { inspectBlob(entry, bytes, ports, entry.kind === 'wasm' ? scriptContractOf(contracts, entry.hash) : undefined); });
     if (entry.kind === 'image' && cookLeavesImageRaw(bytes)) { rawImages.add(entry.hash); }
     keep(entry, bytes, index.requires.commons.includes(entry.hash));
   }

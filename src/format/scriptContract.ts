@@ -1,7 +1,6 @@
 import { isJsonData } from './json.ts';
 import { SpawnScriptsSchema } from './spawnScripts.ts';
 import * as v from 'valibot';
-import { admitScript, type ScriptAdmission } from './scriptAdmission.ts';
 import { admitScriptV2, SCRIPT_V2_REVISIONS, type ScriptAdmissionV2 } from './scriptAdmissionV2.ts';
 import { DecisionScriptsSchema, parseDecisionScripts, type DecisionScripts } from './decisionScripts.ts';
 import { decisionContract } from './decision-frame-v2.ts';
@@ -10,12 +9,9 @@ import { decisionContract } from './decision-frame-v2.ts';
 export const ScriptV2ContractSchema: v.StrictObjectSchema<{ readonly abi: v.GenericSchema<ScriptV2ContractRowsInput['abi'], ScriptV2ContractRows['abi']>; readonly lane: v.GenericSchema<ScriptV2ContractRowsInput['lane'], ScriptV2ContractRows['lane']>; readonly pages: v.GenericSchema<ScriptV2ContractRowsInput['pages'], ScriptV2ContractRows['pages']>; readonly ioBytes: v.GenericSchema<ScriptV2ContractRowsInput['ioBytes'], ScriptV2ContractRows['ioBytes']>; readonly compilerRevision: v.GenericSchema<ScriptV2ContractRowsInput['compilerRevision'], ScriptV2ContractRows['compilerRevision']>; readonly admissionRevision: v.GenericSchema<ScriptV2ContractRowsInput['admissionRevision'], ScriptV2ContractRows['admissionRevision']>; }, undefined> = v.strictObject({ abi: v.literal(2), lane: v.picklist(['sim', 'project', 'view']), pages: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
     ioBytes: v.pipe(v.number(), v.integer(), v.minValue(656), v.maxValue(4 * 65536)),
     compilerRevision: v.literal(SCRIPT_V2_REVISIONS.compiler), admissionRevision: v.literal(SCRIPT_V2_REVISIONS.admission) });
-/** Explicit byte-admission contract. It is build metadata, never an extra output-index field. */
-export const ScriptContractSchema: v.GenericSchema<ScriptContractInput, ScriptContract> = v.variant('abi', [
-  v.strictObject({ abi: v.literal(0) }),
-  v.strictObject({ abi: v.literal(1), pages: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)) }),
-  ScriptV2ContractSchema,
-]);
+/** Explicit byte-admission contract. It is build metadata, never an extra output-index field. WASM-HOST H26: ABI v2
+ *  only; ABI 0 and v1 modules are retired, so a Wasm module with no v2 contract is refused. */
+export const ScriptContractSchema: v.GenericSchema<ScriptContractInput, ScriptContract> = ScriptV2ContractSchema;
 
 /** An explicit view module survives named-file reconstruction, disk and worker transport. */
 export const ViewModuleSchema: v.StrictObjectSchema<{ readonly id: v.GenericSchema<ViewModuleRowInput['id'], ViewModuleRow['id']>; readonly module: v.GenericSchema<ViewModuleRowInput['module'], ViewModuleRow['module']>; readonly side: v.GenericSchema<ViewModuleRowInput['side'], ViewModuleRow['side']>; readonly abi: v.GenericSchema<ViewModuleRowInput['abi'], ViewModuleRow['abi']>; readonly lane: v.GenericSchema<ViewModuleRowInput['lane'], ViewModuleRow['lane']>; readonly pages: v.GenericSchema<ViewModuleRowInput['pages'], ViewModuleRow['pages']>; readonly ioBytes: v.GenericSchema<ViewModuleRowInput['ioBytes'], ViewModuleRow['ioBytes']>; readonly compilerRevision: v.GenericSchema<ViewModuleRowInput['compilerRevision'], ViewModuleRow['compilerRevision']>; readonly admissionRevision: v.GenericSchema<ViewModuleRowInput['admissionRevision'], ViewModuleRow['admissionRevision']>; }, undefined> = v.strictObject({ id: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
@@ -40,35 +36,46 @@ export const ReturnModulesSchema: v.GenericSchema<ReturnModuleRowsInput, ReturnM
 export type ReturnModuleRow = v.InferOutput<typeof ReturnModulesSchema>[number];
 const OwnedV2ModulesSchema = v.array(v.union([ViewModuleSchema,OwnedSimModuleSchema,ProjectModuleSchema]));
 export type ScriptAdmissionRows = readonly (DecisionScripts[number] | ViewModuleRow | v.InferOutput<typeof OwnedSimModuleSchema> | ReturnModuleRow)[];
-/** Admit the declared ABI, including instrumentation; v1 and v2 fixed memory must match its row exactly. A v2 module is
- *  admitted (admitScriptV2, its declared lane, I/O and revisions) on a copy of its bytes, before anything instantiates it. */
-export function admitScriptContract(bytes: Uint8Array, input: Extract<ScriptContract, { abi: 0 | 1 }>): ScriptAdmission;
-export function admitScriptContract(bytes: Uint8Array, input: Extract<ScriptContract, { abi: 2 }>): ScriptAdmissionV2;
-export function admitScriptContract(bytes: Uint8Array, input: ScriptContract): ScriptAdmission | ScriptAdmissionV2;
-export function admitScriptContract(bytes: Uint8Array, input: ScriptContract): ScriptAdmission | ScriptAdmissionV2 {
+/** Admit a v2 module (admitScriptV2, its declared lane, I/O and revisions) on a copy of its bytes, before anything
+ *  instantiates it; its fixed memory must match its row exactly. */
+export function admitScriptContract(bytes: Uint8Array, input: ScriptContract): ScriptAdmissionV2 {
   const contract = v.parse(ScriptContractSchema, input);
-  if (contract.abi === 2) {
-    if (contract.ioBytes > contract.pages * 65536) throw new Error('V2 script I/O exceeds its pages');
-    const { lane, ioBytes, compilerRevision, admissionRevision } = contract;
-    const admitted = admitScriptV2(Uint8Array.from(bytes), { lane, ioBytes, compilerRevision, admissionRevision });
-    if (admitted.initialPages !== contract.pages || admitted.maximumPages !== contract.pages) throw new Error('V2 script fixed pages differ from declaration');
-    return admitted;
-  }
-  const admitted = admitScript(bytes, contract.abi);
-  if (contract.abi === 1 && (admitted.initialPages !== contract.pages || admitted.maximumPages !== contract.pages)) throw new Error('Decision script fixed pages differ from declaration');
+  if (contract.ioBytes > contract.pages * 65536) throw new Error('V2 script I/O exceeds its pages');
+  const { lane, ioBytes, compilerRevision, admissionRevision } = contract;
+  const admitted = admitScriptV2(Uint8Array.from(bytes), { lane, ioBytes, compilerRevision, admissionRevision });
+  if (admitted.initialPages !== contract.pages || admitted.maximumPages !== contract.pages) throw new Error('V2 script fixed pages differ from declaration');
   return admitted;
 }
-/** Read only the declared platform payload; absent rows retain the separate legacy v0 format. */
+/** WASM-HOST H26: the refusal for an ABI 0 module, a Wasm blob that no v2 contract names. */
+export function retiredScriptModule(hash: string): Error {
+  return new Error(`Wasm module ${hash} has no ABI v2 contract: ABI 0 and v1 modules are retired (WASM-HOST H26); rebuild it on ABI v2`);
+}
+/** The v2 contract a row names for this Wasm file; none means an ABI 0 module, which is refused (WASM-HOST H26). */
+export function scriptContractOf(contracts: ReadonlyMap<string, ScriptContract>, hash: string): ScriptContract {
+  const contract = contracts.get(hash);
+  if (contract === undefined) { throw retiredScriptModule(hash); }
+  return contract;
+}
+function retiredDecisionRow(id: string): Error {
+  return new Error(`Decision script ${id} is abi '1.0': v1 modules are retired (WASM-HOST H26); build it as abi '2.0'`);
+}
+/** Read only the declared platform payload. WASM-HOST H26: a sim/scripts row is a module of its own, so it is abi '2.0'. */
 export function decisionScriptsFromSections(sections?: ReadonlyMap<string, unknown>): DecisionScripts {
-  return sections?.has('sim/scripts') === true ? parseDecisionScripts(sections.get('sim/scripts')) : [];
+  const rows = sections?.has('sim/scripts') === true ? parseDecisionScripts(sections.get('sim/scripts')) : [];
+  const old = rows.find((row): boolean => row.abi === '1.0');
+  if (old !== undefined) { throw retiredDecisionRow(old.id); }
+  return rows;
 }
 /** Resolve complete module paths against the inventory, never by sniffing bytes or matching a loose filename. */
-export function decisionModuleContracts(input: ScriptAdmissionRows, files: readonly { hash: string; kind: string; path?: string }[]): ReadonlyMap<string, Extract<ScriptContract, { abi: 1 | 2 }>> {
+export function decisionModuleContracts(input: ScriptAdmissionRows, files: readonly { hash: string; kind: string; path?: string }[]): ReadonlyMap<string, ScriptContract> {
   const decisions = parseDecisionScripts(input.filter(row => row.abi !== 2));
   const views = v.parse(OwnedV2ModulesSchema, input.filter(row => row.abi === 2));
-  const rows = [...decisions, ...views], contracts = new Map<string, Extract<ScriptContract, { abi: 1 | 2 }>>(), sides = new Map<string, string>();
+  const rows = [...decisions, ...views], contracts = new Map<string, ScriptContract>(), sides = new Map<string, string>();
   if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Duplicate script admission id');
   for (const row of rows) {
+    // WASM-HOST H26: a row that reaches module admission names a module it runs, so it must be ABI v2. A program's
+    // names-only '1.0' script descriptor (a v2 program's, in actors/species or player/stealth) never reaches here.
+    if (row.abi === '1.0') { throw retiredDecisionRow(row.id); }
     const file = files.find(value => value.kind === 'wasm' && `blobs/wasm/${value.hash}.wasm` === row.module && (value.path === undefined || value.path === row.module));
     if (file === undefined) throw new Error('Decision script module is not an exact declared Wasm path');
     const contract = row.abi === 2 ? v.parse(ScriptV2ContractSchema, { abi: row.abi, lane: row.lane, pages: row.pages, ioBytes: row.ioBytes,
@@ -131,18 +138,8 @@ interface ScriptV2ContractRowsFields {
     admissionRevision: (typeof SCRIPT_V2_REVISIONS)['admission'];
 }
 export type ScriptV2ContractRows = { [Key in keyof ScriptV2ContractRowsFields]: ScriptV2ContractRowsFields[Key] };
-export type ScriptContractInput = ({
-    abi: 0;
-}) | ({
-    abi: 1;
-    pages: number;
-}) | (ScriptV2ContractRowsInput);
-export type ScriptContract = ({
-    abi: 0;
-}) | ({
-    abi: 1;
-    pages: number;
-}) | (ScriptV2ContractRows);
+export type ScriptContractInput = ScriptV2ContractRowsInput;
+export type ScriptContract = ScriptV2ContractRows;
 export type ViewModuleRowInput = Omit<Omit<{
     id: string;
     module: string;

@@ -272,6 +272,66 @@
     {
       "path": "./scriptAbiV1#SCRIPT_V1_EVENTS",
       "noFileChange": "WASM-HOST H25 (Jake's W27): the event table gains wake: 20 beside part.broken (19), under the view-lane floor of 30; no existing id moves, every kept row reads exactly as before, and only a row that subscribes wake hears it"
+    },
+    {
+      "path": "./scriptAbi#SCRIPT_EXPORTS",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptAbi#SCRIPT_IMPORTS",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptAbiV1#SCRIPT_V1_EXPORTS",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptAbiV1#SCRIPT_V1_IMPORTS",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptAdmission#admitScript",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema.abi",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema.admissionRevision",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema.compilerRevision",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema.ioBytes",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema.lane",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema.pages",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema|=0",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema|=1",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./scriptContract#ScriptContractSchema|=2",
+      "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
     }
   ]
 }

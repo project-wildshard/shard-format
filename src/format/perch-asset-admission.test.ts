@@ -94,8 +94,8 @@ test('perch rows sharing a declared VM retain its admission and reject conflicti
   const rows = creaturePerchAdmissionRows(bodies)
   expect(creaturePerchAdmissionRows(bodies, rows)).toEqual([])
   const [first] = rows
-  if (first === undefined || first.abi === 2) {
-    throw new Error('Missing ABI-1 fixture')
+  if (first?.abi !== 2) {
+    throw new Error('Missing ABI-2 fixture')
   }
   expect((): void => {
     creaturePerchAdmissionRows(bodies, [{ ...first, pages: 2 }])

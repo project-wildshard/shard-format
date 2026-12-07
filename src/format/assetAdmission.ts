@@ -1,11 +1,10 @@
 import { acceptsShardfileCost, textureLibrarySource } from './deviceMemoryCost.ts';
 import { retainedActorIds } from './retained-actors.ts';
 import { creaturePerchAdmissionRows } from './creature-perch.ts';
-import { admitScriptContract, decisionModuleContracts, type ScriptAdmissionRows } from './scriptContract.ts';
+import { admitScriptContract, decisionModuleContracts, scriptContractOf, retiredScriptModule, type ScriptAdmissionRows } from './scriptContract.ts';
 import { isNumericContract, withoutNumericModules } from './numeric-frame-v2.ts';
 import type { TextureTranscodeSupport } from './contentBounds.ts';
 import { overHardLine } from './memory-line.ts';
-import { admitScript } from './scriptAdmission.ts';
 import { SCRIPT_LIMITS } from './scriptLimits.ts';
 import { worstContentCost } from './budget.ts';
 import { parseShardfile, type Shardfile } from './shardSchema.ts';
@@ -102,7 +101,8 @@ function assetAdmission(input: unknown, memory: MemoryAdmission | undefined, scr
   const contracts = decisionModuleContracts(combined, s.files);
   const legacyModules = new Set([...s.sim.scripts, ...s.clientScripts.bindings.map(row => row.module), ...s.movers.filter(row => row.execution !== 'native').map(row => row.module)]);
   // WASM-HOST H13: a numeric host (script lane, client script, mover) runs ABI v2 modules over the numeric frame.
-  if ([...contracts.keys()].some(hash => legacyModules.has(hash) && !isNumericContract(contracts.get(hash) ?? { abi: 0 }))) throw new Error('Decision module cannot also use a legacy script host');
+  // H26: only those; a module such a host names with no v2 contract is an ABI 0 module, and ABI 0 is retired.
+  for (const hash of legacyModules) { if (!isNumericContract(scriptContractOf(contracts, hash))) throw new Error('Decision module cannot also use a legacy script host'); }
   preflightAssetGraph(s);
   const declared = preflightDeclaredCosts(s, memory).commons;
   const closure = (roots: readonly string[]): Set<string> => {
@@ -148,10 +148,10 @@ function admitFileBytes(state: AssetAdmission, file: Shardfile['files'][number],
   const { shard, contracts, admissions, propMaterials, propModels } = state;
   {
     if (bytes === undefined || bytes.length !== file.compressed || contentHash(bytes) !== file.hash) throw new Error('file hash or wire size mismatch');
-    // A legacy shardfile Wasm declaration is v0 unless an exact sim/scripts row declares v1.
-    const contract = contracts.get(file.hash) ?? { abi: 0 as const };
-    const actual = assetCost(file.kind, bytes, file.kind === 'wasm' ? contract : undefined);
-    if (file.kind === 'wasm') admissions.set(file.hash, admitScriptContract(bytes, contract));
+    // WASM-HOST H26: every Wasm file is a v2 module a row names; one no contract names is ABI 0, which is retired.
+    const contract = file.kind === 'wasm' ? scriptContractOf(contracts, file.hash) : undefined;
+    const actual = assetCost(file.kind, bytes, contract);
+    if (contract !== undefined) admissions.set(file.hash, admitScriptContract(bytes, contract));
     const understated = (['decoded', 'gpu', 'triangles', 'draws'] as const).filter(key => actual[key] > file[key]);
     if (understated.length > 0) throw new Error(`asset cost declaration understated: ${file.hash} (${file.kind}); ${understated.map(key => `${key} ${file[key]} < ${actual[key]}`).join(', ')}`);
     if ((propMaterials !== undefined || shard.props?.splat !== undefined) && propModels.has(file.hash)) {
@@ -228,11 +228,8 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
   }
   let scriptMemory = 0;
   for (const module of new Set(s.sim.scripts)) {
-    let admission = admissions.get(module);
-    if (admission === undefined) {
-      const bytes = assets.get(module); if (bytes === undefined) throw new Error('unavailable script');
-      admission = admitScript(bytes, 0); admissions.set(module, admission);
-    }
+    // H26: every sim script module carries a v2 contract (above), so it was admitted with its file.
+    const admission = admissions.get(module); if (admission === undefined) throw assets.has(module) ? retiredScriptModule(module) : new Error('unavailable script');
     // One guest per module: live, last-good and in-flight copies at the admitted growth ceiling.
     scriptMemory += admission.maximumPages * 65536 * 3;
   }
@@ -243,9 +240,8 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
       if (!critical.has(hash) || library.has(hash)) throw new Error('Decision sim module must be critical, outside the render library');
       decisionSim += contract.pages * 65536 * 2;
     } else {
-      if (contract.abi === 2) {
-        if (!critical.has(hash) || library.has(hash)) throw new Error('Declared ABI2 view module must be critical only');
-      } else if (!library.has(hash) || critical.has(hash)) throw new Error('Decision view module must be in the render library only');
+      // H26: every view module is ABI v2 (v1's render-library view modules went with v1).
+      if (!critical.has(hash) || library.has(hash)) throw new Error('Declared ABI2 view module must be critical only');
       decisionView += contract.pages * 65536 * 2;
     }
   }
@@ -254,11 +250,7 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
   let clientMemory = 0;
   const clientModules = new Set(s.clientScripts.bindings.map((binding) => binding.module));
   for (const module of clientModules) {
-    let admission = admissions.get(module);
-    if (admission === undefined) {
-      const bytes = assets.get(module); if (bytes === undefined) throw new Error('unavailable client script');
-      admission = admitScript(bytes, 0); admissions.set(module, admission);
-    }
+    const admission = admissions.get(module); if (admission === undefined) throw assets.has(module) ? retiredScriptModule(module) : new Error('unavailable client script');
     clientMemory += admission.maximumPages * 65536 * 3;
   }
   clientMemory += decisionView;

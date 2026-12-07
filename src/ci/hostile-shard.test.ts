@@ -4,6 +4,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 
 import { parseOutputIndex } from '../format/outputIndex.ts'
+import { SCRIPT_V2_REVISIONS } from '../format/scriptAdmissionV2.ts'
 import { admitScriptContract } from '../format/scriptContract.ts'
 import { readTar, writeTar } from '../format/tar.ts'
 import { validationSourceBytes } from '../format/validationReceipt.ts'
@@ -148,8 +149,15 @@ test('a script with an import no script may have is refused', (): void => {
   // ZONE-SNAPSHOTS ZS5 (J507): the made-up product holds no script, so this runs the admission each Wasm row passes
   // in a host's asset check (assetAdmission), on the module alone.
   assert.throws((): void => {
-    admitScriptContract(bannedImportModule(), { abi: 0 })
-  }, /Import (?:signature )?outside ABI/u)
+    admitScriptContract(bannedImportModule(), {
+      abi: 2,
+      lane: 'sim',
+      pages: 1,
+      ioBytes: 656,
+      compilerRevision: SCRIPT_V2_REVISIONS.compiler,
+      admissionRevision: SCRIPT_V2_REVISIONS.admission,
+    })
+  }, /V2 imports only fixed env\.memory/u)
 })
 
 function lehmer(start: number): () => number {

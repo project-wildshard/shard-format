@@ -340,7 +340,6 @@
     "./scriptAbi": "./src/format/scriptAbi.ts",
     "./scriptAbiV1": "./src/format/scriptAbiV1.ts",
     "./scriptActionsV2": "./src/format/scriptActionsV2.ts",
-    "./scriptAdmission": "./src/format/scriptAdmission.ts",
     "./scriptAdmissionV2": "./src/format/scriptAdmissionV2.ts",
     "./sectionVersions": "./src/format/section-versions.ts",
     "./scriptContract": "./src/format/scriptContract.ts",

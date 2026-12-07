@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs'
 
 import { parse } from 'valibot'
 
-import { parseDecisionScripts } from '../../format/decisionScripts.ts'
 import { fixture, perch } from '../../format/fixtures/perch-authority.ts'
 import { ReturnProgramWireDocumentSchema } from '../../format/returnProgramDocument.ts'
 import { assetCost } from '../../format/shardfile-assets.ts'
@@ -11,6 +10,10 @@ import { parseShardfile } from '../../format/shardSchema.ts'
 
 import type { ScriptAdmissionRows } from '../../format/scriptContract.ts'
 import type { Shardfile } from '../../format/shardSchema.ts'
+
+type ReturnProgramWire = ReturnType<
+  typeof parse<typeof ReturnProgramWireDocumentSchema>
+>
 
 interface AdmissionFixture {
   readonly shard: Shardfile
@@ -34,13 +37,46 @@ function jsonFixture(name: string): object {
   return value
 }
 
-/** Real native VM bytes, with distinct valid custom sections for unrelated guests. */
-function fixtureBinaries(extraModules: number): Uint8Array[] {
+// WASM-HOST H26: v1 modules are retired, so the perch VM is the ABI-2 projection fixture's real runtime artifact.
+function projection(): ReturnProgramWire & {
+  v2: NonNullable<ReturnProgramWire['v2']>
+} {
   const program = parse(
     ReturnProgramWireDocumentSchema,
-    jsonFixture('perch-return'),
+    jsonFixture('perch-projection'),
   )
-  const bytes = Uint8Array.from(Buffer.from(program.bytes, 'base64'))
+  if (program.v2 === undefined) {
+    throw new Error('Missing ABI-2 perch fixture')
+  }
+  return { ...program, v2: program.v2 }
+}
+
+function contract(): {
+  abi: 2
+  lane: 'sim' | 'project' | 'view'
+  pages: number
+  ioBytes: number
+  compilerRevision: 1
+  admissionRevision: 1
+} {
+  const { artifact } = projection().v2
+  return {
+    abi: 2,
+    lane: artifact.lane,
+    pages: artifact.pages,
+    ioBytes: artifact.ioBytes,
+    compilerRevision: artifact.compilerRevision,
+    admissionRevision: artifact.admissionRevision,
+  }
+}
+
+/** Real native VM bytes, with distinct valid custom sections for unrelated guests. */
+function fixtureBinaries(extraModules: number): Uint8Array[] {
+  const bytes = Uint8Array.from(
+    readFileSync(
+      new URL('../../format/fixtures/perch-projection.wasm', import.meta.url),
+    ),
+  )
   return [
     bytes,
     ...Array.from(
@@ -56,7 +92,7 @@ function fixtureFile(binary: Readonly<Uint8Array>): Shardfile['files'][number] {
     hash: digest(binary),
     kind: 'wasm',
     compressed: binary.length,
-    ...assetCost('wasm', binary, { abi: 1, pages: 1 }),
+    ...assetCost('wasm', binary, contract()),
     dependencies: [],
     critical: true,
   }
@@ -98,10 +134,7 @@ function fixtureBudget(
 
 /** Checked empty-world declaration, with real inventoried native VM bytes. */
 function admissionFixture(extraModules = 0): AdmissionFixture {
-  const program = parse(
-    ReturnProgramWireDocumentSchema,
-    jsonFixture('perch-return'),
-  )
+  const program = projection()
   const binaries = fixtureBinaries(extraModules)
   const files = binaries.map(
     (bytes: Readonly<Uint8Array>): Shardfile['files'][number] =>
@@ -119,16 +152,26 @@ function admissionFixture(extraModules = 0): AdmissionFixture {
       perchBodies: [{ ...perch, program: { ...program, bytes: '' } }],
     },
   })
-  const scripts = parseDecisionScripts(
-    files
-      .slice(1)
-      .map((file: Readonly<{ hash: string }>, index: number): object => {
-        const row = structuredClone(program.script)
-        row.id = `fixture.extra.${index}`
-        row.module = `blobs/wasm/${file.hash}.wasm`
-        return row
+  const { pages, ioBytes, compilerRevision, admissionRevision } = contract()
+  const scripts: ScriptAdmissionRows = files
+    .slice(1)
+    .map(
+      (
+        file: Readonly<{ hash: string }>,
+        index: number,
+      ): ScriptAdmissionRows[number] => ({
+        abi: 2,
+        // The fixture's artifact is a project-lane projection (perch-projection.json).
+        lane: 'project',
+        pages,
+        ioBytes,
+        compilerRevision,
+        admissionRevision,
+        id: `fixture.extra.${index}`,
+        side: 'sim',
+        module: `blobs/wasm/${file.hash}.wasm`,
       }),
-  )
+    )
   return {
     shard,
     scripts,

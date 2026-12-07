@@ -49,12 +49,15 @@ function decisionLayoutV2(pages: number, inputs = false): V2Layout {
     inputs ? DECISION_V2_INPUT_CAPACITIES : DECISION_V2_CAPACITIES,
   )
 }
-/** A decision row's byte contract: ABI 1 by its pages, or (abi '2.0') the ABI 2 sim lane over its fixed decision frame. */
+/** A decision row's byte contract: the ABI 2 sim lane over its fixed decision frame. WASM-HOST H26: an abi '1.0' row
+ *  has no module contract (v1 is retired); decisionModuleContracts refuses it before it gets here. */
 function decisionContract(
   row: Readonly<Pick<DecisionScriptRow, 'abi' | 'inputs' | 'pages'>>,
-): Extract<ScriptContract, { pages: number }> {
+): ScriptContract {
   if (row.abi === '1.0') {
-    return { abi: 1, pages: row.pages }
+    throw new Error(
+      "abi '1.0' decision rows have no module contract (WASM-HOST H26)",
+    )
   }
   return {
     abi: 2,

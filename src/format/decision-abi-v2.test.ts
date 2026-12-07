@@ -61,10 +61,10 @@ it('admits an abi 2.0 decision row as an ABI 2 sim module over the fixed decisio
     compilerRevision: SCRIPT_V2_REVISIONS.compiler,
     admissionRevision: SCRIPT_V2_REVISIONS.admission,
   })
-  expect(decisionContract({ abi: '1.0', pages: 2 })).toEqual({
-    abi: 1,
-    pages: 2,
-  })
+  // WASM-HOST H26: v1 is retired; a '1.0' row has no module contract.
+  expect((): unknown => decisionContract({ abi: '1.0', pages: 2 })).toThrow(
+    /WASM-HOST H26/u,
+  )
   expect(decisionScriptRules(scripts, references(2))).toEqual([])
   expect(decisionScriptRules(scripts, references(1))).toContain(
     'script module has matching admitted ABI and fixed pages',

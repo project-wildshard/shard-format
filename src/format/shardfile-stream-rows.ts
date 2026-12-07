@@ -17,7 +17,7 @@ import {
 } from './manifest-deprecations.ts'
 import { phoneCopyWarnings } from './phone-copy-warnings.ts'
 import { validatePlatformFile } from './platformFileFamilies.ts'
-import { decisionModuleContracts } from './scriptContract.ts'
+import { decisionModuleContracts, scriptContractOf } from './scriptContract.ts'
 import { mountSharesBlob } from './shardfile-reads.ts'
 import { inspectFacts, ktx2Text } from './shardfile-stream-facts.ts'
 import { outputBlobKind, readCanonicalJson } from './shardfileValidation.ts'
@@ -117,7 +117,7 @@ function replayFiles(
         entry,
         member,
         entry.kind === 'wasm'
-          ? (contracts.get(entry.hash) ?? { abi: 0 })
+          ? scriptContractOf(contracts, entry.hash)
           : undefined,
       )
     })

@@ -159,16 +159,6 @@ reads the bytes without running them; a hash alone is not admission, and
 a refused module is never instantiated. What admission checks is under
 [Exports and entry order](#exports-and-entry-order).
 
-Left from v0 and v1 outside the engine: sharddev's `compileScript` still
-builds v0 by default and v1 with `abi: 1` (`bake/compileScript.ts`,
-`buildBehaviour.ts`), and its director accessor (`directorAbi.ts`,
-`generateDirectorAbi`) is still v0; the format still parses a decision
-row's `abi: "1.0"`, and [scriptAdmission.ts](../src/format/scriptAdmission.ts)
-still admits v1's imported `enter`, `leave`, `fuel`, `finite32` and
-`finite64` calls. The engine runs none of it: a module without `ws_step`
-refuses ("ABI 0 script modules were deleted"), and so does a `1.0`
-decision row no external v2 runner takes.
-
 ### Declared side (SERVER-PARITY SS7)
 
 A row's `side` is `"sim"` or `"view"`; a v2 module's lane maps onto SS2's
