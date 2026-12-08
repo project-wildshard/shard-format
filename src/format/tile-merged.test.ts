@@ -81,14 +81,21 @@ test('merged draws past the tile, a repeated key or a coarse tile are refused', 
   ).toContain(RULE)
 })
 
+/** The merged vertices of the row withMerged sets; the Brasscap export's own tiles carry merged vertices too. */
+function setVertices(merged: MergedRow): readonly number[] | undefined {
+  for (const tile of parseShardfile(withMerged(merged)).tiles) {
+    if (tile.lod === FINE) {
+      return tile.merged?.vertices
+    }
+  }
+  return undefined
+}
+
 // Meta ZL32 (meta ZONE-SIZE-LIMITS D4): the vertices a tile merges name one count per key.
 test('merged vertices parse one a key, and a count per key is required', (): void => {
   const fine = { draws: 4, keys: ['bark', 'stone'], shadows: 1 }
   const source = withMerged({ ...fine, vertices: [1200, 300] })
-  // The Brasscap export's own tiles carry merged vertices too; read the row this test set
-  const tiles = parseShardfile(structuredClone(source)).tiles
-  const set = tiles.find((tile): boolean => tile.lod === FINE)
-  expect(set?.merged?.vertices).toEqual([1200, 300])
+  expect(setVertices({ ...fine, vertices: [1200, 300] })).toEqual([1200, 300])
   expect(shardfileRules(source)).not.toContain(RULE)
   expect(shardfileRules(withMerged({ ...fine, vertices: [1200] }))).toContain(
     RULE,
