@@ -1,22 +1,18 @@
 {
   "about": "SS4 (J342, J506): corpus/exports/brasscap-mesa/ is `wildshard build` of this shard-brasscap commit less the files over the 1 MB blob cap (omitted; files and tree are the whole build, kept is the copy), written by node src/tools/brasscap-export.ts. Do not edit it by hand: change shard-brasscap, then re-export.",
   "repo": "https://github.com/project-wildshard/shard-brasscap",
-  "commit": "9d885aac94f98aa6d6d5298da75aa5e077c3d70c",
+  "commit": "5f8ce4f27351ddea3d6f5d517b1ee361c52e4e28",
   "folder": "corpus/exports/brasscap-mesa",
-  "files": 223,
-  "tree": "88d5b10998eddd96285f39d3a8d4ebc580f69c160c3fa4857df112e7af6fc9ba",
+  "files": 224,
+  "tree": "af85574259c451bb0f426b288281845cf528f2deaf90009600d4a91cb6d34a79",
   "omitted": {
     "maxBytes": 1048576,
     "files": [
-      "blobs/glb/00bc05c8751192b1a34f6f465a9313a025593ad8b05faf93e0de79be5100481f.glb",
-      "blobs/glb/22bb23a8b418dbb0235733e71fe2105f3100236bc04ac6364db831336b5107c1.glb",
-      "blobs/glb/4005011ccc42625eba1c8f17b11b72d28fef472a60cf76ff02df2d01698e8201.glb",
-      "blobs/glb/5549852922b45fd3bd21ea288fd98077971b5aad8bb7bdf21aa84b399dde6e0f.glb",
-      "blobs/glb/d48b8f46f616652d3143fdd594d889c57c0ef356b933b4d0bedfafc75de973f8.glb"
+      "blobs/glb/9925edef919fdff76232eebd9f7626b1c4a0446512ab1bd4ae69a732ea001272.glb"
     ]
   },
   "kept": {
-    "files": 218,
-    "tree": "1e3f97cd7e894c05bdfea1e860f23de21e6653f309e50ec6c7503186771260ab"
+    "files": 223,
+    "tree": "3ee118de511a84853a38524fed3a4f0d9547a04c913d6519ee1dc8d0a83c7492"
   }
 }
