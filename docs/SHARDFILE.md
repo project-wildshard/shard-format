@@ -2249,7 +2249,14 @@ radians.
 
 The engine raises `weather:state` (`row`, `state`, a cell's `cell`)
 on a change and `weather:strike` (`row`, `strike`, `at`)
-(`WEATHER_EVENTS`). Migration
+(`WEATHER_EVENTS`). A shard's WASM hears them as script events 24 and
+25 (ABI 2 rows only): `weather:state` [row, state, cell or 0] and
+`weather:strike` [row, strike, x, z]. Every handle is in the decision
+`weather` catalogue: the weather rows keep theirs, then each plain
+row's states, cells and strikes follow, sorted, one handle per name.
+So a row's `weather` aliases name a state, a cell or a strike, and
+`weatherShare` reads a state. A `quests/quests` `weather` or
+`weather.strike` trigger raises a flag on them too. Migration
 `ha9-weather-climate` (same-version repair at 0.1.0.6) moves a client
 plan's `weather.fields` feature onto the first plain row's climate:
 each field a channel (`else` the rest, `min`/`max` the range, the ease
@@ -2609,6 +2616,11 @@ it refuses world conditions, fails and goals rather than skip them:
   (`retry`) or the quest is given up.
 - a `sense` trigger: raises its flag when a foe (of `species`, if
   named) has `noticed`, `seen` or `lost` the player.
+- a `weather` trigger (HA9): raises its flag on every player when the
+  plain `weather` row turns to `state`, or, with a climate `cell`, on
+  the players inside that cell when the cell turns to it. A
+  `weather.strike` trigger raises it on the players a climate `strike`
+  lands on. Each names its row's own state, cell or strike.
 - `happenings`: scheduled world events. Each stands on a disc (`at`,
   `radius`) or on `world/tags` `tags`. It comes `every` so many seconds
   (with `jitter`), only with a player `near` and its `when`, and

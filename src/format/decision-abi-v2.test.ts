@@ -7,6 +7,7 @@ import {
   decisionScriptRules,
   parseDecisionScripts,
 } from './decisionScripts.ts'
+import { SCRIPT_EVENTS } from './script-abi-ids.ts'
 import { SCRIPT_V2_REVISIONS } from './scriptAdmissionV2.ts'
 import {
   decisionMemoryPreparationPages,
@@ -105,6 +106,14 @@ it('takes world reads and senses events only on an ABI 2 row', (): void => {
   expect(parses(world)).toBe(true)
   expect(parses({ ...world, abi: '1.0' })).toBe(false)
   expect(parses({ ...ROW, abi: '1.0', reads: ['waterLevel'] })).toBe(false)
+})
+
+// HOST-AUDIT HA9: the climate's events, ids 24 and 25, so a shard's WASM hears the weather
+it('takes the weather events only on an ABI 2 row', (): void => {
+  expect([SCRIPT_EVENTS['weather:state'], SCRIPT_EVENTS['weather:strike']]).toEqual([24, 25])
+  const weather = { ...ROW, on: ['weather:state', 'weather:strike'] }
+  expect(parses(weather)).toBe(true)
+  expect(parses({ ...weather, abi: '1.0' })).toBe(false)
 })
 
 it('takes 30 Hz only on an ABI 2 row with its written reason', (): void => {

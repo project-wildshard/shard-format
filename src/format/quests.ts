@@ -1,7 +1,7 @@
 import { CatalogueIconSchema } from './items.ts';
 import * as v from 'valibot';
 import { QUEST_CONDITION_ENTRIES, conditionReads, questReferenceRules, questTableEntries, questTableRules, SENSES, StepGoalSchema, stepFailOf } from './quest-table.ts';
-import type { QuestTable, QuestWorld, SenseTrigger, StepFail, StepGoal } from './quest-table.ts';
+import type { QuestTable, QuestWorld, SenseTrigger, StepFail, StepGoal, StrikeTrigger, WeatherTrigger } from './quest-table.ts';
 import type { QuestPresentationChapterRows } from './quest-chapter-rows.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
@@ -58,6 +58,9 @@ const trigger = v.variant('kind', [
   v.strictObject({ id, kind: v.literal('script'), flag: id, condition: id, when: v.exactOptional(condition) }),
   // HOST-AUDIT HA19: a flag raised when a foe has noticed, seen or lost the player (HA20's senses events)
   v.strictObject({ id, kind: v.literal('sense'), sense: v.picklist(SENSES), flag: id, species: v.exactOptional(id), when: v.exactOptional(condition) }),
+  // HOST-AUDIT HA9: a flag raised when a weather row (or its cell) turns to a state, or on the players a climate strike lands on
+  v.strictObject({ id, kind: v.literal('weather'), weather: id, state: id, cell: v.exactOptional(id), flag: id, when: v.exactOptional(condition) }),
+  v.strictObject({ id, kind: v.literal('weather.strike'), weather: id, strike: id, flag: id, when: v.exactOptional(condition) }),
 ]);
 /** A timed run: per player, the ticks from `start` rising to `stop` rising file `fact` with the seconds; past `cap` the run lapses. */
 const RACE_CAP_MAX_S = 3600;
@@ -285,7 +288,7 @@ interface QuestDataInputFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
-    }) | SenseTrigger)[];
+    }) | SenseTrigger | WeatherTrigger | StrikeTrigger)[];
     races?: ({
         id: string;
         start: string;
@@ -452,7 +455,7 @@ interface QuestDataFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
-    }) | SenseTrigger)[];
+    }) | SenseTrigger | WeatherTrigger | StrikeTrigger)[];
     races?: ({
         id: string;
         start: string;

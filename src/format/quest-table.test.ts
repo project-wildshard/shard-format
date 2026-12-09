@@ -135,6 +135,16 @@ const CONTEXT: QuestTableContext = {
   items: new Set(['shell']),
   interactions: new Set(['lever']),
   movers: new Set(['ferry']),
+  weather: new Map([
+    [
+      'sky',
+      {
+        states: new Set(['clear', 'storm']),
+        cells: new Set(['ridge']),
+        strikes: new Set(['bolt']),
+      },
+    ],
+  ]),
 }
 
 function patched(patch: Json): Json {
@@ -343,6 +353,7 @@ test('HA19: world conditions and happenings read what the file declares', (): vo
     items: new Set(),
     interactions: new Set(),
     movers: new Set(),
+    weather: new Map(),
   }
   const table = patched({
     happenings: [
@@ -577,4 +588,31 @@ test('Codex r1: a collect goal counts item rows, catalogue families and kept ite
     new Set(['weapon.sword', 'berry', 'charm']),
   )
   expect(collectablesOf({ rows: [] })).toEqual(new Set())
+})
+
+// HOST-AUDIT HA9: the weather events as quest triggers, as HA20's senses events are
+test('HA9: a weather trigger names a plain weather row and its own state, cell or strike', (): void => {
+  const base = TABLE['triggers'] as Json[]
+  const weather = { id: 'storm-up', kind: 'weather', weather: 'sky', state: 'storm', flag: 'saw-storm' }
+  const strike = { id: 'struck', kind: 'weather.strike', weather: 'sky', strike: 'bolt', flag: 'saw-storm' }
+  const table = patched({
+    flags: [...(TABLE['flags'] as string[]), 'saw-storm'],
+    triggers: [...base, weather, { ...weather, id: 'ridge-storm', cell: 'ridge' }, strike],
+  })
+  expect(admits(table)).toBe(true)
+  expect(questTableShardRules(table, CONTEXT)).toEqual([])
+  expect(admits(patched({ triggers: [...base, { ...strike, state: 'storm' }] }))).toBe(false)
+  expect(admits(patched({ triggers: [...base, { ...weather, state: undefined }] }))).toBe(false)
+  for (const stray of [
+    { ...weather, weather: 'fog' },
+    { ...weather, state: 'snow' },
+    { ...weather, cell: 'valley' },
+    { ...strike, strike: 'hail' },
+  ]) {
+    expect(
+      questTableShardRules(patched({ triggers: [...base, stray] }), CONTEXT),
+    ).toEqual([
+      'a weather trigger names a plain weather row and its own state, cell or strike',
+    ])
+  }
 })

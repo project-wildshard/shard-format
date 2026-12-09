@@ -319,6 +319,9 @@ arguments come from the generated bindings.
 | 18 | `onStop()` | the binding deactivates |
 | 19 | `onPartBroken(volume)` | a brain-hooked creature breaks one |
 | 20 | `onWake(seconds)` | its slept cell seats a player (H25) |
+| 21–23 | senses `noticed`, `seen`, `lost` [actor, player] | a foe senses a player (HA20; ABI 2) |
+| 24 | `weather:state` [weather, state, cell or 0] | a weather row or its cell changes state (HA9; ABI 2) |
+| 25 | `weather:strike` [weather, strike, x, z] | a climate strike falls (HA9; ABI 2) |
 | 30–32 | field, cue, channel | never: view ids, a sim row refuses |
 
 `wake` (W27) reaches a subscribed binding once, at its next call, with the

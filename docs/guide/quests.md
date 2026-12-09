@@ -29,7 +29,9 @@ Section `quests/quests`, `{ quests: {...} }` with `flags`, `quests`,
 - A quest's `giver` (a `dialogue` row; until the engine reads it,
   pair it with a `startWhen` flag the dialogue raises); `events` (ids
   a WASM row signals, which an `event` goal counts); a `sense`
-  trigger.
+  trigger; a `weather` trigger (a weather row or its cell turns to a
+  state) and a `weather.strike` trigger (a climate strike lands on
+  the player).
 - `happenings` (scheduled world events with a `beacon`, `won`,
   `lost` and `outcome`), `boards` (daily or weekly offers),
   `chapters`, `collections`.

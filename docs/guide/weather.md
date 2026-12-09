@@ -32,6 +32,12 @@ channels `overcast`, `rain`, `wet`, `wind`, `fog`), `initial`, `soak`,
 - `wind`, `lifts` (rising air) and `cover` (`models/library` rows
   with `shelter`, `world/tags` volumes).
 
+The engine raises `weather:state` and `weather:strike`. A shard's
+WASM hears them (script events 24 and 25, ABI 2 rows), with its
+row's states, cells and strikes in the decision `weather` catalogue;
+a `quests/quests` `weather` or `weather.strike` trigger raises a flag
+on them.
+
 Refusals: a channel id named like a built-in or a cell bound
 (`x0` ...), a value outside its channel's range, a hold flag that is
 not a declared public bool or a declared quest's flag, any key named

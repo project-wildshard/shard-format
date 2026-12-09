@@ -1,4 +1,4 @@
-import { SENSE_EVENTS, WORLD_READS } from './script-abi-world.ts'
+import { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts'
 
 /** ONE-FORMAT CC32: `lockable` [target own actor, 0|1]; `heal` [own actor, hp]; `pull` [player, metres, own actor];
  *  `root` [player, seconds]. Additive: a guest that never names them is unchanged. */
@@ -43,7 +43,8 @@ export const SCRIPT_EVENTS: Readonly<
     channel: 32
   } & typeof CREATURE_EVENTS &
     typeof WAKE_EVENTS &
-    typeof SENSE_EVENTS
+    typeof SENSE_EVENTS &
+    typeof WEATHER_EVENTS
 > = Object.freeze({
   start: 1,
   tick: 2,
@@ -66,6 +67,7 @@ export const SCRIPT_EVENTS: Readonly<
   ...CREATURE_EVENTS,
   ...WAKE_EVENTS,
   ...SENSE_EVENTS,
+  ...WEATHER_EVENTS,
   field: 30,
   cue: 31,
   channel: 32,

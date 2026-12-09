@@ -102,6 +102,31 @@ type SenseTrigger = {
   species?: string
   when?: QuestCondition
 }
+/** HA9: a flag raised when a weather row (or one of its climate cells) turns to `state` (its `weather:state` event). */
+type WeatherTrigger = {
+  id: string
+  kind: 'weather'
+  weather: string
+  state: string
+  cell?: string
+  flag: string
+  when?: QuestCondition
+}
+/** HA9: a flag raised on the players a climate strike lands on (its `weather:strike` event). */
+type StrikeTrigger = {
+  id: string
+  kind: 'weather.strike'
+  weather: string
+  strike: string
+  flag: string
+  when?: QuestCondition
+}
+/** HA9: what a weather trigger may name: each plain row's states, climate cells and climate strikes. */
+type WeatherNames = {
+  states: ReadonlySet<string>
+  cells: ReadonlySet<string>
+  strikes: ReadonlySet<string>
+}
 type Outcome = { sets?: string[]; clears?: string[] }
 type Happening = {
   id: string
@@ -823,6 +848,8 @@ interface QuestTableContext {
   readonly interactions: ReadonlySet<string>
   /** Mover ids: a quest event shares the decision `signals` catalogue with the movers' ends. */
   readonly movers: ReadonlySet<string>
+  /** HA9: the plain `world/weather` rows by id, with the states, cells and strikes a weather trigger may name. */
+  readonly weather: ReadonlyMap<string, WeatherNames>
 }
 
 /** Codex HA19 r1: a weather band sits inside its channel's own range. */
@@ -941,6 +968,38 @@ function eventErrors(
     : ['a quest event id apart from every mover id (one signals catalogue)']
 }
 
+/** HA9: a weather trigger names a plain weather row and that row's own state, cell or strike. */
+function weatherTriggerErrors(
+  triggers: readonly Readonly<{ kind: string }>[],
+  weather: ReadonlyMap<string, WeatherNames>,
+): string[] {
+  type Named = {
+    kind: string
+    weather?: string
+    state?: string
+    cell?: string
+    strike?: string
+  }
+  const named = (row: Readonly<Named>): boolean => {
+    const names = weather.get(row.weather ?? '')
+    if (names === undefined) {
+      return false
+    }
+    return row.kind === 'weather'
+      ? names.states.has(row.state ?? '') &&
+          (row.cell === undefined || names.cells.has(row.cell))
+      : names.strikes.has(row.strike ?? '')
+  }
+  return (triggers as readonly Readonly<Named>[])
+    .filter(
+      (row: Readonly<Named>): boolean =>
+        row.kind === 'weather' || row.kind === 'weather.strike',
+    )
+    .every(named)
+    ? []
+    : ['a weather trigger names a plain weather row and its own state, cell or strike']
+}
+
 /** HA19's cross-section rules: world conditions read what the file declares; happenings stand on declared tags and
  *  layers; a sense trigger names a declared species. */
 function questTableShardRules(
@@ -989,6 +1048,7 @@ function questTableShardRules(
     )
       ? []
       : ['a sense trigger names a declared species']),
+    ...weatherTriggerErrors(table.triggers ?? [], context.weather),
   ]
   return [...new Set(errors)]
 }
@@ -1020,4 +1080,7 @@ export type {
   SenseTrigger,
   StepFail,
   StepGoal,
+  StrikeTrigger,
+  WeatherNames,
+  WeatherTrigger,
 }

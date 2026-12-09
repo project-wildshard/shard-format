@@ -2,6 +2,23 @@ import { expect, test } from 'vitest'
 
 import { buildDecisionRegistries } from './decisionBindings.ts'
 
+/** A file with these weather rows, nothing else. */
+function weather(rows: readonly object[]): ReadonlyMap<string, number> | undefined {
+  const source = {
+    creatures: { spawns: [], groups: [] },
+    rows: { strikes: [], weather: rows },
+    state: { shared: [] },
+    quests: { flags: [], triggers: [] },
+    audio: { cues: [] },
+    targets: { interactions: [] },
+    ledger: [],
+    clientChannels: [],
+    movers: [],
+  }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a partial fixture: only the sections weather reads
+  return buildDecisionRegistries(source as never, []).weather
+}
+
 /** A file with these mover ends and quest events, nothing else. */
 function signals(
   ends: readonly string[],
@@ -44,4 +61,32 @@ test('HA19: quest events follow the movers’ ends in the signals catalogue, whi
   expect((): unknown => signals(['bell'], ['bell'])).toThrow(
     'Duplicate decision catalogue identity',
   )
+})
+
+test('HA9: a weather row’s states, cells and strikes follow the rows in the weather catalogue', (): void => {
+  const states = (ids: readonly string[]): object[] =>
+    ids.map((id: string): object => ({ id }))
+  expect([...(weather([{ id: 'sky' }, { id: 'old', program: 'x' }]) ?? [])]).toEqual([
+    ['old', 1],
+    ['sky', 2],
+  ])
+  const rows = [
+    {
+      id: 'sky',
+      states: states(['storm', 'clear']),
+      climate: { cells: states(['ridge']), strikes: states(['bolt']) },
+    },
+    { id: 'old', program: 'x' },
+    { id: 'mist', states: states(['clear', 'sky']) },
+  ]
+  // the rows keep their handles; a name two rows share (clear) or a row's own (sky) is one handle
+  expect([...(weather(rows) ?? [])]).toEqual([
+    ['mist', 1],
+    ['old', 2],
+    ['sky', 3],
+    ['bolt', 4],
+    ['clear', 5],
+    ['ridge', 6],
+    ['storm', 7],
+  ])
 })

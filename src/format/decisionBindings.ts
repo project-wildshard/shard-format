@@ -55,6 +55,16 @@ function appended(base: ReadonlyMap<string, number>, names: readonly string[]): 
   }
   return all;
 }
+/** HOST-AUDIT HA9: the weather names after the rows: each plain row's states, climate cells and climate strikes, once
+ *  each. A name a row already has keeps the row's handle, and one name is one handle whatever it names. */
+function weatherNames(rows: Shardfile['rows']['weather']): string[] {
+  const own = new Set(rows.map(row => row.id)), names = new Set<string>();
+  for (const row of rows) {
+    if (!('states' in row)) continue;
+    for (const name of [...row.states, ...row.climate?.cells ?? [], ...row.climate?.strikes ?? []].map(part => part.id)) names.add(name);
+  }
+  return [...names].filter(name => !own.has(name));
+}
 /** Declared group membership, shared by compilation, native reads and scenario fixtures. */
 export function decisionSpawnGroups(source: Pick<Shardfile, 'creatures'>, scripts: readonly DecisionScriptRow[] = []): ReadonlyMap<string, readonly string[]> {
   const groups = new Map<string, readonly string[]>(source.creatures.groups.map(group => [group.id, group.members]));
@@ -85,6 +95,8 @@ export function buildDecisionRegistries(source: Pick<Shardfile, 'creatures' | 'r
     facts: catalogue(source.ledger.map(row => row.fact)), rewards: catalogue(source.ledger.map(row => row.fact)),
     // HOST-AUDIT HA19: the quest events a row signals for an `event` goal follow the movers' ends, which keep their handles
     signals: appended(catalogue(source.movers.filter(row => row.atEnd !== undefined).map(row => row.id)), source.quests.events ?? []),
-    weather: catalogue(source.rows.weather.map(row => row.id)),
+    // HOST-AUDIT HA9: a row's states, cells and strikes follow the rows, which keep their handles (`weather:state`,
+    // `weather:strike` and `weatherShare` name them)
+    weather: appended(catalogue(source.rows.weather.map(row => row.id)), weatherNames(source.rows.weather)),
   };
 }

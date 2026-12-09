@@ -2,7 +2,8 @@
 /**
  * HOST-AUDIT HA19 (G11): the cross-section half of the quest table (`quest-table.ts`). A world condition reads a
  * declared day clock, water body, weather channel, page layer and a level at or below the top; a happening stands on
- * declared tags and layers; a sense trigger names a declared species.
+ * declared tags and layers; a sense trigger names a declared species; a weather trigger names a plain weather row
+ * and its own state, cell or strike.
  */
 import { safeParse } from 'valibot'
 
@@ -14,6 +15,7 @@ import { questTableShardRules } from './quest-table.ts'
 import { pageWord } from './scene-page-deprecations.ts'
 import { readScenePages } from './scene-pages.ts'
 
+import type { WeatherNames } from './quest-table.ts'
 import type { SceneLayer } from './scene-pages.ts'
 import type { Shardfile } from './shardSchema.ts'
 
@@ -68,6 +70,23 @@ function collectablesOf(
   ])
 }
 
+/** HA9: each plain weather row's states, climate cells and climate strikes, by row id. */
+function weatherNamesOf(
+  rows: Readonly<Shardfile['rows']['weather']>,
+): ReadonlyMap<string, WeatherNames> {
+  const names = new Map<string, WeatherNames>()
+  for (const row of rows) {
+    if ('states' in row) {
+      names.set(row.id, {
+        states: idsOf(row.states),
+        cells: idsOf(row.climate?.cells ?? []),
+        strikes: idsOf(row.climate?.strikes ?? []),
+      })
+    }
+  }
+  return names
+}
+
 /** HA19's rules over a whole file. */
 function shardQuestTableRules(
   shard: Readonly<Shardfile>,
@@ -86,6 +105,7 @@ function shardQuestTableRules(
     items: collectablesOf(shard.items),
     interactions: idsOf(shard.targets.interactions),
     movers: idsOf(shard.movers),
+    weather: weatherNamesOf(shard.rows.weather),
   })
 }
 

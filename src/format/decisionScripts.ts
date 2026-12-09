@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { decisionContract } from './decision-frame-v2.ts';
 import { isJsonData } from './json.ts';
 import { SCRIPT_COMMANDS, SCRIPT_EVENTS, SCRIPT_LISTS, SCRIPT_READS } from './script-abi-ids.ts';
-import { SENSE_EVENTS, WORLD_READS } from './script-abi-world.ts';
+import { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts';
 import { SCRIPT_LIMITS } from './scriptLimits.ts';
 import { SCRIPT_SIDES, VIEW_WRITES_GAMEPLAY, isViewCommand } from './script-sides.ts';
 
@@ -45,7 +45,7 @@ const rowEntries = {
   // CC59: `brain` hooks a script onto a brain-owned creature; the brain keeps its body (no move, strike or stop).
   binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id })]),
   pages: v.optional(v.pipe(positive, v.maxValue(4)), 1), onFail: v.picklist(['hold', 'reset', 'skip']),
-  on: v.pipe(v.array(v.picklist(keys(SCRIPT_EVENTS))), v.minLength(1), v.maxLength(26), v.check(values => unique(values), 'unique subscribed events')),
+  on: v.pipe(v.array(v.picklist(keys(SCRIPT_EVENTS))), v.minLength(1), v.maxLength(28), v.check(values => unique(values), 'unique subscribed events')),
   // WASM-HOST H8 (W9): 10 Hz is the sim lane's rate; 30 Hz needs an ABI 2 row and its written reason.
   tick: v.optional(v.nullable(v.picklist([1, 2, 5, 10, SIM_RATE.fast])), null),
   tickReason: v.exactOptional(v.pipe(v.string(), v.nonEmpty(), v.maxLength(SIM_RATE.reason))),
@@ -97,8 +97,8 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
     || script.commands.some((name): boolean => name === 'move' || name === 'strike' || name === 'stop'))) {
     errors.push('a brain hook names its creature and leaves move, strike and stop to the brain');
   }
-  // Codex HA20 r2: the world reads and senses events are ABI 2 operations
-  if (script.abi !== '2.0' && (script.on.some((name): boolean => name in SENSE_EVENTS) || script.reads.some((name): boolean => name in WORLD_READS))) { errors.push('world reads and senses events are ABI 2 rows'); }
+  // Codex HA20 r2: the world reads and senses events are ABI 2 operations; HA9's weather events too
+  if (script.abi !== '2.0' && (script.on.some((name): boolean => name in SENSE_EVENTS || name in WEATHER_EVENTS) || script.reads.some((name): boolean => name in WORLD_READS))) { errors.push('world reads and senses events are ABI 2 rows'); }
   if (script.tags !== undefined && !validNames(Object.keys(script.tags))) { errors.push('unique nonreserved generated binding names'); }
   if (script.on.some(name => SCRIPT_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');
   if (script.side === 'view' && !script.commands.every(isViewCommand)) { errors.push(VIEW_WRITES_GAMEPLAY); }
