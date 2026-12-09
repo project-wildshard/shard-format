@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { PlaceTagListSchema } from './place-tags.ts';
 import { CELL_ABOVE, CELL_BELOW } from './contentBounds.ts';
 import { isJsonData } from './json.ts';
 import { PropMaterialsSchema, propMaterialTextureRefs, validatePropMaterials } from './propMaterials.ts';
@@ -62,7 +63,9 @@ const treads = v.pipe(v.strictObject({ kind: v.literal('treads'), from: point, t
 const capsuleData = v.strictObject({ kind: v.literal('capsule'), x: coord, y: height, z: coord, halfHeight: extent, radius: extent,
   yaw: v.optional(finite), rot: v.optional(rotation), surface, ...contact });
 const capsule = v.pipe(capsuleData, v.check<v.InferOutput<typeof capsuleData>, string>(solidCapsuleWithinCell, 'capsule within cell'));
-const collider = v.strictObject({ id, panel: v.nullable(id), initialActive: v.boolean(), shapes: v.pipe(v.array(v.variant('kind', [box, treads, hull, capsule])), v.minLength(1), v.maxLength(256)) });
+/** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
+const placeTags = v.exactOptional(PlaceTagListSchema);
+const collider = v.strictObject({ id, panel: v.nullable(id), initialActive: v.boolean(), tags: placeTags, shapes: v.pipe(v.array(v.variant('kind', [box, treads, hull, capsule])), v.minLength(1), v.maxLength(256)) });
 const BODY_EXTENT_MIN = 0.005;
 const BODY_EXTENT_MAX = 8;
 const BODY_DENSITY_MIN = 1;
@@ -87,7 +90,7 @@ const bodyMaterial = v.picklist(['wood', 'stone', 'grass', 'sand', 'rock', 'meta
  * the shape's half extents in metres); players push it, and every page draws the panel at the body's pose. */
 const body = v.strictObject({ id, panel: id, at: point, yaw: finite, shape: bodyShape, material: bodyMaterial,
   density: v.exactOptional(density), friction: v.exactOptional(friction), restitution: v.exactOptional(share),
-  linearDamping: v.exactOptional(damping), angularDamping: v.exactOptional(damping), keep: v.exactOptional(v.boolean()) });
+  linearDamping: v.exactOptional(damping), angularDamping: v.exactOptional(damping), keep: v.exactOptional(v.boolean()), tags: placeTags });
 const bodies = v.pipe(v.array(body), v.minLength(BODIES_LEAST), v.maxLength(BODIES_MAX));
 /** Each body has its own id and names a declared panel that no other body and no static collider claims. */
 function bodiesAdmitted(section: { readonly bodies?: readonly { readonly id: string; readonly panel: string }[] | undefined; readonly panels: readonly { readonly id: string }[]; readonly colliders: readonly { readonly panel: string | null }[] }): boolean {
@@ -182,6 +185,7 @@ interface PropsDataFields {
         id: string;
         panel: (string) | null;
         initialActive: boolean;
+        tags?: (string)[];
         shapes: (({
             kind: 'box';
             x: number;
@@ -253,5 +257,6 @@ interface PropsBody {
     linearDamping?: number;
     angularDamping?: number;
     keep?: boolean;
+    tags?: string[];
 }
 export type PropsData = { [Key in keyof PropsDataFields]: PropsDataFields[Key] };

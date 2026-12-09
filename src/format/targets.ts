@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { isJsonData } from './json.ts';
+import { PlaceTagListSchema } from './place-tags.ts';
 import { hookRules, type ShardHooks } from './hooks.ts';
 import type { StateFieldRows, StateSchema } from './state.ts';
 import type { ShardScriptBindings } from './scripts.ts';
@@ -12,7 +13,9 @@ const coord = v.pipe(finite, v.minValue(-250), v.maxValue(250));
 const TALK_ROWS = 64;
 const NO_BINDINGS = 0;
 /** A prompt's place, reach and text: an interaction's, and a talk's (TE-ENG3). */
-const prompt = { id, at: v.tuple([coord, coord, coord]), radius: v.pipe(finite, v.minValue(0.1), v.maxValue(8)), label: v.pipe(v.string(), v.minLength(1), v.maxLength(128)) };
+/** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
+const placeTags = v.exactOptional(PlaceTagListSchema);
+const prompt = { id, tags: placeTags, at: v.tuple([coord, coord, coord]), radius: v.pipe(finite, v.minValue(0.1), v.maxValue(8)), label: v.pipe(v.string(), v.minLength(1), v.maxLength(128)) };
 /** A use target: its prompt runs `scene`. `unless` (TE-ENG6) names a `hooks.conditions` row: while it holds, the use is
  *  spent and its prompt is gone (a lit brazier). */
 const interactionRow = v.strictObject({ ...prompt, scene: id, unless: v.exactOptional(id) });
@@ -192,6 +195,7 @@ interface ShardTargetsFields {
     })[];
     interactions: ({
         id: string;
+        tags?: (string)[];
         at: [
             number,
             number,
@@ -216,6 +220,7 @@ interface ShardTargetsFields {
     })[];
     talks?: ({
         id: string;
+        tags?: (string)[];
         at: [
             number,
             number,

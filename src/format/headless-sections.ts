@@ -14,6 +14,8 @@ export const HEADLESS_CONTEXT_SECTIONS = [
   'world/targets',
   // Races and personal vehicle locks need their docks in the worker too.
   'world/vehicles',
+  // HOST-AUDIT HA8: tagged rows are revalidated in the worker against their declared tags.
+  'world/tags',
   'sim/runtime-plan',
   'sim/bodies',
   // The offline simulation reads the ordinary portal ride from this plan.

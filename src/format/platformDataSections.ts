@@ -42,6 +42,8 @@ import { NativeRuntimePlanSchema, type NativeRuntimePlanData } from './nativeRun
 import { TreeSetSchema, type TreeSetRows } from './treeSetRows.ts';
 import { VehiclesSchema } from './vehicles.ts';
 import type { Vehicles } from './vehicles.ts';
+import { PlaceTagsSchema } from './place-tags.ts';
+import type { PlaceTags } from './place-tags.ts';
 
 /** New plain-value sections supplement the unchanged v1 model assembled from the older section envelopes. */
 export interface PlatformDataSections {
@@ -85,6 +87,7 @@ export interface PlatformDataSections {
   'world/scenes': WorldScenesSection;
   'world/trees': TreeSetRows;
   'world/vehicles': Vehicles;
+  'world/tags': PlaceTags;
   /** ONE-FORMAT OF40b: the field water (a pond raster at a level). */
 }
 
@@ -128,6 +131,7 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'world/scenes': { schema: WorldScenesSchema },
   'world/trees': { schema: TreeSetSchema },
   'world/vehicles': { schema: VehiclesSchema },
+  'world/tags': { schema: PlaceTagsSchema },
 } as const;
 
 /** Client feature inputs that remain legacy root envelopes. These defining

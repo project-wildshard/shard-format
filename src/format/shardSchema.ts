@@ -73,6 +73,7 @@ import type { LookBloom, LookBloomInput, LookLight, LookLightInput, LookTone } f
 import { LookDetailsSchema, detailLayerRules } from './look-details.ts';
 import { LookLevelSchema, lookLevelRules } from './look-level.ts';
 import { VehiclesSchema, vehicleRules } from './vehicles.ts';
+import { shardPlaceTagRules } from './place-tag-rules.ts';
 import type { LookLevel, LookLevelInput } from './look-level.ts';
 import type { LookDetail } from './look-details.ts';
 import type { LookVignette } from './look-render.ts';
@@ -337,7 +338,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     const parsed = v.safeParse(VehiclesSchema, vehicles);
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
-  errors.push(...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
+  errors.push(...shardPlaceTagRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');

@@ -256,6 +256,10 @@
       "hosts": [],
       "note": "Read by the vehicle runtime (meta MIRROR-SALT-ZONE MSZ6 to MSZ9); until then the engine runs each dock as its steer carry (`vehicleCarryMovers`)."
     },
+    "world/tags": {
+      "hosts": [],
+      "note": "HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them."
+    },
     "world/water": {
       "hosts": ["page installClientWater", "page shardfileWater"]
     },

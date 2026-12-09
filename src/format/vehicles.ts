@@ -29,6 +29,7 @@ import {
   array,
 } from 'valibot'
 
+import { PlaceTagListSchema } from './place-tags.ts'
 import { WIRE_CELL } from './wireLimits.ts'
 
 import type { GenericSchema } from 'valibot'
@@ -105,6 +106,8 @@ interface VehicleDock {
   /** The owning player must have this quest flag before taking the vehicle. */
   requiresFlag?: string
   respawn: number
+  /** HA8 (G12): its tags, declared in `world/tags`. */
+  tags?: string[]
 }
 type GroundPoint = [number, number]
 /** Metres in cell-local x/z. A road uses its full width, with rounded ends. */
@@ -292,6 +295,7 @@ const dockRow = strictObject({
   per: union([literal('player'), literal('shared')]),
   requiresFlag: exactOptional(id),
   respawn: bounded(NONE, MAX_RESPAWN),
+  tags: exactOptional(PlaceTagListSchema),
 })
 const playerRequirement = check(
   (row: VehicleDock): boolean =>

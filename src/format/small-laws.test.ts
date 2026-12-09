@@ -35,6 +35,7 @@ describe('small laws match the engine', () => {
     expect(HEADLESS_CONTEXT_SECTIONS).toEqual([
       ...golden.sectionNames.slice(0, 8),
       'world/vehicles',
+      'world/tags',
       ...golden.sectionNames.slice(8),
       'client/plan',
       'server/plan',

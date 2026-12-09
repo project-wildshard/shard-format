@@ -1629,6 +1629,51 @@ never teleports a capsule during the traversal admission proof.
 
 Mesh entry admission clips every actual WMC1 triangle to the canonical 8 × 15 m footprints. Ground entries require exact continuous area coverage at y = 0 from permanent static chunks; gaps, slopes and panel-only ground are refused. All mesh panels, including inactive ones, are checked for above-road obstructions. Socket-over-water entries additionally require a continuous full-width permanent collision landing at the inner line; platform floors and interactive mesh panels cannot prove that landing. The existing dry-entry water exclusions still apply.
 
+### Tags on placed things (`world/tags`, HOST-AUDIT HA8, G12)
+
+A shard labels what it places with tags it declares, instead of a file
+or section per kind of spot (`place-tags.ts`, `parsePlaceTags`).
+
+- **Declared tags**: `tags`, up to 256 rows of `id` (lower-case words
+  joined by `.` or `-`, at most 64 characters) and `meaning`, one
+  non-blank line of what the tag marks.
+- **Tagged rows**: an optional `tags` list (1 to 8 distinct declared
+  ids) on prop colliders and bodies (`world/props`), mesh collider
+  panels (`world/collision`), use targets and talks (`ui/ui`), world
+  targets and spots (`world/targets`), runtime homes, bosses and actors
+  (`actors/spawns`), creature spawns (`actors/creatures`), movers
+  (`world/movers`), scene pieces (`world/scenes` registry rows) and
+  vehicle docks (`world/vehicles`). A creature spawn may also name the
+  point it stands on (`place`), so a spawn on a moving thing resolves
+  its pose from the point.
+- **Points**: up to 1024 tagged places with `id`, `at`, optional `yaw`
+  and `radius`, 1 to 8 `tags`, and optional `on` (`{ mover }` or
+  `{ piece }`, the id of exactly one prop collider, body, mesh panel or
+  scene piece): a riding point is in that thing's frame and moves with
+  it, so it resolves before anything spawns there. Anchors, rest and
+  respawn points, sites and way stops are points.
+- **Links**: up to 4096 way-graph edges between points (`from`, `to`,
+  optional `oneWay`, `cost` and `tags`); both ways unless `oneWay`,
+  never a point to itself, and no two links walk the same arc.
+- **Volumes**: up to 512 tagged `box` (half extents, optional `yaw`),
+  `sphere` or upright `cylinder` shapes; a cylinder with no `height` is
+  an endless column (a ground circle: cover, a safe area). Extents are
+  above zero. A volume may ride a mover or piece too: places open-ground
+  search skips, safe areas, areas a host reads.
+- Point and volume ids share one space. Admission refuses an undeclared
+  tag anywhere, a point or volume riding a mover or piece the shard does
+  not place (or a piece id more than one placed row carries), and a
+  spawn standing on a point `world/tags` does not declare
+  (`shardPlaceTagRules`).
+
+What a tag means is the shard's: its WASM or the row that names it.
+Platform code keys on a tag a row names, never on a tag word of its
+own; a test holds the format's tag modules to that, the engine's lint
+holds engine code. `placesTagged(section, tag)` and
+`linksTagged(section, tag)` are the format half of a query by tag.
+Scene placements in named blobs, the player start and walk grids take
+tags with G1 (HA12, HA13) and HA29.
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

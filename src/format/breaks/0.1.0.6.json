@@ -336,6 +336,10 @@
     {
       "path": "./primitives#PRIMITIVES",
       "noFileChange": "HOST-AUDIT HA2 (SILLY-LIST S50, S53): the world/field section is deleted at zero users, so the water.field family loses its section switch and waits for G4 (on: later); a scan of all 110 kept originals on api.wildshard.io and the 27 engine pins (2026-12-08) finds none shipping world/field"
+    },
+    {
+      "path": "./meshCollision#MeshCollisionSchema",
+      "noFileChange": "HOST-AUDIT HA8 (G12): the panel id checks only gain readonly parameter types for the lint ratchet; they compare the same ids, so every file that read before reads the same"
     }
   ]
 }

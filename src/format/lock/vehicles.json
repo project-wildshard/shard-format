@@ -14,6 +14,8 @@
   "./vehicles#VehiclesSchema.docks[].requiresFlag": {"type":"exact_optional","expects":"string"},
   "./vehicles#VehiclesSchema.docks[].requiresFlag?": {"ref":"./vehicles#VehiclesSchema.docks[].id"},
   "./vehicles#VehiclesSchema.docks[].respawn": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=3600","requirement":3600}]},
+  "./vehicles#VehiclesSchema.docks[].tags": {"type":"exact_optional","expects":"Array"},
+  "./vehicles#VehiclesSchema.docks[].tags?": {"ref":"./creatures#CreaturesSchema.spawns[].tags?"},
   "./vehicles#VehiclesSchema.docks[].yaw": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=-3.141592653589793","requirement":-3.141592653589793},{"kind":"validation","type":"max_value","expects":"<=3.141592653589793","requirement":3.141592653589793}]},
   "./vehicles#VehiclesSchema.kinds": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=8","requirement":8},{"kind":"validation","type":"check","expects":null,"requirement":"fn:d7ef3a20d7bf2699"}]},
   "./vehicles#VehiclesSchema.kinds[]": {"type":"strict_object","expects":"Object"},

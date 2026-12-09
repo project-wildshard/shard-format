@@ -130,6 +130,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/props` | `wildshard:world/props@1` | root `props` | `propColliderDescriptors` (both) |
 | `world/scenes` | `wildshard:world/scenes@1` | plain value | `installWorldScenes` (page) |
 | `world/spawn` | `wildshard:world/spawn@1` | root `spawn` | none: Level admission metadata. |
+| `world/tags` | `wildshard:world/tags@1` | plain value | none: HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them. |
 | `world/targets` | `wildshard:world/targets@1` | plain value | `WorldTargetHost` (both) |
 | `world/terrain` | `wildshard:world/terrain@1` | root `terrain`, `nativeGround` | `clientGround` (both) |
 | `world/tiles` | `wildshard:world/tiles@1` | root `tiles`, `far`, `near`, `ring` | `clientTileViews` (page) |

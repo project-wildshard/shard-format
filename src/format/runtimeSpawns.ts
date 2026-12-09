@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { PlaceTagListSchema } from './place-tags.ts';
 
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.:-]*$/u), v.maxLength(128));
 const kind = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9-]*$/u), v.maxLength(64));
@@ -6,9 +7,11 @@ const finite = v.pipe(v.number(), v.finite());
 const coord = v.pipe(finite, v.minValue(-250), v.maxValue(250));
 const at = v.tuple([coord, coord]);
 /** One home: a creature of the runtime's own species, placed at `at` (x, z), refilled `respawn` seconds after it falls. */
-const home = v.strictObject({ id, kind, look: id, at, yaw: finite, respawn: v.pipe(finite, v.minValue(1), v.maxValue(3600)) });
+/** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
+const placeTags = v.exactOptional(PlaceTagListSchema);
+const home = v.strictObject({ id, kind, look: id, at, yaw: finite, respawn: v.pipe(finite, v.minValue(1), v.maxValue(3600)), tags: placeTags });
 /** One boss body: spawned and retired by the runtime's encounter script (a retry spawns a fresh body under the same id). */
-const boss = v.strictObject({ id, kind, look: id, at, yaw: finite });
+const boss = v.strictObject({ id, kind, look: id, at, yaw: finite, tags: placeTags });
 
 /**
  * A native runtime's creatures as declared rows (SHARD-PLATFORM M3 / SF50-p, E435), the `spawns` section of
@@ -48,6 +51,7 @@ interface RuntimeSpawnsFields {
         ];
         yaw: number;
         respawn: number;
+        tags?: (string)[];
     })[];
     bosses: ({
         id: string;
@@ -58,6 +62,7 @@ interface RuntimeSpawnsFields {
             number
         ];
         yaw: number;
+        tags?: (string)[];
     })[];
     actors?: ({
         id: string;
@@ -68,6 +73,7 @@ interface RuntimeSpawnsFields {
             number
         ];
         yaw: number;
+        tags?: (string)[];
     })[];
 }
 export type RuntimeSpawns = { [Key in keyof RuntimeSpawnsFields]: RuntimeSpawnsFields[Key] };

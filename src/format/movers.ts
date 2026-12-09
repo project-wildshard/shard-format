@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { PlaceTagListSchema } from './place-tags.ts';
 import { MoverAtEndSchema, MoverRestoreFromSchema } from './moverLifecycle.ts';
 import { MoverTrackSchema, MoverTriggerSchema, MoverDriverSchema, MoverCarrySchema, lowerMoverMotion } from './moverMotion.ts';
 
@@ -11,7 +12,9 @@ const quaternion = v.pipe(v.strictObject({ x: finite, y: finite, z: finite, w: f
 const box = v.strictObject({ x: coordinate, y: coordinate, z: coordinate, hx: positive, hy: positive, hz: positive, rot: quaternion });
 const chain = v.strictObject({ segments: v.pipe(v.array(v.strictObject({ x: coordinate, y: coordinate, z: coordinate, rot: quaternion, hz: positive })), v.minLength(2), v.maxLength(40)), hx: positive, hy: positive, mass: v.pipe(finite, v.minValue(0.1), v.maxValue(1000)) });
 /** Physics owns the primitive; an admitted script owns its pose/activation. All colliders are numeric, local boxes. */
-export const MoversSchema: v.GenericSchema<MoverDataInput, MoverData> = v.pipe(v.array(v.strictObject({ id: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.-]*$/u), v.maxLength(128)), entity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(0x7fffffff)), module: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u)), execution: v.exactOptional(v.literal('native')), kind: v.picklist(['platform', 'chain', 'static', 'channel']), at: vector, euler, enabled: v.boolean(), boxes: v.pipe(v.array(box), v.maxLength(128)), chain: v.exactOptional(chain), track: v.exactOptional(MoverTrackSchema), trigger: v.exactOptional(MoverTriggerSchema), driver: v.exactOptional(MoverDriverSchema), carry: v.exactOptional(MoverCarrySchema), atEnd: v.exactOptional(MoverAtEndSchema), restoreFrom: v.exactOptional(MoverRestoreFromSchema), input: v.pipe(v.array(v.pipe(finite, v.minValue(-10000), v.maxValue(10000))), v.maxLength(96)) })), v.maxLength(32));
+/** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
+const placeTags = v.exactOptional(PlaceTagListSchema);
+export const MoversSchema: v.GenericSchema<MoverDataInput, MoverData> = v.pipe(v.array(v.strictObject({ id: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.-]*$/u), v.maxLength(128)), entity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(0x7fffffff)), module: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u)), execution: v.exactOptional(v.literal('native')), kind: v.picklist(['platform', 'chain', 'static', 'channel']), at: vector, euler, enabled: v.boolean(), boxes: v.pipe(v.array(box), v.maxLength(128)), chain: v.exactOptional(chain), track: v.exactOptional(MoverTrackSchema), trigger: v.exactOptional(MoverTriggerSchema), driver: v.exactOptional(MoverDriverSchema), carry: v.exactOptional(MoverCarrySchema), atEnd: v.exactOptional(MoverAtEndSchema), restoreFrom: v.exactOptional(MoverRestoreFromSchema), tags: placeTags, input: v.pipe(v.array(v.pipe(finite, v.minValue(-10000), v.maxValue(10000))), v.maxLength(96)) })), v.maxLength(32));
 /** Validated mover declarations; no render object, collision callback or authored TypeScript occurs in the format. */
 
 /** Existing root envelope, also traversed by client feature schema admission. */
@@ -123,6 +126,7 @@ export type MoverDataInput = ({
     carry?: v.InferInput<typeof MoverCarrySchema>;
     atEnd?: v.InferInput<typeof MoverAtEndSchema>;
     restoreFrom?: v.InferInput<typeof MoverRestoreFromSchema>;
+    tags?: (string)[];
     input: (number)[];
 })[];
 export type MoverData = ({
@@ -179,6 +183,7 @@ export type MoverData = ({
     carry?: v.InferOutput<typeof MoverCarrySchema>;
     atEnd?: v.InferOutput<typeof MoverAtEndSchema>;
     restoreFrom?: v.InferOutput<typeof MoverRestoreFromSchema>;
+    tags?: (string)[];
     input: (number)[];
 })[];
 interface WorldMoversRowsInputFields {

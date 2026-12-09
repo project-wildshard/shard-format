@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { isJsonData } from './json.ts';
+import { PlaceTagListSchema } from './place-tags.ts';
 import type { Shardfile } from './shardSchema.ts';
 
 const id = v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9.:-]*$/u), v.maxLength(128));
@@ -8,6 +9,8 @@ const coordinate = v.pipe(finite, v.minValue(-10000), v.maxValue(10000));
 const distance = v.pipe(finite, v.minValue(0), v.maxValue(100));
 const names = v.pipe(v.array(id), v.maxLength(64));
 const needs = v.strictObject({ all: v.exactOptional(names), any: v.exactOptional(names), none: v.exactOptional(names) });
+/** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
+const placeTags = v.exactOptional(PlaceTagListSchema);
 const effectSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('flag'), id }),
   v.strictObject({ kind: v.literal('interaction'), id }),
@@ -18,7 +21,7 @@ const scan = v.variant('kind', [
   v.strictObject({ kind: v.literal('ray'), selection: v.literal('nearest') }),
 ]);
 const target = v.pipe(v.strictObject({ id, weapon: id, at: v.tuple([coordinate, coordinate, coordinate]), radius: distance,
-  needs: v.exactOptional(needs), scan,
+  needs: v.exactOptional(needs), scan, tags: placeTags,
   rules: v.pipe(v.array(v.strictObject({ move: id, contact: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(31)),
     effects: v.pipe(v.array(effectSchema), v.maxLength(32), v.check(rows => rows.filter(row => row.kind === 'interaction').length <= 1, 'one atomic interaction per rule')), caught: v.picklist(['always', 'if-applied', 'never']) })), v.minLength(1), v.maxLength(32),
     v.check(rows => new Set(rows.map(row => `${row.move}/${row.contact}`)).size === rows.length, 'unique move/contact rules')),
@@ -28,7 +31,7 @@ const targets = v.pipe(v.array(target), v.maxLength(128),
   v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique world target ids'),
   v.check(rows => rows.every(row => rows.every(other => row.weapon !== other.weapon || JSON.stringify(row.scan) === JSON.stringify(other.scan))), 'one scan law per weapon'));
 export const WorldTargetsSchema: v.GenericSchema<WorldTargetsInput, WorldTargets> = v.pipe(v.unknown(), v.check(isJsonData, 'plain JSON world targets'), v.strictObject({ targets,
-  spots: v.pipe(v.array(v.strictObject({ id, at: v.tuple([coordinate, coordinate, coordinate]), yaw: v.pipe(finite, v.minValue(-2 * Math.PI), v.maxValue(2 * Math.PI)) })),
+  spots: v.pipe(v.array(v.strictObject({ id, at: v.tuple([coordinate, coordinate, coordinate]), yaw: v.pipe(finite, v.minValue(-2 * Math.PI), v.maxValue(2 * Math.PI)), tags: placeTags })),
     v.maxLength(256), v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique world spot ids')) }));
 
 export type WorldTarget = WorldTargets['targets'][number];
@@ -97,6 +100,7 @@ interface WorldTargetsFields {
             }))[];
             caught: 'always' | 'if-applied' | 'never';
         })[];
+        tags?: (string)[];
     })[];
     spots: ({
         id: string;
@@ -106,6 +110,7 @@ interface WorldTargetsFields {
             number
         ];
         yaw: number;
+        tags?: (string)[];
     })[];
 }
 export type WorldTargets = { [Key in keyof WorldTargetsFields]: WorldTargetsFields[Key] };

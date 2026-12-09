@@ -439,6 +439,7 @@
     "./worldScenes": "./src/format/worldScenes.ts",
     "./worldTargets": "./src/format/worldTargets.ts",
     "./vehicles": "./src/format/vehicles.ts",
+    "./placeTags": "./src/format/place-tags.ts",
     "./vehicle-lift": "./src/format/vehicle-lift.ts",
     "./worldUpdates": "./src/format/worldUpdates.ts",
     "./incomingCapPolicy": "./src/format/incoming-cap-policy.ts",
