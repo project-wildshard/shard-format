@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.93.0 (2026-12-09)
+
+- One look style: look/look gains `style` (a lighting preset or graph, masks, tone, screen states, tier costs, an image chain) and `fields`.
+- One model library: models/library lists every model as a GLB or a card, with lods, far cards, proxies, sockets, colliders and lights.
+- One weather: the weather row may carry a `climate`: own channels, local cells, quest holds, strikes, wind, lifts and rain cover.
+- Steps fill the new style, library and climate from the old looks, island books and eased weather fields; nothing is removed.
+- Icons may name an atlas cell, the bolt.cycle and hover rename now runs, and thrown weapons are no longer filed as magazines.
+
 ## v0.92.0 (2026-12-09)
 
 - Items declare equip slots, held files, upgrades, an ammo kind and touch verbs; a step fills them from the old fields.
