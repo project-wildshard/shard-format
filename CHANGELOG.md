@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.100.0 (2026-12-09)
+
+- Camps can stand a fixed roster: `rank`, `scale` (or a range) and `points` with their own place, yaw, variant, scale, seed and id.
+- A camp with points can join a herd or pack controller that lists its bodies; a mixed-species group is one camp per species.
+- A decision row can bind to a camp (`binding: {camp: id}`), one run per body: an elite is a one-point ranked camp.
+- `actors/creatures` gains `limbPoses`, and a camp shelter can use `models/library` roof or crown placements.
+- A `field` sense cover can read a `look.fields` world field channel, such as sampled tall grass.
+
 ## v0.99.0 (2026-12-09)
 
 - Shard WASM hears the weather (script events 24 and 25), and quests gain `weather` and `weather.strike` triggers.
