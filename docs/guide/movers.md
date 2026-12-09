@@ -25,7 +25,10 @@ deck under their feet. A huge mount's deck (G9) rides a mover row.
 - `world/movers` (`movers.ts`, `WorldMoversSchema`): up to 32 native
   rows, each a `kind` (`platform`, `chain`, `static`, `channel`), its
   `at`, `euler`, collision `boxes`, and a `track`, `trigger`,
-  `driver` or `carry`, plus `tags`.
+  `driver` or `carry`, plus `tags`. A `follow` driver (HA17) poses a
+  native platform from a named body each tick: `body`, `offset`,
+  `yaw`, `carry` (riders keep its momentum) and `clearance`; a huge
+  mount's deck is one.
 - `portal.ride` (an entry link's travel: trigger, fade, veil and
   landings) stays as it is (HA21).
 

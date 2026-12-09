@@ -6,13 +6,15 @@ const time = bounded(0, 3600);
 const point = v.tuple([bounded(-250, 250), bounded(-250, 250), bounded(-250, 250)]);
 const rotation = v.pipe(v.tuple([finite, finite, finite, finite]), v.check(q => Math.abs(Math.hypot(...q) - 1) < 1e-5));
 /** Fixed driver identities preserve their guest ABI and continuation across row migrations. */
-export const MOVER_DRIVER_MODULES: Readonly<{ ride: "f8f90ba2e03401910448a2af1e8b02420bc7b2e1003076bc6241d9cb0c688a22"; hinge: "1371d8959aebb567404fc8db59592b0d63f7afeb7060f0b74ea4f12389e6bafd"; waves: "9a5171bc3dd84488aae9de29ebd07fdb12dfbd2500c45cf91cf37e5bbbc712f0"; clip: "871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1"; steer: "d7ee08f609c5a350692fba79d47d5aa6bebd14d324f955a5ba20b52c603e9270"; }> = Object.freeze({
+export const MOVER_DRIVER_MODULES: Readonly<{ ride: "f8f90ba2e03401910448a2af1e8b02420bc7b2e1003076bc6241d9cb0c688a22"; hinge: "1371d8959aebb567404fc8db59592b0d63f7afeb7060f0b74ea4f12389e6bafd"; waves: "9a5171bc3dd84488aae9de29ebd07fdb12dfbd2500c45cf91cf37e5bbbc712f0"; clip: "871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1"; steer: "d7ee08f609c5a350692fba79d47d5aa6bebd14d324f955a5ba20b52c603e9270"; follow: "486266aee4cc8e8b36bd6fb4997cce0a0f11054186558b8ba02aa725e1dc3a37"; }> = Object.freeze({
   ride: 'f8f90ba2e03401910448a2af1e8b02420bc7b2e1003076bc6241d9cb0c688a22',
   hinge: '1371d8959aebb567404fc8db59592b0d63f7afeb7060f0b74ea4f12389e6bafd',
   waves: '9a5171bc3dd84488aae9de29ebd07fdb12dfbd2500c45cf91cf37e5bbbc712f0',
   clip: '871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1',
   /** Native only (SS-MS2a1): no guest module carries it; the identity is sha256 of "wildshard mover driver steer v1". */
   steer: 'd7ee08f609c5a350692fba79d47d5aa6bebd14d324f955a5ba20b52c603e9270',
+  /** Native only (HOST-AUDIT HA17): sha256 of "wildshard mover driver follow v1". */
+  follow: '486266aee4cc8e8b36bd6fb4997cce0a0f11054186558b8ba02aa725e1dc3a37',
 });
 /** Bounded real transform keys; both channels share their strictly increasing time grid. */
 export const MoverTrackSchema: v.GenericSchema<MoverTrackRowsInput, MoverTrackRows> = v.pipe(v.strictObject({
@@ -42,6 +44,10 @@ const STEER_TURN_MAX = Math.PI + Math.PI;
 const STEER_PUSH_LEAST = 0;
 const STEER_PUSH_MAX = 20;
 /** SS-MS2a2: the look's wind on a sail, the ground direction it blows toward ([x, z], any length above 0) and the m/s a full sail adds straight downwind. */
+/** HOST-AUDIT HA17: a follow driver's offset from its body (metres) and the headroom over its deck (metres). */
+const FOLLOW_REACH = 50;
+const FOLLOW_CLEARANCE = [0.5, 20] as const;
+const bodyName = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const steerWind = v.strictObject({ toward: v.pipe(v.tuple([finite, finite]), v.someItem((axis: number): boolean => axis !== STEER_PUSH_LEAST, 'a wind push needs a direction')), push: bounded(STEER_PUSH_LEAST, STEER_PUSH_MAX) });
 /** Numeric fixed policies compiled to the session's existing fenced guest driver. */
 export const MoverDriverSchema: v.GenericSchema<MoverDriverRowsInput, MoverDriverRows> = v.variant('kind', [
@@ -55,6 +61,11 @@ export const MoverDriverSchema: v.GenericSchema<MoverDriverRowsInput, MoverDrive
   // SS-MS2a1: a vehicle its rider steers. Top speed (m/s), turn rate (rad/s), the boost multiplier, acceleration (m/s²),
   // and whether it follows the ground under it or keeps its rest height. Board and leave are its carry's prompts; a wind push (SS-MS2a2) is optional.
   v.strictObject({ kind: v.literal('steer'), speed: bounded(STEER_LEAST, STEER_SPEED_MAX), turn: bounded(STEER_LEAST, STEER_TURN_MAX), boost: bounded(STEER_BOOST_MIN, STEER_BOOST_MAX), accel: bounded(STEER_LEAST, STEER_ACCEL_MAX), ground: v.boolean(), wind: v.exactOptional(steerWind) }),
+  // HOST-AUDIT HA17 (G9, G16): a native platform the engine poses each tick from a named `body` (a creature spawn or
+  // actor): `offset` metres in the body's frame, turned with its yaw plus `yaw`. `carry`: whether riders keep its
+  // momentum when they leave it; `clearance`: the headroom kept over its deck. A huge mount's deck is one.
+  v.strictObject({ kind: v.literal('follow'), body: bodyName, offset: v.tuple([bounded(-FOLLOW_REACH, FOLLOW_REACH), bounded(-FOLLOW_REACH, FOLLOW_REACH), bounded(-FOLLOW_REACH, FOLLOW_REACH)]),
+    yaw: v.exactOptional(bounded(-Math.PI, Math.PI)), carry: v.boolean(), clearance: bounded(...FOLLOW_CLEARANCE) }),
 ]);
 /** Stop track, activation and fixed driver before ABI lowering. */
 export const MoverMotionSchema: v.GenericSchema<MoverMotionRowsInput, MoverMotionRows> = v.strictObject({
@@ -105,6 +116,10 @@ export function lowerMoverMotion(input: unknown, rest: { at: { x: number; y: num
     if (trigger.kind !== 'interact' || Boolean(trigger.permission) || track !== undefined) { throw new Error('Steer driver requires an ungated board press without a clip'); }
     const { wind } = driver, push = wind === undefined ? [] : [...wind.toward.map((axis: number): number => axis / Math.hypot(...wind.toward)), wind.push];
     return { module: MOVER_DRIVER_MODULES.steer, input: [driver.speed, driver.turn, driver.boost, driver.accel, Number(driver.ground), rest.at.x, rest.at.y, rest.at.z, rest.euler.y, ...push] };
+  }
+  if (driver.kind === 'follow') {
+    if (trigger.kind !== 'always' || track !== undefined) { throw new Error('A follow driver takes an always trigger without a clip'); }
+    return { module: MOVER_DRIVER_MODULES.follow, input: [...driver.offset, driver.yaw ?? 0, Number(driver.carry), driver.clearance] };
   }
   if (driver.kind === 'static') {
     if (trigger.kind !== 'always' || track !== undefined) throw new Error('Static mover cannot consume a clip or interaction');
@@ -226,6 +241,13 @@ export type MoverDriverRows = ({
     accel: number;
     ground: boolean;
     wind?: { toward: [number, number]; push: number };
+}) | ({
+    kind: 'follow';
+    body: string;
+    offset: [number, number, number];
+    yaw?: number;
+    carry: boolean;
+    clearance: number;
 });
 interface MoverMotionRowsInputFields {
     track?: MoverTrackRowsInput;

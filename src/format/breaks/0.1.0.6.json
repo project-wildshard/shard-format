@@ -800,6 +800,10 @@
     {
       "path": "./senses#SensesSchema.safe[].weather",
       "noFileChange": "HOST-AUDIT HA20 (ha-engine's question, 2026-12-09): the safe row's weather flag had no stated meaning in SILLY-LIST or COVERAGE (shelter from weather is a page's indoor cover), so it goes rather than invent behaviour; it shipped in 0.95.0 and no engine pin, shard source or kept upload writes it"
+    },
+    {
+      "path": "./moverMotion#MOVER_DRIVER_MODULES",
+      "noFileChange": "HOST-AUDIT HA17 (the deck): the table gains follow, a native-only driver identity (sha256 of \"wildshard mover driver follow v1\") beside steer; every existing identity is unchanged, so no admitted mover row changes"
     }
   ]
 }

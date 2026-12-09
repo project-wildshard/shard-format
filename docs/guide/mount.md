@@ -27,13 +27,16 @@ A field on a species row in section `actors/species`
   a forced move, which always end a ride, and the `hook` event the
   shard hears;
 - `indoors`; `deck`: a huge mount others stand on rides a native
-  `world/movers` row (`mover`, `carry`, `clearance` 0.5 to 20 m);
+  `world/movers` row (`mover`, `carry`, `clearance` 0.5 to 20 m)
+  whose `follow` driver names one spawn of the species, with the same
+  `carry` and `clearance`;
 - `saddles`: items that fit it, each adding `speed` (up to 2).
 
 Refusals: an unknown gait or field, a seat the body lacks, `fly`
 without a `flight` row, a release event twice, a saddle item twice.
 Admission also checks that the taming item and saddles are declared
-items and the deck's mover is declared and native.
+items and the deck's mover is declared, native and follows one of
+the species' spawns with the deck's carry and clearance.
 
 ## SDK example
 

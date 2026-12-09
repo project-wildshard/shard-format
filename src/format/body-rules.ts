@@ -3,7 +3,8 @@
  * HOST-AUDIT HA20 (G14) and HA17 (G9): the cross-section half of the senses rows and the mount fields on a species row,
  * and the one-zone words they replace. Cover and safe volumes name declared `world/tags` tags (a volume kind, a tag
  * some declared volume carries) and safe volumes `world/pages` layers. A mount's taming item and saddles are declared
- * items (rows or the catalogue), and a huge mount's deck rides a declared native mover.
+ * items (rows or the catalogue), and a huge mount's deck rides a declared native mover: a `follow` mover on one body
+ * of its species, with the deck's carry and clearance. A follow driver names one declared body.
  */
 import { safeParse } from 'valibot'
 
@@ -22,6 +23,10 @@ type Check = readonly [readonly string[], Known]
 interface BodyContext {
   readonly items: ReadonlySet<string>
   readonly movers: ReadonlySet<string>
+  /** HA17: each native follow mover's driver, by mover id. */
+  readonly follows: ReadonlyMap<string, FollowDriver>
+  /** HA17: the bodies a follow driver may name (creature spawns and runtime actors), with a spawn's species. */
+  readonly bodies: ReadonlyMap<string, string | undefined>
   readonly tags: ReadonlySet<string> | undefined
   readonly volumeTags: ReadonlySet<string> | undefined
   readonly layers: ReadonlySet<string> | undefined
@@ -92,6 +97,34 @@ function sensesRules(row: Readonly<Senses>, context: BodyContext): string[] {
 }
 
 type SpeciesRow = Shardfile['rows']['species'][number]
+type FollowDriver = Readonly<{ body: string; carry: boolean; clearance: number }>
+
+/** HA17: a deck rides a follow mover on one body of its own species, with the deck's carry and clearance. */
+function deckErrors(
+  row: Readonly<SpeciesRow>,
+  deck: Readonly<{ mover: string; carry: boolean; clearance: number }>,
+  context: BodyContext,
+): string[] {
+  const follow = context.follows.get(deck.mover)
+  if (!context.movers.has(deck.mover)) {
+    return []
+  }
+  return follow !== undefined &&
+    context.bodies.get(follow.body) === row.id &&
+    follow.carry === deck.carry &&
+    follow.clearance === deck.clearance
+    ? []
+    : [
+        `species ${row.id} mount: deck mover ${deck.mover} follows one ${row.id} spawn with the deck's carry and clearance`,
+      ]
+}
+
+/** HA17: a follow driver names one declared body (a spawn placing one body, or a runtime actor). */
+function followErrors(context: BodyContext): string[] {
+  return [...context.follows]
+    .filter(([, follow]: readonly [string, FollowDriver]): boolean => !context.bodies.has(follow.body))
+    .map(([id, follow]: readonly [string, FollowDriver]): string => `mover ${id}: follow body ${follow.body} is not a declared single body`)
+}
 
 /** HA17: a species' mount fields name declared items and a native mover. */
 function mountErrors(
@@ -108,13 +141,16 @@ function mountErrors(
       (saddle: Readonly<{ item: string }>): string => saddle.item,
     ),
   ]
-  return allMissing(`species ${row.id} mount`, [
-    [items, { what: 'item', ids: context.items }],
-    [
-      mount.deck === undefined ? [] : [mount.deck.mover],
-      { what: 'native mover', ids: context.movers },
-    ],
-  ])
+  return [
+    ...allMissing(`species ${row.id} mount`, [
+      [items, { what: 'item', ids: context.items }],
+      [
+        mount.deck === undefined ? [] : [mount.deck.mover],
+        { what: 'native mover', ids: context.movers },
+      ],
+    ]),
+    ...(mount.deck === undefined ? [] : deckErrors(row, mount.deck, context)),
+  ]
 }
 
 /** The ids a value's rows carry. */
@@ -166,9 +202,10 @@ function volumeTagsOf(
 
 /** What the rules read of the file. */
 function contextOf(
-  shard: Readonly<Pick<Shardfile, 'items' | 'movers'>>,
+  shard: Readonly<Pick<Shardfile, 'items' | 'movers' | 'creatures'> & Partial<Pick<Shardfile, 'runtime'>>>,
   sections: ReadonlyMap<string, unknown> | undefined,
 ): BodyContext {
+  const runtime = shard.runtime?.spawns
   return {
     // Codex HA17 r1: a catalogue item is an item too
     items: new Set([
@@ -184,6 +221,21 @@ function contextOf(
         ),
       ),
     ),
+    follows: new Map(
+      shard.movers.flatMap(
+        (mover: Readonly<Shardfile['movers'][number]>): [string, FollowDriver][] =>
+          mover.execution === 'native' && mover.driver?.kind === 'follow' ? [[mover.id, mover.driver]] : [],
+      ),
+    ),
+    // a spawn with a `count` places many bodies, so it is no one body to follow
+    bodies: new Map<string, string | undefined>([
+      ...shard.creatures.spawns
+        .filter((spawn: Readonly<{ count?: unknown }>): boolean => spawn.count === undefined)
+        .map((spawn: Readonly<{ id: string; species: string }>): [string, string] => [spawn.id, spawn.species]),
+      ...rowIds([...(runtime?.homes ?? []), ...(runtime?.bosses ?? []), ...(runtime?.actors ?? [])]).map(
+        (id: string): [string, undefined] => [id, undefined],
+      ),
+    ]),
     tags: tagsOf(sections),
     volumeTags: volumeTagsOf(sections),
     layers: layersOf(sections),
@@ -192,7 +244,7 @@ function contextOf(
 
 /** HA20 and HA17: the senses rows' and the mount fields' errors across the file. */
 function shardBodyRules(
-  shard: Readonly<Pick<Shardfile, 'rows' | 'items' | 'movers'>>,
+  shard: Readonly<Pick<Shardfile, 'rows' | 'items' | 'movers' | 'creatures'> & Partial<Pick<Shardfile, 'runtime'>>>,
   sections: ReadonlyMap<string, unknown> | undefined,
 ): string[] {
   const context = contextOf(shard, sections)
@@ -205,6 +257,7 @@ function shardBodyRules(
     ...shard.rows.species.flatMap((row: SpeciesRow): string[] =>
       mountErrors(row, context),
     ),
+    ...followErrors(context),
   ]
 }
 

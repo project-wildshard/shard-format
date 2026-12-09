@@ -42,3 +42,28 @@ admits the subscription today and sends nothing), and read the two
 triggers. For S: sharddev's `DECISION_HANDLERS` is a full Record over
 `ScriptEventName`, so its pin bump needs handlers for the senses and
 weather events.
+
+## HA17: the `follow` driver (the deck)
+
+ha-engine left the deck: native movers are posed by their own driver,
+and no driver follows a creature. The coordinator's call was a generic
+driver on the movers row, so `follow` is one more `MoverDriverSchema`
+variant: `body` (a creature spawn placing one body, or a runtime
+actor), `offset` in the body's frame, an optional `yaw`, and the deck
+fields `carry` and `clearance` with the deck's bounds. It is a native
+`platform` with an `always` trigger and nothing that ends or restores
+it, lowering to a new native-only identity
+(`MOVER_DRIVER_MODULES.follow`, sha256 of "wildshard mover driver
+follow v1", as `steer` is) with input `[x, y, z, yaw, carry,
+clearance]`. The table's new key is a `noFileChange` breaks entry.
+
+The species `deck` keeps its fields (they shipped in 0.95.0). Rather
+than let the two disagree, a deck's mover must be a follow mover on
+one spawn of that species with the same carry and clearance, and any
+follow driver must name one declared body. No shard declares a deck
+yet, so nothing that admits today stops admitting. Additive, so no
+repair.
+
+Engine typechecks against it, but its native mover step has no
+`follow` branch: E must read it (or refuse it by name) before pinning,
+or a follow row would fall through to the track path.

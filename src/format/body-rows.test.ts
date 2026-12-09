@@ -79,7 +79,15 @@ const SHARD = {
     ],
   },
   items: { rows: [{ id: 'apple' }], catalogue: [{ id: 'saddle' }] },
-  movers: [{ id: 'whale-deck', execution: 'native' }, { id: 'raft' }],
+  movers: [
+    {
+      id: 'whale-deck',
+      execution: 'native',
+      driver: { kind: 'follow', body: 'old-whale', offset: [0, 4, 0], carry: true, clearance: 3 },
+    },
+    { id: 'raft' },
+  ],
+  creatures: { spawns: [{ id: 'old-whale', species: 'whale' }] },
 } as unknown as Parameters<typeof shardBodyRules>[0]
 
 function sectionsWith(extra: Json): Map<string, unknown> {
@@ -231,4 +239,39 @@ test('ha-engine questions: no tame.calm or safe weather (no meaning), ambush.cri
   // Still required, so older engine parsers keep loading the row (Codex)
   expect(worldSenses({ ambush: { damage: 2 } })).toBe(false)
   expect(worldSenses({ ambush: { damage: 2, crit: 0.25 } })).toBe(true)
+})
+
+// HOST-AUDIT HA17: the deck rides a follow mover on one body of its own species, with the deck's carry and clearance
+test('HA17: a deck rides a follow mover on its own species, and a follow names one declared body', (): void => {
+  const sections = sectionsWith({})
+  expect(shardBodyRules(SHARD, sections)).toEqual([])
+  const deckMover = (driver: Json): Parameters<typeof shardBodyRules>[0] =>
+    ({
+      ...SHARD,
+      movers: [{ id: 'whale-deck', execution: 'native', driver }, { id: 'raft' }],
+      creatures: {
+        spawns: [
+          { id: 'old-whale', species: 'whale' },
+          { id: 'pod', species: 'whale', count: { per: 2, max: 4 } },
+          { id: 'mare', species: 'horse' },
+        ],
+      },
+      runtime: { spawns: { actors: [{ id: 'keeper' }] } },
+    }) as unknown as Parameters<typeof shardBodyRules>[0]
+  const follow = { kind: 'follow', body: 'old-whale', offset: [0, 4, 0], carry: true, clearance: 3 }
+  const deck = 'species whale mount: deck mover whale-deck follows one whale spawn with the deck\'s carry and clearance'
+  expect(shardBodyRules(deckMover(follow), sections)).toEqual([])
+  expect(shardBodyRules(deckMover({ ...follow, carry: false }), sections)).toEqual([deck])
+  expect(shardBodyRules(deckMover({ ...follow, clearance: 2 }), sections)).toEqual([deck])
+  expect(shardBodyRules(deckMover({ ...follow, body: 'mare' }), sections)).toEqual([deck])
+  expect(shardBodyRules(deckMover({ ...follow, body: 'keeper' }), sections)).toEqual([deck])
+  expect(shardBodyRules(deckMover({ kind: 'static' }), sections)).toEqual([deck])
+  // a spawn with a count is many bodies; an undeclared body is none
+  expect(shardBodyRules(deckMover({ ...follow, body: 'pod' }), sections)).toEqual([
+    deck,
+    'mover whale-deck: follow body pod is not a declared single body',
+  ])
+  expect(shardBodyRules(deckMover({ ...follow, body: 'ghost' }), sections)).toContain(
+    'mover whale-deck: follow body ghost is not a declared single body',
+  )
 })

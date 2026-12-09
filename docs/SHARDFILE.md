@@ -1559,6 +1559,19 @@ length) and `push` the m/s (0–20) it adds straight downwind, scaled by the
 cosine to the heading, so the same stick goes further downwind than up. It
 lowers after the rest pose as three more input numbers.
 
+A native `platform` mover may take a `follow` driver (HOST-AUDIT HA17,
+`{kind: "follow", body, offset: [x, y, z], yaw?, carry, clearance}`):
+the engine poses it each tick from the named `body` (a `creatures`
+spawn that places one body, with no `count`, or a runtime actor),
+`offset` metres (each axis up to 50) in the body's frame, turned with
+the body's yaw plus `yaw` (±π, default 0). `carry` says whether riders
+keep its momentum when they leave it and `clearance` is the headroom
+kept over its deck (0.5 to 20 m). Its trigger is `always`, with no
+clip, `carry`, `atEnd` or `restoreFrom`. It lowers to
+`MOVER_DRIVER_MODULES.follow` (native only, no guest module) with
+input `[x, y, z, yaw, carry 0/1, clearance]`. A body that is gone
+leaves the platform where it last stood. A huge mount's deck is one.
+
 ### Vehicles (`world/vehicles`, MIRROR-SALT-ZONE MSZ1)
 
 A steer carry is the old way to declare a vehicle; `world/vehicles` is the
@@ -2510,13 +2523,16 @@ optional fields:
   `fall`, `water`), and the `hook` event the zone hears;
 - `indoors`: whether it can be ridden indoors;
 - `deck`: a huge mount others stand on rides a native `movers` row
-  (G16). The deck says whether riders on it keep its momentum
-  (`carry`) and its `clearance` (headroom, 0.5 to 20 m);
+  (G16) with a `follow` driver on one spawn of this species. The deck
+  says whether riders on it keep its momentum (`carry`) and its
+  `clearance` (headroom, 0.5 to 20 m), and its mover's driver says the
+  same;
 - `saddles`: the items that fit it, each adding `speed` (a share of
   each gait, up to 2).
 
 A taming item and a saddle are declared items, rows or catalogue.
-The deck's mover is declared and native. A zone's hunt, herd and elite
+The deck's mover is declared and native, and follows one spawn of the
+species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:
 `mounts.riding` (the `server/riding` section, the `riding.session`
 and `taming.entry` kinds, and the riding session, mounted-figure and
