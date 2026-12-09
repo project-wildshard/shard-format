@@ -1,9 +1,12 @@
+/* oxlint-disable import/max-dependencies -- HA6 (G2): the day row takes the one clock and sky from day-sky.ts */
 import { StrikeDebrisSchema, strikeDebrisCatalogueRules } from './strike-debris.ts';
 import type { StrikeDebrisPolicy } from './strike-debris.ts';
 import type { HarvestDrop } from './harvest-rows.ts';
 import { HarvestDropsSchema, harvestSpeciesRules } from './harvest-rows.ts';
 import { LootEconomySchema, BarterEconomySchema, lootEconomyRules } from './lootEconomy.ts';
 import * as v from 'valibot';
+import { DayEaseSchema, DayFractionSchema, DayModeSchema, DayNightSchema, DayPathSchema, DayRateSchema, DaySkySchema } from './day-sky.ts';
+import type { DayMode, DayPath, DayPhase, DaySky } from './day-sky.ts';
 import { isJsonData } from './json.ts';
 import { sketchReference } from './sketch.ts';
 import { JournalRowSchema, journalRowRules } from './compendiumRows.ts';
@@ -53,8 +56,35 @@ const programFile = v.pipe(text, v.nonEmpty());
 const programWeather = v.strictObject({ id, program: programFile });
 const weatherRow = v.union([weather, programWeather]);
 const hour = v.pipe(finite, v.minValue(0), v.maxValue(24));
-const day = v.strictObject({ id, units: v.literal('hour'), start: hour,
-  schedule: v.pipe(v.array(v.strictObject({ phase: v.picklist(['dawn', 'day', 'golden', 'dusk', 'night']), from: hour, to: hour, minutes: duration })), v.minLength(1), v.maxLength(64)),
+/** A schedule may run to the next night: hours from 0 to 48. */
+const NO_HOURS = 0;
+const TWO_DAYS = 48;
+const ONE_DAY = 24;
+const SPAN_SLACK = 1e-9;
+const PHASE_END = 1;
+/** A phase clock's start and picks stand in [0, 1) (1 is the next day's 0, which the engine reads as 06:00 but lights as
+ *  night), its sky keys in [0, 1] (a key at 1 closes the loop); an hour clock's are bounded by their schemas. */
+function dayPointsInUnits(row: Readonly<{ units: string; start: number; times?: Readonly<Record<string, number>>; fixed: Readonly<Record<string, number>>; presets: Readonly<Record<string, number>>; sky?: Readonly<{ keys: readonly Readonly<{ at: number }>[] }> }>): boolean {
+  if (row.units !== 'phase') {
+    return true;
+  }
+  const picks = [row.start, ...Object.values(row.fixed), ...Object.values(row.presets), ...Object.values(row.times ?? {})];
+  const keys = (row.sky?.keys ?? []).map((point: Readonly<{ at: number }>): number => point.at);
+  return picks.every((point: number): boolean => point >= NO_HOURS && point < PHASE_END) && keys.every((point: number): boolean => point >= NO_HOURS && point <= PHASE_END);
+}
+/** A schedule segment's end may pass midnight (`dayCycle.ts` DayClockSegment: `to` may pass 24). */
+const hourEnd = v.pipe(finite, v.minValue(NO_HOURS), v.maxValue(TWO_DAYS));
+/** HOST-AUDIT HA6 (G2): the one clock and the one sky. A phase clock (`units: 'phase'`) counts 0 to 1 with `dayFraction`
+ *  its day; `pauseOnPin` pauses it when a time is picked; `mode`, `rate`, `ease`, `night`, `path` and `sky` are
+ *  `day-sky.ts`'s. Absent, the row runs as before. */
+const MAX_NAMED_TIMES = 64;
+/** Named times a URL (`?tod=`), a script or a quest may set the clock to: a name and a clock point, as the picks. */
+const namedTimes = v.pipe(v.record(id, finite), v.check((row: Readonly<Record<string, number>>): boolean => Object.keys(row).length <= MAX_NAMED_TIMES, 'at most 64 named times'));
+const dayClock = { dayFraction: v.exactOptional(DayFractionSchema), pauseOnPin: v.exactOptional(v.boolean()), times: v.exactOptional(namedTimes), mode: v.exactOptional(DayModeSchema),
+  rate: v.exactOptional(DayRateSchema), ease: v.exactOptional(DayEaseSchema), night: v.exactOptional(DayNightSchema), path: v.exactOptional(DayPathSchema),
+  sky: v.exactOptional(DaySkySchema) };
+const day = v.strictObject({ id, units: v.picklist(['hour', 'phase']), start: hour, ...dayClock,
+  schedule: v.pipe(v.array(v.strictObject({ phase: v.picklist(['dawn', 'day', 'golden', 'dusk', 'night']), from: hourEnd, to: hourEnd, minutes: duration })), v.minLength(1), v.maxLength(64)),
   sun: v.strictObject({ maxElevation: v.pipe(finite, v.minValue(0), v.maxValue(90)), azimuthOffset: v.pipe(finite, v.minValue(-180), v.maxValue(180)) }),
   fixed: v.strictObject({ midday: hour, golden: hour, sunset: hour, night: hour }), presets: v.strictObject({ dawn: hour, noon: hour, dusk: hour, night: hour }) });
 const mods = v.strictObject({ speed: positive, chargeDist: positive, damageTaken: positive, chargeDamage: nonnegative, relentless: v.boolean() });
@@ -107,7 +137,10 @@ function rowRules(rows: ShardRows): string[] {
       if (states.size !== w.states.length || w.states.some((s) => !states.has(s.next)) || w.modes.some((m) => m.hold !== null && !states.has(m.hold)) || new Set(w.modes.map((m) => m.id)).size !== w.modes.length) errors.push('weather states and transitions');
     }
   }
-  for (const d of rows.days) if (d.schedule[0]?.from !== 0 || d.schedule.at(-1)?.to !== 24 || d.schedule.some((s, i) => s.from >= s.to || (i > 0 && d.schedule[i - 1]?.to !== s.from))) errors.push('complete ordered day schedule');
+  // HA6: a schedule spans one day from any start hour (a keyed sky's runs 6 to 30), to rounding; a phase clock's
+  // points (start, picks, sky keys) stand in 0 to 1.
+  for (const clock of rows.days) { if (!dayPointsInUnits(clock)) { errors.push('day clock points stand in its units'); } }
+  for (const d of rows.days) if (Math.abs((d.schedule.at(-1)?.to ?? NO_HOURS) - (d.schedule[0]?.from ?? NO_HOURS) - ONE_DAY) > SPAN_SLACK || (d.schedule[0]?.from ?? ONE_DAY) >= ONE_DAY || d.schedule.some((s, i) => s.from >= s.to || (i > 0 && d.schedule[i - 1]?.to !== s.from))) errors.push('complete ordered day schedule');
   const speciesIds = new Set(rows.species.map((s) => s.id));
   errors.push(...strikeDebrisCatalogueRules(rows), ...creatureSizeRules(rows.species), ...creatureMountRules(rows.species));
   for (const s of rows.species) if (new Set(s.variants.map((r) => r.id)).size !== s.variants.length || s.variants.some((r) => r.scale[1] > 10)) errors.push('species variants');
@@ -135,9 +168,13 @@ function rowRules(rows: ShardRows): string[] {
   }
   return errors;
 }
+// A value check (a bound) leaves the rows typed, so this message can run on rows `raw` refuses: it reads them, never throws.
 function rowMessage(issue: Readonly<{ input: unknown }>): string {
-  const data = v.parse(raw, issue.input);
-  const reasons = rowRules(data);
+  const parsed = v.safeParse(raw, issue.input);
+  if (!parsed.success) {
+    return 'row reference rules: the rows are refused first';
+  }
+  const reasons = rowRules(parsed.output);
   return `row reference rules: ${reasons.join('; ')}`;
 }
 /** The independent JSON check runs before strict row schemas; functions/accessors/cycles never become data. */
@@ -148,9 +185,9 @@ function parseRows(input: unknown): ShardRows { return v.parse(RowsSchema, input
 /** Admitted author data independent of validator implementation metadata. */
 type StrikeRowsInput = StrikeRows;
 interface StrikeRows { debris?: StrikeDebrisPolicy; id: string; shape: ({ kind: 'point'; radius: number; }) | ({ kind: 'sphere'; radius: number; }) | ({ kind: 'lane'; length: number; width: number; }) | ({ kind: 'arc'; radius: number; halfAngle: number; }) | ({ kind: 'wedge'; length: number; halfAngle: number; }) | ({ kind: 'ring'; inner: number; outer: number; }); windup: number; active: number; recover: number; cooldown: number; range: number; damage: number; tags: (`${string}.${string}`)[]; weight: number; speed: number; overshoot?: number; units?: StrikeUnits; }
-interface ShardRowsInput { strikes: (StrikeRowsInput)[]; weather: (({ id: string; states: ({ id: string; next: string; length: [number, number]; numbers: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; })[]; initial: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; soak: number; dry: number; modes: ({ id: string; hold: (string) | null; at: number; dry: boolean; })[]; }) | ({ id: string; program: string; }))[]; days: ({ id: string; units: 'hour'; start: number; schedule: ({ phase: 'dawn' | 'day' | 'golden' | 'dusk' | 'night'; from: number; to: number; minutes: number; })[]; sun: { maxElevation: number; azimuthOffset: number; }; fixed: { midday: number; golden: number; sunset: number; night: number; }; presets: { dawn: number; noon: number; dusk: number; night: number; }; })[]; species: SpeciesRowInput[]; looks: ({ id: string; species: string; recipe: string; material?: (string) | null | undefined; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; animation: { recipe: string; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; clipMap?: SkinClipMap<string>; }; })[]; compendiums: (({ id: string; className: string; title: string; tabs: ({ id: string; label: string; })[]; stamp: string; stats: ({ label: string; value: string; })[]; entries: ({ id: string; kind: 'species'; tab: string; name: string; notes: string; sketch: string; species: string; })[]; }) | (v.InferInput<typeof JournalRowSchema>))[]; loot: (({ id: string; gear: 'purse.coins'; finds: null; marks: null; charted: boolean; chime: string; economy?: v.InferInput<typeof LootEconomySchema>; }) | ({ id: string; economy: v.InferInput<typeof BarterEconomySchema>; }))[]; }
+interface ShardRowsInput { strikes: (StrikeRowsInput)[]; weather: (({ id: string; states: ({ id: string; next: string; length: [number, number]; numbers: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; })[]; initial: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; soak: number; dry: number; modes: ({ id: string; hold: (string) | null; at: number; dry: boolean; })[]; }) | ({ id: string; program: string; }))[]; days: ({ id: string; units: 'hour' | 'phase'; start: number; dayFraction?: number; pauseOnPin?: boolean; times?: Record<string, number>; mode?: DayMode; rate?: number; ease?: number; night?: DayPhase[]; path?: DayPath; sky?: DaySky; schedule: ({ phase: 'dawn' | 'day' | 'golden' | 'dusk' | 'night'; from: number; to: number; minutes: number; })[]; sun: { maxElevation: number; azimuthOffset: number; }; fixed: { midday: number; golden: number; sunset: number; night: number; }; presets: { dawn: number; noon: number; dusk: number; night: number; }; })[]; species: SpeciesRowInput[]; looks: ({ id: string; species: string; recipe: string; material?: (string) | null | undefined; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; animation: { recipe: string; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; clipMap?: SkinClipMap<string>; }; })[]; compendiums: (({ id: string; className: string; title: string; tabs: ({ id: string; label: string; })[]; stamp: string; stats: ({ label: string; value: string; })[]; entries: ({ id: string; kind: 'species'; tab: string; name: string; notes: string; sketch: string; species: string; })[]; }) | (v.InferInput<typeof JournalRowSchema>))[]; loot: (({ id: string; gear: 'purse.coins'; finds: null; marks: null; charted: boolean; chime: string; economy?: v.InferInput<typeof LootEconomySchema>; }) | ({ id: string; economy: v.InferInput<typeof BarterEconomySchema>; }))[]; }
 // oxlint-disable-next-line typescript/consistent-type-definitions -- Object.values needs the original implicit dictionary contract for row validation.
-type ShardRows = { strikes: (StrikeRows)[]; weather: (({ id: string; states: ({ id: string; next: string; length: [number, number]; numbers: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; })[]; initial: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; soak: number; dry: number; modes: ({ id: string; hold: (string) | null; at: number; dry: boolean; })[]; }) | ({ id: string; program: string; }))[]; days: ({ id: string; units: 'hour'; start: number; schedule: ({ phase: 'dawn' | 'day' | 'golden' | 'dusk' | 'night'; from: number; to: number; minutes: number; })[]; sun: { maxElevation: number; azimuthOffset: number; }; fixed: { midday: number; golden: number; sunset: number; night: number; }; presets: { dawn: number; noon: number; dusk: number; night: number; }; })[]; species: SpeciesRow[]; looks: ({ id: string; species: string; recipe: string; material: (string) | null; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; animation: { recipe: string; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; clipMap?: SkinClipMap; }; })[]; compendiums: (({ id: string; className: string; title: string; tabs: ({ id: string; label: string; })[]; stamp: string; stats: ({ label: string; value: string; })[]; entries: ({ id: string; kind: 'species'; tab: string; name: string; notes: string; sketch: string; species: string; })[]; }) | (v.InferOutput<typeof JournalRowSchema>))[]; loot: (({ id: string; gear: 'purse.coins'; finds: null; marks: null; charted: boolean; chime: string; economy?: v.InferOutput<typeof LootEconomySchema>; }) | ({ id: string; economy: v.InferOutput<typeof BarterEconomySchema>; }))[]; };
+type ShardRows = { strikes: (StrikeRows)[]; weather: (({ id: string; states: ({ id: string; next: string; length: [number, number]; numbers: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; })[]; initial: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; soak: number; dry: number; modes: ({ id: string; hold: (string) | null; at: number; dry: boolean; })[]; }) | ({ id: string; program: string; }))[]; days: ({ id: string; units: 'hour' | 'phase'; start: number; dayFraction?: number; pauseOnPin?: boolean; times?: Record<string, number>; mode?: DayMode; rate?: number; ease?: number; night?: DayPhase[]; path?: DayPath; sky?: DaySky; schedule: ({ phase: 'dawn' | 'day' | 'golden' | 'dusk' | 'night'; from: number; to: number; minutes: number; })[]; sun: { maxElevation: number; azimuthOffset: number; }; fixed: { midday: number; golden: number; sunset: number; night: number; }; presets: { dawn: number; noon: number; dusk: number; night: number; }; })[]; species: SpeciesRow[]; looks: ({ id: string; species: string; recipe: string; material: (string) | null; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; animation: { recipe: string; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; clipMap?: SkinClipMap; }; })[]; compendiums: (({ id: string; className: string; title: string; tabs: ({ id: string; label: string; })[]; stamp: string; stats: ({ label: string; value: string; })[]; entries: ({ id: string; kind: 'species'; tab: string; name: string; notes: string; sketch: string; species: string; })[]; }) | (v.InferOutput<typeof JournalRowSchema>))[]; loot: (({ id: string; gear: 'purse.coins'; finds: null; marks: null; charted: boolean; chime: string; economy?: v.InferOutput<typeof LootEconomySchema>; }) | ({ id: string; economy: v.InferOutput<typeof BarterEconomySchema>; }))[]; };
 
 type SpeciesRowInput = Omit<SpeciesRow, "abilities"> & { abilities?: CreatureAbilityInput[] };
 

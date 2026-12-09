@@ -10,7 +10,8 @@
   "fp43-homes-to-members": "cf9261582585f8c4fb10d03056334720cc8ae59eff72ad75724aa8e6b0249fae",
   "fp34-manifest-moved-words": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3",
   "fp36-discovery-moved-words": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3",
-  "fp47b-level-look": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3"
+  "fp47b-level-look": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3",
+  "ha6-day-sky": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3"
  },
  "0.1.0.2 src/test/fixtures/cli-fixture": {
   "pr4-preparation-marker": "5d37c446d4d156914b75f1ccfcc14bb745513027c2b79998e527a22b9460482d",
@@ -21,7 +22,8 @@
   "fp43-homes-to-members": "67f4cf3050b9971d7cec069eb685f58dceb6e346d3cda4eb0a1d4fde6fc716c9",
   "fp34-manifest-moved-words": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0",
   "fp36-discovery-moved-words": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0",
-  "fp47b-level-look": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0"
+  "fp47b-level-look": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0",
+  "ha6-day-sky": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0"
  },
  "0.1.0.3 src/test/fixtures/cli-fixture": {
   "fp26-save-revision": "e1de2433f6974aa9b824f2e68749479c9ca30b30a9f3721760dc5700c12cddbd",
@@ -31,19 +33,22 @@
   "fp43-homes-to-members": "4f3ef5f50e3ec2bb5f540dab23f522c53b81e61b0bc5b42244ee737873d70777",
   "fp34-manifest-moved-words": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee",
   "fp36-discovery-moved-words": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee",
-  "fp47b-level-look": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee"
+  "fp47b-level-look": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee",
+  "ha6-day-sky": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee"
  },
  "0.1.0.4 src/test/fixtures/cli-fixture": {
   "fp33-drop-requires-sdk": "dd4be8bf53c804991c3b9d6d5979e58181c9699573e42e5387d4438694afdf13",
   "fp43-homes-to-members": "dd4be8bf53c804991c3b9d6d5979e58181c9699573e42e5387d4438694afdf13",
   "fp34-manifest-moved-words": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af",
   "fp36-discovery-moved-words": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af",
-  "fp47b-level-look": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af"
+  "fp47b-level-look": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af",
+  "ha6-day-sky": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af"
  },
  "0.1.0.5 src/test/fixtures/cli-fixture": {
   "fp34-manifest-moved-words": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
   "fp36-discovery-moved-words": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
-  "fp47b-level-look": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80"
+  "fp47b-level-look": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
+  "ha6-day-sky": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80"
  },
  "0.1.0.6 src/test/fixtures/cli-fixture": {}
 }

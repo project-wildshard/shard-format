@@ -1674,6 +1674,77 @@ holds engine code. `placesTagged(section, tag)` and
 Scene placements in named blobs, the player start and walk grids take
 tags with G1 (HA12, HA13) and HA29.
 
+### One day clock and one sky (`world/days`, HOST-AUDIT HA6, G2)
+
+A shard's day and sky are one `world/days` row (`rows.days`; the
+engine reads the first). The clock fields are the row's own; `mode`, `rate`,
+`ease`, `night`, `path` and `sky` are `day-sky.ts`'s
+(`@wildshard/format/daySky`). Every new field is optional: a row
+without them runs as before.
+
+- Clock: `units` is `hour` (0 to 24) or `phase` (0 to 1, with
+  `dayFraction` its day share, above 0 and below 1; its start and
+  picks stand in 0 up to 1, 1 itself being the next day's 0, and its
+  sky keys in 0 to 1). `start`, `schedule` (segments in order that
+  span one day from any hour up to 48, so `6` to `30` is a whole
+  day), `fixed` and `presets` (named picks), `times` (up to 64 more
+  named points a URL `?tod=`, a script or a quest sets the clock to),
+  `pauseOnPin`. An hour clock's picks keep their old bound (0 to 24).
+  The one world-phase read:
+  an hour clock's is the `phase` of the schedule segment it stands
+  in; a phase clock's is its hour (its day share mapped to 6 to 18,
+  the rest to 18 to 6) read as dawn 4.5 to 7, day 7 to 16.5, golden
+  16.5 to 18, dusk 18 to 19.75, else night (the engine's `dayClock`).
+- `mode`: `running` (the default), `fixed` (held at `start`) or
+  `scripted` (moves only when a script sets or eases it). `rate` scales
+  the schedule (0 freezes), `ease` is the seconds a forced time takes
+  to blend in, `night` names the phases that count as night.
+- `path`: the sun's and moon's arc in degrees (rise, sweep, noon,
+  night rise and sweep, nadir; moon rise, sweep, base, arc). Without
+  it the row's `sun` (`maxElevation`, `azimuthOffset`) is the arc.
+- `sky.dome`: `gradient`, `graph` (one look), `photo` (key images with
+  where the sun stands in each, a packed image's `width`, `height` and
+  `horizon`, its `gain` map, and the night key the moon reads) or
+  `toon` (its dome `graph` and `radius`).
+- `sky.keys` (1 to 128): looks at clock points, in order (two at one
+  point step the look); every key on a photo dome names the declared
+  `photo` it shows (and the moon is a declared photo), keys on other
+  domes name none. A look is renderer-neutral: sun colour and intensity,
+  ambient sky and ground, dome colours and glow, fog (colour plus a
+  linear `distance` or exponential `density`, a `near` colour it ramps
+  from, and `height`), haze, disc and halo, clouds (with the `shadow`
+  they cast), far colour, lamps (0 to 1), saturation (an
+  offset, -1 grey), environment and background strength. A colour is
+  a 24-bit number or a linear `[r, g, b]`.
+- `sky.named`: looks keyed by weather, area or mood, eased in with a
+  weight; the one blend is hour, then weather, area, mood.
+- `sky.exposure`: `fixed`, or `metered` with a min, max and speed.
+- `sky.objects`: clouds, moons and other sky things (mesh or card, a
+  model, a count, azimuth, elevation and size ranges or hand `placed`
+  rows, drift, lit, the phases they show in, a cycle and rise for
+  moons).
+- `sky.cloudShadow`, `sky.textures`.
+
+Slow motion and pause are the client's presentation, not the clock.
+
+Migration `ha6-day-sky` (same-version repair at 0.1.0.6) fills an empty
+`world/days` from the old look clocks: `look/keyed-sky` (photo dome;
+`cycleMinutes` sets `rate`), `look/toon`'s `sky.day` (toon dome and
+its clouds as a placed object; `cycleSeconds` sets `rate`) or
+`look/painted`'s `look.clock` (the same hour clock, its sun turn
+within a half turn). Each preset maps to a key's look. It writes only
+a row the format admits, and it never moves: the look section stays
+until the D step, so an engine that still reads it draws the same
+sky. All three are deprecated (`look.keyed-sky`, `look.toon-day`,
+`look.painted-clock`). What the row has no field for (a renderer's
+response curves, overcast ops, a toon sky's bands, `lift` and `rim`)
+stays in the look section until the shard rebuilds on the generic
+sky; HA7 owns look style.
+
+A clock kept in a named world file (Nalati's
+`world/forest-weather.json` `sky.clock`) is out of the chain's reach:
+that shard writes its `world/days` row when it rebuilds.
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

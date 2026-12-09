@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest'
 
-import { levelLook, manifestMovedWords } from './format-migration-manifest.ts'
+import {
+  discoveryMovedWords,
+  levelLook,
+  manifestMovedWords,
+} from './format-migration-manifest.ts'
 import { FORMAT_MIGRATIONS } from './format-migrations.ts'
 import {
   LEVEL_WORDS,
@@ -42,7 +46,10 @@ function lookShard(
 }
 
 test('FP47b: the level look moves from the manifest into look.level and leaves the discovery copy', (): void => {
-  expect(FORMAT_MIGRATIONS.at(-1)).toBe(levelLook)
+  // The FP47 moves run in order; later same-version repairs (HOST-AUDIT) follow them.
+  expect(FORMAT_MIGRATIONS.indexOf(levelLook)).toBeGreaterThan(
+    FORMAT_MIGRATIONS.indexOf(discoveryMovedWords),
+  )
   expect(levelLook.to).toBe('0.1.0.6')
   const words = { ...WORDS, horizon: HORIZON }
   const shard = lookShard(words, words)

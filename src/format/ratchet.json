@@ -3394,7 +3394,7 @@
    "eslint(id-length)": 23,
    "eslint(max-statements)": 1,
    "eslint(no-continue)": 1,
-   "eslint(no-magic-numbers)": 56,
+   "eslint(no-magic-numbers)": 55,
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 17,
    "typescript(prefer-readonly-parameter-types)": 15,

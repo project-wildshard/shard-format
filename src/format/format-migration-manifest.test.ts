@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import {
   MOVED_WORDS,
   discoveryMovedWords,
+  levelLook,
   manifestMovedWords,
 } from './format-migration-manifest.ts'
 import { FORMAT_MIGRATIONS } from './format-migrations.ts'
@@ -66,7 +67,9 @@ test('FP34: the start words move into their sections and every moved word leaves
     audio: { loops: [], level: AUDIO },
   })
   expect(manifestMovedWords.to).toBe('0.1.0.6')
-  expect(FORMAT_MIGRATIONS.at(-3)).toBe(manifestMovedWords)
+  expect(FORMAT_MIGRATIONS.indexOf(discoveryMovedWords)).toBe(
+    FORMAT_MIGRATIONS.indexOf(manifestMovedWords) + 1,
+  )
 })
 
 test('FP34: a section own value wins over the manifest, as at the door', (): void => {
@@ -171,7 +174,9 @@ test('FP36: the discovery data lifts its start words too and drops every moved w
   expect(shard.sections.get('audio/audio')).toEqual({
     audio: { loops: [], level: AUDIO },
   })
-  expect(FORMAT_MIGRATIONS.at(-2)).toBe(discoveryMovedWords)
+  expect(FORMAT_MIGRATIONS.indexOf(levelLook)).toBe(
+    FORMAT_MIGRATIONS.indexOf(discoveryMovedWords) + 1,
+  )
 })
 
 test('FP36: format 0.1.0.6 refuses a discovery mount carrying a moved word; older files and other mounts pass', (): void => {

@@ -1,3 +1,4 @@
+import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
 // oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /** The migration chain's registry (SHARD-COMPAT CP1, J486). A migration is one pure, data-only step that rewrites an
@@ -76,6 +77,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   manifestMovedWords,
   discoveryMovedWords,
   levelLook,
+  daySky,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */

@@ -1,0 +1,705 @@
+{
+ "before": {
+  "index": {},
+  "sections": {
+   "world/days": {
+    "rows": {
+     "days": []
+    }
+   },
+   "look/keyed-sky": {
+    "cycleMinutes": 24,
+    "dayFraction": 0.8,
+    "start": 0.1,
+    "schedule": [
+     {
+      "phase": "day",
+      "from": 6,
+      "to": 18,
+      "minutes": 20
+     },
+     {
+      "phase": "night",
+      "from": 18,
+      "to": 30,
+      "minutes": 4
+     }
+    ],
+    "fixed": {
+     "midday": 0.4,
+     "golden": 0.7,
+     "sunset": 0.8,
+     "night": 0.9
+    },
+    "namedPhases": {
+     "dawn": 0.98,
+     "noon": 0.4,
+     "dusk": 0.85,
+     "night": 0.9
+    },
+    "sun": {
+     "rise": 54,
+     "sweep": 252,
+     "noon": 52,
+     "nightRise": 306,
+     "nightSweep": 108,
+     "nadir": 24
+    },
+    "moon": {
+     "rise": 115,
+     "sweep": 130,
+     "base": 26,
+     "arc": 32
+    },
+    "keys": {
+     "day": {
+      "id": "sample_day",
+      "sunU": 0.6,
+      "sunEl": 40,
+      "paint": 18
+     },
+     "night": {
+      "id": "sample_night",
+      "sunU": 0.5,
+      "sunEl": 60,
+      "paint": 0
+     }
+    },
+    "keyFiles": {
+     "color": "/assets/sample/{id}.jpg",
+     "gain": "/assets/sample/{id}.gain.png"
+    },
+    "packedKeys": {
+     "day": {
+      "file": "look/sky/day.bin",
+      "width": 1024,
+      "height": 512,
+      "horizon": [
+       0.4,
+       0.5,
+       0.6
+      ]
+     }
+    },
+    "moonKey": "night",
+    "frames": [
+     [
+      0.2,
+      "noon"
+     ],
+     [
+      0.9,
+      "dark"
+     ]
+    ],
+    "presets": {
+     "noon": {
+      "key": "day",
+      "bg": 0.5,
+      "env": 1.2,
+      "light": [
+       1,
+       0.95,
+       0.9
+      ],
+      "lightI": 2.5,
+      "hemiSky": 7174824,
+      "hemiGround": 2894384,
+      "hemiI": 0.4,
+      "fogSun": [
+       0.8,
+       0.85,
+       0.9
+      ],
+      "fogDist": 0.0006,
+      "fogHeight": 0.012,
+      "vol": 0.2,
+      "volColor": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rays": 0.1,
+      "glow": [
+       0.9,
+       0.8,
+       0.7
+      ],
+      "disc": [
+       1,
+       1,
+       1
+      ],
+      "halo": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "haloO": 0.3,
+      "cloudSun": [
+       1,
+       0.9,
+       0.8
+      ],
+      "cloudLit": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "cloudA": 0.4,
+      "far": [
+       0.5,
+       0.6,
+       0.7
+      ],
+      "lamps": 0,
+      "sat": 0
+     },
+     "dark": {
+      "key": "night",
+      "bg": 0.1,
+      "env": 0.2,
+      "light": [
+       0.4,
+       0.5,
+       0.8
+      ],
+      "lightI": 0.2,
+      "hemiSky": 2894384,
+      "hemiGround": 1052688,
+      "hemiI": 0.1,
+      "fogSun": [
+       0.1,
+       0.12,
+       0.2
+      ],
+      "fogDist": 0.001,
+      "fogHeight": 0.01,
+      "vol": 0.1,
+      "volColor": [
+       0.3,
+       0.3,
+       0.4
+      ],
+      "rays": 0,
+      "glow": [
+       0.2,
+       0.2,
+       0.3
+      ],
+      "disc": [
+       0.8,
+       0.85,
+       1
+      ],
+      "halo": [
+       0.5,
+       0.5,
+       0.6
+      ],
+      "haloO": 0.2,
+      "cloudSun": [
+       0.3,
+       0.3,
+       0.4
+      ],
+      "cloudLit": [
+       0.2,
+       0.2,
+       0.3
+      ],
+      "cloudA": 0.5,
+      "far": [
+       0.1,
+       0.1,
+       0.2
+      ],
+      "lamps": 1,
+      "sat": -0.1
+     }
+    },
+    "phases": {
+     "sunrise": 0.01,
+     "noon": 0.42
+    }
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {},
+  "sections": {
+   "world/days": {
+    "rows": {
+     "days": [
+      {
+       "id": "day",
+       "units": "phase",
+       "start": 0.1,
+       "dayFraction": 0.8,
+       "schedule": [
+        {
+         "phase": "day",
+         "from": 6,
+         "to": 18,
+         "minutes": 20
+        },
+        {
+         "phase": "night",
+         "from": 18,
+         "to": 30,
+         "minutes": 4
+        }
+       ],
+       "sun": {
+        "maxElevation": 52,
+        "azimuthOffset": 0
+       },
+       "fixed": {
+        "midday": 0.4,
+        "golden": 0.7,
+        "sunset": 0.8,
+        "night": 0.9
+       },
+       "presets": {
+        "dawn": 0.98,
+        "noon": 0.4,
+        "dusk": 0.85,
+        "night": 0.9
+       },
+       "times": {
+        "sunrise": 0.01,
+        "noon": 0.42
+       },
+       "rate": 1,
+       "path": {
+        "sun": {
+         "rise": 54,
+         "sweep": 252,
+         "noon": 52,
+         "nightRise": 306,
+         "nightSweep": 108,
+         "nadir": 24
+        },
+        "moon": {
+         "rise": 115,
+         "sweep": 130,
+         "base": 26,
+         "arc": 32
+        }
+       },
+       "sky": {
+        "dome": {
+         "kind": "photo",
+         "photos": [
+          {
+           "id": "day",
+           "file": "look/sky/day.bin",
+           "sunAzimuth": 216,
+           "sunElevation": 40,
+           "paint": 18,
+           "width": 1024,
+           "height": 512,
+           "horizon": [
+            0.4,
+            0.5,
+            0.6
+           ],
+           "gain": "/assets/sample/sample_day.gain.png"
+          },
+          {
+           "id": "night",
+           "file": "/assets/sample/sample_night.jpg",
+           "sunAzimuth": 180,
+           "sunElevation": 60,
+           "paint": 0,
+           "gain": "/assets/sample/sample_night.gain.png"
+          }
+         ],
+         "moon": "night"
+        },
+        "keys": [
+         {
+          "at": 0.2,
+          "look": {
+           "sun": {
+            "colour": [
+             1,
+             0.95,
+             0.9
+            ],
+            "intensity": 2.5
+           },
+           "ambient": {
+            "sky": 7174824,
+            "ground": 2894384,
+            "intensity": 0.4
+           },
+           "dome": {
+            "glow": [
+             0.9,
+             0.8,
+             0.7
+            ]
+           },
+           "fog": {
+            "colour": [
+             0.8,
+             0.85,
+             0.9
+            ],
+            "density": 0.0006,
+            "height": 0.012
+           },
+           "haze": {
+            "amount": 0.2,
+            "colour": [
+             0.9,
+             0.9,
+             0.9
+            ],
+            "rays": 0.1
+           },
+           "disc": {
+            "colour": [
+             1,
+             1,
+             1
+            ],
+            "halo": [
+             0.9,
+             0.9,
+             0.9
+            ],
+            "haloOpacity": 0.3
+           },
+           "clouds": {
+            "cover": 0.4,
+            "sun": [
+             1,
+             0.9,
+             0.8
+            ],
+            "lit": [
+             0.9,
+             0.9,
+             0.95
+            ]
+           },
+           "far": [
+            0.5,
+            0.6,
+            0.7
+           ],
+           "lamps": 0,
+           "saturation": 0,
+           "environment": 1.2,
+           "background": 0.5
+          },
+          "photo": "day"
+         },
+         {
+          "at": 0.9,
+          "look": {
+           "sun": {
+            "colour": [
+             0.4,
+             0.5,
+             0.8
+            ],
+            "intensity": 0.2
+           },
+           "ambient": {
+            "sky": 2894384,
+            "ground": 1052688,
+            "intensity": 0.1
+           },
+           "dome": {
+            "glow": [
+             0.2,
+             0.2,
+             0.3
+            ]
+           },
+           "fog": {
+            "colour": [
+             0.1,
+             0.12,
+             0.2
+            ],
+            "density": 0.001,
+            "height": 0.01
+           },
+           "haze": {
+            "amount": 0.1,
+            "colour": [
+             0.3,
+             0.3,
+             0.4
+            ],
+            "rays": 0
+           },
+           "disc": {
+            "colour": [
+             0.8,
+             0.85,
+             1
+            ],
+            "halo": [
+             0.5,
+             0.5,
+             0.6
+            ],
+            "haloOpacity": 0.2
+           },
+           "clouds": {
+            "cover": 0.5,
+            "sun": [
+             0.3,
+             0.3,
+             0.4
+            ],
+            "lit": [
+             0.2,
+             0.2,
+             0.3
+            ]
+           },
+           "far": [
+            0.1,
+            0.1,
+            0.2
+           ],
+           "lamps": 1,
+           "saturation": -0.1,
+           "environment": 0.2,
+           "background": 0.1
+          },
+          "photo": "night"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "look/keyed-sky": {
+    "cycleMinutes": 24,
+    "dayFraction": 0.8,
+    "start": 0.1,
+    "schedule": [
+     {
+      "phase": "day",
+      "from": 6,
+      "to": 18,
+      "minutes": 20
+     },
+     {
+      "phase": "night",
+      "from": 18,
+      "to": 30,
+      "minutes": 4
+     }
+    ],
+    "fixed": {
+     "midday": 0.4,
+     "golden": 0.7,
+     "sunset": 0.8,
+     "night": 0.9
+    },
+    "namedPhases": {
+     "dawn": 0.98,
+     "noon": 0.4,
+     "dusk": 0.85,
+     "night": 0.9
+    },
+    "sun": {
+     "rise": 54,
+     "sweep": 252,
+     "noon": 52,
+     "nightRise": 306,
+     "nightSweep": 108,
+     "nadir": 24
+    },
+    "moon": {
+     "rise": 115,
+     "sweep": 130,
+     "base": 26,
+     "arc": 32
+    },
+    "keys": {
+     "day": {
+      "id": "sample_day",
+      "sunU": 0.6,
+      "sunEl": 40,
+      "paint": 18
+     },
+     "night": {
+      "id": "sample_night",
+      "sunU": 0.5,
+      "sunEl": 60,
+      "paint": 0
+     }
+    },
+    "keyFiles": {
+     "color": "/assets/sample/{id}.jpg",
+     "gain": "/assets/sample/{id}.gain.png"
+    },
+    "packedKeys": {
+     "day": {
+      "file": "look/sky/day.bin",
+      "width": 1024,
+      "height": 512,
+      "horizon": [
+       0.4,
+       0.5,
+       0.6
+      ]
+     }
+    },
+    "moonKey": "night",
+    "frames": [
+     [
+      0.2,
+      "noon"
+     ],
+     [
+      0.9,
+      "dark"
+     ]
+    ],
+    "presets": {
+     "noon": {
+      "key": "day",
+      "bg": 0.5,
+      "env": 1.2,
+      "light": [
+       1,
+       0.95,
+       0.9
+      ],
+      "lightI": 2.5,
+      "hemiSky": 7174824,
+      "hemiGround": 2894384,
+      "hemiI": 0.4,
+      "fogSun": [
+       0.8,
+       0.85,
+       0.9
+      ],
+      "fogDist": 0.0006,
+      "fogHeight": 0.012,
+      "vol": 0.2,
+      "volColor": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rays": 0.1,
+      "glow": [
+       0.9,
+       0.8,
+       0.7
+      ],
+      "disc": [
+       1,
+       1,
+       1
+      ],
+      "halo": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "haloO": 0.3,
+      "cloudSun": [
+       1,
+       0.9,
+       0.8
+      ],
+      "cloudLit": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "cloudA": 0.4,
+      "far": [
+       0.5,
+       0.6,
+       0.7
+      ],
+      "lamps": 0,
+      "sat": 0
+     },
+     "dark": {
+      "key": "night",
+      "bg": 0.1,
+      "env": 0.2,
+      "light": [
+       0.4,
+       0.5,
+       0.8
+      ],
+      "lightI": 0.2,
+      "hemiSky": 2894384,
+      "hemiGround": 1052688,
+      "hemiI": 0.1,
+      "fogSun": [
+       0.1,
+       0.12,
+       0.2
+      ],
+      "fogDist": 0.001,
+      "fogHeight": 0.01,
+      "vol": 0.1,
+      "volColor": [
+       0.3,
+       0.3,
+       0.4
+      ],
+      "rays": 0,
+      "glow": [
+       0.2,
+       0.2,
+       0.3
+      ],
+      "disc": [
+       0.8,
+       0.85,
+       1
+      ],
+      "halo": [
+       0.5,
+       0.5,
+       0.6
+      ],
+      "haloO": 0.2,
+      "cloudSun": [
+       0.3,
+       0.3,
+       0.4
+      ],
+      "cloudLit": [
+       0.2,
+       0.2,
+       0.3
+      ],
+      "cloudA": 0.5,
+      "far": [
+       0.1,
+       0.1,
+       0.2
+      ],
+      "lamps": 1,
+      "sat": -0.1
+     }
+    },
+    "phases": {
+     "sunrise": 0.01,
+     "noon": 0.42
+    }
+   }
+  },
+  "mounts": {}
+ }
+}
