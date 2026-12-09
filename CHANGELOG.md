@@ -4,6 +4,11 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.98.0 (2026-12-09)
+
+- Species mounts lose tame.calm and safe volumes lose weather: neither had a defined meaning.
+- ambush.crit is reserved: the engine ignores it until combat rules land.
+
 ## v0.97.0 (2026-12-09)
 
 - One graph op table: the look style's sceneMask and worldField are ordinary graph ops now.
