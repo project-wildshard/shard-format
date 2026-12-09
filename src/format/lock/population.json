@@ -1,0 +1,10 @@
+{
+  "./population#ATTACK_KINDS": ["melee","ranged","cast","adds","boss"],
+  "./population#AttackBudgetSchema": {"ref":"./creatures#CreaturesSchema.population?.budget?"},
+  "./population#CREATURE_MOVES": ["walk","fly","swim","burrow","breach"],
+  "./population#CampSchema": {"ref":"./creatures#CreaturesSchema.camps?[]"},
+  "./population#CampsSchema": {"ref":"./creatures#CreaturesSchema.camps?"},
+  "./population#DAY_PHASES": ["dawn","day","golden","dusk","night"],
+  "./population#LeashSchema": {"ref":"./creatures#CreaturesSchema.camps?[].leash?"},
+  "./population#PopulationSchema": {"ref":"./creatures#CreaturesSchema.population?"}
+}

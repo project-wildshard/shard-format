@@ -2269,6 +2269,174 @@ and with no migration `weather.forest-family` (the `weather.forest`
 feature and the forest weather, rain, observation and effect named
 files) and `weather.program-row` (a row that names a program).
 
+### Creatures and spawns (`actors/creatures`, HOST-AUDIT HA15, G8)
+
+The `creatures` section (`population.ts`, `@wildshard/format/population`)
+says who lives where, when they come out, how many attack at once and
+how far they chase. Metres, seconds.
+
+- `when` on a spawn row or a camp, beside `quest`, `time` and `wave`:
+  `night` (the `world/days` clock's night, the one world-phase read)
+  or `phase` (some of `dawn`, `day`, `golden`, `dusk`, `night`), never
+  both; `weather` (up to 8 bands on a channel, built-in or a declared
+  climate channel, `min`/`max` inside the channel's range: 0 to 1 for
+  the built-in five); `water` (a depth band under
+  the surface, 0 to 500, needs a `world/water` body); `indoor` (under
+  roof cover); `height` (a band on the ground's height); `flags`
+  (declared quest flags `set` and `clear`, never one in both). `time`
+  stays until HA15's D step; `night` must agree with it.
+- `population` (one per file): `seed` (the population's random seed),
+  `slots` (most live bodies, inside the entity budget), `windup.min`
+  (HD40, required: the fixed least wind-up, over 0 and at most 3 s,
+  every creature attack waits before it lands), a default `leash`, and
+  the `budget`: `attackers` (1 to 16 at once, each slot held from the
+  wind-up to the last beat), `bands` (fewer attackers `below` a player
+  level, rising), `counts` (which of `melee`, `ranged`, `cast`, `adds`,
+  `boss` take a slot), `kinds` (a cap per counted kind inside the
+  shared one: two melee and one caster), a `ring` (`inner` < `outer`,
+  up to 50) the waiting ones circle at, and `rouse` (how many wake
+  together).
+- `leash` (on a spawn row, a camp or the population): `radius` (1 to
+  500) and a `mode`: `return` (walk home and mend `mend`, a share of
+  health), `guard` (stand on guard; `guard.damageTaken` is the share of
+  damage it takes there, required for this mode and only for it) or
+  `reset` (snap home whole). `stretch` widens it while a fight runs (`scale`,
+  `add`, `seconds`); `stall` is the time stood still out of reach
+  before it pulls.
+- `camps` (up to 1,024, unique ids, never a spawn row's id): a
+  `species` and its `variants`, `rare` variants with a `chance` (all
+  together at most 1), a `count` (`min` to `max`, up to 256), an
+  `area` (`disc` `at`+`radius` or `ring` `at`+`inner`+`outer`, inside
+  the cell, or a `world/tags` `volume`, which takes no `mover`), an
+  `elevation`, a `mover`, a `level` range, a `group` (`pack`, `herd` or
+  `flock`: the camp's own bodies move as one), a `shelter` (in this
+  `weather` the camp goes to the nearest place with these `tags`
+  within `reach` metres, and home `back` seconds after it clears),
+  `brain` and `strike` (or null), `when` (a
+  `quest` names a declared quest and a stage it has), `respawn`
+  (`after` at least 1 s, per `body` or the
+  whole `camp`, `spread`, `away` the least distance from a player,
+  `unseen`), a `leash`, a `seed`, `moves` and `tags`.
+- `moves`: `walk`, `fly` (needs a species with `flight`), `swim`,
+  `burrow` and `breach` (G15: under ground and out of it as a
+  movement mode, not an attack; the engine's E step reads them).
+
+A camp's species, variants, brain, strike, group, mover, volume,
+weather channels and flags must be declared; the camps' greatest
+bodies count in the entity budget beside the spawn rows and crowds.
+Camps need a `population` row (its least wind-up, HD40), and the
+least bodies of the camps with no `when` fit its `slots`. Ids a camp
+takes from another section (a volume, variant, mover, brain or
+strike) are any short name that section declares.
+Migration `ha15-spawn-night` (same-version repair at 0.1.0.6) writes
+`night` beside each spawn row's `time` (true for `night`), when the
+file has a `world/days` clock row, the row has neither `night` nor
+`phase`, the section still admits and the file still fits the source
+cap. Deprecated: `creatures.spawn-time`
+(mended), and with no migration `population.files` (the named or
+server population files: rosters, elites, shelter, wildlife, habitat,
+placement, returns, creature looks and poses, which a declared `population` and `camps`
+replace) and `population.wildlife` (the client plan feature).
+
+### Scene pages (`world/pages`, HOST-AUDIT HA12 and HA13, G1)
+
+`world/pages` (`scene-pages.ts`, `@wildshard/format/scenePages`)
+cuts the world into pages on stacked layers. Metres.
+
+- `layers` (1 to 16): floors stacked in one column, each a `floor`
+  height band. Floors never overlap. A layer `hides` other layers while
+  the player stands in it, and `sky: hidden` hides the sky deep under
+  rock.
+- `pages` (1 to 256), each a `kind`:
+  - `ground`, `interior` and `cave` pages have a `layer` and a `box`
+    (`min` below `max`, inside the 500 m cube: ±250 across, ±2,000 up);
+  - `backdrop` pages have a `distance` band out to 30 km and a far
+    `model` (a `models/library` row), and are drawn but never
+    collided (`collide: false`); a backdrop may name a `layer`, to be
+    hidden with it, but has no `box`;
+  - an `interior` or `cave` page carries `interior`: its own `light`
+    (`colour`, `intensity`, whether the `sun` reaches it, a
+    `lampMap` on its own layer), a `look` (a `look.materials` id),
+    `weather.mute` (`true`, or the channels it mutes) and 1 to 16
+    `exits` (`at` inside its box, `to` another near page, `arrive` a
+    point inside that page's box, `by` a `portal` or a `fade`);
+  - a `cave` page has 1 to 4 `mouths`, each inside its box, once.
+  Any page can also carry:
+  - `indoor` (roof cover, which weather and the camera read);
+  - `stream` (the radius its pieces stream in within; with none, the
+    engine's default);
+  - `terrain` (a `look.materials` id);
+  - `scenes`: the `world/scenes` steps the page draws and streams;
+  - `shadows`: per-piece shadow flags by `world/tags` tag (`cast`,
+    `receive`, and a `models/library` `proxy`); the first rule whose
+    tag a piece carries wins;
+  - `tags`.
+- `scatter` (G28, designed): a seeded spread of one `models/library`
+  `model` over a near page, with a `density` (instances per 100 m²),
+  at `most` this many instances (up to 100,000), `slope` and `height`
+  bands, tags to `avoid`, and whether it `cast`s and `collide`s.
+- `lampMaps` (G30, designed): a baked lamp map for one `layer`, with
+  a `texel` size and 1 to 4 height `bands`, inside the layer's floor
+  and never overlapping. It bakes the lamps tagged
+  `lamps` and is re-baked `on-change` or `never`.
+
+There is one authoritative collider set (HD39): `world/collision`,
+plus the pieces a page or scatter row says collide. It is the same on
+every graphics tier; a tier changes only what is drawn.
+
+Every layer, page, lamp map, tag, model, material and weather channel
+a row names must be declared. A near page's box sits inside its
+layer's floor band. An exit never leads to its own page or a
+backdrop.
+Scatter goes on a ground, interior or cave page.
+
+The old page words live in named files and plan kinds the chain
+cannot read, so they are deprecated with no migration:
+
+- `pages.biome-page`: the `world.forest-page` kind and its files;
+- `pages.grass-page`: `world.meadow`;
+- `pages.cave-interior`: the cave and interior files;
+- `pages.dressing`: `world.dressing` and `world.baked` (S12, S13),
+  which ground pages, their scenes, scatter and shadow flags replace;
+- `pages.page-movers`: `world.bind-sets` and `world.movers`.
+
+`world/physics` stays: a server world still points to it. The rope
+stages (S34) stay named-file content until the movers row (G16) takes
+them.
+
+### Levels and XP (`player/levels`, HOST-AUDIT HA30, G19)
+
+`player/levels` (`player-levels.ts`, `@wildshard/format/playerLevels`)
+is one level and XP row:
+
+- `version: 1` and `top`, the highest level (2 to 100);
+- `xp`: the XP to reach each level from 2 to `top`, counted from
+  level 1, rising, with one entry per level;
+- `bands`: level bands from `from` (the first at level 1, rising) with
+  a `label` and an optional `colour`;
+- `con`: con colours (`diff`, the foe's level minus the player's,
+  rising; `colour`; `label`);
+- `sources`: what earns XP (`kill`, `quest`, `find`, `gather`,
+  `craft`, `daily`), how much, and optionally `scale: level`.
+
+When it is declared, a camp's level band and the attack budget's level
+bands stay at or below `top`. Perks, respec and tiers priced in days
+are the saga's design, not this row's.
+
+The two fixed icon lists now take a declared atlas cell
+(`<atlas>:<cell>`) beside their old names:
+
+- a catalogue good's four names (`whetstone`, `heart`, `chart`,
+  `cape`);
+- a bag cosmetic's two (`hat`, `cape`).
+
+Those atlas cells, and any in `client/plan` or `economy/loot`, must
+name a declared `ui/ui` icons cell.
+
+Deprecated, with no migration: `progress.cosmetics-kind`, the
+`held.cosmetics` plan kind, which a finish on an item template
+replaces.
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

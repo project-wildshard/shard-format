@@ -7,44 +7,36 @@
 import { readCookData } from './cook-data.ts'
 import { isPreparedCook, requireCookPreparation } from './cook-preparation.ts'
 import {
+  atCap,
+  checkWindow,
+  formatOf,
+  pastCap,
+  preparationOf,
+  rendersAgain,
+  runChain,
+} from './format-migrate-chain.ts'
+import {
   INDEX,
-  RECEIPT,
   listed,
-  listedRows,
   readJson,
   readSections,
   record,
   verifyInventory,
 } from './format-migrate-inventory.ts'
 import { rebuildInventory } from './format-migrate-rebuild.ts'
-import {
-  declaredShardfileFormat,
-  writeShardfileFormat,
-} from './format-migration-envelope.ts'
+import { settle, without } from './format-migrate-settle.ts'
 import {
   FORMAT_MIGRATIONS,
   chainIdOf,
   checkMigrations,
-  deletedFieldsIn,
-  mendDeletedFields,
-  versionBelow,
 } from './format-migrations.ts'
-import { validateShardfileFolder } from './shardfileValidation.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
-import {
-  SHARDFILE_FLOOR,
-  SHARDFILE_VERSION,
-  compareShardfileVersions,
-} from './version.ts'
+import { SHARDFILE_VERSION } from './version.ts'
 
 import type { CookData } from './cook-data.ts'
 import type { Files, Hash, JsonRecord } from './format-migrate-inventory.ts'
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
 import type { OutputIndex } from './outputIndex.ts'
-import type {
-  ShardfileValidationPorts,
-  ValidatedShardfile,
-} from './shardfileValidation.ts'
 
 interface MigrateOptions {
   /** Lowercase hex SHA-256 of exact bytes. */
@@ -83,20 +75,6 @@ interface Admitted {
 
 const NONE = 0
 
-/** Refuse a format above the reader or below the floor. */
-function checkWindow(from: unknown, to: string): string {
-  if (typeof from !== 'string') {
-    throw new TypeError('Original needs a format version')
-  }
-  if (compareShardfileVersions(from, to) > NONE) {
-    throw new Error(`Format ${from} is newer than the reader's ${to}`)
-  }
-  if (compareShardfileVersions(from, SHARDFILE_FLOOR) < NONE) {
-    throw new Error(`Format ${from} is below the floor ${SHARDFILE_FLOOR}`)
-  }
-  return from
-}
-
 /** Verify the original's bytes, preparation and format window before any step runs. */
 function admitOriginal(files: Files, hash: Hash, to: string): Admitted {
   const index = record(readJson(files, INDEX), INDEX)
@@ -112,7 +90,7 @@ function admitOriginal(files: Files, hash: Hash, to: string): Admitted {
   const cook = rawCook === undefined ? undefined : readCookData(rawCook)
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- read only for its slug, sdk, files and cook row
   requireCookPreparation(index as unknown as OutputIndex, cook, hash)
-  return { index, cook, from: checkWindow(declaredShardfileFormat(index), to) }
+  return { index, cook, from: checkWindow(formatOf(index), to) }
 }
 
 const MOUNT = /^mounts\/.*\.json$/u
@@ -135,69 +113,25 @@ function readMounts(
   return { mounts, mountText }
 }
 
-function rendersAgain(steps: readonly FormatMigration[]): boolean {
-  return steps.some(
-    (step: Readonly<FormatMigration>): boolean =>
-      step.affects.includes('render') || step.touches === 'files',
-  )
-}
+/** What a copy is written from: the original's cook and mount text, the steps that ran, the hash and the paths gone. */
+type CopyPlan = Readonly<{
+  /** Whether the copy is at this reader's version, so this reader assembles it to measure it. */
+  current?: boolean
+  cook: CookData | undefined
+  mountText: ReadonlyMap<string, string>
+  steps: readonly FormatMigration[]
+  hash: Hash
+  gone: ReadonlySet<string>
+}>
 
-/** Run each step in order; the chain, not a step, writes the format version. */
-function runSteps(
-  shard: MigratingShard,
-  steps: readonly FormatMigration[],
-  onStep: MigrateOptions['onStep'],
-): void {
-  for (const step of steps) {
-    step.apply(shard)
-    writeShardfileFormat(shard.index, step.to)
-    onStep?.(step.id, shard)
-  }
-}
-
-/** Whether a step runs: the file is below it, or sits at it with the shape a repair step mends; never above the reader. */
-function runs(
-  step: Readonly<FormatMigration>,
-  shard: Readonly<MigratingShard>,
-  window: Readonly<{ from: string; to: string }>,
-): boolean {
-  if (compareShardfileVersions(step.to, window.to) > NONE) {
-    return false
-  }
-  if (versionBelow(window.from, step.to)) {
-    return true
-  }
-  return (
-    compareShardfileVersions(window.from, step.to) === NONE &&
-    step.repairs?.(shard) === true
-  )
-}
-
-/** Run the steps, mend the deleted fields, then rebuild the inventory around what they changed. */
+/** Rebuild the inventory around what the steps and the deleted-field mends changed. */
 function writeCopy(
   files: Files,
   shard: MigratingShard,
-  plan: Readonly<{
-    cook: CookData | undefined
-    mountText: ReadonlyMap<string, string>
-    steps: readonly FormatMigration[]
-    hash: Hash
-    onStep: MigrateOptions['onStep']
-    mended: string[]
-  }>,
+  plan: CopyPlan,
 ): Map<string, Uint8Array> {
   const { index } = shard
-  const { cook, mountText } = plan
-  // The build's validation receipt names the old source hash, and a moved or dropped section leaves its old path: the
-  // copy drops both, and the rebuild writes every section that stays.
-  const gone = new Set([
-    RECEIPT,
-    ...listedRows(index['sections']).map(
-      (row: Readonly<{ path: string }>): string => row.path,
-    ),
-  ])
-  runSteps(shard, plan.steps, plan.onStep)
-  plan.mended.push(...mendDeletedFields(shard))
+  const { cook, mountText, gone } = plan
   const out = new Map(
     [...files].filter(
       ([path]: readonly [string, Uint8Array]): boolean => !gone.has(path),
@@ -212,18 +146,87 @@ function writeCopy(
   return copy.out
 }
 
-function preparationOf(
-  cook: Readonly<CookData> | undefined,
-  steps: readonly FormatMigration[],
-): MigratedShardfile['preparation'] {
-  if (!isPreparedCook(cook)) {
-    return 'none'
+/** The copy a pass writes, and why it is past the cap when it is (Codex fit r2: the runner measures the copy itself). */
+function writeMeasured(
+  files: Files,
+  shard: MigratingShard,
+  plan: CopyPlan,
+): { copy: Files; refusal: Error | undefined } {
+  try {
+    const copy = writeCopy(files, shard, plan)
+    return { copy, refusal: pastCap(copy, plan.current ?? true) }
+  } catch (error) {
+    // The rebuild refuses a section total past the cap; any other refusal is not a repair to drop
+    if (!atCap(error)) {
+      throw error
+    }
+    return { copy: files, refusal: error }
   }
-  return rendersAgain(steps) ? 'stale' : 'author'
+}
+
+/** A fresh copy of the original's index and sections for one pass. */
+function readShard(
+  files: Files,
+  admitted: Readonly<Admitted>,
+): Pick<MigratingShard, 'index' | 'sections'> {
+  return {
+    index: structuredClone(admitted.index),
+    sections: readSections(files, admitted.index),
+  }
+}
+
+/** One pass from the original: the chain, the copy, and why the copy is past the cap when it is. */
+function migrateFrom(
+  files: Files,
+  plan: Readonly<{
+    admitted: Admitted
+    migrations: readonly FormatMigration[]
+    to: string
+    options: Readonly<MigrateOptions>
+    dropped?: ReadonlySet<string>
+  }>,
+): {
+  result: MigratedShardfile
+  steps: FormatMigration[]
+  refusal: Error | undefined
+} {
+  const { admitted, options } = plan
+  const { mounts, mountText } = readMounts(files, admitted.cook)
+  const shard = { ...readShard(files, admitted), mounts }
+  const { gone, steps, mended } = runChain(shard, {
+    migrations: plan.migrations,
+    window: { from: admitted.from, to: plan.to },
+    onStep: options.onStep,
+  })
+  const { copy, refusal } =
+    steps.length === NONE && mended.length === NONE
+      ? { copy: files, refusal: undefined }
+      : writeMeasured(files, shard, {
+          cook: admitted.cook,
+          mountText,
+          steps,
+          hash: options.hash,
+          gone,
+          current: plan.to === SHARDFILE_VERSION,
+        })
+  const result = {
+    files: copy,
+    from: admitted.from,
+    to: formatOf(shard.index),
+    applied: [
+      ...steps.map((step: Readonly<FormatMigration>): string => step.id),
+      ...mended,
+    ],
+    chainId: chainIdOf(plan.migrations, options.hash),
+    digest: options.hash(copy.get(INDEX) ?? new Uint8Array()),
+    preparation: preparationOf(admitted.cook, steps, plan.dropped),
+  }
+  return { result, steps, refusal }
 }
 
 /** Run the chain from an original to `to`. Throws, naming the path, when the original fails its own inventory or
- * preparation, sits above the reader or below the floor, or a step leaves a file the reader cannot assemble. */
+ * preparation, sits above the reader or below the floor, or a step leaves a file the reader cannot assemble. A copy past
+ * the source cap drops its last repair and runs again from the original (Codex fit r2); it is never returned. */
 function migrateShardfile(
   files: Files,
   options: Readonly<MigrateOptions>,
@@ -232,64 +235,24 @@ function migrateShardfile(
   const migrations = options.migrations ?? FORMAT_MIGRATIONS
   checkMigrations(migrations)
   const admitted = admitOriginal(files, options.hash, to)
-  const { mounts, mountText } = readMounts(files, admitted.cook)
-  const shard = {
-    index: admitted.index,
-    sections: readSections(files, admitted.index),
-    mounts,
-  }
-  const steps = migrations.filter((step: Readonly<FormatMigration>): boolean =>
-    runs(step, shard, { from: admitted.from, to }),
-  )
-  const mended: string[] = []
-  const copy =
-    steps.length === NONE && deletedFieldsIn(shard).length === NONE
-      ? files
-      : writeCopy(files, shard, {
-          cook: admitted.cook,
-          mountText,
-          steps,
-          hash: options.hash,
-          onStep: options.onStep,
-          mended,
-        })
-  return {
-    files: copy,
-    from: admitted.from,
-    to: String(declaredShardfileFormat(admitted.index)),
-    applied: [
-      ...steps.map((step: Readonly<FormatMigration>): string => step.id),
-      ...mended,
-    ],
-    chainId: chainIdOf(migrations, options.hash),
-    digest: options.hash(copy.get(INDEX) ?? new Uint8Array()),
-    preparation: preparationOf(admitted.cook, steps),
-  }
-}
-
-/** Validate a migrated copy at the reader's format. A render step leaves the author preparation stale, so by default this
- * skips `requireCookPreparation` (the box's cook re-prepares, SP1b); pass `preparation: 'author'` to hold a data-only
- * copy's re-sealed preparation to the full check. */
-function validateMigrated(
-  files: Files,
-  ports: Readonly<ShardfileValidationPorts>,
-): ValidatedShardfile {
-  const read = (path: string, maxBytes: number): Uint8Array => {
-    const bytes = files.get(path)
-    if (bytes === undefined || bytes.length > maxBytes) {
-      throw new Error(`Missing or oversized migrated file: ${path}`)
-    }
-    return bytes
-  }
-  return validateShardfileFolder(
-    { read, paths: (): Iterable<string> => files.keys() },
-    { preparation: 'migrated', ...ports },
+  return settle<MigratedShardfile>(
+    (
+      dropped: ReadonlySet<string>,
+      onStep: MigrateOptions['onStep'],
+    ): ReturnType<typeof migrateFrom> =>
+      migrateFrom(files, {
+        admitted,
+        to,
+        dropped,
+        migrations: without(migrations, dropped),
+        options:
+          onStep === undefined
+            ? { hash: options.hash }
+            : { hash: options.hash, onStep },
+      }),
+    options.onStep,
   )
 }
 
-export {
-  type MigrateOptions,
-  type MigratedShardfile,
-  migrateShardfile,
-  validateMigrated,
-}
+export { validateMigrated } from './format-migrate-validate.ts'
+export { type MigrateOptions, type MigratedShardfile, migrateShardfile }

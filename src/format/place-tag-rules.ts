@@ -87,6 +87,7 @@ function shardTaggedRows(shard: Shardfile): TaggedRow[] {
     ...tagged('runtime boss', spawns?.bosses ?? []),
     ...tagged('runtime actor', spawns?.actors ?? []),
     ...tagged('creature spawn', shard.creatures.spawns),
+    ...tagged('creature camp', shard.creatures.camps ?? []),
     ...tagged('mover', shard.movers),
   ]
 }

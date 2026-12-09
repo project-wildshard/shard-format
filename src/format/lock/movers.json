@@ -70,7 +70,7 @@
   "./movers#MoversSchema[].restoreFrom": {"type":"exact_optional","expects":"Object"},
   "./movers#MoversSchema[].restoreFrom?": {"ref":"./moverLifecycle#MoverRestoreFromSchema"},
   "./movers#MoversSchema[].tags": {"type":"exact_optional","expects":"Array"},
-  "./movers#MoversSchema[].tags?": {"ref":"./creatures#CreaturesSchema.spawns[].tags?"},
+  "./movers#MoversSchema[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
   "./movers#MoversSchema[].track": {"type":"exact_optional","expects":"Object"},
   "./movers#MoversSchema[].track?": {"ref":"./moverMotion#MoverMotionSchema.track?"},
   "./movers#MoversSchema[].trigger": {"type":"exact_optional","expects":"Object"},

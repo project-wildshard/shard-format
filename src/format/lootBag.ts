@@ -1,6 +1,9 @@
 import * as v from 'valibot';
 import { isJsonData } from './json.ts';
 import { CurveSchema } from './materials.ts';
+// HOST-AUDIT HA30 (G19): a cosmetic's icon is the old two or a declared atlas cell
+import { AtlasCellSchema } from './ui-icons.ts';
+import type { AtlasCell } from './ui-icons.ts';
 
 const key = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9.:-]*$/u), v.maxLength(128));
 const text = v.pipe(v.string(), v.maxLength(4096));
@@ -11,11 +14,12 @@ const flags = v.pipe(v.array(key), v.maxLength(256));
 const colour = v.pipe(v.string(), v.regex(/^#[a-fA-F0-9]{6}$/u));
 const sticker = { label: text, icon: v.picklist(['talon', 'tusk', 'hat', 'necklace']), prize: v.exactOptional(v.pipe(v.array(text), v.maxLength(16))) };
 
+const cosmeticIcon = v.union([AtlasCellSchema, v.picklist(['hat', 'cape'])]);
 /** Defining native Bag metadata, shared unchanged with economy admission. */
 export const LootPresentationSchema: v.GenericSchema<LootPresentationRowsInput, LootPresentationRows>=v.strictObject({
   quest:key,chart:key,lateKinds:flags,
   chime:v.strictObject({sound:v.picklist(['chest','locked','lever','plate','door','grate','chime','glyph','ignite']),gain:v.pipe(finite,v.minValue(0),v.maxValue(8))}),
-  cosmetics:v.pipe(v.array(v.strictObject({id:key,icon:v.picklist(['hat','cape']),how:text})),v.maxLength(64)),
+  cosmetics:v.pipe(v.array(v.strictObject({id:key,icon:cosmeticIcon,how:text})),v.maxLength(64)),
 });
 export const LootProgressionSchema: v.GenericSchema<LootProgressionRowsInput, LootProgressionRows> = v.strictObject({ flags,
     states: v.pipe(v.array(v.strictObject({ earned: v.pipe(v.array(v.strictObject({ id: key, text })), v.maxLength(128)), displayCount: count, next: v.nullable(count) })), v.minLength(1), v.maxLength(257)),
@@ -54,7 +58,7 @@ interface LootPresentationRowsFields {
     };
     cosmetics: ({
         id: string;
-        icon: 'hat' | 'cape';
+        icon: AtlasCell | 'hat' | 'cape';
         how: string;
     })[];
 }

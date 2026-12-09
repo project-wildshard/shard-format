@@ -34,7 +34,7 @@ test('OF28c: each spawn condition parses; a row without one parses byte-identica
 
 test('OF28c: an unknown condition or time refuses with a named error; bad stages and waves refuse', (): void => {
   expect((): unknown =>
-    parse(CreaturesSchema, rows('{"weather":"rain"}')),
+    parse(CreaturesSchema, rows('{"season":"rain"}')),
   ).toThrow('unknown spawn condition')
   expect((): unknown =>
     parse(CreaturesSchema, rows('{"time":"dusk"}')),

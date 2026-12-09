@@ -23,6 +23,7 @@ import {
 } from './format-migration-manifest.ts'
 import { modelLibrary } from './format-migration-models.ts'
 import { spawnPosts } from './format-migration-places.ts'
+import { spawnNight } from './format-migration-population.ts'
 import {
   dropRuntimeTrust,
   schemaSource,
@@ -93,6 +94,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   lookStyle,
   modelLibrary,
   weatherClimate,
+  spawnNight,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */
@@ -140,8 +142,9 @@ function checkMigrations(migrations: readonly FormatMigration[]): void {
   }
 }
 
-/** The runner's own version: a change in how it runs the steps changes every chain id. */
-const RUNNER = 1
+/** The runner's own version: a change in how it runs the steps changes every chain id. 2: each repair is checked on the
+ * shard as the steps before it left it (the byte-cap fix). */
+const RUNNER = 2
 
 /** Hash over every registered step, the deleted fields the runner mends and the runner (`migrated_shardfiles.chain_id`). */
 function chainIdOf(

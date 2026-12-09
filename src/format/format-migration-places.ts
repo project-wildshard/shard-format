@@ -13,6 +13,7 @@
  */
 import { safeParse } from 'valibot'
 
+import { fitsSourceBytes } from './format-migration-fit.ts'
 import { WaypointsSchema } from './waypoints.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
@@ -95,7 +96,10 @@ function postsOf(shard: Readonly<MigratingShard>): JsonRecord | undefined {
     ...encounterPosts(shard).filter((post: JsonRecord): boolean => fits(post)),
   ]
   const section = { posts }
-  return posts.length > NONE && safeParse(WaypointsSchema, section).success
+  // The byte-cap fix: the new section is written only while the file still fits
+  return posts.length > NONE &&
+    safeParse(WaypointsSchema, section).success &&
+    fitsSourceBytes(shard, SECTION, section)
     ? section
     : undefined
 }

@@ -1,0 +1,4 @@
+{
+  "./playerLevels#PlayerLevelsSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:f6e0c555cc1c97b5"},{"kind":"schema","type":"strict_object","expects":"Object"}]},
+  "./playerLevels#XP_SOURCES": ["kill","quest","find","gather","craft","daily"]
+}

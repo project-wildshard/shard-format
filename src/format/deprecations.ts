@@ -8,6 +8,7 @@ import { HUD_DEPRECATIONS } from './format-migration-hud.ts'
 import { ITEM_DEPRECATIONS } from './format-migration-items.ts'
 import { MODEL_DEPRECATIONS } from './format-migration-models.ts'
 import { PLACE_DEPRECATIONS } from './format-migration-places.ts'
+import { POPULATION_DEPRECATIONS } from './format-migration-population.ts'
 import { STYLE_DEPRECATIONS } from './format-migration-style.ts'
 import { WATER_DEPRECATIONS } from './format-migration-water.ts'
 import { WEATHER_DEPRECATIONS } from './format-migration-weather.ts'
@@ -16,7 +17,9 @@ import {
   MANIFEST_MOVED_DEPRECATIONS,
   MAP_IMAGE_DEPRECATION,
 } from './manifest-deprecations.ts'
+import { PROGRESS_DEPRECATIONS } from './player-level-rules.ts'
 import { SAVE_REVISION_DEPRECATION } from './save-revision.ts'
+import { PAGE_DEPRECATIONS } from './scene-page-deprecations.ts'
 import { SCHEMA_SOURCE_DEPRECATION } from './schema-source.ts'
 
 import type { OutputIndex } from './outputIndex.ts'
@@ -126,6 +129,9 @@ const RULES: readonly DeprecationRule[] = [
   ...STYLE_DEPRECATIONS,
   ...MODEL_DEPRECATIONS,
   ...WEATHER_DEPRECATIONS,
+  ...POPULATION_DEPRECATIONS,
+  ...PAGE_DEPRECATIONS,
+  ...PROGRESS_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',

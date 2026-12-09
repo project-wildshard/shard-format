@@ -31,7 +31,10 @@ import { WaterSchema } from './water.ts';
 import { fallRules, WaterFallsSchema } from './water-motion.ts';
 import { shardWaypointRules } from './waypoints.ts';
 import { modelLibraryRules } from './model-library.ts';
+import { shardScenePagesRules } from './scene-page-rules.ts';
+import { goodIcons, shardPlayerLevelRules } from './player-level-rules.ts';
 import { shardWeatherClimateRules } from './weather-climate.ts';
+import { shardPopulationRules } from './population-rules.ts';
 import type { WaterFall } from './water-motion.ts';
 import { CreaturesSchema } from './creatures.ts';
 import type { ShardCreatures } from './creatures.ts';
@@ -335,8 +338,10 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   if (s.near !== undefined) {
     try { nearPlaceholderCost(s.near, s); } catch { errors.push('admitted bounded visual near-placeholder closure'); }
   }
+  // HOST-AUDIT HA30 (G19): a good's or a bag cosmetic's atlas icon names a declared cell too
+  const listedIcons = goodIcons([s.rows.loot, sections?.get('client/plan'), sections?.get('economy/loot')]);
   // HOST-AUDIT HA28 (G25): an atlas icon anywhere in items or quests names a declared `icons` cell
-  errors.push(...uiRules(s.ui, s.state), ...widgetRules(s.widgets ?? [], { ui: s.ui, state: s.state, declared: widgetDeclarationsOf(s.items.slots, s.plumbing?.input) }), ...iconRefRules(s.widgets ?? [], [s.items, s.quests]));
+  errors.push(...uiRules(s.ui, s.state), ...widgetRules(s.widgets ?? [], { ui: s.ui, state: s.state, declared: widgetDeclarationsOf(s.items.slots, s.plumbing?.input) }), ...iconRefRules(s.widgets ?? [], [s.items, s.quests, ...listedIcons]));
   errors.push(...hookRules(s.hooks, s.state));
   errors.push(...meshCollisionRules(s));
   errors.push(...nativeGroundRules(s), ...navigationRules(s));
@@ -357,7 +362,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
   // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
-  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');

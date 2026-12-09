@@ -15,6 +15,7 @@
  */
 import { safeParse } from 'valibot'
 
+import { fitsSourceBytes } from './format-migration-fit.ts'
 import { RowsSchema } from './rows.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
@@ -357,14 +358,25 @@ function admittedRow(old: Readonly<OldClock>): JsonRecord | undefined {
   }
 }
 
+/** The row to write: admitted, and with it the file still fits the source byte cap (the byte-cap fix). */
+function rowToWrite(shard: Readonly<MigratingShard>): JsonRecord | undefined {
+  const old = oldClock(shard)
+  const row = old === undefined ? undefined : admittedRow(old)
+  if (row === undefined || dayRows(shard)?.length !== NONE) {
+    return undefined
+  }
+  const next: unknown = structuredClone(shard.sections.get('world/days'))
+  const days =
+    isRecord(next) && isRecord(next['rows']) ? next['rows']['days'] : undefined
+  if (Array.isArray(days)) {
+    days.push(row)
+  }
+  return fitsSourceBytes(shard, 'world/days', next) ? row : undefined
+}
+
 /** Whether the file still has a look clock and no `world/days` row for it. */
 function lacksDayRow(shard: Readonly<MigratingShard>): boolean {
-  const old = oldClock(shard)
-  return (
-    dayRows(shard)?.length === NONE &&
-    old !== undefined &&
-    admittedRow(old) !== undefined
-  )
+  return rowToWrite(shard) !== undefined
 }
 
 /** HA6: a look section's clock and sky fill the empty `world/days` with one row. */
@@ -374,11 +386,9 @@ const daySky: FormatMigration = {
   touches: 'data',
   affects: [],
   apply: (shard: MigratingShard): void => {
-    const rows = dayRows(shard)
-    const old = oldClock(shard)
-    const row = old === undefined ? undefined : admittedRow(old)
-    if (rows?.length === NONE && row !== undefined) {
-      rows.push(row)
+    const row = rowToWrite(shard)
+    if (row !== undefined) {
+      dayRows(shard)?.push(row)
     }
   },
   repairs: lacksDayRow,

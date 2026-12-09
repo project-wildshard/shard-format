@@ -1,0 +1,4 @@
+{
+  "./scenePages#PAGE_KINDS": ["ground","interior","cave","backdrop"],
+  "./scenePages#ScenePagesSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:f6e0c555cc1c97b5"},{"kind":"schema","type":"strict_object","expects":"Object"}]}
+}

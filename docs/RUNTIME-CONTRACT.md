@@ -92,6 +92,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) |
 | `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) |
 | `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
+| `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. |
 | `player/stealth` | `wildshard:player/stealth@1` | plain value | `StealthController` (page), `StealthRowsSchema` (shard-format) |
 | `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) |
 | `quests/host` | `wildshard:quests/host@1` | root `questHost` | `installDeclaredQuestHost` (server) |
@@ -127,6 +128,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) |
 | `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) |
 | `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) |
+| `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
 | `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. |
 | `world/props` | `wildshard:world/props@1` | root `props` | `propColliderDescriptors` (both) |
 | `world/scenes` | `wildshard:world/scenes@1` | plain value | `installWorldScenes` (page) |

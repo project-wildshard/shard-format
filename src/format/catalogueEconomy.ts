@@ -1,5 +1,8 @@
 import * as v from 'valibot';
 import { TIMED_SECONDS } from './item-template.ts';
+// HOST-AUDIT HA30 (G19): a good's icon is the old four or a declared atlas cell
+import { AtlasCellSchema } from './ui-icons.ts';
+import type { AtlasCell } from './ui-icons.ts';
 
 const key = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9.:-]*$/u), v.maxLength(128));
 const text = v.pipe(v.string(), v.maxLength(4096));
@@ -19,7 +22,7 @@ const effectFields = { id: EconomyEffectIdSchema, tags: v.pipe(v.array(tag), v.m
 const timedEffect = v.strictObject({ ...effectFields, kind: v.literal('timed'), seconds: TIMED_SECONDS,
   tick: v.exactOptional(v.strictObject({ every: TIMED_SECONDS, attr: key, value: finite })), refresh: v.picklist(['renew', 'extend', 'add']) });
 const effectSchema = v.variant('kind', [v.strictObject({ ...effectFields, kind: v.literal('permanent') }), timedEffect]);
-const goodSchema = v.strictObject({ id: key, name: text, does: text, icon: v.picklist(['whetstone', 'heart', 'chart', 'cape']), price: count, needs: v.exactOptional(key) });
+const goodSchema = v.strictObject({ id: key, name: text, does: text, icon: v.union([AtlasCellSchema, v.picklist(['whetstone', 'heart', 'chart', 'cape'])]), price: count, needs: v.exactOptional(key) });
 
 /** The unchanged effects/goods entries used by both loot and catalogue admission. */
 export const CatalogueEconomyRegistrationSchema: v.StrictObjectSchema<{ readonly effects: v.GenericSchema<CatalogueEconomyRegistrationRowsInput['effects'], CatalogueEconomyRegistrationRows['effects']>; readonly goods: v.GenericSchema<CatalogueEconomyRegistrationRowsInput['goods'], CatalogueEconomyRegistrationRows['goods']>; }, undefined> = v.strictObject({
@@ -84,7 +87,7 @@ interface CatalogueEconomyRegistrationRowsFields {
         id: string;
         name: string;
         does: string;
-        icon: 'whetstone' | 'heart' | 'chart' | 'cape';
+        icon: AtlasCell | 'whetstone' | 'heart' | 'chart' | 'cape';
         price: number;
         needs?: string;
     })[];

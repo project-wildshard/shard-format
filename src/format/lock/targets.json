@@ -13,7 +13,7 @@
   "./targets#TargetsSchema.interactions[].radius": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0.1","requirement":0.1},{"kind":"validation","type":"max_value","expects":"<=8","requirement":8}]},
   "./targets#TargetsSchema.interactions[].scene": {"ref":"./clientPlan#ClientFeatureSchema|6.bindings[].id"},
   "./targets#TargetsSchema.interactions[].tags": {"type":"exact_optional","expects":"Array"},
-  "./targets#TargetsSchema.interactions[].tags?": {"ref":"./creatures#CreaturesSchema.spawns[].tags?"},
+  "./targets#TargetsSchema.interactions[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
   "./targets#TargetsSchema.interactions[].unless": {"type":"exact_optional","expects":"string"},
   "./targets#TargetsSchema.interactions[].unless?": {"ref":"./clientPlan#ClientFeatureSchema|6.bindings[].id"},
   "./targets#TargetsSchema.itemActions": {"type":"exact_optional","expects":"Array"},

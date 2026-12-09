@@ -576,6 +576,34 @@
     {
       "path": "./weatherClimate#WeatherClimateShapeSchema.values{v}{k}",
       "noFileChange": "HOST-AUDIT HA9 (Codex r3): a channel id is never x0, x1, z0 or z1, which cell bounds read as a rectangle in a value map. The climate first shipped in v0.93.0, no shard carries one yet, and the ha9 repair already skips a field it cannot name as a channel"
+    },
+    {
+      "path": "./creatures#CreaturesSchema.spawns[].when",
+      "noFileChange": "HOST-AUDIT HA15 (G8): the spawn condition gains night, phase, weather, water, indoor, height and flags, and a check that refuses night beside phases; both fields are new, so every condition the old object admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.goods[].icon",
+      "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.goods[].icon",
+      "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.goods[].icon",
+      "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
+    },
+    {
+      "path": "./lootBag#LootPresentationSchema.cosmetics[].icon",
+      "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.goods[].icon",
+      "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.presentation.cosmetics[].icon",
+      "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
     }
   ]
 }

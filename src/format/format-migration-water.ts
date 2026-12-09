@@ -7,6 +7,7 @@
  * It fills, never moves: `waves` stays until HA10's delete step (D), so an engine that still reads the flag rides the
  * same swell. A same-version repair: it writes what format 0.1.0.6 admits and runs on any file that still lacks it.
  */
+import { fitsSourceBytes } from './format-migration-fit.ts'
 import { LAGOON_SWELL } from './water-motion.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
@@ -34,6 +35,22 @@ function bareSeas(shard: Readonly<MigratingShard>): JsonRecord[] {
   )
 }
 
+/** The section with every bare sea's swell written, when there is one and the file still fits the source byte cap (the
+ *  byte-cap fix); undefined otherwise. */
+function swelled(shard: Readonly<MigratingShard>): unknown {
+  if (bareSeas(shard).length === NONE) {
+    return undefined
+  }
+  const next = structuredClone(shard.sections.get(SECTION))
+  for (const sea of bareSeas({
+    ...shard,
+    sections: new Map([[SECTION, next]]),
+  })) {
+    sea['swell'] = structuredClone(LAGOON_SWELL)
+  }
+  return fitsSourceBytes(shard, SECTION, next) ? next : undefined
+}
+
 /** HA10: a sea's `waves: true` gains the swell it meant. */
 const seaSwell: FormatMigration = {
   id: 'ha10-sea-swell',
@@ -41,11 +58,12 @@ const seaSwell: FormatMigration = {
   touches: 'data',
   affects: [],
   apply: (shard: MigratingShard): void => {
-    for (const sea of bareSeas(shard)) {
-      sea['swell'] = structuredClone(LAGOON_SWELL)
+    const next = swelled(shard)
+    if (next !== undefined) {
+      shard.sections.set(SECTION, next)
     }
   },
-  repairs: (shard: MigratingShard): boolean => bareSeas(shard).length > NONE,
+  repairs: (shard: MigratingShard): boolean => swelled(shard) !== undefined,
 }
 
 /** A deprecated water word: where it is and whether a file carries it. */

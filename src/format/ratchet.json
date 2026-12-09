@@ -2064,7 +2064,7 @@
    "typescript(explicit-function-return-type)": 3,
    "typescript(prefer-readonly-parameter-types)": 4,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 28,
+   "unicorn(max-nested-calls)": 27,
    "unicorn(numeric-separators-style)": 2
   },
   "src/format/lootEconomy.ts": {
@@ -5133,7 +5133,6 @@
   "src/format/contentCost.ts",
   "src/format/contracts.ts",
   "src/format/coverAppearance.ts",
-  "src/format/creature-declarations.test.ts",
   "src/format/creatures.ts",
   "src/format/crowdPresentation.ts",
   "src/format/crowds.ts",

@@ -21,6 +21,8 @@ import type { Vehicles } from './vehicles.ts';
 import type { PlaceTags } from './place-tags.ts';
 import type { Waypoints } from './waypoints.ts';
 import type { ModelLibrary } from './model-library.ts';
+import type { ScenePages } from './scene-pages.ts';
+import type { PlayerLevels } from './player-levels.ts';
 import type { HeldArmsRows } from './heldArms.ts';
 import type { HeldGearRows } from './heldGear.ts';
 import type { HeldFinishesRows } from './heldFinishes.ts';
@@ -112,6 +114,8 @@ export interface PlatformSections {
   'world/tags': PlaceTags;
   'world/waypoints': Waypoints;
   'models/library': ModelLibrary;
+  'world/pages': ScenePages;
+  'player/levels': PlayerLevels;
   'world/days': { readonly rows: Pick<Rows, 'days'> };
   'world/weather': { readonly rows: Pick<Rows, 'weather'> };
   'look/look': Pick<Shardfile, 'look' | 'presentation'>;
