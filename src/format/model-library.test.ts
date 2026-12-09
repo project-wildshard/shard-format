@@ -452,3 +452,27 @@ test('Codex HA11 r2: impostor grids, cards without channels, own surface materia
   ).models.map((row: Readonly<{ id: string }>): string => row.id)
   expect(ids).toEqual([long, `${'a'.repeat(126)}-2`])
 })
+
+test('Codex HA11 r3: variant maps keep every key, refuse lists, and no slot reads as bounds', (): void => {
+  const library = (variant: unknown): unknown => ({
+    models: [{ id: 'crate', file: 'crate.glb', variants: [variant] }],
+  })
+  const admits = (input: unknown): boolean =>
+    safeParse(ModelLibrarySchema, input).success
+  expect(admits(library({ id: 'red', palette: { body: [1, 0, 0] } }))).toBe(
+    true,
+  )
+  expect(
+    admits(
+      JSON.parse(
+        '{"models":[{"id":"crate","file":"crate.glb","variants":[{"id":"red","parts":{"constructor":true}}]}]}',
+      ),
+    ),
+  ).toBe(false)
+  expect(admits(library({ id: 'red', palette: [] }))).toBe(false)
+  expect(admits(library({ id: 'red', parts: [] }))).toBe(false)
+  expect(
+    admits(library({ id: 'red', palette: { min: [1, 1, 1], max: [0, 0, 0] } })),
+  ).toBe(false)
+  expect(admits(library({ id: 'red', palette: { x0: [0, 0, 0] } }))).toBe(false)
+})

@@ -44,8 +44,11 @@ import {
   strictTuple,
   string,
   union,
+  unknown,
   variant,
 } from 'valibot'
+
+import { isJsonData } from './json.ts'
 
 import type { GenericSchema } from 'valibot'
 
@@ -84,6 +87,16 @@ const HALF_TURNS = 2
 const TURN = Math.PI * HALF_TURNS
 const ID = /^[a-z][a-z0-9._/-]*$/u
 const NAME = /^[A-Za-z][A-Za-z0-9_.-]*$/u
+/** A variant slot: a name, never one an object's keys hide nor one cell bounds read as a box or a rectangle (Codex HA11
+ *  r3: a palette slot `min` beside `max` reads as an AABB). */
+const SLOT =
+  /^(?!(?:constructor|prototype|min|max|[xz][01])$)[A-Za-z][A-Za-z0-9_.-]*$/u
+/** The keys a parsed record drops without a word. */
+const HIDDEN_KEYS: ReadonlySet<string> = new Set([
+  'constructor',
+  'prototype',
+  '__proto__',
+])
 /** A vertex channel's name as a graph `attribute` node reads it (`aSway`: `a`, then a capital). */
 const CHANNEL = /^a[A-Z][A-Za-z0-9]{0,31}$/u
 
@@ -309,7 +322,7 @@ const slots = <Value>(
   value: GenericSchema<Value, Value>,
 ): GenericSchema<Record<string, Value>, Record<string, Value>> =>
   pipe(
-    record(name, value),
+    record(pipe(string(), regex(SLOT), maxLength(MAX_ID)), value),
     check(
       (rows: Record<string, Value>): boolean =>
         Object.keys(rows).length <= MAX_SLOTS,
@@ -440,7 +453,8 @@ function modelsUnique(rows: ModelRow[]): boolean {
 }
 
 /** HA11: the `models/library` section. */
-const ModelLibrarySchema: GenericSchema<ModelLibrary, ModelLibrary> =
+/** The section's shape and checks (what the format lock reads); `ModelLibrarySchema` checks raw keys first. */
+const ModelLibraryShapeSchema: GenericSchema<ModelLibrary, ModelLibrary> =
   strictObject({
     models: pipe(
       array(ModelRowSchema),
@@ -448,6 +462,60 @@ const ModelLibrarySchema: GenericSchema<ModelLibrary, ModelLibrary> =
       check(modelsUnique, 'model ids are unique'),
     ),
   })
+
+/** Whether no key anywhere is one a parsed record drops unseen. */
+function noHiddenKeys(input: unknown): boolean {
+  if (typeof input !== 'object' || input === null) {
+    return true
+  }
+  return Object.entries(input).every(
+    ([key, child]: [string, unknown]): boolean =>
+      !HIDDEN_KEYS.has(key) && noHiddenKeys(child),
+  )
+}
+
+/** Whether a raw variant's palette and parts are maps, never lists (a record turns a list into `{}`). */
+function variantMaps(row: unknown): boolean {
+  if (typeof row !== 'object' || row === null) {
+    return true
+  }
+  const palette: unknown = 'palette' in row ? row.palette : undefined
+  const parts: unknown = 'parts' in row ? row.parts : undefined
+  return !Array.isArray(palette) && !Array.isArray(parts)
+}
+
+/** Codex HA11 r3: every raw row's variants keep their maps. */
+function rawVariantMaps(input: unknown): boolean {
+  const models: unknown =
+    typeof input === 'object' && input !== null && 'models' in input
+      ? input.models
+      : undefined
+  return (
+    !Array.isArray(models) ||
+    models.every((row: unknown): boolean => {
+      const variants: unknown =
+        typeof row === 'object' && row !== null && 'variants' in row
+          ? row.variants
+          : undefined
+      return (
+        !Array.isArray(variants) ||
+        variants.every((entry: unknown): boolean => variantMaps(entry))
+      )
+    })
+  )
+}
+
+/** The section: plain JSON with no hidden key and no list for a map, checked raw (Codex HA11 r3), then its shape. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the raw check reads before the shape, which types it
+const ModelLibrarySchema = pipe(
+  unknown(),
+  check(
+    (input: unknown): boolean =>
+      isJsonData(input) && noHiddenKeys(input) && rawVariantMaps(input),
+    'plain JSON, no hidden key, variant maps as objects',
+  ),
+  ModelLibraryShapeSchema,
+) as unknown as GenericSchema<ModelLibrary, ModelLibrary>
 
 // ---------------------------------------------------------------------------------------------------------------
 // Rules across sections
@@ -633,6 +701,7 @@ export {
   MODEL_CATEGORIES,
   MODEL_MADE,
   ModelLibrarySchema,
+  ModelLibraryShapeSchema,
   ModelRowSchema,
   modelLibraryRules,
 }

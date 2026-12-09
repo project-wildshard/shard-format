@@ -91,6 +91,27 @@ locks and the goldens, and this checkout has no hunk staging.
     asset admission step, E)
   - legacy channel aliases are not carried (no widths in the book)
   - packed material graphs are not read for channels
+
+  Round 3 (the cap), final verdict, quoted:
+
+  > NO — The repair can write an oversized index and can add the
+  > library only on replay.
+
+  Fixed (after the v0.93.0 cut): variant maps refuse lists and hidden
+  keys, which are checked raw. A slot named `min`, `max`, `x0`, `x1`,
+  `z0` or `z1` is refused, so a palette never reads as bounds.
+  `ModelLibraryShapeSchema` keeps the shape in the lock.
+
+  Left open, both in the shared migration code rather than HA11:
+  - The fit gate leaves rows rebuilt earlier in the same pass at
+    their old hash and byte widths. Codex measured an index of
+    2,000,003 bytes after the HUD and HA11 repairs in one pass.
+  - Same-version repair predicates run before deleted-field cleanup
+    (`format-migrate.ts`), so a near-cap shard can take a second pass
+    to gain its library.
+
+  These two and HA9's pack growth make one fit-gate row: project every
+  rebuilt index row and pack, after cleanup.
 - HA9: round 1, quoted:
 
   > NO — The diff misses a known legacy weather user, admits

@@ -2179,7 +2179,10 @@ dots, slashes, dashes). Distances are metres or `{ phone, desktop }`.
 - `fadesForCamera`: fades while between the camera and the player.
 - `contact`: a soft contact shadow (`radius`, `strength`).
 - `variants` (up to 128): palette slots (linear colours) and part
-  toggles by variant `id`.
+  toggles by variant `id`. Both are objects, never lists. A slot is
+  never named `min`, `max`, `x0`, `x1`, `z0` or `z1` (cell bounds
+  would read it as a box), and no key in the section is
+  `constructor`, `prototype` or `__proto__`.
 
 The engine's LOD knobs become these rows' distances: no knob named for
 one kind of model reads them. Migration `ha11-model-library`
