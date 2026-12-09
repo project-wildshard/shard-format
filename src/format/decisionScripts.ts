@@ -131,9 +131,13 @@ function safeInput(value: unknown): boolean {
 }
 
 /** Plain platform section: v1 script rows. Existing v0 bindings remain a separate format during the W1 migration. */
+/** A row's logical bindings as its section counts them: a spawn group's actors, else one; a camp row's bodies are the
+ *  whole-file rule's to count (Codex HA15 r3: a camp may stand none). */
+const NO_BINDINGS = 0;
+function sectionBindings(value: { readonly binding: object; readonly actors: Readonly<Record<string, string>> }): number { if ('spawnGroup' in value.binding) { return Object.keys(value.actors).length; } return 'camp' in value.binding ? NO_BINDINGS : 1; }
 export const DecisionScriptsSchema: v.GenericSchema<unknown, DecisionScripts> & { readonly pipe: readonly [unknown, unknown, v.ArraySchema<typeof row, undefined>, unknown, unknown, unknown, unknown, unknown] } = v.pipe(v.unknown(), v.check(safeInput, 'plain JSON without unsafe property names'), v.array(v.pipe(row, v.check(value => decisionScriptRowRules(value).length === 0, 'script row semantic rules'))),
   v.maxLength(64), v.check(rows => unique(rows.map(value => value.id)), 'unique script ids'),
-  v.check(rows => rows.reduce((count, value) => count + ('spawnGroup' in value.binding ? Object.keys(value.actors).length : 1), 0) <= 64, 'at most 64 logical decision bindings'),
+  v.check(rows => rows.reduce((count, value) => count + sectionBindings(value), 0) <= 64, 'at most 64 logical decision bindings'),
   // HOST-AUDIT HA21 (S48): the host's instance cap, one budget for every shard (SCRIPT_LIMITS.instances).
   v.check(rows => new Set(rows.map(value => value.module)).size <= SCRIPT_LIMITS.instances, 'at most nine decision modules'),
   v.transform(rows => rows.map(omitEmptyBodyMaps)));

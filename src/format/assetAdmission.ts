@@ -1,5 +1,6 @@
 import { acceptsShardfileCost, textureLibrarySource } from './deviceMemoryCost.ts';
 import { retainedActorIds } from './retained-actors.ts';
+import { campBodyRows } from './camp-parts.ts';
 import { creaturePerchAdmissionRows } from './creature-perch.ts';
 import { admitScriptContract, decisionModuleContracts, scriptContractOf, retiredScriptModule, type ScriptAdmissionRows } from './scriptContract.ts';
 import { isNumericContract, withoutNumericModules } from './numeric-frame-v2.ts';
@@ -219,7 +220,7 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
     const runtimeIds=[...spawns?.bosses??[], ...spawns?.homes??[], ...spawns?.actors??[]].map(row=>row.id);
     const bossIds: string[]=[];
     const declaredIds: string[]=[];
-    for(const spawn of s.creatures.spawns){ declaredIds.push(spawn.id); }
+    for(const spawn of [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])]){ declaredIds.push(spawn.id); }
     for(const encounter of s.encounters){ if(encounter.kind==='boss'){ bossIds.push(encounter.entity); } }
     const actors=retainedActorIds(runtimeIds, declaredIds, bossIds);
     for(const field of s.state.shared.filter(candidate=>candidate.privacy==='public')) {

@@ -6,7 +6,12 @@
  */
 import { safeParse } from 'valibot'
 
-import { campPartErrors, limbPoseErrors, sheltersOf } from './camp-parts.ts'
+import {
+  always,
+  campPartErrors,
+  limbPoseErrors,
+  sheltersOf,
+} from './camp-parts.ts'
 import { spawnCapacity } from './creature-sizes.ts'
 import { campBindingErrors } from './decision-camp.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
@@ -178,25 +183,6 @@ function campPartContext(
     slots: shard.creatures.population?.slots,
     shelters: sheltersOf(sections),
   }
-}
-
-/** Codex HA15 r3: a condition with no predicate (`{}`, empty flags) holds always. */
-function always(when: unknown): boolean {
-  return (
-    when === undefined ||
-    (typeof when === 'object' &&
-      when !== null &&
-      Object.entries(when).every(
-        ([key, value]: [string, unknown]): boolean =>
-          key === 'flags' &&
-          typeof value === 'object' &&
-          value !== null &&
-          Object.values(value).every(
-            (list: unknown): boolean =>
-              Array.isArray(list) && list.length === NONE,
-          ),
-      ))
-  )
 }
 
 /** Codex HA15 r3: a camp that wakes on a condition fits beside the bodies always held. */

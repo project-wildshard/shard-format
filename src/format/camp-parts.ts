@@ -352,8 +352,27 @@ function campSizeRows(camps: readonly CampParts[]): SizeRow[] {
   })
 }
 
+/** Codex HA15 r3: a condition with no predicate (`{}`, empty flags) holds always. */
+function always(when: unknown): boolean {
+  return (
+    when === undefined ||
+    (typeof when === 'object' &&
+      when !== null &&
+      Object.entries(when).every(
+        ([key, value]: [string, unknown]): boolean =>
+          key === 'flags' &&
+          typeof value === 'object' &&
+          value !== null &&
+          Object.values(value).every(
+            (list: unknown): boolean =>
+              Array.isArray(list) && list.length === NONE,
+          ),
+      ))
+  )
+}
+
 /** The most bodies each camp can stand: its `count.max`, under the `slots` the camps before it leave when each of
- *  them stands its least (a camp with a `when` may stand none). Without slots, its `count.max`. */
+ *  them stands its least (a camp whose `when` can fail may stand none). Without slots, its `count.max`. */
 function campMost(
   camps: readonly CampParts[],
   slots: number | undefined,
@@ -364,7 +383,7 @@ function campMost(
     const room =
       slots === undefined ? camp.count.max : Math.max(NONE, slots - least)
     most.set(camp.id, Math.min(camp.count.max, room))
-    least += camp.when === undefined ? camp.count.min : NONE
+    least += always(camp.when) ? camp.count.min : NONE
   }
   return most
 }
@@ -543,6 +562,7 @@ function limbPoseErrors(
 }
 
 export {
+  always,
   CAMP_PART_ENTRIES,
   CampPointSchema,
   CampRankSchema,

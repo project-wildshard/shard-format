@@ -1,4 +1,4 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types, eslint/max-params -- valibot's camp rows have mutable nested types and nothing here writes them; the whole-file rule reads four parts of the file
+// oxlint-disable typescript/prefer-readonly-parameter-types, eslint/max-params, unicorn/max-nested-calls -- valibot's camp rows have mutable nested types and nothing here writes them; the whole-file rule reads four parts of the file
 /**
  * HOST-AUDIT HA15 (G8): a decision row bound to an `actors/creatures` camp (`binding: {camp: id}`). The row runs once
  * per standing body of the camp, each run's self that body, so an elite's or a pack's program follows its camp's
@@ -178,7 +178,12 @@ function campBindingErrors(
   }
   const claimed = new Set([
     ...encounters,
-    ...rows.flatMap((row: unknown): string[] => groupActorIds(row)),
+    // Codex HA15 r3: a spawn script's actors are its own slots, not world bodies; only sim/scripts claim those
+    ...decisionRowsOf(
+      sections === undefined
+        ? undefined
+        : new Map([['sim/scripts', sections.get('sim/scripts')]]),
+    ).flatMap((row: unknown): string[] => groupActorIds(row)),
   ])
   const errors = ownershipErrors(bound, camps, claimed)
   const most = campMost(camps, slots)

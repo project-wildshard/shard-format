@@ -569,3 +569,71 @@ test('HA20: a field cover reads a declared world field’s channel; it may then 
     'cover grass: world field grass-density channel 0 is not declared in look.fields',
   ])
 })
+
+test('Codex HA15 r3: an empty when stands always; spawn-script slots are their own; a camp row costs its section nothing', (): void => {
+  const { points: none, ...drawn } = HERD
+  expect(none).toHaveLength(3)
+  const fixed = {
+    ...HERD,
+    id: 'first',
+    count: { min: 2, max: 2 },
+    points: HERD.points!.slice(1),
+    when: {},
+  } as CampParts
+  const later = {
+    ...drawn,
+    id: 'later',
+    brain: null,
+    count: { min: 1, max: 2 },
+  } as CampParts
+  expect(campMost([fixed, later], 3).get('later')).toBe(1)
+  expect(
+    campMost(
+      [{ ...fixed, when: { flags: { all: [] } } } as CampParts, later],
+      3,
+    ).get('later'),
+  ).toBe(1)
+  expect(
+    campMost(
+      [{ ...fixed, when: { time: 'night' } } as CampParts, later],
+      3,
+    ).get('later'),
+  ).toBe(2)
+  const ELITE = { ...HERD, brain: null } as CampParts
+  const director = {
+    binding: { spawnGroup: 'wave' },
+    actors: { lead: 'deer.1' },
+  }
+  expect(
+    campBindingErrors(
+      [ELITE],
+      new Map<string, unknown>([
+        ['sim/scripts', [ROW]],
+        ['actors/spawn-scripts', [{ script: director }]],
+      ]),
+      undefined,
+    ),
+  ).toEqual([])
+  const group = (index: number): object => ({
+    ...ROW,
+    id: `group.${String(index)}`,
+    binding: { spawnGroup: `wave${String(index)}` },
+    actors: Object.fromEntries(
+      Array.from({ length: 8 }, (_unused: unknown, slot: number) => [
+        `a${String(slot)}`,
+        `w${String(index)}.${String(slot)}`,
+      ]),
+    ),
+    state: [],
+  })
+  const rows = [
+    ...Array.from({ length: 8 }, (_unused: unknown, index: number) =>
+      group(index),
+    ),
+    ROW,
+  ]
+  expect(safeParse(DecisionScriptsSchema, rows).success).toBe(true)
+  expect(
+    safeParse(DecisionScriptsSchema, [...rows.slice(0, 8), group(8)]).success,
+  ).toBe(false)
+})

@@ -1108,6 +1108,30 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.creatures.camps[].shelter.tags[]",
       "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./decisionScripts#DecisionScriptsSchema",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./decisionScripts#DecisionScriptsSchema",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./decisionScripts#DecisionScriptsSchema",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./scriptContract#ReturnModulesSchema|0",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./scriptContract#ReturnModulesSchema|0",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./scriptContract#ReturnModulesSchema|0",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
     }
   ]
 }

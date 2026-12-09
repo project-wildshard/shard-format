@@ -59,7 +59,7 @@ files you wrote.
   sets `rank` or `scale` is checked, at the scales it stands.
 - Fixed bodies had a second controller left: a spawn group row or an
   encounter naming a camp-bound body, and an encounter on a fixed
-  body of a braned camp. Both refused now.
+  body of a camp with a brain. Both refused now.
 - Counts and reserved ids follow `campMost`: a camp's max under the
   slots left when earlier camps (with no `when`) stand their least.
 - The retained-boss check now sees fixed camp bodies.
@@ -68,3 +68,17 @@ files you wrote.
 - Left as is: a shelter's library row is checked, not its
   placements. Tag shelters are checked the same way (declared, not
   placed); placements live in the cook's scenes.
+
+## Codex round 3 (NO, 4 findings), the last round
+
+- Asset admission's retained actors now see fixed camp bodies too
+  (the schema check did; `assetAdmission.ts` did not).
+- A spawn script's `actors` are its own slots, not world bodies, so
+  only `sim/scripts` spawn groups claim a camp-bound body.
+- An empty `when` (`{}`, empty flags) stands always, as the
+  population rule already read it, in `campMost`.
+- `sim/scripts` alone charges a camp row nothing; the whole-file rule
+  charges its bodies (a camp may stand none).
+
+All four fixed with tests. No round 4 per the brief; the edges left
+are a shelter's placements (above) and the engine reading it all.
