@@ -413,6 +413,11 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^weapons\/spear\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` |
 | `^held\/slots\.json$` | `@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema` |
 | `^weapons\/jian-row\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` |
+| `^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` |
+| `^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` |
+| `^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` |
+| `^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` |
+| `^items\/held\/grapple\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` |
 <!-- /generated:families -->
 
 ## 5. Scripts

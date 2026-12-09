@@ -444,6 +444,8 @@
     "./daySky": "./src/format/day-sky.ts",
     "./waterMotion": "./src/format/water-motion.ts",
     "./waypoints": "./src/format/waypoints.ts",
+    "./itemTemplate": "./src/format/item-template.ts",
+    "./uiIcons": "./src/format/ui-icons.ts",
     "./vehicle-lift": "./src/format/vehicle-lift.ts",
     "./worldUpdates": "./src/format/worldUpdates.ts",
     "./incomingCapPolicy": "./src/format/incoming-cap-policy.ts",

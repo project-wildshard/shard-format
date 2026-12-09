@@ -12,6 +12,7 @@
   "./format-chain#fp47b-level-look": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#fp8-shardfile-pointer": {"affects":[],"to":"0.1.0.1","touches":"data"},
   "./format-chain#ha10-sea-swell": {"affects":[],"to":"0.1.0.6","touches":"data"},
+  "./format-chain#ha14-item-templates": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha29-spawn-posts": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha6-day-sky": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#journal-glyph-images": {"affects":[],"to":"0.1.0.1","touches":"data"},

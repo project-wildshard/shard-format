@@ -274,6 +274,9 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema', reader: 'src/game/loadout/claims.ts' },
   { pattern: /^weapons\/jian-row\.json$/u, schema: HeldJianDocumentSchema,
     source: '@wildshard/format/heldJianDocument#HeldJianDocumentSchema', reader: 'src/game/loadout/claims.ts' },
+  { pattern: /^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: HeldBowFileSchema, source: '@wildshard/format/weaponProfiles#HeldBowFileSchema', reader: 'src/game/loadout/claims.ts' }, { pattern: /^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: HeldFirearmPageSchema, source: '@wildshard/format/weaponProfiles#HeldFirearmPageSchema', reader: 'src/game/loadout/claims.ts' },
+  { pattern: /^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: BladeDocumentSchema, source: '@wildshard/format/heldWeaponDocuments#BladeDocumentSchema', reader: 'src/game/weapons/mountedBlade.ts' }, { pattern: /^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: PolearmDocumentSchema, source: '@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema', reader: 'src/game/weapons/heldPolearm.ts' },
+  { pattern: /^items\/held\/grapple\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: HeldJianDocumentSchema, source: '@wildshard/format/heldJianDocument#HeldJianDocumentSchema', reader: 'src/game/loadout/claims.ts' },
 ];
 
 /** Match both logical name and defining schema identity. An unregistered or

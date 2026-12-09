@@ -1,0 +1,53 @@
+/**
+ * HOST-AUDIT HA14 and HA28 (G7, G25): what an icon field may name. Either one of the engine's own glyphs (the base set
+ * every shard has, drawn in the engine's style) or a cell of an icon atlas the shard declares (`<atlas>:<cell>`, an
+ * `icons` row in `ui/ui`). A shard's own pictures (a tusk, a shell, a horse) are atlas cells, never engine names.
+ *
+ * Plain data, no engine.
+ */
+import { maxLength, picklist, pipe, regex, string, union } from 'valibot'
+
+import type { GenericSchema } from 'valibot'
+
+const MAX_REF = 129
+/** The engine's base glyphs (its `IconId`): the ones every shard may name with no atlas. */
+const ENGINE_GLYPHS = [
+  'lock',
+  'check',
+  'poi',
+  'you',
+  'map',
+  'pack',
+  'star',
+  'book',
+  'heart',
+  'pin',
+  'laurel',
+] as const
+type EngineGlyph = (typeof ENGINE_GLYPHS)[number]
+/** A cell of a declared atlas, `<atlas id>:<cell id>`, or an engine glyph. */
+type IconRef = string
+const ATLAS_REF = /^[a-z][a-z0-9-]{0,63}:[a-z][a-z0-9.-]{0,63}$/u
+
+const AtlasIconRefSchema: GenericSchema<string> = pipe(
+  string(),
+  maxLength(MAX_REF),
+  regex(ATLAS_REF),
+)
+/** An icon field: an engine glyph or a declared atlas cell. */
+const IconRefSchema: GenericSchema<IconRef> = union([
+  picklist(ENGINE_GLYPHS),
+  AtlasIconRefSchema,
+])
+
+/** The atlas and cell an icon ref names, or `undefined` for an engine glyph. */
+function atlasCellOf(ref: string): { atlas: string; cell: string } | undefined {
+  if (!ATLAS_REF.test(ref)) {
+    return undefined
+  }
+  const [atlas = '', cell = ''] = ref.split(':')
+  return { atlas, cell }
+}
+
+export { ENGINE_GLYPHS, IconRefSchema, atlasCellOf }
+export type { EngineGlyph, IconRef }

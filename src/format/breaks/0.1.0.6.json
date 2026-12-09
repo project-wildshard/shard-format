@@ -364,6 +364,150 @@
     {
       "path": "./populationKeeper#PopulationKeeperRowsSchema.environment.stream",
       "noFileChange": "HOST-AUDIT HA10: a stream point's under must name one of the stream's own levels (Object.hasOwn), not an inherited name such as constructor, which no authored file uses (an inherited name read NaN in the engine)"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[]",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].grants",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].group",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].id",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].kind",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].modifiers",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].removes",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].stacking",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].tags",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[]",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].grants",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].group",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].id",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].kind",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].modifiers",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].removes",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].stacking",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./catalogueEconomy#CatalogueEconomySchema.effects[].tags",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[]",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].grants",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].group",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].id",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].kind",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].modifiers",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].removes",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].stacking",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=content_catalogue.economy.effects[].tags",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[]",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].grants",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].group",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].id",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].kind",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].modifiers",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].removes",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].stacking",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./lootEconomy#LootEconomySchema.effects[].tags",
+      "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
     }
   ]
 }

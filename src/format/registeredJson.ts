@@ -66,6 +66,15 @@ import { PageLifeSchema,parsePageLife } from './pageLife.ts';
 import { EnemyPlacementsSchema } from './populationProjection.ts';
 import { PopulationShelterSchema,parsePopulationShelter } from './herdShelter.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
+import { heldClassOf } from './item-template.ts';
+import type { HeldClass } from './item-template.ts';
+/** The registered name whose contract checks a held class's documents (HOST-AUDIT HA14): the class's one-shard file. */
+const HELD_CLASS_CONTRACTS:Readonly<Record<HeldClass,string>>={bow:'weapons/bow-page.json',firearm:'weapons/rifle-page.json',blade:'weapons/sabre.json',polearm:'weapons/spear.json',grapple:'weapons/jian-row.json'};
+/** The contract name an `items/held/<class>/<id>.json` document is checked by, or `undefined` for any other name. */
+function heldDocumentContractName(name:string):string|undefined{
+  const heldClass=heldClassOf(name);
+  return heldClass===undefined?undefined:HELD_CLASS_CONTRACTS[heldClass];
+}
 
 /** Shared logical documents keep their existing names and defining parsers.
  * The private named-JSON bridge is separate until its remaining exit rows land. */
@@ -374,6 +383,12 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
       throw new Error('Field JSON requires one bounded platform id');
     return fieldContract;
   }
+  // HOST-AUDIT HA14 (G7): an item's held document is checked as the class its folder names, by that class's contract
+  if(name.endsWith('.json')&&name.startsWith('items/held/')){
+    const legacy=heldDocumentContractName(name);
+    if(legacy===undefined){throw new Error('Held item JSON requires a held class and one bounded id');}
+    return registeredJsonContract(legacy);
+  }
   if(name.endsWith('.json')&&placementPrefixes.some(prefix=>name.startsWith(prefix))){
     if(!/^(?:world\/placements|scenes\/placements|world\/foliage|world\/piers)\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
       throw new Error('Placement JSON requires one bounded platform id');
@@ -388,6 +403,8 @@ export function isRegisteredJsonName(name:string):name is RegisteredJsonName {re
 /** Verify the original consumer contracts without replacing or rewriting the
  * caller's decoded document. Existing semantic checks remain authoritative. */
 export function validateRegisteredJson(name:string,value:unknown):void {
+  const held=heldDocumentContractName(name);
+  if(held!==undefined){validateRegisteredJson(held,value);return;}
   switch(name){
     case 'poses/monkey.json':v.parse(PerchBodyFileSchema,value);break;
     case 'sim/enemy-placement.json':v.parse(EnemyPlacementsSchema,value);break;

@@ -153,6 +153,8 @@
   "./items#ItemEquipmentSchema.ui.ammo?.bagLabel?": {"ref":"./items#ItemEquipmentSchema.meta.blurb"},
   "./items#ItemEquipmentSchema.ui.ammo?.bagLabelFor": {"type":"exact_optional","expects":"string"},
   "./items#ItemEquipmentSchema.ui.ammo?.bagLabelFor?": {"ref":"./items#ItemEquipmentSchema.meta.blurb"},
+  "./items#ItemEquipmentSchema.ui.ammo?.kind": {"type":"exact_optional","expects":"(\"draw\" | \"single\" | \"magazine\")"},
+  "./items#ItemEquipmentSchema.ui.ammo?.kind?": {"ref":"./itemTemplate#AmmoKindSchema"},
   "./items#ItemEquipmentSchema.ui.ammo?.label": {"ref":"./items#ItemEquipmentSchema.meta.blurb"},
   "./items#ItemEquipmentSchema.ui.ammo?.magazine": {"type":"exact_optional","expects":"boolean"},
   "./items#ItemEquipmentSchema.ui.ammo?.magazine?": {"type":"boolean","expects":"boolean"},
@@ -171,6 +173,8 @@
   "./items#ItemEquipmentSchema.ui.touch": {"type":"picklist","expects":"(\"melee\" | \"bow\" | \"ranged\" | \"throwing\")"},
   "./items#ItemEquipmentSchema.ui.touch|": ["melee","bow","ranged","throwing"],
   "./items#ItemEquipmentSchema.ui.tracers": {"type":"boolean","expects":"boolean"},
+  "./items#ItemEquipmentSchema.ui.verbs": {"type":"exact_optional","expects":"Array"},
+  "./items#ItemEquipmentSchema.ui.verbs?": {"ref":"./itemTemplate#TouchVerbsSchema"},
   "./items#ItemFamilyNameSchema": {"ref":"./items#HeldMeleeSchema.slots[].combo[]"},
   "./items#ItemsSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:423531be388dd500"}]}
 }

@@ -13,7 +13,8 @@
   "fp47b-level-look": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3",
   "ha6-day-sky": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3",
   "ha10-sea-swell": "23a28fc7337102b065480c2fe302f14dcb2f6c1e297649c842af5466d5810fd3",
-  "ha29-spawn-posts": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81"
+  "ha29-spawn-posts": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81",
+  "ha14-item-templates": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81"
  },
  "0.1.0.2 src/test/fixtures/cli-fixture": {
   "pr4-preparation-marker": "5d37c446d4d156914b75f1ccfcc14bb745513027c2b79998e527a22b9460482d",
@@ -27,7 +28,8 @@
   "fp47b-level-look": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0",
   "ha6-day-sky": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0",
   "ha10-sea-swell": "687953cb1381c1f95d5c92bc105bd4a472792aba689bda47f5df13818a5fd2e0",
-  "ha29-spawn-posts": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6"
+  "ha29-spawn-posts": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6",
+  "ha14-item-templates": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6"
  },
  "0.1.0.3 src/test/fixtures/cli-fixture": {
   "fp26-save-revision": "e1de2433f6974aa9b824f2e68749479c9ca30b30a9f3721760dc5700c12cddbd",
@@ -40,7 +42,8 @@
   "fp47b-level-look": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee",
   "ha6-day-sky": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee",
   "ha10-sea-swell": "5024026bed7bb212dbfb5d90277f8724dc97a0b3eca0e54d247f573180d60eee",
-  "ha29-spawn-posts": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f"
+  "ha29-spawn-posts": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f",
+  "ha14-item-templates": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f"
  },
  "0.1.0.4 src/test/fixtures/cli-fixture": {
   "fp33-drop-requires-sdk": "dd4be8bf53c804991c3b9d6d5979e58181c9699573e42e5387d4438694afdf13",
@@ -50,7 +53,8 @@
   "fp47b-level-look": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af",
   "ha6-day-sky": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af",
   "ha10-sea-swell": "6e792be4418feee6d38dc12131aeef98cb5ada9099298bfa9e9b1c547868e3af",
-  "ha29-spawn-posts": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507"
+  "ha29-spawn-posts": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507",
+  "ha14-item-templates": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507"
  },
  "0.1.0.5 src/test/fixtures/cli-fixture": {
   "fp34-manifest-moved-words": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
@@ -58,7 +62,8 @@
   "fp47b-level-look": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
   "ha6-day-sky": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
   "ha10-sea-swell": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
-  "ha29-spawn-posts": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5"
+  "ha29-spawn-posts": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5",
+  "ha14-item-templates": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5"
  },
  "0.1.0.6 src/test/fixtures/cli-fixture": {}
 }

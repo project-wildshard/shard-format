@@ -89,7 +89,7 @@
   "./lootEconomy#LootEconomySchema.grants": {"type":"strict_object","expects":"Object"},
   "./lootEconomy#LootEconomySchema.grants.player": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
   "./lootEconomy#LootEconomySchema.grants.player[]": {"type":"strict_object","expects":"Object"},
-  "./lootEconomy#LootEconomySchema.grants.player[].id": {"ref":"./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[].id"},
+  "./lootEconomy#LootEconomySchema.grants.player[].id": {"ref":"./catalogueEconomy#CatalogueEconomyRegistrationSchema.effects[]|0.id"},
   "./lootEconomy#LootEconomySchema.grants.player[].key": {"ref":"./lootEconomy#BarterEconomySchema.currency?.icon"},
   "./lootEconomy#LootEconomySchema.grants.player[].stacks": {"type":"exact_optional","expects":"number"},
   "./lootEconomy#LootEconomySchema.grants.player[].stacks?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"max_value","expects":"<=1024","requirement":1024}]},

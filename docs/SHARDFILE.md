@@ -1857,6 +1857,97 @@ reach (a roaming or marked boss's is relative to the ground), and the
 per-zone save lists of `state.adventure` (SILLY-LIST S45) go at the D
 step; those shards write their posts when they rebuild.
 
+### Item templates (`combat/items`, HOST-AUDIT HA14, G7)
+
+A `combat/items` row is the one template every weapon and tool is
+written in. What it may say beyond its row is `item-template.ts`'s
+(`@wildshard/format/itemTemplate`); icon fields name an engine glyph
+or a declared atlas cell (`ui-icons.ts`, `<atlas>:<cell>`).
+
+- `slots` (section): the shard's equip-slot table, 1 to 32 rows, each
+  an `id`, a `label`, a `kind` (`hand`, `worn`, `charm`, `tool`,
+  `ammo`, `mount`), `max` (how many it holds at once, 1 to 16) and an
+  optional `icon`. A row's `equip` names one. No fixed union: the
+  saddle, the board and the whip slot are rows.
+- `held` (row): the item's held document, a named file
+  `items/held/<class>/<id>.json` checked by its class's schema: `bow`,
+  `firearm`, `blade`, `polearm` or `grapple`. One row per document,
+  and the folder must carry a file of that name (`item-templates`).
+- `upgrades` (row): an upgrade track, tiers 1, 2, 3 ... in order, each
+  a `label`, what unlocks it (`needs`, a catalogue or goods id) and
+  its stat `modifiers` (the economy's `attr`, `op`, `value`).
+- `equipment.ui.ammo.kind`: how the item loads, which the HUD reads:
+  `draw` (one from a pool per shot), `single` (one shot loaded at a
+  time) or `magazine` (rounds in a magazine, a reserve behind). While
+  a row keeps its legacy `touch` it must agree with what `touch` and
+  `magazine` meant.
+- `equipment.ui.verbs`: the item's touch buttons, the primary first,
+  1 to 7 (the HUD's thumb budget), one per action, each an input
+  action, a `press` (`tap`, `hold`, `toggle`, `draw`, `charge`) and
+  an optional `label` and `icon`. The engine places and draws them.
+  The legacy `touch` is deprecated but stays required until the D
+  step, as engine main's types still read it.
+- `credit` (section): a hit's causer keeps the kill for `seconds`;
+  with `environment`, a death the world causes in that time (a fall,
+  a hazard, a shove off a ledge) is theirs too.
+- `swept` (section): the swept melee policy the `held/melee` section
+  held.
+
+Every strike (a `combat/strikes` row, a creature strike, an item's
+`light` and `heavy`) takes the same parts:
+
+- `effects`: 1 to 8 timed effects a landed hit applies (`effect`, an
+  optional `seconds` that wins over the effect's own, and `chance`).
+  Each names a `timed` economy effect declared in any economy of the
+  folder (`item-templates`, checked across every section).
+- `pull`: a hit that moves bodies: `moves` the `target` to the
+  striker, the striker (`self`) to the target, whichever is
+  `lighter`, or `both` to meet; at `speed` until `stop` metres apart,
+  for at most `seconds`; a body heavier than `mass` stays.
+- `reflects` (turns projectiles back at their causer) and
+  `reflectable` (its projectile can be).
+- `rules`, reserved for the combat engine (HD34; admitted and checked,
+  not read yet): `poise` damage, a `dodge` window and its `perfect`
+  window, the `opening` it leaves (`seconds`, `multiplier`), and
+  `finisher` (lands only `below` a health fraction or on a `broken`
+  foe).
+
+A species row takes `mass` (kilograms, what a `lighter` pull weighs)
+and reserved `rules`: `poise` (`max`, `regen` per second, `broken`
+and `immune` seconds, the `multiplier` while broken), `weakPoints`
+(`id`, body `part`, `multiplier`), `damageCap` (the most of its
+health one blow takes) and `armour` (blows below `below` glance off).
+
+An economy effect (`effects` in loot and catalogue economies) is a
+variant on `kind`: `permanent` as before, or `timed` (HD38): it lasts
+`seconds`, may `tick` an `attr` by `value` every `every` seconds, and
+on a second application `refresh`es: `renew` the clock, `extend` it,
+or `add` a stack (up to `stacking.max`, which an `add` effect must
+give). Status effects later are
+timed effects with tags.
+
+Migration `ha14-item-templates` (same-version repair at 0.1.0.6)
+fills, never moves: an ammo row's `kind` from its touch mode and
+`magazine` (a bow draws, a ranged row without a magazine loads one
+shot at a time, anything else loads a magazine, as the engine reads
+them), each equipment's `verbs` from its touch mode, pressed as the
+old layout did (a melee tap swings and a charge is the heavy, a bow
+draws, a throw charges, a gun taps, sights and `lock` toggle),
+`slots` and each owner's `equip` from `loadout.runtime.owners`' fixed
+slot names (adding what a part-filled table lacks), and `swept` from
+`held/melee` (a file without items gains them, with no rows). Each
+fill is kept only when the format admits it, so one refused fill
+never holds back another, and nothing is written that takes the file
+past the source byte cap (as sections or assembled). Deprecated
+(deleted at the D step): `items.ammo-magazine`, `items.touch-mode`,
+`items.owner-slot`, `held.melee` (each mended by the step), and with
+no migration `held.one-shard-sections` (`held/equipment`, `held/gear`,
+`held/loadout`) and `items.weapon-files` (`weapons/*.json`, `held/slots.json`,
+`models/held-cards.json`, `client/ranged-page.json`) and
+`held.ranged-page` (the `client/plan` kind): those
+are named files and one-shard presentation the chain does not reach,
+written as template data when their shards rebuild.
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

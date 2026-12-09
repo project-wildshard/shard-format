@@ -52,6 +52,8 @@ const VALIDATE_CODES = {
     "An asset's bytes fail admission: parse, hash or wire size, costs, bounds or script contract.",
   'world-targets':
     '`world/targets` names an item or quest the shardfile does not declare.',
+  'item-templates':
+    'An item names a held file the folder does not carry, or a hit effect names no declared timed effect (HOST-AUDIT HA14).',
   'source-hash': 'The sections differ from the declared `build.sourceHash`.',
   'carried-ktx2':
     'A new upload carries its own KTX2 (a `ktx2` blob or a `.ktx2` file): a shardfile carries images only and the cook makes every KTX2 (J525).',
