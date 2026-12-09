@@ -1,0 +1,163 @@
+{
+ "before": {
+  "index": {
+   "sections": [
+    {
+     "name": "ui/level",
+     "path": "sections/ui/level.json",
+     "schema": "wildshard:ui/level@1",
+     "hash": "",
+     "bytes": 0
+    },
+    {
+     "name": "ui/ui",
+     "path": "sections/ui/ui.json",
+     "schema": "wildshard:ui/ui@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "ui/level": {
+    "manifest": {
+     "hud": {
+      "dayBadge": true
+     },
+     "bag": {
+      "tabs": [
+       "map",
+       "gear",
+       "finds",
+       "pack",
+       "feats"
+      ],
+      "pack": {
+       "slots": 7
+      }
+     }
+    }
+   },
+   "ui/ui": {
+    "targets": {
+     "panels": [],
+     "interactions": []
+    },
+    "ui": [
+     {
+      "kind": "marker",
+      "id": "marker.camp",
+      "label": "Camp",
+      "at": [
+       4,
+       0,
+       -2
+      ]
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {
+   "sections": [
+    {
+     "name": "ui/level",
+     "path": "sections/ui/level.json",
+     "schema": "wildshard:ui/level@1",
+     "hash": "",
+     "bytes": 0
+    },
+    {
+     "name": "ui/ui",
+     "path": "sections/ui/ui.json",
+     "schema": "wildshard:ui/ui@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "ui/level": {
+    "manifest": {
+     "hud": {
+      "dayBadge": true
+     },
+     "bag": {
+      "tabs": [
+       "map",
+       "gear",
+       "finds",
+       "pack",
+       "feats"
+      ],
+      "pack": {
+       "slots": 7
+      }
+     }
+    }
+   },
+   "ui/ui": {
+    "targets": {
+     "panels": [],
+     "interactions": []
+    },
+    "ui": [
+     {
+      "kind": "marker",
+      "id": "marker.camp",
+      "label": "Camp",
+      "at": [
+       4,
+       0,
+       -2
+      ]
+     }
+    ],
+    "widgets": [
+     {
+      "kind": "readout",
+      "id": "hud.day",
+      "slot": "mini",
+      "value": {
+       "read": "clock.phase"
+      },
+      "format": "clock"
+     },
+     {
+      "kind": "tab",
+      "id": "tab.map",
+      "panel": "map",
+      "order": 0
+     },
+     {
+      "kind": "tab",
+      "id": "tab.gear",
+      "panel": "gear",
+      "order": 10
+     },
+     {
+      "kind": "tab",
+      "id": "tab.finds",
+      "panel": "finds",
+      "order": 20
+     },
+     {
+      "kind": "tab",
+      "id": "tab.pack",
+      "panel": "pack",
+      "order": 30
+     },
+     {
+      "kind": "tab",
+      "id": "tab.feats",
+      "panel": "feats",
+      "order": 40
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ }
+}

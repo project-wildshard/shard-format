@@ -1,5 +1,5 @@
 {
- "chainId": "f840fbedfcc45da48936345e4f39d4f8fd40fa51c7de872f8ac73e9ddbea747b",
+ "chainId": "c1cab2e419f6e6b25eb2172e40f0ce6ff0fd4c161d3006507dea27d927829e41",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -710,6 +710,14 @@
   "./ui#uiRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./uiIcons#atlasCellOf": "function: behaviour, not a shape (its schema inputs are locked)",
   "./uiStrings#parseUiStrings": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./uiWidgets#BOSS_PARTS": "not plain data: a class instance or a record holding functions",
+  "./uiWidgets#MARKER_PARTS": "not plain data: a class instance or a record holding functions",
+  "./uiWidgets#UI_WIDGETS": "not plain data: a class instance or a record holding functions",
+  "./uiWidgets#iconRefRules": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./uiWidgets#uiRowRules": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./uiWidgets#uiWidgetRules": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./uiWidgets#widgetDeclarationsOf": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./uiWidgets#widgetRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./uniformRows#uniformIdentityTransforms": "not plain data: a class instance or a record holding functions",
   "./validationReceipt#builtShardfilePostCost": "function: behaviour, not a shape (its schema inputs are locked)",
   "./validationReceipt#builtShardfileResidency": "function: behaviour, not a shape (its schema inputs are locked)",

@@ -446,6 +446,7 @@
     "./waypoints": "./src/format/waypoints.ts",
     "./itemTemplate": "./src/format/item-template.ts",
     "./uiIcons": "./src/format/ui-icons.ts",
+    "./uiWidgets": "./src/format/ui-widgets.ts",
     "./vehicle-lift": "./src/format/vehicle-lift.ts",
     "./worldUpdates": "./src/format/worldUpdates.ts",
     "./incomingCapPolicy": "./src/format/incoming-cap-policy.ts",

@@ -18,6 +18,7 @@ import { preflightAssetGraph } from './shardfile-assets.ts';
 import { SHARDFILE_VERSIONS } from './version.ts';
 import type { FormatVersion } from './version.ts';
 import { UiSchema, uiRules } from './ui.ts';
+import { WidgetsSchema, iconRefRules, widgetDeclarationsOf, widgetRules } from './ui-widgets.ts';
 import { scriptBindingRules } from './scripts.ts';
 import { RowsSchema } from './rows.ts';
 import { DirectorsSchema } from './directorStages.ts';
@@ -115,6 +116,7 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   near: v.exactOptional(NearPlaceholderSchema),
   ring: v.exactOptional(v.literal('cell')),
   ui: v.optional(UiSchema, []),
+  widgets: v.exactOptional(WidgetsSchema),
   rows: v.optional(RowsSchema, { strikes: [], weather: [], days: [], species: [], looks: [], compendiums: [], loot: [] }),
   terrain: v.optional(v.nullable(TerrainSchema), null),
   meshCollision: v.optional(v.nullable(MeshCollisionSchema), null),
@@ -180,6 +182,8 @@ export interface Shardfile {
    *  tile in full (an open-sky world whose every tile is on screen: nothing past a ring is left to its coarse copy) */
   ring?: 'cell';
   ui: v.InferOutput<typeof UiSchema>;
+  /** HOST-AUDIT HA28 (G25): the engine-drawn HUD widgets, tabs, settings, theme and icon atlases (ui-widgets.ts) */
+  widgets?: v.InferOutput<typeof WidgetsSchema>;
   rows: v.InferOutput<typeof RowsSchema>;
   terrain: v.InferOutput<typeof TerrainSchema> | null;
   meshCollision: v.InferOutput<typeof MeshCollisionSchema> | null;
@@ -324,7 +328,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   if (s.near !== undefined) {
     try { nearPlaceholderCost(s.near, s); } catch { errors.push('admitted bounded visual near-placeholder closure'); }
   }
-  errors.push(...uiRules(s.ui, s.state));
+  // HOST-AUDIT HA28 (G25): an atlas icon anywhere in items or quests names a declared `icons` cell
+  errors.push(...uiRules(s.ui, s.state), ...widgetRules(s.widgets ?? [], { ui: s.ui, state: s.state, declared: widgetDeclarationsOf(s.items.slots, s.plumbing?.input) }), ...iconRefRules(s.widgets ?? [], [s.items, s.quests]));
   errors.push(...hookRules(s.hooks, s.state));
   errors.push(...meshCollisionRules(s));
   errors.push(...nativeGroundRules(s), ...navigationRules(s));
@@ -541,6 +546,7 @@ interface ShardfileRowsInputFields {
     near?: v.InferInput<typeof NearPlaceholderSchema>;
     ring?: 'cell';
     ui?: v.InferInput<typeof UiSchema> | undefined;
+    widgets?: v.InferInput<typeof WidgetsSchema>;
     rows?: unknown;
     terrain?: (v.InferInput<typeof TerrainSchema>) | null | undefined;
     meshCollision?: (v.InferInput<typeof MeshCollisionSchema>) | null | undefined;
@@ -622,6 +628,7 @@ interface ShardfileRowsFields {
     near?: v.InferOutput<typeof NearPlaceholderSchema>;
     ring?: 'cell';
     ui: v.InferOutput<typeof UiSchema>;
+    widgets?: v.InferOutput<typeof WidgetsSchema>;
     rows: v.InferOutput<typeof RowsSchema>;
     terrain: (v.InferOutput<typeof TerrainSchema>) | null;
     meshCollision: (v.InferOutput<typeof MeshCollisionSchema>) | null;

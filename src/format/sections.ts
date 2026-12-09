@@ -152,7 +152,7 @@ export interface PlatformSections {
   'ui/card': Pick<Shardfile, 'accent'>;
   /** Plain manifest metadata for admitted data-client discovery. */
   'ui/level': { readonly manifest: NonNullable<Shardfile['manifest']> };
-  'ui/ui': Pick<Shardfile, 'ui' | 'targets'>;
+  'ui/ui': Pick<Shardfile, 'ui' | 'targets' | 'widgets'>;
   'ui/compendium': { readonly rows: Pick<Rows, 'compendiums'> };
   /** new (P2b): the shard's player-facing strings, key → text, read through `ShardProduct.strings(keys)` */
   'ui/strings': Readonly<Record<string, string>>;

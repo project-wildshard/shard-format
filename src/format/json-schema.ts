@@ -354,6 +354,7 @@ import { StrikeDebrisJsonGuard } from './strike-debris.ts'
 import { TargetsSchema } from './targets.ts'
 import { TerrainSchema, ForestRowsSchema, GroundRowsSchema } from './terrain.ts'
 import { TraversalSchema } from './traversal.ts'
+import { WidgetsSchema } from './ui-widgets.ts'
 import { UiSchema } from './ui.ts'
 import { uniformIdentityTransforms } from './uniformRows.ts'
 import { WaterSchema } from './water.ts'
@@ -747,6 +748,7 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'navigation.Navigation': NavigationSchema,
   'nativeGround.NativeGround': NativeGroundSchema,
   'ui.Ui': UiSchema,
+  'uiWidgets.Widgets': WidgetsSchema,
   'clientScripts.ClientScripts': ClientScriptsSchema,
   'clientChannels.ClientChannels': ClientChannelsSchema,
   'clientChannels.ClientChannelProgram': ClientChannelProgramSchema,

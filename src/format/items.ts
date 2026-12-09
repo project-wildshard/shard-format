@@ -41,6 +41,8 @@ const attack: v.StrictObjectSchema<{ readonly id: v.GenericSchema<ItemAttackRows
 const secondary = v.strictObject({ action: name, code: v.exactOptional(v.picklist([3, 4])), move: v.pipe(finite, v.integer(), v.minValue(0), v.maxValue(15)) });
 /** Portable equipment presentation. World pickups remain owned by their existing service. */
 /** Shared catalogue glyph ids; content supplies names, never executable icon hooks. */
+// HOST-AUDIT HA28 (G25, S81): the fixed names beyond the engine glyphs are deprecated (`items.icon-names`); an atlas cell
+// joins this list once engine main's icon types take one
 export const CatalogueIconSchema: v.GenericSchema<CatalogueIconNameInput, CatalogueIconName> = v.picklist(['lock', 'check', 'poi', 'you', 'map', 'pack', 'star', 'book', 'heart', 'pin', 'laurel',
   'sword', 'deer', 'elk', 'boar', 'bear', 'ghost', 'ironhide', 'meat', 'hide', 'tusk', 'antlers', 'bolt', 'claw', 'shell', 'coconut', 'coin', 'seaglass', 'rope', 'whetstone', 'chart', 'bearclaw', 'boartusk', 'crossbow', 'rifle', 'lever', 'longbow', 'hat', 'cape', 'charm', 'necklace', 'glyph', 'purse', 'talon', 'leopard', 'wolf', 'eagle', 'rider', 'horse', 'grapple']);
 /** HOST-AUDIT HA14 (G7): what every weapon and tool row takes from the item template: its declared equip slot, its held

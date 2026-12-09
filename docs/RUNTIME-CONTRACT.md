@@ -119,7 +119,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `ui/completion` | `wildshard:ui/completion@1` | plain value | `installCompletion` (page) |
 | `ui/level` | `wildshard:ui/level@1` | root `manifest` | none: Metadata read by another host. |
 | `ui/strings` | `wildshard:ui/strings@1` | plain value | none: Read by an explicitly imported consumer, not executed. |
-| `ui/ui` | `wildshard:ui/ui@1` | root `ui`, `targets` | `mountDeclaredUi` (page), `installDeclaredTargets` (page) |
+| `ui/ui` | `wildshard:ui/ui@1` | root `ui`, `targets`, `widgets` | `mountDeclaredUi` (page), `installDeclaredTargets` (page) |
 | `view/modules` | `wildshard:view/modules@1` | plain value | `ViewModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
 | `world/collision` | `wildshard:world/collision@1` | root `meshCollision` | `installShardfileColliders` (both) |
 | `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) |

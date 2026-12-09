@@ -1948,6 +1948,107 @@ no migration `held.one-shard-sections` (`held/equipment`, `held/gear`,
 are named files and one-shard presentation the chain does not reach,
 written as template data when their shards rebuild.
 
+### HUD widgets (`ui/ui` `widgets`, HOST-AUDIT HA28, G25)
+
+The engine owns every widget's look, motion, placement and input; a
+shard's `widgets` rows (in `ui/ui`, beside the old `ui` rows) say
+which widgets it has, what each shows, and its theme, icons, tabs,
+map layers, settings, panels and mode verbs (`ui-widgets.ts`,
+`@wildshard/format/uiWidgets`). No shard draws DOM. A zone's HUD
+logic runs in its scripts and writes declared state fields; widgets
+read them. Up to 256 rows; ids apart from the `ui` rows' ids. They
+are their own list so an engine that reads only `ui` never meets a
+kind it does not know.
+
+A **binding** is what a widget shows: `{ state, scope }` reads a
+declared `state/state` field (`player` or `shared`) of the type the
+widget needs (numbers for a meter, a bool for a `when`, a string for
+a setting), or `{ read }` one of the engine's own values (`player.*`
+health, stamina and breath, `progress.*` level and XP, `clock.*`,
+`weather.*`, `water.level`, `place.*`, `quest.*`, `target.*`,
+`boss.*`, `ammo.*`, `activity.*`; the list is `ENGINE_READS`). A
+read that is words (a name, a rank, a step, the weather) is not a
+number. A field the client cannot see is not bindable: a shared field
+must be `public`, a player field not `host`.
+
+Widgets each sit in a named `slot` the engine lays out per screen
+form (`HUD_SLOTS`: status, xp, mini, tracker, chip, menu, chat,
+target, boss, banner, toast, prompt, bar, cast, caption, feed, fps):
+
+- `meter`: a `value` against a `max` (a binding or a number), a
+  `label`, a palette `tone`, an `icon`, and a show rule (`show`:
+  `always`, `fight`, `change`; `below` a share of max; `when` a bool).
+- `readout`: one value as a `number`, `percent`, `time`, `clock`
+  (the dial's sun and moon) or `text`.
+- `chip`: the activity chip under the map while `when` holds: a
+  `title`, a `figure` and a `sub` line.
+- `badge`: the level badge and XP bar (one per shard), with optional
+  `level`, `xp` and `next` bindings (the engine's progression reads
+  when absent).
+- `purse`: the currencies shown on change.
+- `slotbar`: quick slots, each an `items.slots` id.
+- `plate`: name plates for one creature `rank` (`normal`, `elite`,
+  `boss`): a `level` prefix, `con` colours, `range`, a `status` tint.
+- `banner`: one of the engine's moments (`level-up`, `discovered`,
+  `quest-complete`, `area`, `boss`, `happening`), worded by a
+  `ui/strings` key (a key that table admits); the engine owns its
+  timing and lane.
+
+Screens: `tab` (a menu tab opening an engine panel, `ENGINE_PANELS`,
+or a declared `panel`, with its title, icon and order; one tab per
+panel), `panel` (a panel template, the language `quests/panels.json`
+used under a quest name, admitted as that file's parser admits it), `mapLayer` (a height band `from` below `to`
+with a label, `fog` and order), `setting` (a settings choice in a
+`group` whose 2 to 16 `options` are rows; the chosen id is written to
+a declared string field).
+
+Look: `theme` (one per shard: display and body font assets, a
+palette of `ink`, `paper`, `accent`, `good`, `warn`, `bad`, `calm`,
+and a panel `frame`: `glass`, `plate`, `paper`, `none`), and `icons`
+(an atlas: an admitted image hash or inert SVG data, its cell `size`
+in pixels, and each named cell's column and row). Any widget icon
+field names an engine glyph or a declared cell as `<atlas>:<cell>`. The item, find and quest icon
+list's names beyond the engine glyphs are deprecated; that list takes
+an atlas cell once engine main's icon types do (an atlas ref there
+must then name a declared cell).
+
+Touch: `verbs` (one per movement `mode`: the touch verbs riding,
+gliding, a board ... bring beside the held item's own, in the item
+template's verb shape; each a core action or one the shard's input
+declarations declare).
+
+The old five kinds stay: a `marker` may now say what it marks
+(`mark`: `giver`, `quest`, `place`, `waypoint`) and show only while a
+bool holds (`when`); a `bossPanel` may mark its `phases` (health
+shares, high to low) and read a `sub` line.
+
+The core input actions gain `ammo.next` and `mode.toggle`, the
+generic names of `bolt.cycle` and `hover`.
+
+Migrations (same-version repairs at 0.1.0.6): `ha28-hud-rows` writes
+`hud.dayBadge` as a clock `readout` in the `mini` slot and `bag.tabs`
+as `tab` rows, into `widgets`, adding `ui/ui` when a file has none.
+`bag.tabs` was a filter on the engine's own tabs, so the rows are the
+map and gear, then finds, pack and feats where `bag.tabs` names them
+(or the old `inventory` and `achievements` ids; the pack only with
+slots), in the engine's order (0, 10, 20, 30, 40); a panel already
+tabbed or an id already taken is left out, and when the day readout
+and the tabs do not fit together, whichever fits alone lands; it
+fills, never moves (the manifest keeps both until the D step).
+`ha28-action-names` (written, tested, not in the chain yet: engine
+main still listens for the old names, so renaming now would unbind
+them; it joins once engine binds both) renames `bolt.cycle` to
+`ammo.next` and `hover` to `mode.toggle` wherever an input
+declaration, an item (a tool's action, a context, touch verbs) or a
+mode's `verbs` row names them, one old name at a time and in every
+section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge`,
+`bag.tabs` (each mended by `ha28-hud-rows`), `input.bolt-cycle` and
+`input.hover` (bind both names until the rename lands), and with no
+migration `ui.quest-panels` (`quests/panels.json`,
+its panels become `panel` rows), `items.hunters-eye` (a `setting`
+row) and `items.icon-names` (the item icon names that are one zone's
+nouns, cells of a shard atlas now).
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

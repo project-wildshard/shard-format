@@ -13,6 +13,7 @@ import {
   saveRevisionName,
 } from './format-migration-envelope.ts'
 import { homesToMembers } from './format-migration-homes.ts'
+import { hudRowsStep } from './format-migration-hud.ts'
 import { itemTemplates } from './format-migration-items.ts'
 import { journalGlyphImages } from './format-migration-journal.ts'
 import {
@@ -84,6 +85,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   seaSwell,
   spawnPosts,
   itemTemplates,
+  hudRowsStep,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */

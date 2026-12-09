@@ -1,5 +1,7 @@
 import * as v from 'valibot';
 import { WIRE_CELL } from './wireLimits.ts';
+import { BOSS_PARTS, MARKER_PARTS, uiRowRules } from './ui-widgets.ts';
+import type { Binding, StateBinding } from './ui-widgets.ts';
 
 const CELL_ABOVE = WIRE_CELL.above, CELL_BELOW = WIRE_CELL.below, CHUNK_HALF = WIRE_CELL.half;
 
@@ -12,14 +14,16 @@ const finite = v.pipe(v.number(), v.finite());
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.-]*$/u), v.maxLength(64));
 const label = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const at = v.pipe(v.tuple([finite, finite, finite]), v.check(([x, y, z]) => Math.abs(x) <= CHUNK_HALF && Math.abs(z) <= CHUNK_HALF && y >= -CELL_BELOW && y <= CELL_ABOVE, 'marker inside the cell'));
-const marker = v.strictObject({ kind: v.literal('marker'), id, label, at });
+// HOST-AUDIT HA28 (G25): a marker may say what it marks and when it shows; a boss panel its phases and sub-line (ui-widgets.ts)
+const marker = v.strictObject({ kind: v.literal('marker'), id, label, at, ...MARKER_PARTS });
 const counter = v.pipe(v.strictObject({ kind: v.literal('counter'), id, label, band: v.picklist(['band.2', 'band.3', 'band.4', 'band.5']), order: v.pipe(natural, v.maxValue(999)), min: finite, max: finite, field: id }), v.check((c) => c.min < c.max, 'counter range'));
 const bagPanel = v.strictObject({ kind: v.literal('bagPanel'), id,
   tab: v.strictObject({ id, title: label, icon: v.picklist(ICONS), order: v.pipe(natural, v.maxValue(999)) }),
   order: v.pipe(natural, v.maxValue(999)), paragraphs: v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(1024))), v.minLength(1), v.maxLength(16)) });
-const bossPanel = v.strictObject({ kind: v.literal('bossPanel'), id, encounter: id, name: label, title: label, retry: label });
+const bossPanel = v.strictObject({ kind: v.literal('bossPanel'), id, encounter: id, name: label, title: label, retry: label, ...BOSS_PARTS });
 const relabel = v.strictObject({ kind: v.literal('relabel'), id, spot: v.picklist(SPOTS), label, icon: v.nullable(v.picklist(ICONS)) });
 /** The declared UI kinds of shardfile v0: plain data the platform draws in its own HUD style and slots. */
+// HOST-AUDIT HA28 (G25): the engine-drawn widgets, tabs, settings, themes and atlases are `widgets` rows (ui-widgets.ts)
 export const UiSchema: v.GenericSchema<ShardUiInput, ShardUi> = v.pipe(v.array(v.variant('kind', [marker, counter, bagPanel, bossPanel, relabel])), v.maxLength(UI_DECLARATIONS_MAX));
 /** a validated `ui` section */
 
@@ -29,6 +33,7 @@ interface StateField { name: string; type: 'bool' | 'i32' | 'f64' | 'string' }
 export function uiRules(ui: ShardUi, state: { shared: readonly StateField[]; player: readonly StateField[] }): string[] {
   const errors: string[] = [];
   if (new Set(ui.map((d) => d.id)).size !== ui.length) errors.push('unique ui ids');
+  errors.push(...uiRowRules(ui, state));
   const numeric = new Set([...state.shared, ...state.player].filter((f) => f.type === 'i32' || f.type === 'f64').map((f) => f.name));
   for (const d of ui) if (d.kind === 'counter' && !numeric.has(d.field)) errors.push(`counter field ${d.field}`);
   const bosses = ui.flatMap((d) => d.kind === 'bossPanel' ? [d.encounter] : []), spots = ui.flatMap((d) => d.kind === 'relabel' ? [d.spot] : []);
@@ -54,6 +59,8 @@ export type ShardUi = (({
         number,
         number
     ];
+    mark?: 'giver' | 'quest' | 'place' | 'waypoint';
+    when?: StateBinding;
 }) | ({
     kind: 'counter';
     id: string;
@@ -81,6 +88,8 @@ export type ShardUi = (({
     name: string;
     title: string;
     retry: string;
+    phases?: number[];
+    sub?: Binding;
 }) | ({
     kind: 'relabel';
     id: string;
