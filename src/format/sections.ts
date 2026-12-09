@@ -23,6 +23,7 @@ import type { Waypoints } from './waypoints.ts';
 import type { ModelLibrary } from './model-library.ts';
 import type { ScenePages } from './scene-pages.ts';
 import type { PlayerLevels } from './player-levels.ts';
+import type { Senses } from './senses.ts';
 import type { HeldArmsRows } from './heldArms.ts';
 import type { HeldGearRows } from './heldGear.ts';
 import type { HeldFinishesRows } from './heldFinishes.ts';
@@ -116,6 +117,7 @@ export interface PlatformSections {
   'models/library': ModelLibrary;
   'world/pages': ScenePages;
   'player/levels': PlayerLevels;
+  'actors/senses': Senses;
   'world/days': { readonly rows: Pick<Rows, 'days'> };
   'world/weather': { readonly rows: Pick<Rows, 'weather'> };
   'look/look': Pick<Shardfile, 'look' | 'presentation'>;

@@ -92,6 +92,7 @@ const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   "models/library": true,
   "world/pages": true,
   "player/levels": true,
+  "actors/senses": true,
 };
 /** Exact public platform names; schema implementations stay on the checked side. */
 export function isPlatformDataSection(name: string): name is keyof PlatformDataSections {

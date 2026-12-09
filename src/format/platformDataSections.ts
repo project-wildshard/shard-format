@@ -51,6 +51,8 @@ import { ScenePagesSchema } from './scene-pages.ts';
 import type { ScenePages } from './scene-pages.ts';
 import { PlayerLevelsSchema } from './player-levels.ts';
 import type { PlayerLevels } from './player-levels.ts';
+import { SensesSchema } from './senses.ts';
+import type { Senses } from './senses.ts';
 import type { Waypoints } from './waypoints.ts';
 
 /** New plain-value sections supplement the unchanged v1 model assembled from the older section envelopes. */
@@ -101,6 +103,7 @@ export interface PlatformDataSections {
   'models/library': ModelLibrary;
   'world/pages': ScenePages;
   'player/levels': PlayerLevels;
+  'actors/senses': Senses;
   /** ONE-FORMAT OF40b: the field water (a pond raster at a level). */
 }
 
@@ -149,6 +152,7 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'models/library': { schema: ModelLibrarySchema },
   'world/pages': { schema: ScenePagesSchema },
   'player/levels': { schema: PlayerLevelsSchema },
+  'actors/senses': { schema: SensesSchema },
 } as const;
 
 /** Client feature inputs that remain legacy root envelopes. These defining

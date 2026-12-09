@@ -64,6 +64,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `actors/moves` | `wildshard:actors/moves@1` | plain value | `ActorMoveRunner` (server), `parseActorMoves` (shard-format) |
 | `actors/npcs` | `wildshard:actors/npcs@1` | root `questNpcs` | `installDeclaredQuestHost` (server) |
 | `actors/return-scripts` | `wildshard:actors/return-scripts@1` | plain value | `ReturnProgram` (both), `parseDecisionScripts` (shard-format) |
+| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
 | `actors/spawn-scripts` | `wildshard:actors/spawn-scripts@1` | plain value | `SpawnScript` (server), `parseSpawnScript` (shard-format) |
 | `actors/spawns` | `wildshard:actors/spawns@1` | root `runtime.spawns` | `installDeclaredBrains` (server) |
 | `actors/species` | `wildshard:actors/species@1` | root `rows.species` | `speciesResolver` (server), `clientSpeciesLooks` (page) |

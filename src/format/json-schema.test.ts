@@ -28,6 +28,7 @@ import type { GenericSchema } from 'valibot'
 const UNPROJECTED: readonly string[] = [
   // Native assembly data, deleted at FP21.
   'file ^server/[a-z0-9][a-z0-9.-]*.json$',
+  'section actors/senses',
   'section actors/spawn-scripts',
   'section actors/strikes',
   'section client/plan',

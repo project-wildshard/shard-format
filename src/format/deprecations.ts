@@ -1,3 +1,4 @@
+import { BODY_DEPRECATIONS } from './body-rules.ts'
 // oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- the index is valibot output, only read; the counter imports every row's deprecations
 /** The deprecation counter (SHARD-COMPAT FE7, J486). A deprecated path still validates, with its version and replacement;
  * both validators warn on it and the corpus counts its kept users (`shard-format corpus`). A path with a migration is
@@ -132,6 +133,7 @@ const RULES: readonly DeprecationRule[] = [
   ...POPULATION_DEPRECATIONS,
   ...PAGE_DEPRECATIONS,
   ...PROGRESS_DEPRECATIONS,
+  ...BODY_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',

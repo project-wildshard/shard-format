@@ -1,0 +1,217 @@
+// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-non-null-assertion, typescript/no-unsafe-type-assertion -- a test: fixtures and copies
+import { safeParse } from 'valibot'
+import { expect, test } from 'vitest'
+
+import { shardBodyRules } from './body-rules.ts'
+import { CreatureSensesSchema } from './creature-layers.ts'
+import { CreatureMountSchema } from './creature-mount.ts'
+import { deprecationsUsed } from './deprecations.ts'
+import { SensesSchema } from './senses.ts'
+
+import type { Senses } from './senses.ts'
+
+type Json = Record<string, unknown>
+
+const SENSES: Senses = {
+  version: 1,
+  cover: [
+    {
+      id: 'tall-grass',
+      kind: 'field',
+      tags: ['grass'],
+      notice: 5,
+      crouch: true,
+      still: true,
+      except: ['sprinting'],
+    },
+    {
+      id: 'den',
+      kind: 'volume',
+      tags: ['camp'],
+      notice: 8,
+      crouch: false,
+      still: true,
+    },
+  ],
+  stance: { crouch: 0.65, sprint: 1.5 },
+  noise: [
+    { id: 'gun', from: 'shot', radius: 80, fade: 4 },
+    { id: 'bell', from: 'event', event: 'bell.rung', radius: 120, fade: 10 },
+  ],
+  ambush: { damage: 1.5, crit: 0.25 },
+  safe: [
+    {
+      id: 'town',
+      tags: ['camp'],
+      mode: 'push',
+      push: 6,
+      grace: 3,
+      layers: ['surface'],
+    },
+    { id: 'hearth', tags: ['camp'], mode: 'bar', weather: true },
+  ],
+  talk: { grace: true },
+}
+
+const MOUNT = {
+  gaits: { walk: 2, canter: 8, gallop: 14 },
+  riders: 1,
+  turn: 180,
+  jump: 1.2,
+  stamina: { most: 100, drain: 12, regen: 8 },
+  tame: { hold: 4, item: 'apple', calm: 2 },
+  release: { on: ['hit', 'water'], hook: 'ride.released' },
+  indoors: false,
+  saddles: [{ item: 'saddle', speed: 0.1 }],
+}
+
+const SHARD = {
+  rows: {
+    species: [
+      { id: 'horse', mount: MOUNT },
+      {
+        id: 'whale',
+        mount: {
+          gaits: { walk: 1, gallop: 4 },
+          deck: { mover: 'whale-deck', carry: true, clearance: 3 },
+        },
+      },
+    ],
+  },
+  items: { rows: [{ id: 'apple' }], catalogue: [{ id: 'saddle' }] },
+  movers: [{ id: 'whale-deck', execution: 'native' }, { id: 'raft' }],
+} as unknown as Parameters<typeof shardBodyRules>[0]
+
+function sectionsWith(extra: Json): Map<string, unknown> {
+  return new Map<string, unknown>([
+    [
+      'world/tags',
+      {
+        tags: [
+          { id: 'grass', meaning: 'tall grass a player hides in' },
+          { id: 'camp', meaning: 'a place foes never enter' },
+          { id: 'fort', meaning: 'a tag no volume carries' },
+        ],
+        volumes: [
+          {
+            id: 'camp-ring',
+            shape: { kind: 'sphere', at: [0, 0, 0], radius: 30 },
+            tags: ['camp'],
+          },
+        ],
+      },
+    ],
+    ['world/pages', { layers: [{ id: 'surface' }] }],
+    ...Object.entries(extra),
+  ])
+}
+
+function mount(extra: Json): boolean {
+  return safeParse(CreatureMountSchema, { ...MOUNT, ...extra }).success
+}
+
+function used(sections: [string, unknown][], files: string[] = []): string[] {
+  return deprecationsUsed({
+    index: { files: files.map((name: string): Json => ({ name })) },
+    sections: new Map(sections),
+  }).map((row: Readonly<{ id: string }>): string => row.id)
+}
+
+test('HA20: species senses gain timers, behind, height and light; the world rows keep their shapes', (): void => {
+  expect(
+    safeParse(CreatureSensesSchema, {
+      notice: 12,
+      sight: { range: 30, cone: 1.2 },
+      alert: 0.6,
+      lose: 9,
+      behind: 0.55,
+      height: 6,
+      light: { below: 0.2, scale: 0.5 },
+    }).success,
+  ).toBe(true)
+  const senses = (extra: Json): boolean =>
+    safeParse(SensesSchema, { ...SENSES, ...extra }).success
+  expect(senses({})).toBe(true)
+  expect(
+    senses({ cover: [{ ...SENSES.cover![0], crouch: false, still: false }] }),
+  ).toBe(false)
+  expect(
+    senses({ cover: [{ ...SENSES.cover![0], except: ['mounted'] }] }),
+  ).toBe(false)
+  expect(
+    senses({
+      noise: [{ id: 'x', from: 'shot', event: 'y', radius: 5, fade: 1 }],
+    }),
+  ).toBe(false)
+  expect(senses({ safe: [{ id: 'x', tags: ['camp'], mode: 'push' }] })).toBe(
+    false,
+  )
+  expect(senses({ ambush: { damage: 0.5, crit: 0 } })).toBe(false)
+})
+
+test('HA17: a species mount gains riders, stamina, taming, release, a deck and saddles', (): void => {
+  expect(mount({})).toBe(true)
+  expect(mount({ release: { on: ['hit', 'hit'], hook: 'x' } })).toBe(false)
+  expect(mount({ release: { on: ['dismount'], hook: 'x' } })).toBe(false)
+  expect(mount({ release: { on: [] } })).toBe(false)
+  expect(mount({ deck: { carry: true, clearance: 2 } })).toBe(false)
+  expect(mount({ saddles: [{ item: 'a' }, { item: 'a' }] })).toBe(false)
+})
+
+test('HA20 and HA17: rows name only what the file declares', (): void => {
+  expect(
+    shardBodyRules(SHARD, sectionsWith({ 'actors/senses': SENSES })),
+  ).toEqual([])
+  const lost = {
+    ...SENSES,
+    cover: [
+      {
+        id: 'yard',
+        kind: 'volume',
+        tags: ['fort'],
+        notice: 3,
+        crouch: true,
+        still: false,
+      },
+    ],
+    safe: [{ id: 'keep', tags: ['moat'], mode: 'bar', layers: ['attic'] }],
+  }
+  const stray = {
+    ...SHARD,
+    rows: {
+      species: [
+        {
+          id: 'yak',
+          mount: {
+            ...MOUNT,
+            tame: { hold: 1, item: 'hay' },
+            deck: { mover: 'raft', carry: false, clearance: 2 },
+          },
+        },
+      ],
+    },
+  } as unknown as Parameters<typeof shardBodyRules>[0]
+  expect(
+    shardBodyRules(stray, sectionsWith({ 'actors/senses': lost })),
+  ).toEqual([
+    'actors/senses cover yard: no world/tags volume carries its tags',
+    'actors/senses safe keep: tag moat is not declared',
+    'actors/senses safe keep: layer attic is not declared',
+    'actors/senses safe keep: no world/tags volume carries its tags',
+    'species yak mount: item hay is not declared',
+    'species yak mount: native mover raft is not declared',
+  ])
+  expect(
+    shardBodyRules(SHARD, sectionsWith({ 'actors/senses': { version: 2 } })),
+  ).toEqual(['actors/senses parses'])
+})
+
+test('HA20 and HA17 deprecations: the stealth and riding words', (): void => {
+  expect(used([['player/stealth', {}]])).toContain('senses.stealth')
+  expect(
+    used([['client/plan', { features: [{ kind: 'taming.entry' }] }]]),
+  ).toContain('mounts.riding')
+  expect(used([['server/riding', {}]])).toContain('mounts.riding')
+  expect(used([], ['sim/taming-poses.json'])).toContain('mounts.riding')
+  expect(used([])).not.toContain('mounts.riding')
+})

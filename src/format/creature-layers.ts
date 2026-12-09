@@ -78,6 +78,13 @@ interface CreatureSenses {
   sight?: { range: number; cone: number; graze?: number }
   hearing?: { still: number; crouch: number; walk: number; sprint: number }
   reveal?: number
+  /** HOST-AUDIT HA20 (G14): seconds before it raises the alarm and before it loses a target, its sight behind it
+   *  (0 to 1), the largest height gap it sees across, and the light level below which its sight scales down. */
+  alert?: number
+  lose?: number
+  behind?: number
+  height?: number
+  light?: { below: number; scale: number }
 }
 /** Ordered strike-row references. A scalar range means zero through that radius. */
 interface CreatureAbility extends CreatureAbilityPush {
@@ -134,6 +141,9 @@ const id = pipe(string(), regex(/^[a-z][a-zA-Z0-9.:-]*$/u), maxLength(MAX_ID))
 const sound = pipe(string(), minLength(ONE), maxLength(MAX_SOUND))
 const scalar = pipe(number(), finite())
 const radius = pipe(scalar, minValue(ZERO), maxValue(MAX_RADIUS))
+/** HA20: a sense timer in seconds, and a share from none to all. */
+const MAX_SENSE_SECONDS = 600
+const senseSeconds = pipe(scalar, minValue(ZERO), maxValue(MAX_SENSE_SECONDS))
 const speed = pipe(scalar, minValue(ZERO), maxValue(MAX_SPEED))
 const unit = pipe(scalar, minValue(ZERO), maxValue(ONE))
 const time = pipe(scalar, minValue(ZERO), maxValue(MAX_TIME))
@@ -213,6 +223,11 @@ const CreatureSensesSchema: GenericSchema<CreatureSenses> = strictObject(
     sight: exactOptional(sight),
     hearing: exactOptional(hearing),
     reveal: exactOptional(radius),
+    alert: exactOptional(senseSeconds),
+    lose: exactOptional(senseSeconds),
+    behind: exactOptional(unit),
+    height: exactOptional(radius),
+    light: exactOptional(strictObject({ below: unit, scale: unit })),
   },
   'Unknown creature sense',
 )

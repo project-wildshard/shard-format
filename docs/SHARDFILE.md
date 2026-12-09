@@ -2437,6 +2437,75 @@ Deprecated, with no migration: `progress.cosmetics-kind`, the
 `held.cosmetics` plan kind, which a finish on an item template
 replaces.
 
+### Senses and stealth (`actors/senses`, HOST-AUDIT HA20, G14)
+
+What a species senses stays on its species row's `senses`: `notice`,
+`sight` (range, cone in radians), `hearing` by stance and `reveal`.
+HA20 adds these optional fields:
+
+- `alert`: seconds before the species raises the alarm;
+- `lose`: seconds before it loses a target;
+- `behind`: its sight behind it, 0 to 1;
+- `height`: the largest height gap it sees across;
+- `light`: below light level `below`, its sight scales by `scale`.
+
+`actors/senses` (`senses.ts`, `@wildshard/format/senses`) holds the
+world's half. Metres and seconds.
+
+- `cover`: where the player hides. Each row has a `kind` (`field`,
+  `shadow` or `volume`), the `world/tags` `tags` that make it, and the
+  `notice` distance within which a foe sees the player. It hides a
+  player who `crouch`es or keeps `still`, at least one of the two.
+  Cover never hides a mounted or aboard player, and a row's `except`
+  can also refuse `sprinting` or `striking`.
+- `stance`: the crouch scale on being seen, and the sprint scale.
+- `noise`: sounds `from` a `shot`, `sprint`, `land`, `strike` or a
+  named `event`, heard within `radius`, fading over `fade` seconds.
+- `ambush`: an unaware foe takes `damage` times the hit and `crit`
+  more crit chance.
+- `safe`: volumes with these `world/tags` tags that foes never enter
+  (`bar`) or are pushed out of (`push`, at `push` m/s). They can have
+  a `grace` on arrival, apply only on `world/pages` `layers`, and keep
+  out `weather` hazards. A safe volume is a motion barrier the
+  creature host enforces, not a sense.
+- `talk.grace`: nothing damages the player while a talk line plays.
+
+Each tag and layer a row names must be declared. A volume cover row
+and a safe row need a `world/tags` volume that carries one of their
+tags. The engine emits `senses.noticed`, `senses.seen` and
+`senses.lost`. What being seen costs (a step fails, a gate shuts)
+belongs in the zone's quest rows or WASM. Deprecated with no
+migration: `senses.stealth` (the `player/stealth` section and the
+`stealth.entry` kind).
+
+### Mounts (the species `mount`, HOST-AUDIT HA17, G9)
+
+A species row's `mount` makes it rideable by the one mount primitive.
+Taming is part of it, and the motion is native. It already holds the
+`seat` socket, the `gaits` (walk to gallop) and `fly`. HA17 adds these
+optional fields:
+
+- `riders` (1 to 8), a `turn` rate in degrees/s and a `jump` in
+  metres;
+- `stamina`: `most`, and `drain` and `regen` per second;
+- `tame`: `hold` seconds, an `item` to offer, and `calm` seconds;
+- `release`: the events that hand the rider's body back besides
+  dismount, death and a forced move, which always do (`on`: `hit`,
+  `fall`, `water`), and the `hook` event the zone hears;
+- `indoors`: whether it can be ridden indoors;
+- `deck`: a huge mount others stand on rides a native `movers` row
+  (G16). The deck says whether riders on it keep its momentum
+  (`carry`) and its `clearance` (headroom, 0.5 to 20 m);
+- `saddles`: the items that fit it, each adding `speed` (a share of
+  each gait, up to 2).
+
+A taming item and a saddle are declared items, rows or catalogue.
+The deck's mover is declared and native. A zone's hunt, herd and elite
+rules live in its own WASM. Deprecated with no migration:
+`mounts.riding` (the `server/riding` section, the `riding.session`
+and `taming.entry` kinds, and the riding session, mounted-figure and
+taming-poses files).
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

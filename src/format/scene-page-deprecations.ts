@@ -4,6 +4,7 @@
  * with no migration: the shard writes its pages when it rebuilds (the Z step), and the D step deletes the words.
  */
 const CURRENT = '0.1.0.6'
+const NONE = 0
 
 type JsonRecord = Record<string, unknown>
 
@@ -64,13 +65,17 @@ function pageWord(
     kinds: readonly string[]
     files: readonly string[]
     replacement: string
+    sections?: readonly string[]
+    row?: string
   }>,
 ): PageDeprecation {
   const kinds = new Set(words.kinds)
   const files = new Set(words.files)
+  const named = words.sections ?? []
+  const sections = named.length > NONE ? `, sections ${named.join(', ')}` : ''
   return {
     id,
-    path: `the page kinds ${words.kinds.join(', ') || '(none)'} and files ${words.files.join(', ') || '(none)'} (HOST-AUDIT HA12, HA13, G1)`,
+    path: `the page kinds ${words.kinds.join(', ') || '(none)'} and files ${words.files.join(', ') || '(none)'}${sections} (HOST-AUDIT ${words.row ?? 'HA12, HA13, G1'})`,
     since: CURRENT,
     replacement: words.replacement,
     migration: undefined,
@@ -80,7 +85,9 @@ function pageWord(
         sections: ReadonlyMap<string, unknown>
       }>,
     ): boolean =>
-      plansKind(shard.sections, kinds) || namesFile(shard.index, files),
+      plansKind(shard.sections, kinds) ||
+      namesFile(shard.index, files) ||
+      named.some((name: string): boolean => shard.sections.has(name)),
   }
 }
 
@@ -121,4 +128,4 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
   }),
 ]
 
-export { PAGE_DEPRECATIONS }
+export { PAGE_DEPRECATIONS, pageWord }

@@ -125,6 +125,10 @@
       "hosts": [],
       "note": "HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
     },
+    "actors/senses": {
+      "hosts": [],
+      "note": "HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
+    },
     "player/levels": {
       "hosts": [],
       "note": "HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it."

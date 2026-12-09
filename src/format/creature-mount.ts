@@ -10,10 +10,12 @@ import {
   strictObject,
 } from 'valibot'
 
+import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
 import { creatureContract } from './creature-skeletons.ts'
 import { CreatureSocketNameSchema } from './creature-volumes.ts'
 
 import type { CreatureSkeleton } from './creature-layers.ts'
+import type { MountRelease } from './creature-mount-ride.ts'
 import type { CreatureTrail } from './creature-skeletons.ts'
 import type { GenericSchema } from 'valibot'
 
@@ -39,6 +41,18 @@ interface CreatureMount {
   seat?: string
   gaits: MountGaits
   fly?: boolean
+  /** HOST-AUDIT HA17 (G9): riders it takes, turn rate (degrees/s), a jump (m), stamina, taming, what else ends a ride
+   *  (dismount, death and a forced move always do) and the event the zone hears, whether it can be ridden indoors, a
+   *  huge mount's deck on a movers row, and the saddle items that fit it. */
+  riders?: number
+  turn?: number
+  jump?: number
+  stamina?: { most: number; drain: number; regen: number }
+  tame?: { hold: number; item?: string; calm?: number }
+  release?: { on: MountRelease[]; hook: string }
+  indoors?: boolean
+  deck?: { mover: string; carry: boolean; clearance: number }
+  saddles?: { item: string; speed?: number }[]
 }
 
 const gait = pipe(number(), finite(), minValue(ZERO), maxValue(MAX_GAIT))
@@ -68,6 +82,7 @@ const CreatureMountSchema: GenericSchema<CreatureMount> = strictObject(
       check(rising, 'Mount gaits rise from walk to gallop'),
     ),
     fly: exactOptional(boolean()),
+    ...MOUNT_RIDE_FIELDS,
   },
   'Unknown mount field',
 )
@@ -125,4 +140,5 @@ function creatureMountRules(species: readonly MountedSpecies[]): string[] {
 }
 
 export type { CreatureMount, MountGaits }
+export type { MountRelease } from './creature-mount-ride.ts'
 export { CreatureMountSchema, DEFAULT_SEAT, creatureMountRules }
