@@ -1100,6 +1100,8 @@
   "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.binding|4.spawnGroup": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.actors?{v}"},
   "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.binding|5": {"type":"strict_object","expects":"Object"},
   "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.binding|5.brain": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.actors?{v}"},
+  "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.binding|6": {"type":"strict_object","expects":"Object"},
+  "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.binding|6.happening": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.actors?{v}"},
   "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.bodies": {"type":"exact_optional","expects":"Object"},
   "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.bodies?": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.actors?"},
   "./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1>3.script.channels": {"type":"optional","expects":"(Object | undefined)","default":{}},

@@ -116,6 +116,19 @@ it('takes the weather events only on an ABI 2 row', (): void => {
   expect(parses({ ...weather, abi: '1.0' })).toBe(false)
 })
 
+// HOST-AUDIT HA19: a row bound to a quests/quests happening, active while it runs
+it('binds a row to a declared happening', (): void => {
+  const scripts = parseDecisionScripts([{ ...ROW, binding: { happening: 'raid' } }])
+  expect(scripts[0]?.binding).toEqual({ happening: 'raid' })
+  const known = references(2)
+  const bound = 'script binding resolves in its platform section'
+  expect(decisionScriptRules(scripts, known)).toContain(bound)
+  expect(
+    decisionScriptRules(scripts, { ...known, bindings: { ...known.bindings, happenings: new Set(['raid']) } }),
+  ).toEqual([])
+  expect(parses({ ...ROW, binding: { happening: 'raid', quest: 'x' } })).toBe(false)
+})
+
 it('takes 30 Hz only on an ABI 2 row with its written reason', (): void => {
   const fast = { ...ROW, on: ['start', 'tick'], tick: 30 }
   expect(parses({ ...fast, tickReason: 'a combo window is 50 ms' })).toBe(true)

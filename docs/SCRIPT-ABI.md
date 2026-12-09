@@ -483,7 +483,8 @@ page test, as the taming owner did.
 ### Bindings: bodies, lifetimes and ids
 
 A row's `binding` is exactly one of `{encounter: id}`, `{quest: id}`,
-`{zone: id}`, `{shard: true}`, `{spawnGroup: id}` or `{brain: id}`. It
+`{zone: id}`, `{shard: true}`, `{spawnGroup: id}`, `{brain: id}` or
+`{happening: id}` (HOST-AUDIT HA19). It
 chooses the lifetime; the row's `actors` aliases choose the bodies it
 controls.
 
@@ -495,6 +496,7 @@ controls.
 | shard | always, while installed |
 | spawn group | one binding per declared actor, actor-scoped slots |
 | brain | it rides its brain-owned creature (CC59) |
+| happening | its `quests/quests` happening runs (its `active` flag is up) |
 | borrowed body | the body's controller says it fights |
 
 An encounter's self is its entity handle; other kinds use self 0, so

@@ -33,7 +33,8 @@ Section `quests/quests`, `{ quests: {...} }` with `flags`, `quests`,
   state) and a `weather.strike` trigger (a climate strike lands on
   the player).
 - `happenings` (scheduled world events with a `beacon`, `won`,
-  `lost` and `outcome`), `boards` (daily or weekly offers),
+  `lost` and `outcome`; a decision row with `binding: {happening: id}`
+  runs while one does), `boards` (daily or weekly offers),
   `chapters`, `collections`.
 - G17, in part: `races` (`start` and `stop` flags, a time `fact`, a
   `cap`, `laps`, `checkpoints`, `ride`, a `rival`). Records past the

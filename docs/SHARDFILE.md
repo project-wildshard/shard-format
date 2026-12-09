@@ -2659,9 +2659,11 @@ Every flag a row names is declared. A world condition reads a
 declared day clock, water body, weather channel and page layer, and a
 level band starts at or below `player/levels`' top, and a weather
 band sits inside its channel's range. A happening id is apart from
-every quest id. Its logic runs on a zone- or shard-bound decision row
-that reads its `active` flag and raises the flags its `won` and `lost`
-read; a binding to the happening itself is a later step. A legacy
+every quest id. Its logic runs on a decision row bound to it
+(`binding: {happening: id}`, HA19), active while it runs, which raises
+the flags its `won` and `lost` read; such a row names a declared
+happening. A zone- or shard-bound row reading its `active` flag works
+too. A legacy
 presentation chapter is its own flag-only schema (no world condition,
 fail, goal or giver, and its JSON Schema lists none): those are
 `quests/quests` rows. The quest logic (a photo, a scan, a sabotage, a fallback) is the zone's

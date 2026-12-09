@@ -4,7 +4,7 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { deprecationsUsed } from './deprecations.ts'
-import { collectablesOf } from './quest-table-rules.ts'
+import { collectablesOf, happeningBindingErrors } from './quest-table-rules.ts'
 import { questTableShardRules } from './quest-table.ts'
 import {
   QuestDataSchema,
@@ -615,4 +615,18 @@ test('HA9: a weather trigger names a plain weather row and its own state, cell o
       'a weather trigger names a plain weather row and its own state, cell or strike',
     ])
   }
+})
+
+// HOST-AUDIT HA19: a decision row bound to a happening names one the table declares
+test('HA19: a happening binding names a declared happening', (): void => {
+  const shard = {
+    quests: { happenings: [{ id: 'raid' }] },
+  } as unknown as Parameters<typeof happeningBindingErrors>[0]
+  const scripts = (happening: string): Map<string, unknown> =>
+    new Map([['sim/scripts', [{ id: 'a', binding: { quest: 'q' } }, { id: 'b', binding: { happening } }]]])
+  expect(happeningBindingErrors(shard, scripts('raid'))).toEqual([])
+  expect(happeningBindingErrors(shard, scripts('fair'))).toEqual([
+    'a decision row bound to a happening names a declared quests/quests happening',
+  ])
+  expect(happeningBindingErrors(shard, undefined)).toEqual([])
 })

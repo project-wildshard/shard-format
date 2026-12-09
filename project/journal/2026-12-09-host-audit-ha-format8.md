@@ -67,3 +67,22 @@ repair.
 Engine typechecks against it, but its native mover step has no
 `follow` branch: E must read it (or refuse it by name) before pinning,
 or a follow row would fall through to the track path.
+
+## HA19: the `happening` binding
+
+The seventh session left it because engine's `decisions.ts` fell
+through to `binding.zone` on any variant it did not know. Engine main
+(b3093e6a1) now refuses an unknown variant by name at setup, and its
+typecheck stays green with the union widened, so `{happening: id}` is
+the seventh binding: active while that `quests/quests` happening runs.
+
+Two places check that it names a declared happening:
+`decisionScriptRules` (its references gain an optional `happenings`
+set; absent, a happening binding resolves nowhere, so a caller that
+does not know happenings refuses rather than admits), and the whole
+file (`happeningBindingErrors` reads `sim/scripts` raw, as the
+encounter check does). Optional in the references type so engine and
+sharddev, which build them, keep typechecking.
+
+For E: read the binding (its lifetime is the happening's run), until
+then engine refuses it by name, which is the safe side.

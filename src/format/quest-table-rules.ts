@@ -87,12 +87,44 @@ function weatherNamesOf(
   return names
 }
 
+/** HA19: the happening a raw `sim/scripts` row binds, if it binds one. Read raw: the rows' own schema runs in their
+ *  check. */
+function happeningOf(row: unknown): string | undefined {
+  const binding: unknown =
+    typeof row === 'object' && row !== null
+      ? Reflect.get(row, 'binding')
+      : undefined
+  const happening: unknown =
+    typeof binding === 'object' && binding !== null
+      ? Reflect.get(binding, 'happening')
+      : undefined
+  return typeof happening === 'string' ? happening : undefined
+}
+
+/** HA19: a decision row bound to a happening names one `quests/quests` declares. */
+function happeningBindingErrors(
+  shard: Readonly<Shardfile>,
+  sections: ReadonlyMap<string, unknown> | undefined,
+): string[] {
+  const rows: unknown = sections?.get('sim/scripts')
+  const declared = idsOf(shard.quests.happenings ?? [])
+  return Array.isArray(rows) &&
+    rows.some((row: unknown): boolean => {
+      const happening = happeningOf(row)
+      return happening !== undefined && !declared.has(happening)
+    })
+    ? ['a decision row bound to a happening names a declared quests/quests happening']
+    : []
+}
+
 /** HA19's rules over a whole file. */
 function shardQuestTableRules(
   shard: Readonly<Shardfile>,
   sections: ReadonlyMap<string, unknown> | undefined,
 ): string[] {
-  return questTableShardRules(shard.quests, {
+  return [
+    ...happeningBindingErrors(shard, sections),
+    ...questTableShardRules(shard.quests, {
     channels: channelsOf(shard.rows.weather),
     days: shard.rows.days.length > NONE,
     water: shard.water.length > NONE,
@@ -106,7 +138,8 @@ function shardQuestTableRules(
     interactions: idsOf(shard.targets.interactions),
     movers: idsOf(shard.movers),
     weather: weatherNamesOf(shard.rows.weather),
-  })
+    }),
+  ]
 }
 
 const QUEST_TABLE =
@@ -161,4 +194,4 @@ const QUEST_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
 ]
 
-export { QUEST_DEPRECATIONS, collectablesOf, shardQuestTableRules }
+export { QUEST_DEPRECATIONS, collectablesOf, happeningBindingErrors, shardQuestTableRules }
