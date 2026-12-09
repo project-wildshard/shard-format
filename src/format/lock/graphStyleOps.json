@@ -1,0 +1,4 @@
+{
+  "./graphStyleOps#GRAPH_MASK_CHANNELS": ["ink","glow","id","wet"],
+  "./graphStyleOps#GRAPH_STYLE_OPS": {"sceneMask":{"arity":[0,1],"cost":4,"places":["post"],"rule":"sceneTap","type":"float"},"worldField":{"arity":[1,1],"cost":6,"places":["vertex","outlineVertex","fragment","outline","sun","ambient","grade"],"rule":"field","type":"vec4"}}
+}

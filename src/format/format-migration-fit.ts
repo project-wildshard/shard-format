@@ -13,6 +13,9 @@ import type { OutputIndex } from './outputIndex.ts'
 
 const NONE = 0
 const ONE = 1
+/** A rebuilt row's hash, as long as the real one. */
+const HASH_LENGTH = 64
+const HASH = '0'.repeat(HASH_LENGTH)
 
 /** What `fitsSourceBytes` reads of a migrating shard. */
 interface FitShard {
@@ -43,9 +46,33 @@ function withRow(
       'name' in row &&
       row.name === name,
   )
+  // Codex HA11 r2: the row as the rebuild writes it (a schema, a 64-hex hash, the bytes), so its size counts in full
+  // Codex HA9 r1: a listed row's bytes grow with its section, so count it at the cap's width too
   return listed
-    ? { ...index }
-    : { ...index, sections: [...rows, { name, path: `sections/${name}.json` }] }
+    ? {
+        ...index,
+        sections: rows.map((row: unknown): unknown =>
+          typeof row === 'object' &&
+          row !== null &&
+          'name' in row &&
+          row.name === name
+            ? { ...row, bytes: SHARDFILE_ADMISSION_LIMITS.sourceBytes }
+            : row,
+        ),
+      }
+    : {
+        ...index,
+        sections: [
+          ...rows,
+          {
+            name,
+            path: `sections/${name}.json`,
+            schema: `wildshard:${name}@1`,
+            hash: HASH,
+            bytes: SHARDFILE_ADMISSION_LIMITS.sourceBytes,
+          },
+        ],
+      }
 }
 
 /** The assembled shardfile's source bytes (past the cap when it passes the reader's JSON node and depth bound), or
@@ -77,10 +104,13 @@ function fitsSourceBytes(
   for (const value of next.values()) {
     total += validationSourceBytes(value).length
   }
-  const assembled = assembledBytes(withRow(shard.index, name), next) ?? NONE
+  const index = withRow(shard.index, name)
+  const assembled = assembledBytes(index, next) ?? NONE
   return (
     total <= SHARDFILE_ADMISSION_LIMITS.sourceBytes &&
-    assembled <= SHARDFILE_ADMISSION_LIMITS.sourceBytes
+    assembled <= SHARDFILE_ADMISSION_LIMITS.sourceBytes &&
+    validationSourceBytes(index).length <=
+      SHARDFILE_ADMISSION_LIMITS.sourceBytes
   )
 }
 

@@ -1,4 +1,4 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types -- the index is valibot output, only read
+// oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- the index is valibot output, only read; the counter imports every row's deprecations
 /** The deprecation counter (SHARD-COMPAT FE7, J486). A deprecated path still validates, with its version and replacement;
  * both validators warn on it and the corpus counts its kept users (`shard-format corpus`). A path with a migration is
  * mended by the chain; one without is deleted once no kept file uses it. */
@@ -6,8 +6,11 @@ import { COOK_DEPRECATIONS } from './cook-deprecations.ts'
 import { DAY_SKY_DEPRECATIONS } from './format-migration-day.ts'
 import { HUD_DEPRECATIONS } from './format-migration-hud.ts'
 import { ITEM_DEPRECATIONS } from './format-migration-items.ts'
+import { MODEL_DEPRECATIONS } from './format-migration-models.ts'
 import { PLACE_DEPRECATIONS } from './format-migration-places.ts'
+import { STYLE_DEPRECATIONS } from './format-migration-style.ts'
 import { WATER_DEPRECATIONS } from './format-migration-water.ts'
+import { WEATHER_DEPRECATIONS } from './format-migration-weather.ts'
 import {
   LEVEL_DEPRECATIONS,
   MANIFEST_MOVED_DEPRECATIONS,
@@ -120,6 +123,9 @@ const RULES: readonly DeprecationRule[] = [
   ...PLACE_DEPRECATIONS,
   ...ITEM_DEPRECATIONS,
   ...HUD_DEPRECATIONS,
+  ...STYLE_DEPRECATIONS,
+  ...MODEL_DEPRECATIONS,
+  ...WEATHER_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',

@@ -1,4 +1,5 @@
 import { graphTierLimits } from './budget-tiers.ts';
+import { weatherLookInputs } from './weather-climate.ts';
 import { hasDeclaredClientPage } from './runtimeBinds.ts';
 import * as v from 'valibot';
 import {
@@ -135,8 +136,10 @@ export interface GraphBindingSources { readonly day: ReadonlyMap<string, 'float'
  * (`curveStateFields`), its host-owned numeric fields when a native runtime binds `state` (the runtime hands the client
  * their live values). Admission and the client's compile both use these lists, never a compiler default that allows any name.
  */
-export function graphBindingSources(source: Pick<Shardfile, 'look' | 'state'> & Partial<Pick<Shardfile, 'runtime' | 'questHost'>>): GraphBindingSources {
+export function graphBindingSources(source: Pick<Shardfile, 'look' | 'state'> & Partial<Pick<Shardfile, 'runtime' | 'questHost' | 'rows'>>): GraphBindingSources {
   const day = new Map<string, 'float' | 'vec3'>();
+  // HOST-AUDIT HA9 (G3): every weather channel is a look input a graph binds as `{ day: 'weather.<id>' }`
+  for (const path of weatherLookInputs(source.rows?.weather)) { day.set(path, 'float'); }
   if (source.look.keys.length > 0) {
     for (const path of ['sky.zenith', 'sky.horizon', 'fog.colour', 'sun.colour', 'ambient.sky', 'ambient.ground']) day.set(path, 'vec3');
     for (const path of ['fog.density', 'sun.intensity', 'ambient.intensity']) day.set(path, 'float');

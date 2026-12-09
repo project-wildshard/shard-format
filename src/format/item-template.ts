@@ -166,8 +166,9 @@ function heldClassOf(file: string): HeldClass | undefined {
 const AMMO_KINDS = ['draw', 'single', 'magazine'] as const
 type AmmoKind = (typeof AMMO_KINDS)[number]
 const AmmoKindSchema: GenericSchema<AmmoKind> = picklist(AMMO_KINDS)
-/** The ammo kind a row without `kind` meant, as the engine reads it today: a `bow` touch mode draws, a `ranged` one with
- *  no magazine loads one shot at a time, anything else loads a magazine. */
+/** The ammo kind a row without `kind` meant, as the engine reads it today: a `bow` touch mode draws; otherwise the
+ *  `magazine` flag is the reload chip's own test, so a row with it loads a magazine and any other (a `ranged` row with
+ *  no magazine, a thrown weapon) loads one at a time. */
 function legacyAmmoKind(
   touch: string,
   magazine: boolean | undefined,
@@ -175,7 +176,22 @@ function legacyAmmoKind(
   if (touch === 'bow') {
     return 'draw'
   }
-  return touch === 'ranged' && magazine !== true ? 'single' : 'magazine'
+  return magazine === true ? 'magazine' : 'single'
+}
+
+/** Whether a row's `kind` is the one 0.92.0's repair wrote by mistake: `magazine` on a touch mode other than `bow` or
+ *  `ranged` whose `magazine` flag is not set (the engine shows no reload chip for it). */
+function misfiledMagazine(
+  touch: string,
+  magazine: boolean | undefined,
+  kind: unknown,
+): boolean {
+  return (
+    kind === 'magazine' &&
+    magazine !== true &&
+    touch !== 'bow' &&
+    touch !== 'ranged'
+  )
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -730,6 +746,7 @@ export {
   itemShardRules,
   itemTemplateRules,
   legacyAmmoKind,
+  misfiledMagazine,
   legacyTouchVerbs,
   strikeEffectRules,
 }

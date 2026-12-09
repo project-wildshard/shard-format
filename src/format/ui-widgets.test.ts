@@ -33,7 +33,7 @@ function fixtureOf(id: string, folder = 'format-steps'): Fixture {
 }
 const HUD = fixtureOf('ha28-hud-rows')
 // The rename waits outside the chain until engine binds the new names
-const NAMES = fixtureOf('ha28-action-names', 'format-pending')
+const NAMES = fixtureOf('ha28-action-names', 'format-steps')
 
 function migrating(fixture: Readonly<Fixture['before']>): MigratingShard {
   const copy = structuredClone(fixture)
@@ -495,8 +495,8 @@ test('a mode brings its own touch verbs, one row per mode', (): void => {
   expect(admits([{ ...ride, mode: 'fly' }])).toBe(false)
 })
 
-test('an item icon stays a fixed name for now; atlas refs name declared cells', (): void => {
-  expect(safeParse(CatalogueIconSchema, 'kit:flame').success).toBe(false)
+test('an item icon is a fixed name or an atlas cell (S81); atlas refs name declared cells', (): void => {
+  expect(safeParse(CatalogueIconSchema, 'kit:flame').success).toBe(true)
   expect(safeParse(CatalogueIconSchema, 'coconut').success).toBe(true)
   expect(safeParse(CatalogueIconSchema, 'flame').success).toBe(false)
   const holders = [

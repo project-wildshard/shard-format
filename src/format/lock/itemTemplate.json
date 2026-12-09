@@ -12,7 +12,7 @@
   "./itemTemplate#ItemSlotsSchema[].icon?": {"type":"union","expects":"((\"lock\" | \"check\" | \"poi\" | \"you\" | \"map\" | \"pack\" | \"star\" | \"book\" | \"heart\" | \"pin\" | \"laurel\") | string)"},
   "./itemTemplate#ItemSlotsSchema[].icon?|0": {"type":"picklist","expects":"(\"lock\" | \"check\" | \"poi\" | \"you\" | \"map\" | \"pack\" | \"star\" | \"book\" | \"heart\" | \"pin\" | \"laurel\")"},
   "./itemTemplate#ItemSlotsSchema[].icon?|0|": ["lock","check","poi","you","map","pack","star","book","heart","pin","laurel"],
-  "./itemTemplate#ItemSlotsSchema[].icon?|1": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"max_length","expects":"<=129","requirement":129},{"kind":"validation","type":"regex","expects":"/^[a-z][a-z0-9-]{0,63}:[a-z][a-z0-9.-]{0,63}$/u","requirement":"re:/^[a-z][a-z0-9-]{0,63}:[a-z][a-z0-9.-]{0,63}$/u"}]},
+  "./itemTemplate#ItemSlotsSchema[].icon?|1": {"ref":"./heldFinishes#CosmeticFinishesSchema.cards[].icon|0"},
   "./itemTemplate#ItemSlotsSchema[].id": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-z][a-zA-Z0-9.-]*$/u","requirement":"re:/^[a-z][a-zA-Z0-9.-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
   "./itemTemplate#ItemSlotsSchema[].kind": {"type":"picklist","expects":"(\"hand\" | \"worn\" | \"charm\" | \"tool\" | \"ammo\" | \"mount\")"},
   "./itemTemplate#ItemSlotsSchema[].kind|": ["hand","worn","charm","tool","ammo","mount"],

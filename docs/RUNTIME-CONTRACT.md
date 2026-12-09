@@ -91,6 +91,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) |
 | `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) |
 | `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) |
+| `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
 | `player/stealth` | `wildshard:player/stealth@1` | plain value | `StealthController` (page), `StealthRowsSchema` (shard-format) |
 | `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) |
 | `quests/host` | `wildshard:quests/host@1` | root `questHost` | `installDeclaredQuestHost` (server) |

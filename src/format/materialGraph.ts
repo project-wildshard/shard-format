@@ -43,6 +43,7 @@
  *
  * Pure data and checks: this module imports no three.js, so the shardfile validator can use it on any machine.
  */
+import { GRAPH_STYLE_OPS, isFieldId, isMaskChannel } from './graph-style-ops.ts';
 
 /** A graph identifier matcher retains the original mutable RegExp contract. */
 type GraphIdentifierPattern = RegExp;
@@ -84,7 +85,8 @@ export interface GraphNode {
   /** `loop`: the body, run `count` times; inside it `acc` is the running value and `index` the iteration (a float) */
   readonly body?: GraphLoopBody;
   /** `attribute`: the geometry attribute's name (`aSeed`: `a`, then a capital; three's own attributes are inputs);
-   *  `meshMap`: `bump` reads its bump map; `colourOrVertex` reads its colour map or the linear vertex colour when no map is bound */
+   *  `meshMap`: `bump` reads its bump map; `colourOrVertex` reads its colour map or the linear vertex colour when no map is bound;
+   *  `sceneMask`: the mask channel; `worldField`: the `look.fields` id */
   readonly name?: string;
   /** `attribute`: the attribute's type */
   readonly type?: GraphValueType;
@@ -149,6 +151,12 @@ export interface GraphSurface {
   /** vec3: the shading normal in world space (unit; a lit model only), in place of the interpolated one: a per-pixel
    *  ripple or detail normal the lighting, the environment's reflection and the lighting stage's `normalView` all use */
   readonly normal?: GraphRef;
+  /** HOST-AUDIT HA7 (G5): float 0–1 written to a mask channel a post pass reads (`sceneMask`); the look declares the
+   *  channels it keeps (`look.style.masks`): `ink` where the ink line skips, `glow` what blooms, `id` an object id, `wet` a flag */
+  readonly 'mask.ink'?: GraphRef;
+  readonly 'mask.glow'?: GraphRef;
+  readonly 'mask.id'?: GraphRef;
+  readonly 'mask.wet'?: GraphRef;
 }
 /** the vertex stage: an object-space offset; shadow:true also applies it and the surface mask to shadow depth */
 export interface GraphVertexOffset {
@@ -337,7 +345,7 @@ type GraphPlace = 'vertex' | 'fragment' | 'post' | 'sun' | 'ambient' | 'grade' |
 type TypeRule =
   | 'input' | 'const' | 'param' | 'same' | 'unary' | 'vecUnary' | 'length' | 'dot' | 'mix' | 'compare' | 'logic' | 'not'
   | 'cross' | 'gerstner' | 'select' | 'swizzle' | 'combine' | 'noise' | 'texture' | 'loop' | 'acc' | 'index' | 'point3' | 'pointPair' | 'dir3' | 'sceneTap'
-  | 'fogSample' | 'instanceTransform' | 'windField' | 'varying' | 'attribute' | 'arrayElement' | 'cameraBillboard';
+  | 'fogSample' | 'instanceTransform' | 'windField' | 'varying' | 'attribute' | 'arrayElement' | 'cameraBillboard' | 'field';
 /** one op of the vocabulary */
 export interface GraphOpSpec {
   /** the number of inputs (min, max) */
@@ -571,7 +579,7 @@ const VEC_LEN: Readonly<Record<GraphValueType, number>> = { float: 1, vec2: 2, v
 const vecOf = (n: number): GraphValueType | null => (n === 1 ? 'float' : n === 2 ? 'vec2' : n === 3 ? 'vec3' : n === 4 ? 'vec4' : null);
 const isNumeric = (t: GraphValueType): boolean => t !== 'bool';
 const ID = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
-const SURFACE_TYPES: Readonly<Record<string, GraphValueType>> = { colour: 'vec3', alpha: 'float', targetAlpha: 'float', emissive: 'vec3', roughness: 'float', metalness: 'float', occlusion: 'float', discard: 'bool', normal: 'vec3' };
+const SURFACE_TYPES: Readonly<Record<string, GraphValueType>> = { colour: 'vec3', alpha: 'float', targetAlpha: 'float', emissive: 'vec3', roughness: 'float', metalness: 'float', occlusion: 'float', discard: 'bool', normal: 'vec3', 'mask.ink': 'float', 'mask.glow': 'float', 'mask.id': 'float', 'mask.wet': 'float' };
 /** an `attribute` node's name: `a` and a capital (`aSeed`), so it never names one of three's own attributes */
 export const GRAPH_ATTRIBUTE_NAME: GraphIdentifierPattern = /^a[A-Z][A-Za-z0-9]{0,31}$/;
 /** where a `varying`'s input runs: the vertex program of the place reading it */
@@ -768,7 +776,7 @@ export function validateGraph(input: unknown, opts: GraphValidationOptions = {})
   const visiting = new Set<string>();
   const textures = new Set<string>();
   const textureDimensions = new Map<string, '2d' | 'array' | '3d'>();
-  const sampled = { scene: false, depth: false, normal: false, mesh: false }; // set while typing (a post graph reads a scene input)
+  const sampled = { scene: false, depth: false, normal: false, mesh: false, mask: false }; // set while typing (a post graph reads a scene input)
   const counted = new Set<string>();
   /** `<scope path>/<id>` → whether the node reads a sun input (directly, through its inputs or a loop body) */
   const lightDep = new Map<string, boolean>();
@@ -802,8 +810,10 @@ export function validateGraph(input: unknown, opts: GraphValidationOptions = {})
     if (visiting.has(key)) return fail(`${at}: cycle`);
     if (!isRecord(raw)) return fail(`${at}: not an object`);
     const op = raw.op;
-    if (typeof op !== 'string' || !Object.hasOwn(GRAPH_OPS, op)) return fail(`${at}: unknown op ${String(op)}`);
-    const spec = GRAPH_OPS[op];
+    // HOST-AUDIT HA7 (G5, G30): the style ops (`sceneMask`, `worldField`) admit from their own table, so GRAPH_OPS (the
+    // table the engine lowers in full) stays as it was until the engine lowers them and merges the table in (the E step).
+    if (typeof op !== 'string' || !(Object.hasOwn(GRAPH_OPS, op) || Object.hasOwn(GRAPH_STYLE_OPS, op))) return fail(`${at}: unknown op ${String(op)}`);
+    const spec = GRAPH_OPS[op] ?? GRAPH_STYLE_OPS[op];
     if (spec === undefined) return fail(`${at}: unknown op ${op}`);
     if (raw['default'] !== undefined && op !== 'attribute') return fail(`${at}: default belongs to an attribute only`);
     if (raw.interpolation !== undefined && (op !== 'varying' || raw.interpolation !== 'flat')) return fail(`${at}: interpolation is flat on a varying only`);
@@ -912,8 +922,18 @@ export function validateGraph(input: unknown, opts: GraphValidationOptions = {})
       }
       case 'sceneTap':
         if (ins.length === 1 && ins[0] !== 'vec2') return fail(`${at}: ${op} samples at a vec2`);
-        if (op === 'sceneDepth') sampled.depth = true; else if (op === 'sceneNormal') sampled.normal = true; else sampled.scene = true;
+        if (op === 'sceneMask') {
+          if (!isMaskChannel(raw.name)) { return fail(`${at}: sceneMask name ${JSON.stringify(raw.name)} (ink, glow, id or wet)`); }
+          sampled.mask = true;
+        } else if (op === 'sceneDepth') sampled.depth = true; else if (op === 'sceneNormal') sampled.normal = true; else sampled.scene = true;
         return spec.type ?? null;
+      case 'field': {
+        if (!isFieldId(raw.name)) { return fail(`${at}: worldField name ${JSON.stringify(raw.name)} (a look.fields id)`); }
+        const [point] = ins;
+        if (point !== 'vec2') { return fail(`${at}: worldField samples at a world x, z (vec2)`); }
+        textures.add(`field:${raw.name}`);
+        return 'vec4';
+      }
       case 'texture': {
         const name = raw.param;
         if (typeof name !== 'string' || paramTypes.get(name) !== 'texture') return fail(`${at}: texture names a texture param`);
@@ -1094,7 +1114,7 @@ export function validateGraph(input: unknown, opts: GraphValidationOptions = {})
     }
   }
 
-  const cost: GraphCost = { nodes: nodeCount, samplers: textures.size + [sampled.scene, sampled.depth, sampled.normal, sampled.mesh].filter(Boolean).length + (postFogCost?.samplers ?? 0), instructions };
+  const cost: GraphCost = { nodes: nodeCount, samplers: textures.size + [sampled.scene, sampled.depth, sampled.normal, sampled.mesh, sampled.mask].filter(Boolean).length + (postFogCost?.samplers ?? 0), instructions };
   if (cost.nodes > budget.nodes) fail(`budget: ${cost.nodes} nodes (at most ${budget.nodes})`);
   if (cost.samplers > budget.samplers) fail(`budget: ${cost.samplers} samplers (at most ${budget.samplers})`);
   if (cost.instructions > budget.instructions) fail(`budget: ≈ ${cost.instructions} instructions (at most ${budget.instructions})`);

@@ -19,7 +19,7 @@ import { safeParse } from 'valibot'
 import { fitsSourceBytes } from './format-migration-fit.ts'
 import { CatalogueIconSchema, ItemsSchema } from './items.ts'
 import { PlumbingSchema } from './plumbing.ts'
-import { ENGINE_GLYPHS } from './ui-icons.ts'
+import { ENGINE_GLYPHS, atlasCellOf } from './ui-icons.ts'
 import { WidgetsSchema } from './ui-widgets.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
@@ -33,6 +33,7 @@ const ITEMS = 'combat/items'
 const PLUMBING = 'sim/plumbing'
 const SCHEMA = `wildshard:${UI}@1`
 const NONE = 0
+const ONE = 1
 const DAY_ID = 'hud.day'
 const TAB_PREFIX = 'tab.'
 /** The core actions HA28 renames, old to new (S82). */
@@ -377,6 +378,20 @@ function renameOnce(
     : undefined
 }
 
+/** Joining the chain: every renamed section together still fits the byte cap (checked once, with all of them). */
+function allFit(
+  shard: Readonly<MigratingShard>,
+  sections: ReadonlyMap<string, unknown>,
+  written: ReadonlyMap<string, JsonRecord>,
+): boolean {
+  const last: [string, JsonRecord] | undefined = [...written].at(-ONE)
+  if (last === undefined) {
+    return true
+  }
+  const [name, section] = last
+  return fitsSourceBytes({ index: shard.index, sections }, name, section)
+}
+
 /** The renamed sections this step writes: one old name at a time, in order (a collision holds back only its own
  *  name). */
 function renamedSections(
@@ -393,11 +408,13 @@ function renamedSections(
       written.set(name, section)
     }
   }
-  return written
+  return allFit(shard, sections, written)
+    ? written
+    : new Map<string, JsonRecord>()
 }
 
-/** HA28: the two core actions named for a weapon and a mode take their generic names. Not in the chain yet: engine main
- *  still listens for the old names, so the rename would unbind them; it joins the chain once engine binds both (E). */
+/** HA28: the two core actions named for a weapon and a mode take their generic names. In the chain since engine main
+ *  binds both names (engine 77922cb38), so a renamed file still binds. */
 const actionNames: FormatMigration = {
   id: 'ha28-action-names',
   to: CURRENT,
@@ -487,6 +504,7 @@ function fixedIconUnder(value: unknown): boolean {
     ([key, entry]: [string, unknown]): boolean =>
       key === 'icon' && typeof entry === 'string'
         ? safeParse(CatalogueIconSchema, entry).success &&
+          atlasCellOf(entry) === undefined &&
           !ENGINE_GLYPHS.some((glyph: string): boolean => glyph === entry)
         : fixedIconUnder(entry),
   )
@@ -531,8 +549,8 @@ const HUD_DEPRECATIONS: readonly HudDeprecation[] = [
     path: 'the core input action bolt.cycle (HOST-AUDIT HA28, S82)',
     since: CURRENT,
     replacement:
-      'ammo.next (bind both until the ha28-action-names rename joins the chain, once engine binds the new name)',
-    migration: undefined,
+      'ammo.next (engine binds both names; the ha28-action-names repair renames it)',
+    migration: 'ha28-action-names',
     uses: (
       shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
     ): boolean => namesAction(shard, 'bolt.cycle'),
@@ -542,8 +560,8 @@ const HUD_DEPRECATIONS: readonly HudDeprecation[] = [
     path: 'the core input action hover (HOST-AUDIT HA28, S82)',
     since: CURRENT,
     replacement:
-      'mode.toggle (bind both until the ha28-action-names rename joins the chain, once engine binds the new name)',
-    migration: undefined,
+      'mode.toggle (engine binds both names; the ha28-action-names repair renames it)',
+    migration: 'ha28-action-names',
     uses: (
       shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
     ): boolean => namesAction(shard, 'hover'),

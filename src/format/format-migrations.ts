@@ -13,7 +13,7 @@ import {
   saveRevisionName,
 } from './format-migration-envelope.ts'
 import { homesToMembers } from './format-migration-homes.ts'
-import { hudRowsStep } from './format-migration-hud.ts'
+import { actionNames, hudRowsStep } from './format-migration-hud.ts'
 import { itemTemplates } from './format-migration-items.ts'
 import { journalGlyphImages } from './format-migration-journal.ts'
 import {
@@ -21,13 +21,16 @@ import {
   levelLook,
   manifestMovedWords,
 } from './format-migration-manifest.ts'
+import { modelLibrary } from './format-migration-models.ts'
 import { spawnPosts } from './format-migration-places.ts'
 import {
   dropRuntimeTrust,
   schemaSource,
   shardfilePointer,
 } from './format-migration-prune.ts'
+import { lookStyle } from './format-migration-style.ts'
 import { seaSwell } from './format-migration-water.ts'
+import { weatherClimate } from './format-migration-weather.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
 import {
   SHARDFILE_FLOOR,
@@ -86,6 +89,10 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   spawnPosts,
   itemTemplates,
   hudRowsStep,
+  actionNames,
+  lookStyle,
+  modelLibrary,
+  weatherClimate,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */

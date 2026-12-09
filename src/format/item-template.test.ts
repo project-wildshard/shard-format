@@ -1,4 +1,4 @@
-/* oxlint-disable max-statements, max-lines, max-lines-per-function, import/max-dependencies, unicorn/no-useless-undefined, unicorn/no-null, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, typescript/no-unsafe-member-access, typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-argument -- HA14 fixtures: made-up item rows edited as plain JSON and compared whole; the legacy readers take undefined, and a null row is what a broken file holds */
+/* oxlint-disable unicorn/consistent-function-scoping, max-statements, max-lines, max-lines-per-function, import/max-dependencies, unicorn/no-useless-undefined, unicorn/no-null, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, typescript/no-unsafe-member-access, typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-argument -- HA14 fixtures: made-up item rows edited as plain JSON and compared whole; the legacy readers take undefined, and a null row is what a broken file holds */
 import { readFileSync } from 'node:fs'
 
 import { safeParse } from 'valibot'
@@ -17,10 +17,15 @@ import {
   heldFileRules,
   itemShardRules,
   legacyAmmoKind,
+  misfiledMagazine,
   legacyTouchVerbs,
   strikeEffectRules,
 } from './item-template.ts'
-import { ItemEquipmentSchema, ItemsSchema } from './items.ts'
+import {
+  CatalogueIconSchema,
+  ItemEquipmentSchema,
+  ItemsSchema,
+} from './items.ts'
 import { registeredJsonContract, REGISTERED_JSON } from './registeredJson.ts'
 import { parseRows } from './rows.ts'
 
@@ -131,8 +136,13 @@ test('the legacy ammo kind is the engine reading of touch and magazine', (): voi
   expect(legacyAmmoKind('ranged', undefined)).toBe('single')
   expect(legacyAmmoKind('ranged', false)).toBe('single')
   expect(legacyAmmoKind('ranged', true)).toBe('magazine')
-  expect(legacyAmmoKind('throwing', undefined)).toBe('magazine')
-  expect(legacyAmmoKind('melee', undefined)).toBe('magazine')
+  expect(legacyAmmoKind('throwing', undefined)).toBe('single')
+  expect(legacyAmmoKind('throwing', true)).toBe('magazine')
+  expect(legacyAmmoKind('melee', undefined)).toBe('single')
+  expect(misfiledMagazine('throwing', undefined, 'magazine')).toBe(true)
+  expect(misfiledMagazine('throwing', true, 'magazine')).toBe(false)
+  expect(misfiledMagazine('ranged', undefined, 'magazine')).toBe(false)
+  expect(misfiledMagazine('throwing', undefined, 'single')).toBe(false)
 })
 
 test('touch verbs: at most seven, one per action, actions the input owner knows', (): void => {
@@ -415,6 +425,37 @@ test('ha14-item-templates fills the template, admitted, and only once', (): void
   expect(Object.fromEntries(shard.sections)).toStrictEqual(again)
 })
 
+test('ha14-item-templates gives a thrown weapon with no magazine a one-at-a-time kind, and mends 0.92.0s magazine', (): void => {
+  const thrown = (kind?: string): Json => {
+    const sections = structuredClone(fixture.before.sections) as Json
+    const rows = sections['combat/items'].items.rows as Json[]
+    const blade = rows.find((row: Json): boolean => row.id === 'weapon.blade')
+    blade.equipment.ui.touch = 'throwing'
+    blade.equipment.ui.melee = false
+    blade.equipment.ui.ammo = {
+      label: 'Spears',
+      segments: 3,
+      ...(kind === undefined ? {} : { kind }),
+    }
+    return sections
+  }
+  const kindOf = (shard: ReturnType<typeof migrating>): unknown =>
+    ((shard.sections.get('combat/items') as Json).items.rows as Json[]).find(
+      (row: Json): boolean => row.id === 'weapon.blade',
+    )?.equipment.ui.ammo.kind
+  const fresh = migrating(thrown(), fixture.before.index)
+  itemTemplates.apply(fresh)
+  expect(kindOf(fresh)).toBe('single')
+  const misfiled = migrating(thrown('magazine'), fixture.before.index)
+  itemTemplates.apply(misfiled)
+  expect(kindOf(misfiled)).toBe('single')
+  expect(itemTemplates.repairs?.(misfiled)).toBe(false)
+  const repeater = (
+    (misfiled.sections.get('combat/items') as Json).items.rows as Json[]
+  ).find((row: Json): boolean => row.id === 'weapon.repeater')
+  expect(repeater?.equipment.ui.ammo.kind).toBe('magazine')
+})
+
 test('ha14-item-templates never writes what the format refuses', (): void => {
   const sections = structuredClone(fixture.before.sections) as Json
   sections['combat/items'].items.rows[0].id = 'BAD ID'
@@ -586,4 +627,18 @@ test('the replaced words are counted as deprecated', (): void => {
   ]) {
     expect(used).toContain(id)
   }
+})
+
+test('S81: an item, find or quest icon may be an atlas cell, and an atlas cell is no fixed icon name', (): void => {
+  expect(safeParse(CatalogueIconSchema, 'wilds:tusk').success).toBe(true)
+  expect(safeParse(CatalogueIconSchema, 'tusk').success).toBe(true)
+  expect(safeParse(CatalogueIconSchema, 'Wilds:tusk').success).toBe(false)
+  expect(safeParse(CatalogueIconSchema, 'unknown').success).toBe(false)
+  const used = (icon: string): string[] =>
+    deprecationsUsed({
+      index: {},
+      sections: new Map([['quests/quests', { rows: [{ icon }] }]]),
+    }).map((row: Readonly<{ id: string }>): string => row.id)
+  expect(used('wilds:tusk')).not.toContain('items.icon-names')
+  expect(used('tusk')).toContain('items.icon-names')
 })

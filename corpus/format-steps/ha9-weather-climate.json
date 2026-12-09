@@ -1,0 +1,244 @@
+{
+ "before": {
+  "index": {
+   "sections": []
+  },
+  "sections": {
+   "client/plan": {
+    "features": [
+     {
+      "kind": "weather.fields",
+      "quest": "storm-trial",
+      "rows": {
+       "version": 1,
+       "fields": [
+        {
+         "field": "dust",
+         "ease": {
+          "rate": 0.5
+         },
+         "min": 0,
+         "max": 2,
+         "else": 0,
+         "steps": [
+          {
+           "when": {
+            "all": [
+             "storm.rising"
+            ]
+           },
+           "value": 1.5
+          },
+          {
+           "when": {
+            "any": [
+             "storm.calm",
+             "storm.over"
+            ]
+           },
+           "value": 0.2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "world/weather": {
+    "rows": {
+     "weather": [
+      {
+       "id": "sky",
+       "states": [
+        {
+         "id": "clear",
+         "next": "rain",
+         "length": [
+          60,
+          120
+         ],
+         "numbers": {
+          "overcast": 0,
+          "rain": 0,
+          "wet": 0,
+          "wind": 0.1,
+          "fog": 0
+         }
+        },
+        {
+         "id": "rain",
+         "next": "clear",
+         "length": [
+          30,
+          60
+         ],
+         "numbers": {
+          "overcast": 0.8,
+          "rain": 0.9,
+          "wet": 1,
+          "wind": 0.5,
+          "fog": 0.2
+         }
+        }
+       ],
+       "initial": {
+        "overcast": 0,
+        "rain": 0,
+        "wet": 0,
+        "wind": 0.1,
+        "fog": 0
+       },
+       "soak": 0.1,
+       "dry": 0.05,
+       "modes": []
+      }
+     ]
+    }
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {
+   "sections": []
+  },
+  "sections": {
+   "client/plan": {
+    "features": [
+     {
+      "kind": "weather.fields",
+      "quest": "storm-trial",
+      "rows": {
+       "version": 1,
+       "fields": [
+        {
+         "field": "dust",
+         "ease": {
+          "rate": 0.5
+         },
+         "min": 0,
+         "max": 2,
+         "else": 0,
+         "steps": [
+          {
+           "when": {
+            "all": [
+             "storm.rising"
+            ]
+           },
+           "value": 1.5
+          },
+          {
+           "when": {
+            "any": [
+             "storm.calm",
+             "storm.over"
+            ]
+           },
+           "value": 0.2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "world/weather": {
+    "rows": {
+     "weather": [
+      {
+       "id": "sky",
+       "states": [
+        {
+         "id": "clear",
+         "next": "rain",
+         "length": [
+          60,
+          120
+         ],
+         "numbers": {
+          "overcast": 0,
+          "rain": 0,
+          "wet": 0,
+          "wind": 0.1,
+          "fog": 0
+         }
+        },
+        {
+         "id": "rain",
+         "next": "clear",
+         "length": [
+          30,
+          60
+         ],
+         "numbers": {
+          "overcast": 0.8,
+          "rain": 0.9,
+          "wet": 1,
+          "wind": 0.5,
+          "fog": 0.2
+         }
+        }
+       ],
+       "initial": {
+        "overcast": 0,
+        "rain": 0,
+        "wet": 0,
+        "wind": 0.1,
+        "fog": 0
+       },
+       "soak": 0.1,
+       "dry": 0.05,
+       "modes": [],
+       "climate": {
+        "channels": [
+         {
+          "id": "dust",
+          "rest": 0,
+          "range": [
+           0,
+           2
+          ],
+          "ease": 0.5
+         }
+        ],
+        "holds": [
+         {
+          "id": "dust.step-1",
+          "while": {
+           "all": [
+            "storm.rising"
+           ]
+          },
+          "quest": "storm-trial",
+          "values": {
+           "dust": 1.5
+          },
+          "priority": 99
+         },
+         {
+          "id": "dust.step-2",
+          "while": {
+           "any": [
+            "storm.calm",
+            "storm.over"
+           ]
+          },
+          "quest": "storm-trial",
+          "values": {
+           "dust": 0.2
+          },
+          "priority": 98
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  },
+  "mounts": {}
+ }
+}

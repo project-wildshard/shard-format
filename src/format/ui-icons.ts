@@ -34,6 +34,11 @@ const AtlasIconRefSchema: GenericSchema<string> = pipe(
   maxLength(MAX_REF),
   regex(ATLAS_REF),
 )
+/** An atlas cell ref typed as one (`<atlas>:<cell>`), for icon lists whose other members are fixed names. */
+type AtlasCell = `${string}:${string}`
+const AtlasCellSchema: GenericSchema<AtlasCell> =
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the regex admits exactly `<atlas>:<cell>`; a pipe, unlike custom, keeps the JSON Schema projection
+  AtlasIconRefSchema as GenericSchema<AtlasCell>
 /** An icon field: an engine glyph or a declared atlas cell. */
 const IconRefSchema: GenericSchema<IconRef> = union([
   picklist(ENGINE_GLYPHS),
@@ -49,5 +54,5 @@ function atlasCellOf(ref: string): { atlas: string; cell: string } | undefined {
   return { atlas, cell }
 }
 
-export { ENGINE_GLYPHS, IconRefSchema, atlasCellOf }
-export type { EngineGlyph, IconRef }
+export { AtlasCellSchema, ENGINE_GLYPHS, IconRefSchema, atlasCellOf }
+export type { AtlasCell, EngineGlyph, IconRef }

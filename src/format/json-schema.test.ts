@@ -37,6 +37,7 @@ const UNPROJECTED: readonly string[] = [
   'section look/colour-functions',
   'section look/painted',
   'section look/toon',
+  'section models/library',
   'section player/stealth',
   'section sim/bodies',
   'section sim/runtime-plan',

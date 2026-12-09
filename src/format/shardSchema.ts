@@ -30,6 +30,8 @@ import { NativeGroundSchema, nativeGroundRules } from './nativeGround.ts';
 import { WaterSchema } from './water.ts';
 import { fallRules, WaterFallsSchema } from './water-motion.ts';
 import { shardWaypointRules } from './waypoints.ts';
+import { modelLibraryRules } from './model-library.ts';
+import { shardWeatherClimateRules } from './weather-climate.ts';
 import type { WaterFall } from './water-motion.ts';
 import { CreaturesSchema } from './creatures.ts';
 import type { ShardCreatures } from './creatures.ts';
@@ -75,6 +77,8 @@ import { LookBloomSchema, LookLightSchema, LookToneSchema } from './look-light.t
 import { LookVignetteSchema } from './look-render.ts';
 import type { LookBloom, LookBloomInput, LookLight, LookLightInput, LookTone } from './look-light.ts';
 import { LookDetailsSchema, detailLayerRules } from './look-details.ts';
+import { LookStyleSchema, WorldFieldsSchema, lookStyleRules, styleSourceOf } from './look-style.ts';
+import type { LookStyle, WorldField } from './look-style.ts';
 import { LookLevelSchema, lookLevelRules } from './look-level.ts';
 import { VehiclesSchema, vehicleRules } from './vehicles.ts';
 import { shardPlaceTagRules } from './place-tag-rules.ts';
@@ -100,7 +104,7 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   map: v.exactOptional(MapSchema),
   requires: RequiresSchema,
   budgets: BudgetsSchema,
-  look: v.strictObject({ families: names, materials: v.optional(MaterialsSchema, {}), familyLooks: v.optional(FamilyLooksSchema, {}), curves: v.exactOptional(MaterialCurvesSchema), samplers: v.exactOptional(TextureSamplersSchema), post: v.exactOptional(PostStackSchema), sky: v.exactOptional(LookSkySchema), light: v.exactOptional(LookLightSchema), level: v.exactOptional(LookLevelSchema), details: v.exactOptional(LookDetailsSchema), grade: lookGrade, clock: v.literal('engine'), day: v.optional(day), dayOverride: v.nullable(channel), keys: v.pipe(v.array(key), v.maxLength(64)) }),
+  look: v.strictObject({ families: names, materials: v.optional(MaterialsSchema, {}), familyLooks: v.optional(FamilyLooksSchema, {}), curves: v.exactOptional(MaterialCurvesSchema), samplers: v.exactOptional(TextureSamplersSchema), post: v.exactOptional(PostStackSchema), sky: v.exactOptional(LookSkySchema), light: v.exactOptional(LookLightSchema), level: v.exactOptional(LookLevelSchema), details: v.exactOptional(LookDetailsSchema), style: v.exactOptional(LookStyleSchema), fields: v.exactOptional(WorldFieldsSchema), grade: lookGrade, clock: v.literal('engine'), day: v.optional(day), dayOverride: v.nullable(channel), keys: v.pipe(v.array(key), v.maxLength(64)) }),
   sim: SimSchema,
   state: StateSchema,
   migrations: v.optional(MigrationsSchema, []),
@@ -221,6 +225,8 @@ export interface Shardfile {
     light?: LookLight;
     level?: LookLevel;
     details?: LookDetail[];
+    style?: LookStyle;
+    fields?: WorldField[];
     grade: { exposure: number; saturation: number; contrast: number; lut: string | null; bloom?: LookBloom; tone?: LookTone; vignette?: LookVignette };
     clock: 'engine';
     day?: v.InferOutput<typeof day> | undefined;
@@ -292,7 +298,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   for (const encounter of s.encounters) { if (encounter.kind === 'boss' && declaredIds.has(encounter.entity)) { retainedBoss = true; } }
   if ((s.clientChannels?.length ?? 0) > 0 && !pageOwner && s.runtime?.binds?.includes('clientChannels') !== true) errors.push('native visual channels require their declared page or runtime owner');
   if (s.runtime?.binds?.includes('state') === true && (s.state.player.length > 0 || s.state.shared.some((field) => field.privacy !== 'host' && !(field.privacy === 'public' && field.type !== 'string' && ((s.runtime?.spawns?.bosses.length ?? 0) > 0 || retainedBoss))))) errors.push('runtime-bound state supports host fields and retained-actor numeric fields');
-  errors.push(...materialGraphRules(s), ...materialCurveRules(s), ...textureSamplerRules(s.look, s.files, skinLookTextureRefs(s)), ...postStackRules(s), ...lookSkyRules(s.look.sky?.graph, graphBindingSources(s)));
+  const bindings = graphBindingSources(s), styleSource = styleSourceOf(s, bindings.state);
+  errors.push(...materialGraphRules(s), ...materialCurveRules(s), ...textureSamplerRules(s.look, s.files, skinLookTextureRefs(s)), ...postStackRules(s), ...lookSkyRules(s.look.sky?.graph, bindings), ...lookStyleRules(styleSource));
   const materialRefs = materialTextureRefs(s.look.materials), libraryClosure = new Set<string>();
   const libraryPending = [...s.library];
   while (libraryPending.length > 0) {
@@ -350,7 +357,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
   // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
-  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');
@@ -513,6 +520,8 @@ interface ShardfileRowsInputFields {
         light?: LookLightInput;
         level?: LookLevelInput;
         details?: LookDetail[];
+    style?: LookStyle;
+    fields?: WorldField[];
         grade: {
             exposure: v.InferInput<typeof finite>;
             saturation: v.InferInput<typeof finite>;
@@ -595,6 +604,8 @@ interface ShardfileRowsFields {
         light?: LookLight;
         level?: LookLevel;
         details?: LookDetail[];
+    style?: LookStyle;
+    fields?: WorldField[];
         grade: {
             exposure: v.InferOutput<typeof finite>;
             saturation: v.InferOutput<typeof finite>;

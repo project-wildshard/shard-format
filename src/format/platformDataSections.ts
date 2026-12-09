@@ -45,6 +45,8 @@ import type { Vehicles } from './vehicles.ts';
 import { PlaceTagsSchema } from './place-tags.ts';
 import type { PlaceTags } from './place-tags.ts';
 import { WaypointsSchema } from './waypoints.ts';
+import { ModelLibrarySchema } from './model-library.ts';
+import type { ModelLibrary } from './model-library.ts';
 import type { Waypoints } from './waypoints.ts';
 
 /** New plain-value sections supplement the unchanged v1 model assembled from the older section envelopes. */
@@ -91,6 +93,8 @@ export interface PlatformDataSections {
   'world/vehicles': Vehicles;
   'world/tags': PlaceTags;
   'world/waypoints': Waypoints;
+  /** HOST-AUDIT HA11 (G6): the one model library. */
+  'models/library': ModelLibrary;
   /** ONE-FORMAT OF40b: the field water (a pond raster at a level). */
 }
 
@@ -136,6 +140,7 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'world/vehicles': { schema: VehiclesSchema },
   'world/tags': { schema: PlaceTagsSchema },
   'world/waypoints': { schema: WaypointsSchema },
+  'models/library': { schema: ModelLibrarySchema },
 } as const;
 
 /** Client feature inputs that remain legacy root envelopes. These defining

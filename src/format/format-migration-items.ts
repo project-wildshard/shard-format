@@ -18,7 +18,11 @@
 import { safeParse } from 'valibot'
 
 import { fitsSourceBytes } from './format-migration-fit.ts'
-import { legacyAmmoKind, legacyTouchVerbs } from './item-template.ts'
+import {
+  legacyAmmoKind,
+  legacyTouchVerbs,
+  misfiledMagazine,
+} from './item-template.ts'
 import { ItemsSchema } from './items.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
@@ -58,16 +62,18 @@ function equipmentUi(row: Readonly<JsonRecord>): JsonRecord | undefined {
   return isRecord(ui) ? ui : undefined
 }
 
-/** Fill an ammo row's kind from its touch mode and `magazine` flag; whether it changed. */
+/** Fill an ammo row's kind from its touch mode and `magazine` flag, and mend the `magazine` kind 0.92.0 wrote on a
+ *  thrown weapon with no magazine; whether it changed. */
 function fillAmmoKind(ammo: unknown, touch: string): boolean {
-  if (!isRecord(ammo) || ammo['kind'] !== undefined) {
+  if (!isRecord(ammo)) {
     return false
   }
-  const { magazine } = ammo
-  ammo['kind'] = legacyAmmoKind(
-    touch,
-    typeof magazine === 'boolean' ? magazine : undefined,
-  )
+  const { magazine, kind } = ammo
+  const flag = typeof magazine === 'boolean' ? magazine : undefined
+  if (kind !== undefined && !misfiledMagazine(touch, flag, kind)) {
+    return false
+  }
+  ammo['kind'] = legacyAmmoKind(touch, flag)
   return true
 }
 

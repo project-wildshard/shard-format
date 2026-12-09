@@ -1928,9 +1928,9 @@ timed effects with tags.
 
 Migration `ha14-item-templates` (same-version repair at 0.1.0.6)
 fills, never moves: an ammo row's `kind` from its touch mode and
-`magazine` (a bow draws, a ranged row without a magazine loads one
-shot at a time, anything else loads a magazine, as the engine reads
-them), each equipment's `verbs` from its touch mode, pressed as the
+`magazine` (a bow draws, a row with a magazine loads one, anything
+else loads one shot at a time; a thrown row 0.92.0 filed as
+`magazine` is mended to `single`), each equipment's `verbs` from its touch mode, pressed as the
 old layout did (a melee tap swings and a charge is the heavy, a bow
 draws, a throw charges, a gun taps, sights and `lock` toggle),
 `slots` and each owner's `equip` from `loadout.runtime.owners`' fixed
@@ -2008,9 +2008,10 @@ and a panel `frame`: `glass`, `plate`, `paper`, `none`), and `icons`
 (an atlas: an admitted image hash or inert SVG data, its cell `size`
 in pixels, and each named cell's column and row). Any widget icon
 field names an engine glyph or a declared cell as `<atlas>:<cell>`. The item, find and quest icon
-list's names beyond the engine glyphs are deprecated; that list takes
-an atlas cell once engine main's icon types do (an atlas ref there
-must then name a declared cell).
+list's names beyond the engine glyphs are deprecated; that list now
+takes an atlas cell too (`<atlas>:<cell>`, since engine main's icon
+types do), and an item's or quest's atlas ref must name a declared
+cell.
 
 Touch: `verbs` (one per movement `mode`: the touch verbs riding,
 gliding, a board ... bring beside the held item's own, in the item
@@ -2035,19 +2036,227 @@ slots), in the engine's order (0, 10, 20, 30, 40); a panel already
 tabbed or an id already taken is left out, and when the day readout
 and the tabs do not fit together, whichever fits alone lands; it
 fills, never moves (the manifest keeps both until the D step).
-`ha28-action-names` (written, tested, not in the chain yet: engine
-main still listens for the old names, so renaming now would unbind
-them; it joins once engine binds both) renames `bolt.cycle` to
+`ha28-action-names` (in the chain since engine main binds both
+names) renames `bolt.cycle` to
 `ammo.next` and `hover` to `mode.toggle` wherever an input
 declaration, an item (a tool's action, a context, touch verbs) or a
 mode's `verbs` row names them, one old name at a time and in every
 section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge`,
 `bag.tabs` (each mended by `ha28-hud-rows`), `input.bolt-cycle` and
-`input.hover` (bind both names until the rename lands), and with no
+`input.hover` (each mended by `ha28-action-names`), and with no
 migration `ui.quest-panels` (`quests/panels.json`,
 its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
 nouns, cells of a shard atlas now).
+
+### One look style (`look/look` `look.style`, `look.fields`, HOST-AUDIT HA7, G5; G27 and G30 designed)
+
+A style is a light model, an image chain and a world palette.
+`look-style.ts` (`@wildshard/format/lookStyle`) holds all three as
+data on `look/look`; the engine owns every program, pass and target.
+Colours are linear RGB, distances metres, times seconds.
+
+- `style.lighting` (required in a style): every style goes through
+  the material graph's lighting stage. `{ preset, params? }` names an
+  engine lighting model, `pbr`, `toon`, `painterly` or `painted` (the
+  old material families and look sections, now presets of the one
+  stage), with up to 32 named overrides (a number, a pair or a
+  triple), each a param the preset takes. `{ graph }` names a
+  `look.materials` graph (kind `material`, model `standard`) whose
+  `stages.lighting` is the zone's own light model; its overrides are
+  the graph's declared params.
+- `style.masks`: the mask channels the frame keeps, of `ink` (where
+  the ink line skips), `glow` (what blooms), `id` (an object id for
+  edges) and `wet` (a surface flag): one RGBA target. A material graph
+  writes `surface['mask.<channel>']` (a float); a post graph reads
+  `sceneMask` (`name` the channel, one sampler). A graph that writes or
+  reads a channel the style does not declare is refused, inline or a
+  packed graph file. `sceneMask` and `worldField` sit in their own op
+  table (`GRAPH_STYLE_OPS`, `@wildshard/format/graphStyleOps`), not in
+  `GRAPH_OPS`, until the engine lowers them and merges the two.
+- `style.tone`: the display `curve` (`agx`, `neutral`, `aces`,
+  `filmic`, `reinhard`, `none`), its hue-keeping share `mix`, `white`
+  point, `shoulder` and coloured `toe` (`colour`, `amount`).
+- `style.screen` (up to 32): screen states play drives. Each has an
+  `id`, an `effect` (`tint`, `vignette`, `desaturate`, `blur`,
+  `speed`, `chromatic`, `flash`, `fade`, `wobble`, `letterbox`,
+  `pulse`), a `strength`, an optional `colour`, an `ease` (`in`,
+  `out`), an optional `hold`, and a `drive`: an engine read
+  (`player.health.share`, `player.speed`, `player.depth` ... mapped
+  `from` one value `to` another), a declared public numeric state field
+  (`state`, `scope`), or an engine event (`player.hurt`, `player.hit`,
+  `player.down`, `player.arrive`, `player.heal`) that kicks it to full
+  and lets it ease out. A state with no drive is set by scripts and
+  quests by its id.
+- `style.costs`: the costly settings, each `{ phone, desktop }`:
+  `renderScale`, `shadowSize`, `shadowRadius`, `shadowDistance`, `ao`,
+  `bloom`, `msaa`, `motes`, `details`, `detailsRadius`, `postPasses`,
+  `fieldCell`, and a frame-time `governor` (`fps`, `floor` render
+  scale). An `ao` or `bloom` chain pass may not run on a tier whose
+  cost switches it off, and the `graph` passes on a tier are at most
+  its `postPasses`.
+- `style.over` (up to 64): style overrides under a `world/days` sky
+  named key (`key`; weather, area or mood): `tone`, lighting `params`,
+  `bloom` and a partial `grade` (`contrast`, `saturation`, `lift`,
+  `gain`, `gamma`). One blend stack: the named key's ease and weight
+  blend these with its light, fog and exposure. The key must be a
+  named key of the first (running) `world/days` row.
+- `style.chain` (G27, designed now; up to 16): the engine's one
+  ordered image chain, each pass once and in the engine's order: `ao`,
+  `shafts`, `ink`, `bloom` (`source`: `bright`, or `glow` for emitters
+  only, which needs the `glow` mask), `tone`, `grade`, `screen`,
+  `sharpen`, `grain`, `aa`, and `graph` passes (`post`: a `look.post`
+  index, which must exist). Each may name its `tiers` and `params`.
+  Absent: the engine's own chain, as before.
+- `look.fields` (G30, designed now; up to 8): world-space fields over
+  the zone, RGBA cells a material graph samples with `worldField`
+  (`name` the field, a world x, z; one sampler per field). Each has an
+  `id`, 1 to 4 `channels`, a `cell` size, `min` and `max` corners (at
+  most 2048 cells a side), `rest` values, an optional `relax` (seconds
+  back to rest), and a `source`: `bake` (its `file`, the hash of a
+  `files` row), `bodies` (a
+  `stamp`: the channel, value and radius a body standing there writes)
+  or `script` (a shard view writes cells; the write return is WASM-HOST
+  work). A graph that samples an undeclared field is refused.
+
+Graph budgets: the 16-step loop cap and the sky graph's zero samplers
+stand. The re-audit's over-cap cases (24-tap sun shafts, a 14-plus-5
+step screen-space reflection) are engine passes of the chain, not
+graph loops, and a sky's textures are its declared `world/days` sky
+`textures`; the cap is re-measured on the rooms when the engine lowers
+the chain (E step).
+
+Migration `ha7-look-style` (same-version repair at 0.1.0.6) fills an
+absent `look.style` from the light model a shard keeps elsewhere:
+`look/toon`'s `lighting` (the `toon` preset with `lift`, `rim`,
+`cloudShadow`, `night`), `look/painted`'s `look.light` (`painted`, with
+`bounce`, `bounceLift`, `rim`, `floor`, `lift`, `rimBack`, `rimSide`)
+or a client plan's `look.painterly` feature (`painterly`, with `shade`
+and `rim`). An old colour with extra numbers keeps its first three, as
+the old sections read it. It never moves and writes only a style the
+format admits.
+Deprecated: `look.toon-lighting`, `look.painted-light`,
+`look.painterly-page` (each mended), and with no migration
+`look.post-graph-file` (`look/post.json`: its passes become
+`look.post` graphs in `style.chain`, its curve `style.tone`, its event
+overrides `style.screen`) and `look.colour-functions` (graph materials
+or a lighting grade).
+
+### One model library (`models/library`, HOST-AUDIT HA11, G6)
+
+Every model a shard draws is one row of `models/library`
+(`model-library.ts`, `@wildshard/format/modelLibrary`), however it
+was made (`made`: `code` baked to a GLB at build, `modelled`, `scan`,
+`generated`, `library`). Up to 2048 rows, unique `id`s (lower case,
+dots, slashes, dashes). Distances are metres or `{ phone, desktop }`.
+
+- Source: `file` (a product GLB; `mesh` one mesh in it) or `card` (a
+  flat card: an `image` or a `look.materials` graph `material`, `size`
+  metres, `facing` `camera`, `upright` or `fixed`; a card has no lods
+  and no far form). `material` names the row's `look.materials` entry.
+- `lods` (1 to 6): lower levels, each `from` a distance farther than
+  the last on every tier, each its own `file` or `mesh`.
+- `far`: a far `card` (its `facing`, `camera` or `upright`) or
+  `impostor` (an atlas of 4 to 256 `frames` over `views`: a `ring`
+  round the model, a `hemisphere` or a `sphere`, laid out row by row)
+  from a distance past the last lod, `size` metres.
+- `shadow`: what casts: `self`, `none`, or a `proxy` (a `lod` level
+  the row has, or a `file` or `mesh`; a `mesh` alone is a mesh of the
+  row's own GLB).
+- `channels` (up to 16): the vertex channels the model carries, `name`
+  as a graph `attribute` reads it (`aSway`) and `size` 1 to 4. When the
+  row's material or card material is an inline graph, every
+  `attribute` it reads with no `default` must be declared here, and
+  every declared one it reads must be read at its own width.
+- `sockets` (up to 64): named points (`at`, `yaw`, optional `bone`)
+  items, riders and effects attach to.
+- `colliders` (up to 256; card sizes and collider extents are more
+  than nothing): the one authoritative collider set:
+  `box` (`centre`, `half`, `yaw`), `sphere`, `capsule` (`from`, `to`,
+  `radius`) or `mesh` (`file`). A graphics tier never changes them.
+- `lights` (up to 32): light points (`at`, linear `colour`,
+  `intensity`, `radius`, `flicker`).
+- `fadesForCamera`: fades while between the camera and the player.
+- `contact`: a soft contact shadow (`radius`, `strength`).
+- `variants` (up to 128): palette slots (linear colours) and part
+  toggles by variant `id`.
+
+The engine's LOD knobs become these rows' distances: no knob named for
+one kind of model reads them. Migration `ha11-model-library`
+(same-version repair at 0.1.0.6) adds `models/library` (with its index
+row) from a `models/island-library` book's whole-GLB draws: each slot,
+camel case to dashes, as an `id` with its `file`; a second slot that
+makes the same id gets `-2` (`-3` ...). Each row is checked alone,
+and the step runs only when the library fits the source byte cap. Baked blocks, lane and inline draws, groups, figures
+and collections stay in the book until the shard rebuilds. It never
+writes over a library. Deprecated: `models.island-library` (mended in
+part), and with no migration `models.collection-displays`
+(`collections/displays`) and `models.book-files` (the fixed geometry,
+cover and specimen books, kit cards, building life and cover
+composition named files).
+
+`shelter` (`kind` `roof` or `crown`, `share` 0 to 1): what a placed
+model keeps rain off, for the weather's cover map (HA9).
+
+### One weather (`world/weather` `climate`, HOST-AUDIT HA9, G3)
+
+A plain `world/weather` row (states that follow each other, the five
+built-in channels `overcast`, `rain`, `wet`, `wind`, `fog`) is the one
+global state. At most one row carries the optional `climate` (`weather-climate.ts`,
+`@wildshard/format/weatherClimate`) holds the rest. Metres, seconds,
+radians.
+
+- `channels` (up to 24): declared channels past the five (dust, mist,
+  a lightning flash): `id` (never `constructor` or `prototype`), `rest`, a `range` in the channel's own
+  units (0 to 1 when absent), an `ease` rate, and optionally `sky`, a
+  sky named key of the first `world/days` row with `from: weather`
+  whose weight the channel writes (the one blend stack). Every
+  channel, built-in or declared, is a material look input: a graph
+  param binds it as `{ day: 'weather.<id>' }` (wetness on every
+  material).
+- `values`: each state's value per channel, inside the channel's
+  range. `odds`: weighted next states (`from`, `to`, `weight`), over a
+  state's one `next`; a state's weights add to more than nothing.
+- `cells` (up to 32): local cells over the global state: `state`
+  inside, `at`, a `circle` or `box` `shape`, a soft `edge`, an
+  optional `height` band, a `drift` (`velocity`, a `bound` round
+  `at`), the global `states` it appears in, and the `curtain` the
+  engine draws round it (1 to 4 `rings`, `height`).
+- `holds` (up to 128): while a flag condition (`all`, `any`, `none`,
+  `count`) holds, force a `state`, a `cell`'s state, or channel
+  `values`; for each state, cell or channel the highest `priority`
+  wins. Flags are declared public bool state fields
+  (`<scope>.<name>`), or a `quest`'s own flags (checked against
+  `quests/quests` when it declares the quest). A quest or a boss sets
+  the flag (quest and boss overrides).
+- `strikes` (up to 16): in some `states`, `every` few seconds (at
+  least 0.1 s, as for a gust) within
+  `radius` of the player: the engine raises `weather:strike` at its x,
+  z, lands `hit` (a `rows.strikes` row: hits stay native), a `push`
+  (`speed`, `up`), kicks a `flash` channel, and skips the covered
+  ground when `sheltered`.
+- `wind`: one wind vector movement and bodies read (`direction`, a
+  `speed` range the wind channel scales, `gust`, `push` share).
+  `lifts` (up to 64): upright columns of rising air in some states.
+- `cover`: where rain and strikes stop, baked into a cover map of
+  `cell` metres: `models` (placed `models/library` rows with
+  `shelter`) and `volumes` (the `world/tags` volumes with these tags).
+  Never a forest roof mask.
+
+The engine raises `weather:state` (`row`, `state`, a cell's `cell`)
+on a change and `weather:strike` (`row`, `strike`, `at`)
+(`WEATHER_EVENTS`). Migration
+`ha9-weather-climate` (same-version repair at 0.1.0.6) moves a client
+plan's `weather.fields` feature onto the first plain row's climate:
+each field a channel (`else` the rest, `min`/`max` the range, the ease
+rate), each step a hold on the quest's flags setting it, the earlier
+step the higher priority; a step with no flag always matched, so its
+value is the rest and the steps after it are dropped. It writes nothing when a field is named
+like a built-in or not as a channel id, a step reads no flag, or the
+row already has a climate. Deprecated: `weather.eased-fields` (mended),
+and with no migration `weather.forest-family` (the `weather.forest`
+feature and the forest weather, rain, observation and effect named
+files) and `weather.program-row` (a row that names a program).
 
 ### Portal entry links (SF8c, G224)
 

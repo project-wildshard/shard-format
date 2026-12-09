@@ -121,6 +121,10 @@
     "look/toon": {
       "hosts": ["page toonLook"]
     },
+    "models/library": {
+      "hosts": [],
+      "note": "HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
+    },
     "models/island-library": {
       "hosts": ["page IslandLibrary"]
     },

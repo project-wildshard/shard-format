@@ -20,6 +20,7 @@ import type { TreeSetRows } from './treeSetRows.ts';
 import type { Vehicles } from './vehicles.ts';
 import type { PlaceTags } from './place-tags.ts';
 import type { Waypoints } from './waypoints.ts';
+import type { ModelLibrary } from './model-library.ts';
 import type { HeldArmsRows } from './heldArms.ts';
 import type { HeldGearRows } from './heldGear.ts';
 import type { HeldFinishesRows } from './heldFinishes.ts';
@@ -110,6 +111,7 @@ export interface PlatformSections {
   /** HOST-AUDIT HA8 (G12): declared tags, tagged points, a way graph and tagged volumes. */
   'world/tags': PlaceTags;
   'world/waypoints': Waypoints;
+  'models/library': ModelLibrary;
   'world/days': { readonly rows: Pick<Rows, 'days'> };
   'world/weather': { readonly rows: Pick<Rows, 'weather'> };
   'look/look': Pick<Shardfile, 'look' | 'presentation'>;

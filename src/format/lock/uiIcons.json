@@ -1,4 +1,5 @@
 {
+  "./uiIcons#AtlasCellSchema": {"ref":"./heldFinishes#CosmeticFinishesSchema.cards[].icon|0"},
   "./uiIcons#ENGINE_GLYPHS": ["lock","check","poi","you","map","pack","star","book","heart","pin","laurel"],
   "./uiIcons#IconRefSchema": {"ref":"./itemTemplate#ItemSlotsSchema[].icon?"}
 }

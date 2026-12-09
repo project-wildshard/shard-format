@@ -508,6 +508,42 @@
     {
       "path": "./lootEconomy#LootEconomySchema.effects[].tags",
       "noFileChange": "HOST-AUDIT HA14 (HD38): an economy effect became a variant on kind; its permanent option keeps every field and bound the strict object had, and timed is a new option, so every file the old row admitted still admits as it was"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema",
+      "noFileChange": "HOST-AUDIT HA7 and HA11 (G5, G6): the file check adds the look.style rules (graph refs, lighting, chain, overrides, screen states) and the models/library rules (a model's material is a look.materials entry; an inline graph reads only the vertex channels the model declares). look.style and models/library are new, so no file that admitted before carries them and none is refused."
+    },
+    {
+      "path": "./deprecations#input.bolt-cycle",
+      "noFileChange": "HOST-AUDIT HA28 (S82): the deprecation now names its mending step, ha28-action-names, a same-version repair that joined the chain once engine main bound both names (engine 77922cb38); what a file may carry is unchanged"
+    },
+    {
+      "path": "./deprecations#input.hover",
+      "noFileChange": "HOST-AUDIT HA28 (S82): the deprecation now names its mending step, ha28-action-names, a same-version repair that joined the chain once engine main bound both names (engine 77922cb38); what a file may carry is unchanged"
+    },
+    {
+      "path": "./heldFinishes#CosmeticFinishesSchema.cards[].icon",
+      "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
+    },
+    {
+      "path": "./heldFinishes#HeldFinishesSchema.cosmetics.cards[].icon",
+      "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
+    },
+    {
+      "path": "./items#CatalogueIconSchema",
+      "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
+    },
+    {
+      "path": "./items#ItemEquipmentSchema.meta.icon",
+      "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
+    },
+    {
+      "path": "./items#ItemEquipmentSchema.ui.icon",
+      "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
+    },
+    {
+      "path": "./quests#QuestDataSchema.achievements[].icon",
+      "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
     }
   ]
 }

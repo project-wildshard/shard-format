@@ -1,0 +1,109 @@
+{
+ "before": {
+  "index": {},
+  "sections": {
+   "look/look": {
+    "look": {
+     "families": [
+      "toon"
+     ],
+     "grade": {
+      "exposure": 1,
+      "saturation": 1,
+      "contrast": 1,
+      "lut": null
+     },
+     "clock": "engine",
+     "dayOverride": null,
+     "keys": []
+    }
+   },
+   "look/toon": {
+    "id": "sample",
+    "lighting": {
+     "id": "sample-light",
+     "initial": {
+      "uToonLift": [
+       0.1,
+       0.12,
+       0.2
+      ],
+      "uToonRim": [
+       0.9,
+       0.8,
+       0.6
+      ],
+      "uCloudShadow": 0.4,
+      "uToonNight": 0,
+      "uSeaLevel": 0,
+      "uCloudTime": 0
+     }
+    }
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {},
+  "sections": {
+   "look/look": {
+    "look": {
+     "families": [
+      "toon"
+     ],
+     "grade": {
+      "exposure": 1,
+      "saturation": 1,
+      "contrast": 1,
+      "lut": null
+     },
+     "clock": "engine",
+     "dayOverride": null,
+     "keys": [],
+     "style": {
+      "lighting": {
+       "preset": "toon",
+       "params": {
+        "lift": [
+         0.1,
+         0.12,
+         0.2
+        ],
+        "rim": [
+         0.9,
+         0.8,
+         0.6
+        ],
+        "cloudShadow": 0.4,
+        "night": 0
+       }
+      }
+     }
+    }
+   },
+   "look/toon": {
+    "id": "sample",
+    "lighting": {
+     "id": "sample-light",
+     "initial": {
+      "uToonLift": [
+       0.1,
+       0.12,
+       0.2
+      ],
+      "uToonRim": [
+       0.9,
+       0.8,
+       0.6
+      ],
+      "uCloudShadow": 0.4,
+      "uToonNight": 0,
+      "uSeaLevel": 0,
+      "uCloudTime": 0
+     }
+    }
+   }
+  },
+  "mounts": {}
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "before": {
+  "index": {
+   "sections": [
+    {
+     "name": "models/island-library",
+     "path": "sections/models/island-library.json",
+     "schema": "wildshard:models/island-library@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "models/island-library": {
+    "id": "sample-book",
+    "draws": [
+     {
+      "slot": "barrelLying",
+      "channels": [],
+      "file": "models/barrel.glb"
+     },
+     {
+      "slot": "crate",
+      "channels": [
+       [
+        "color",
+        "aTint"
+       ]
+      ],
+      "file": "models/crate.glb"
+     },
+     {
+      "slot": "rock",
+      "channels": [],
+      "file": "models/rock.bin",
+      "baked": {
+       "attributes": []
+      }
+     },
+     {
+      "slot": "Crate",
+      "channels": [],
+      "file": "models/crate-2.glb"
+     },
+     {
+      "slot": "puff",
+      "channels": [],
+      "inline": "eJw=",
+      "baked": {
+       "attributes": []
+      }
+     }
+    ],
+    "groups": "sample-groups",
+    "figures": "sample-figures",
+    "collections": {}
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {
+   "sections": [
+    {
+     "name": "models/island-library",
+     "path": "sections/models/island-library.json",
+     "schema": "wildshard:models/island-library@1",
+     "hash": "",
+     "bytes": 0
+    },
+    {
+     "name": "models/library",
+     "path": "sections/models/library.json",
+     "schema": "wildshard:models/library@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "models/island-library": {
+    "id": "sample-book",
+    "draws": [
+     {
+      "slot": "barrelLying",
+      "channels": [],
+      "file": "models/barrel.glb"
+     },
+     {
+      "slot": "crate",
+      "channels": [
+       [
+        "color",
+        "aTint"
+       ]
+      ],
+      "file": "models/crate.glb"
+     },
+     {
+      "slot": "rock",
+      "channels": [],
+      "file": "models/rock.bin",
+      "baked": {
+       "attributes": []
+      }
+     },
+     {
+      "slot": "Crate",
+      "channels": [],
+      "file": "models/crate-2.glb"
+     },
+     {
+      "slot": "puff",
+      "channels": [],
+      "inline": "eJw=",
+      "baked": {
+       "attributes": []
+      }
+     }
+    ],
+    "groups": "sample-groups",
+    "figures": "sample-figures",
+    "collections": {}
+   },
+   "models/library": {
+    "models": [
+     {
+      "id": "barrel-lying",
+      "file": "models/barrel.glb"
+     },
+     {
+      "id": "crate",
+      "file": "models/crate.glb"
+     },
+     {
+      "id": "crate-2",
+      "file": "models/crate-2.glb"
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ }
+}

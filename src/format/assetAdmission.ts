@@ -18,7 +18,8 @@ import { validateMeshEntryways } from './meshEntryways.ts';
 import { glbMaterialNames, validatePropMaterials, type PropMaterials } from './propMaterials.ts';
 import { checkTileMaterialNames, splatTextureRefs } from './splatTerrain.ts';
 import { validateSkinAssets } from './skinAssets.ts';
-import { graphFileRules, inlineGraphRules } from './materials.ts';
+import { graphFileJson, graphFileRules, inlineGraphRules } from './materials.ts';
+import { lookStyleFileRules } from './look-style.ts';
 import { postStackCost } from './postStack.ts';
 import { validateEntrywayTerrain } from './entrywayAssets.ts';
 import { validateEntrywayClearance } from './entryClearance.ts';
@@ -183,7 +184,7 @@ function admitAfterFiles(state: AssetAdmission, assets: ReadonlyMap<string, Uint
     const bytes = assets.get(ref); if (bytes === undefined) throw new Error('Missing admitted audio recording');
     assetCost('audio', bytes); // Commons references also need actual supported audio bytes, never an opaque binary.
   }
-  const graphFiles = [...inlineGraphRules(s.look.materials), ...graphFileRules(s, (hash) => assets.get(hash)), ...postStackCost(s, (hash) => assets.get(hash)).errors];
+  const graphFiles = [...inlineGraphRules(s.look.materials), ...graphFileRules(s, (hash) => assets.get(hash)), ...postStackCost(s, (hash) => assets.get(hash)).errors, ...lookStyleFileRules(s.look, (hash: string): unknown => graphFileJson(hash, (file: string): Uint8Array | undefined => assets.get(file)))];
   if (graphFiles.length > 0) throw new Error(`material / post graph files: ${graphFiles.join('; ')}`);
   const library = closure(s.library);
   const sketches = compendiumSketches(s.rows, assets);
