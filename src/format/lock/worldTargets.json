@@ -10,7 +10,7 @@
   "./worldTargets#WorldTargetsSchema>2.spots[].at[2]": {"ref":"./worldTargets#WorldTargetsSchema>2.spots[].at[0]"},
   "./worldTargets#WorldTargetsSchema>2.spots[].id": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[A-Za-z][A-Za-z0-9.:-]*$/u","requirement":"re:/^[A-Za-z][A-Za-z0-9.:-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
   "./worldTargets#WorldTargetsSchema>2.spots[].tags": {"type":"exact_optional","expects":"Array"},
-  "./worldTargets#WorldTargetsSchema>2.spots[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./worldTargets#WorldTargetsSchema>2.spots[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./worldTargets#WorldTargetsSchema>2.spots[].yaw": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=-6.283185307179586","requirement":-6.283185307179586},{"kind":"validation","type":"max_value","expects":"<=6.283185307179586","requirement":6.283185307179586}]},
   "./worldTargets#WorldTargetsSchema>2.spots[].yaw>0": {"ref":"./worldTargets#WorldTargetsSchema>2.spots[].at[0]>0"},
   "./worldTargets#WorldTargetsSchema>2.targets": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=128","requirement":128},{"kind":"validation","type":"check","expects":null,"requirement":"fn:729823164aeb1e74"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:9a520d728e06c2bf"}]},

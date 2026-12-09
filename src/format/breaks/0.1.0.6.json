@@ -1060,6 +1060,54 @@
     {
       "path": "./senses#SensesSchema.cover[]",
       "noFileChange": "HOST-AUDIT HA20: a field cover may read a declared look.fields world field (worldField), and then name no tags; the two new row checks only refuse a cover with neither tags nor a field, and a world field on a non-field cover, which every admitted cover (tags at least one, no worldField) already meets (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./creatures#CreaturesSchema.camps[].shelter.tags",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags may now be empty beside library models (the union's first option is the old non-empty tag list, so every shelter 0.99.0 admitted still parses; the new check only refuses a shelter with neither tags nor models, which 0.99.0 also refused) (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./population#CampSchema.shelter.tags",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags may now be empty beside library models (the union's first option is the old non-empty tag list, so every shelter 0.99.0 admitted still parses; the new check only refuses a shelter with neither tags nor models, which 0.99.0 also refused) (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./population#CampsSchema[].shelter.tags",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags may now be empty beside library models (the union's first option is the old non-empty tag list, so every shelter 0.99.0 admitted still parses; the new check only refuses a shelter with neither tags nor models, which 0.99.0 also refused) (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.creatures.camps[].shelter.tags",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags may now be empty beside library models (the union's first option is the old non-empty tag list, so every shelter 0.99.0 admitted still parses; the new check only refuses a shelter with neither tags nor models, which 0.99.0 also refused) (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./creatures#CreaturesSchema.camps[].shelter",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./creatures#CreaturesSchema.camps[].shelter.tags[]",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./population#CampSchema.shelter",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./population#CampSchema.shelter.tags[]",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./population#CampsSchema[].shelter",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./population#CampsSchema[].shelter.tags[]",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.creatures.camps[].shelter",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.creatures.camps[].shelter.tags[]",
+      "noFileChange": "HOST-AUDIT HA15 (Codex r2): a camp shelter's tags became a union whose first option is the old non-empty tag list (so the gate sees the old tags[] part as moved, not gone), and the shelter's new check only refuses neither tags nor models, which the old non-empty list already refused; every shelter 0.99.0 admitted parses unchanged (journal host-audit-ha-format9)"
     }
   ]
 }

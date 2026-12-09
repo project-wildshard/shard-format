@@ -300,7 +300,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   errors.push(...stateRules(s.state));
   // ONE-FORMAT OF22c2: a `boss` encounter on a declared spawn is a retained actor, as a runtime boss spawn is
   const declaredIds = new Set<string>();
-  for (const spawn of s.creatures.spawns) { declaredIds.add(spawn.id); }
+  for (const spawn of [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])]) { declaredIds.add(spawn.id); }
   let retainedBoss = false;
   for (const encounter of s.encounters) { if (encounter.kind === 'boss' && declaredIds.has(encounter.entity)) { retainedBoss = true; } }
   if ((s.clientChannels?.length ?? 0) > 0 && !pageOwner && s.runtime?.binds?.includes('clientChannels') !== true) errors.push('native visual channels require their declared page or runtime owner');
@@ -460,6 +460,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     return brain === undefined || !(Object.hasOwn(inlineBrains, brain)
       || s.creatures.brains.some((declaration: { readonly id: string }): boolean => declaration.id === brain));
   })) errors.push('exactly one declared creature controller');
+  // Codex HA15 r2: an encounter controls a fixed camp body only where its camp has no brain
+  if (campBodyRows(s.creatures.camps ?? []).some((body: Readonly<{ id: string; brain: string | null }>): boolean => controlled.has(body.id) && body.brain !== null)) { errors.push('exactly one declared creature controller'); }
   return [...new Set(errors)];
 }
 /** How many failing semantic rules a refusal names before it counts the rest. */

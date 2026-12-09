@@ -1,4 +1,4 @@
-// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/no-non-null-assertion, max-statements, eslint/max-lines, unicorn/consistent-function-scoping, unicorn/no-useless-undefined, unicorn/no-null, eslint/max-lines-per-function, eslint/id-length, eslint/capitalized-comments, typescript/explicit-function-return-type, typescript/prefer-readonly-parameter-types -- a test: rows built inline and edited, points read back from the fixture, an absent field written as undefined, a brain or strike of null as the format writes it
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/no-non-null-assertion, max-statements, eslint/max-lines, unicorn/consistent-function-scoping, unicorn/no-useless-undefined, unicorn/no-null, eslint/max-lines-per-function, eslint/id-length, eslint/capitalized-comments, typescript/explicit-function-return-type, typescript/prefer-readonly-parameter-types, eslint/max-params, oxc/no-map-spread -- a test: rows built inline and edited, points read back from the fixture, an absent field written as undefined, a brain or strike of null as the format writes it
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
@@ -6,6 +6,7 @@ import {
   LimbPosesSchema,
   campBodyIds,
   campBodyRows,
+  campMost,
   campPartErrors,
   campSizeRows,
   limbPoseErrors,
@@ -19,7 +20,7 @@ import { groupBrainRules } from './groupBrains.ts'
 import { CampSchema, populationRules } from './population.ts'
 import { SensesSchema, fieldCoverErrors } from './senses.ts'
 
-import type { CampPartContext, CampParts } from './camp-parts.ts'
+import type { CampPartContext, CampParts, CampPoint } from './camp-parts.ts'
 import type { DecisionScriptReferences } from './decisionScripts.ts'
 import type { Camp, PopulationContext } from './population.ts'
 import type { Senses } from './senses.ts'
@@ -400,34 +401,143 @@ test('HA15: a decision row binds to a camp, one run per body, actor-scoped state
   ).toEqual([])
   const scripts = (...rows: object[]): ReadonlyMap<string, unknown> =>
     new Map([['sim/scripts', rows]])
-  const ELITE = { ...HERD, brain: null }
-  expect(campBindingErrors([ELITE], scripts(ROW))).toEqual([])
-  expect(campBindingErrors([], scripts(ROW))).toEqual([
+  const ELITE = { ...HERD, brain: null } as CampParts
+  const bindings = (
+    camps: readonly CampParts[],
+    sections: ReadonlyMap<string, unknown>,
+    slots?: number,
+    encounters?: ReadonlySet<string>,
+  ): string[] => campBindingErrors(camps, sections, slots, encounters)
+  expect(bindings([ELITE], scripts(ROW))).toEqual([])
+  expect(bindings([], scripts(ROW))).toEqual([
     'a decision row bound to a camp names a declared camp',
   ])
   // Codex r1: one controller per body, counted at the bodies the slots let stand, over every decision row source
-  expect(campBindingErrors([HERD], scripts(ROW))).toEqual([
+  expect(bindings([HERD as CampParts], scripts(ROW))).toEqual([
     'a camp bound by a decision row has no brain of its own',
   ])
-  expect(campBindingErrors([ELITE], scripts(ROW, ROW))).toEqual([
+  expect(bindings([ELITE], scripts(ROW, ROW))).toEqual([
     'one decision row binds a camp',
   ])
-  const big = [{ id: 'meadow-deer', brain: null, count: { max: 64 } }]
+  const { points: none, ...drawn } = HERD
+  expect(none).toHaveLength(3)
+  const big = [
+    { ...drawn, brain: null, count: { min: 0, max: 64 } },
+  ] as CampParts[]
+  expect(bindings(big, scripts(ROW, { binding: { shard: true } }))).toEqual([
+    'at most 64 logical decision bindings, a camp’s bodies each',
+  ])
+  expect(bindings(big, scripts(ROW, { binding: { shard: true } }), 8)).toEqual(
+    [],
+  )
   expect(
-    campBindingErrors(big, scripts(ROW, { binding: { shard: true } })),
-  ).toEqual(['at most 64 logical decision bindings, a camp’s bodies each'])
-  expect(
-    campBindingErrors(big, scripts(ROW, { binding: { shard: true } }), 8),
-  ).toEqual([])
-  expect(
-    campBindingErrors(
+    bindings(
       big,
       new Map<string, unknown>([
-        ['actors/spawn-scripts', [{ script: ROW }]],
-        ['actors/return-scripts', [{ binding: { shard: true } }]],
+        ['sim/scripts', [ROW]],
+        ['actors/spawn-scripts', [{ script: { binding: { shard: true } } }]],
       ]),
     ),
   ).toEqual(['at most 64 logical decision bindings, a camp’s bodies each'])
+  expect(
+    bindings(
+      big,
+      new Map<string, unknown>([
+        ['sim/scripts', [ROW]],
+        ['actors/return-scripts', [{ abi: 2, binding: { shard: true } }]],
+      ]),
+    ),
+  ).toEqual([])
+})
+
+test('Codex HA15 r2: a camp-bound body has one controller; counts and ids follow the slots earlier camps leave', (): void => {
+  const ELITE = { ...HERD, brain: null } as CampParts
+  const sections = (...rows: object[]): ReadonlyMap<string, unknown> =>
+    new Map([['sim/scripts', rows]])
+  const group = {
+    binding: { spawnGroup: 'pack' },
+    actors: { lead: 'deer.1' },
+  }
+  expect(campBindingErrors([ELITE], sections(ROW, group), undefined)).toEqual([
+    'a camp-bound body has no other controller',
+  ])
+  expect(
+    campBindingErrors([ELITE], sections(ROW), undefined, new Set(['deer.1'])),
+  ).toEqual(['a camp-bound body has no other controller'])
+  // Three slots, an earlier camp fixed at two: a later camp drawing 1..2 stands one at most
+  const { points: none, ...drawn } = HERD
+  expect(none).toHaveLength(3)
+  const fixed = {
+    ...HERD,
+    id: 'first',
+    count: { min: 2, max: 2 },
+    points: HERD.points!.slice(1),
+  } as CampParts
+  const later = {
+    ...drawn,
+    id: 'later',
+    brain: null,
+    count: { min: 1, max: 2 },
+  } as CampParts
+  const withWhen = { ...fixed, when: { time: 'night' } } as CampParts
+  expect(campMost([fixed, later], 3)).toEqual(
+    new Map([
+      ['first', 2],
+      ['later', 1],
+    ]),
+  )
+  expect(campMost([withWhen, later], 3).get('later')).toBe(2)
+  expect(campMost([fixed, later], undefined).get('later')).toBe(2)
+  // The fixed-id check reserves only the ids a drawn camp can stand
+  const clash = {
+    ...HERD,
+    id: 'third',
+    count: { min: 3, max: 3 },
+    points: [{ at: [0, 0, 0], id: 'later.2' }, ...HERD.points!.slice(1)],
+  } as CampParts
+  expect(
+    campPartErrors([fixed, later, clash], { ...CONTEXT, slots: 8 }),
+  ).toEqual(['camp third: body id later.2 is taken'])
+  expect(campPartErrors([fixed, later], { ...CONTEXT, slots: 3 })).toEqual([])
+  expect(
+    campPartErrors([fixed, { ...later, count: { min: 0, max: 2 } }, clash], {
+      ...CONTEXT,
+      slots: 3,
+      spawns: new Set(),
+    }).filter((error: string): boolean => error.includes('taken')),
+  ).toEqual([])
+})
+
+test('Codex HA15 r2: the height check reads only camps that set a rank or scale, at the scales they stand', (): void => {
+  const { points: none, rank, scale, ...plain } = HERD
+  expect([none, rank, scale]).toHaveLength(3)
+  expect(campSizeRows([plain as CampParts])).toEqual([])
+  expect(
+    campSizeRows([
+      {
+        ...HERD,
+        scale: 2,
+        points: HERD.points!.map((point: Readonly<CampPoint>): CampPoint => ({
+          ...point,
+          scale: 1,
+        })),
+      } as CampParts,
+    ]),
+  ).toEqual([{ id: 'meadow-deer', species: 'deer', scale: 1, rank: 'elite' }])
+})
+
+test('Codex HA15 r2: a shelter on library models alone writes tags: []', (): void => {
+  const shelter = (edit: object): boolean =>
+    safeParse(CampSchema, { ...HERD, shelter: { ...HERD.shelter, ...edit } })
+      .success
+  expect(shelter({ tags: [] })).toBe(true)
+  const { models, ...tagged } = HERD.shelter!
+  expect(models).toBeDefined()
+  expect(
+    safeParse(CampSchema, { ...HERD, shelter: { ...tagged, tags: [] } })
+      .success,
+  ).toBe(false)
+  expect(safeParse(CampSchema, { ...HERD, shelter: tagged }).success).toBe(true)
 })
 
 test('HA20: a field cover reads a declared world field’s channel; it may then name no tags', (): void => {

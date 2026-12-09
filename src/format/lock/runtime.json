@@ -16,7 +16,7 @@
   "./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].kind": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-z][a-zA-Z0-9-]*$/u","requirement":"re:/^[a-z][a-zA-Z0-9-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=64","requirement":64}]},
   "./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].look": {"ref":"./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].id"},
   "./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].tags": {"type":"exact_optional","expects":"Array"},
-  "./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].yaw": {"ref":"./runtime#ClientPlanRuntimeSchema.spawns?.actors?[].at[0]>0"},
   "./runtime#ClientPlanRuntimeSchema.spawns?.bosses": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=16","requirement":16}]},
   "./runtime#ClientPlanRuntimeSchema.spawns?.bosses[]": {"ref":"./runtime#ClientPlanRuntimeSchema.spawns?.actors?[]"},

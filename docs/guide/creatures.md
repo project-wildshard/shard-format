@@ -39,7 +39,7 @@ Section `actors/creatures`, `{ creatures: {...} }` (`population.ts`,
   `points` (one body each, with its own `yaw`, `variant`, `scale`,
   `seed`, `id`), a `brain` naming a `groups` controller whose
   `members` roster names the points' bodies, and `shelter.models` (library rows that shelter as a `roof` or
-  `crown`) with `spread`.
+  `crown`) with `spread` (with models alone, `tags: []`).
 - `limbPoses`: the limb pose service for the species it names.
 - a decision row bound `{camp: id}` runs once per body of the camp;
   one row per camp, and that camp has `brain: null`.

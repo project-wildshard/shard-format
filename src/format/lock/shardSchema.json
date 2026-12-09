@@ -274,7 +274,7 @@
   "./shardSchema#ShardfileSchema>2.targets?.interactions[].radius>0": {"ref":"./clientPlan#ClientFeatureSchema|6.rows>2.aim?.exclude[].equals"},
   "./shardSchema#ShardfileSchema>2.targets?.interactions[].scene": {"ref":"./clientPlan#ClientFeatureSchema|6.bindings[].id"},
   "./shardSchema#ShardfileSchema>2.targets?.interactions[].tags": {"type":"exact_optional","expects":"Array"},
-  "./shardSchema#ShardfileSchema>2.targets?.interactions[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./shardSchema#ShardfileSchema>2.targets?.interactions[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./shardSchema#ShardfileSchema>2.targets?.interactions[].unless": {"type":"exact_optional","expects":"string"},
   "./shardSchema#ShardfileSchema>2.targets?.interactions[].unless?": {"ref":"./clientPlan#ClientFeatureSchema|6.bindings[].id"},
   "./shardSchema#ShardfileSchema>2.targets?.itemActions": {"type":"exact_optional","expects":"Array"},

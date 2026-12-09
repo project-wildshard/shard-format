@@ -1,9 +1,14 @@
+// oxlint-disable typescript/prefer-readonly-parameter-types, eslint/max-params -- valibot's camp rows have mutable nested types and nothing here writes them; the whole-file rule reads four parts of the file
 /**
  * HOST-AUDIT HA15 (G8): a decision row bound to an `actors/creatures` camp (`binding: {camp: id}`). The row runs once
  * per standing body of the camp, each run's self that body, so an elite's or a pack's program follows its camp's
  * bodies wherever the camp stands them, rather than a hand-listed spawn group. Like a spawn group, its state is
  * actor-scoped (one copy per body), and each body counts as one logical binding against the host's 64.
  */
+import { campBodyRows, campMost } from './camp-parts.ts'
+
+import type { CampParts } from './camp-parts.ts'
+
 const MOST_BINDINGS = 64
 const NONE = 0
 const ONE = 1
@@ -75,13 +80,6 @@ function logicalBindings(
   return ONE
 }
 
-/** What the whole-file camp binding rules read of a camp. */
-type BoundCamp = Readonly<{
-  id: string
-  brain: string | null
-  count: Readonly<{ max: number }>
-}>
-
 /** Every raw decision row a file holds: `sim/scripts`, the spawn scripts' rows and the v1 return scripts. */
 function decisionRowsOf(
   sections: ReadonlyMap<string, unknown> | undefined,
@@ -109,11 +107,39 @@ function decisionRowsOf(
   ]
 }
 
-/** Camp-bound rows name declared camps, one row a camp, and the camp keeps no brain of its own. */
+/** The body ids a raw `spawnGroup` row's actors name. */
+function groupActorIds(row: unknown): string[] {
+  if (
+    typeof row !== 'object' ||
+    row === null ||
+    !('binding' in row) ||
+    typeof row.binding !== 'object' ||
+    row.binding === null ||
+    !('spawnGroup' in row.binding) ||
+    !('actors' in row) ||
+    typeof row.actors !== 'object' ||
+    row.actors === null
+  ) {
+    return []
+  }
+  return Object.values(row.actors).filter(
+    (value: unknown): value is string => typeof value === 'string',
+  )
+}
+
+/** Camp-bound rows name declared camps, one row a camp, the camp keeps no brain of its own, and no other owner
+ *  (an encounter or a spawn group's row, `claimed`) names one of its fixed bodies (Codex HA15 r2). */
 function ownershipErrors(
   bound: readonly string[],
-  declared: ReadonlyMap<string, BoundCamp>,
+  camps: readonly CampParts[],
+  claimed: ReadonlySet<string>,
 ): string[] {
+  const declared = new Map(
+    camps.map((camp: CampParts): [string, CampParts] => [camp.id, camp]),
+  )
+  const fixed = campBodyRows(
+    camps.filter((camp: CampParts): boolean => bound.includes(camp.id)),
+  )
   return [
     ...(bound.some((camp: string): boolean => !declared.has(camp))
       ? ['a decision row bound to a camp names a declared camp']
@@ -126,16 +152,22 @@ function ownershipErrors(
     )
       ? ['a camp bound by a decision row has no brain of its own']
       : []),
+    ...(fixed.some((body: Readonly<{ id: string }>): boolean =>
+      claimed.has(body.id),
+    )
+      ? ['a camp-bound body has no other controller']
+      : []),
   ]
 }
 
-/** HA15 over a whole file: a camp-bound row names a declared camp that has no brain of its own, one row binds a
- *  camp, and the logical bindings, a camp's most standing bodies each (under the population's slots), stay within
- *  the host's 64 (Codex r1). */
+/** HA15 over a whole file: camp-bound rows own their camps' bodies alone, and the logical bindings, a camp's most
+ *  standing bodies each (under the slots the camps before it leave), stay within the host's 64 (Codex r1, r2).
+ *  `encounters` are the encounter entity ids, which an encounter controls. */
 function campBindingErrors(
-  camps: readonly BoundCamp[],
+  camps: readonly CampParts[],
   sections: ReadonlyMap<string, unknown> | undefined,
-  slots?: number,
+  slots: number | undefined,
+  encounters: ReadonlySet<string> = new Set(),
 ): string[] {
   const rows = decisionRowsOf(sections)
   const bound = rows
@@ -144,16 +176,12 @@ function campBindingErrors(
   if (bound.length === NONE) {
     return []
   }
-  const declared = new Map(
-    camps.map((camp: BoundCamp): [string, BoundCamp] => [camp.id, camp]),
-  )
-  const most = new Map(
-    camps.map((camp: BoundCamp): [string, number] => [
-      camp.id,
-      Math.min(camp.count.max, slots ?? camp.count.max),
-    ]),
-  )
-  const errors = ownershipErrors(bound, declared)
+  const claimed = new Set([
+    ...encounters,
+    ...rows.flatMap((row: unknown): string[] => groupActorIds(row)),
+  ])
+  const errors = ownershipErrors(bound, camps, claimed)
+  const most = campMost(camps, slots)
   if (
     rows.reduce(
       (sum: number, row: unknown): number => sum + logicalBindings(row, most),
@@ -171,4 +199,3 @@ export {
   campReferenceErrors,
   decisionRowsOf,
 }
-export type { BoundCamp }

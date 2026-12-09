@@ -2373,16 +2373,22 @@ how far they chase. Metres, seconds.
     for herd and grazer). A mixed roster is one camp per species
     joining one controller, each with its own strike and points.
   - a body a camp with points stands can be named by an encounter (as
-    a spawn row's id is), and the height check reads each camp's
-    largest scale (its range top or a point's own) under its rank.
+    a spawn row's id is, retained boss included). A camp that sets a
+    `rank` or a `scale` meets the spawn height check at the largest
+    scale it stands (a point's own, else its range top) under its
+    rank; a camp that sets neither keeps 0.99.0's rule.
   - `shelter.models`: the placements of `models/library` rows whose
     `shelter` is one of these `kinds` (`roof`, `crown`) at least
     `share`, beside the `world/tags` points; `shelter.spread` is how
-    far apart its bodies stand there.
+    far apart its bodies stand there. A shelter on models alone
+    writes `tags: []`; a shelter names tags or models.
   - a camp with points takes body ids (a point's `id` or `<camp>.<n>`
     up to `count.max`) that no spawn row, counted spawn copy
-    (`<id>.<2..max>`) or other camp body takes. A camp without points
-    keeps the old rule.
+    (`<id>.<2..max>`) or other camp body takes; a camp without points
+    reserves only the ids of the bodies it can stand (its `count.max`
+    under the `slots` left when every earlier camp with no `when`
+    stands its `count.min`). A camp without points keeps the old
+    rule.
 - `limbPoses` (up to 8, on the section): the native limb pose service
   as its own row: `id`, the `species` it poses (each species in one
   row), `limit` bodies at once, `near` metres from a player, the
@@ -2393,8 +2399,10 @@ how far they chase. Metres, seconds.
 - a decision row's `binding: {camp: id}` (`decision-camp.ts`) runs once
   per standing body of a declared camp, self that body, with
   actor-scoped state only. One row binds a camp, and the camp then
-  has `brain: null` (the row is its bodies' one controller). Each body
-  the camp can stand (`count.max` under the population's `slots`)
+  has `brain: null` (the row is its bodies' one controller): no
+  encounter and no spawn group row names one of its fixed bodies, and
+  an encounter names a fixed body only of a camp with no brain. Each
+  body the camp can stand (as for its ids, above)
   counts against the 64 logical bindings, over `sim/scripts`, the
   spawn scripts' rows and the v1 return scripts. An elite is a camp of one body with a `rank`, a point, a
   `when` and a camp-bound row.

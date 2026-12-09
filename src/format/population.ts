@@ -48,6 +48,7 @@ import {
   strictObject,
   strictTuple,
   string,
+  union,
   variant,
 } from 'valibot'
 
@@ -552,14 +553,25 @@ const CampSchema: GenericSchema<Camp, Camp> = pipe(
     group: exactOptional(picklist(['pack', 'herd', 'flock'])),
     // Codex HA15 r1: in this weather the camp goes to the nearest place with these tags, and home when it clears
     shelter: exactOptional(
-      strictObject({
-        weather: WeatherBandsSchema,
-        tags: PlaceTagListSchema,
-        // How far a body looks for a place, and how long the weather stays clear before it goes home
-        reach: bounded(ONE, MAX_AWAY),
-        back: exactOptional(shortSeconds),
-        ...SHELTER_PART_ENTRIES,
-      }),
+      pipe(
+        strictObject({
+          weather: WeatherBandsSchema,
+          // Codex HA15 r2: a shelter on library models alone writes `tags: []`
+          tags: union([
+            PlaceTagListSchema,
+            pipe(array(string()), maxLength(NONE)),
+          ]),
+          // How far a body looks for a place, and how long the weather stays clear before it goes home
+          reach: bounded(ONE, MAX_AWAY),
+          back: exactOptional(shortSeconds),
+          ...SHELTER_PART_ENTRIES,
+        }),
+        check(
+          (shelter: NonNullable<Camp['shelter']>): boolean =>
+            shelter.tags.length > NONE || shelter.models !== undefined,
+          'a shelter names tags or library models',
+        ),
+      ),
     ),
     brain: nullable(refSchema),
     strike: nullable(refSchema),

@@ -75,7 +75,7 @@
   "./movers#MoversSchema[].restoreFrom": {"type":"exact_optional","expects":"Object"},
   "./movers#MoversSchema[].restoreFrom?": {"ref":"./moverLifecycle#MoverLifecycleRowsSchema>2[].restoreFrom?"},
   "./movers#MoversSchema[].tags": {"type":"exact_optional","expects":"Array"},
-  "./movers#MoversSchema[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./movers#MoversSchema[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./movers#MoversSchema[].track": {"type":"exact_optional","expects":"Object"},
   "./movers#MoversSchema[].track?": {"ref":"./moverMotion#MoverMotionSchema.track?"},
   "./movers#MoversSchema[].trigger": {"type":"exact_optional","expects":"Object"},

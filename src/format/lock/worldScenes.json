@@ -471,7 +471,7 @@
   "./worldScenes#WorldScenesSchema>2.steps[].registry?[].surface": {"type":"exact_optional","expects":"(\"sand\" | \"wetSand\" | \"grass\" | \"rock\" | \"planks\" | \"stone\" | \"water\" | \"wood\" | \"metal\" | \"flesh\" | \"shell\" | \"ground\" | \"edge\" | \"felt\" | \"earth\")"},
   "./worldScenes#WorldScenesSchema>2.steps[].registry?[].surface?": {"ref":"./worldScenes#WorldScenesSchema>2.steps[].registry?[].colliders[]|1.surface?"},
   "./worldScenes#WorldScenesSchema>2.steps[].registry?[].tags": {"type":"exact_optional","expects":"Array"},
-  "./worldScenes#WorldScenesSchema>2.steps[].registry?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./worldScenes#WorldScenesSchema>2.steps[].registry?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./worldScenes#WorldScenesSchema>2.steps[].repeat": {"type":"exact_optional","expects":"Array"},
   "./worldScenes#WorldScenesSchema>2.steps[].repeat?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
   "./worldScenes#WorldScenesSchema>2.steps[].repeat?[]": {"type":"strict_object","expects":"Object"},

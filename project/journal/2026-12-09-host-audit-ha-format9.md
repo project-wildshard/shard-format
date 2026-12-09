@@ -51,3 +51,20 @@ roster. All of it is now camp data, added beside the old fields.
 from HEAD; the six legacy files I'd edited were rebuilt from HEAD by
 re-applying the semantic diff (oxfmt(HEAD) vs mine). Format only the
 files you wrote.
+
+## Codex round 2 (NO, 5 findings) and what changed
+
+- The height fix had made legacy camps meet the spawn height check
+  at scale 1, which 0.99.0 never ran on camps. Now only a camp that
+  sets `rank` or `scale` is checked, at the scales it stands.
+- Fixed bodies had a second controller left: a spawn group row or an
+  encounter naming a camp-bound body, and an encounter on a fixed
+  body of a braned camp. Both refused now.
+- Counts and reserved ids follow `campMost`: a camp's max under the
+  slots left when earlier camps (with no `when`) stand their least.
+- The retained-boss check now sees fixed camp bodies.
+- A model-only shelter writes `tags: []` (a union; the gate entries
+  explain the old list is its first option).
+- Left as is: a shelter's library row is checked, not its
+  placements. Tag shelters are checked the same way (declared, not
+  placed); placements live in the cook's scenes.

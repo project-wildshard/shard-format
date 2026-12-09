@@ -42,7 +42,7 @@
   "./props#PropsSchema>2.bodies?[].shape|2.cuboid.y": {"ref":"./props#PropsSchema>2.bodies?[].shape|0.ball"},
   "./props#PropsSchema>2.bodies?[].shape|2.cuboid.z": {"ref":"./props#PropsSchema>2.bodies?[].shape|0.ball"},
   "./props#PropsSchema>2.bodies?[].tags": {"type":"exact_optional","expects":"Array"},
-  "./props#PropsSchema>2.bodies?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./props#PropsSchema>2.bodies?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./props#PropsSchema>2.bodies?[].yaw": {"ref":"./props#PropsSchema>2.bodies?[].angularDamping?>0"},
   "./props#PropsSchema>2.colliders": {"type":"optional","expects":"(Array | undefined)","default":[]},
   "./props#PropsSchema>2.colliders?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=1024","requirement":1024}]},

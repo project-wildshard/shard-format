@@ -7,7 +7,7 @@
   "./meshCollision#MeshCollisionSchema.panels[].initialActive": {"type":"boolean","expects":"boolean"},
   "./meshCollision#MeshCollisionSchema.panels[].panel": {"ref":"./meshCollision#MeshCollisionSchema.panels[].id"},
   "./meshCollision#MeshCollisionSchema.panels[].tags": {"type":"exact_optional","expects":"Array"},
-  "./meshCollision#MeshCollisionSchema.panels[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./meshCollision#MeshCollisionSchema.panels[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./meshCollision#MeshCollisionSchema.tiles": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64}]},
   "./meshCollision#MeshCollisionSchema.tiles[]": {"type":"strict_object","expects":"Object"},
   "./meshCollision#MeshCollisionSchema.tiles[].file": {"ref":"./meshCollision#MeshCollisionSchema.panels[].file"},

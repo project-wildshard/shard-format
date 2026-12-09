@@ -1,7 +1,7 @@
 {
   "./placeTags#MAX_ROW_TAGS": 8,
   "./placeTags#PlaceIdSchema": {"ref":"./creatures#CreaturesSchema.spawns[].place?"},
-  "./placeTags#PlaceTagListSchema": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./placeTags#PlaceTagListSchema": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./placeTags#PlaceTagsSchema": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:7f148993de9589b5"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:8e2e0df0e1a61632"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:8aab4dfde0ff4c76"}]},
   "./placeTags#PlaceTagsSchema.links": {"type":"exact_optional","expects":"Array"},
   "./placeTags#PlaceTagsSchema.links?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=4096","requirement":4096}]},
@@ -12,7 +12,7 @@
   "./placeTags#PlaceTagsSchema.links?[].oneWay": {"type":"exact_optional","expects":"true"},
   "./placeTags#PlaceTagsSchema.links?[].oneWay?": {"type":"literal","expects":"true","literal":true},
   "./placeTags#PlaceTagsSchema.links?[].tags": {"type":"exact_optional","expects":"Array"},
-  "./placeTags#PlaceTagsSchema.links?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./placeTags#PlaceTagsSchema.links?[].tags?": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./placeTags#PlaceTagsSchema.links?[].to": {"ref":"./creatures#CreaturesSchema.spawns[].place?"},
   "./placeTags#PlaceTagsSchema.points": {"type":"exact_optional","expects":"Array"},
   "./placeTags#PlaceTagsSchema.points?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=1024","requirement":1024}]},
@@ -30,12 +30,12 @@
   "./placeTags#PlaceTagsSchema.points?[].on?|1.piece": {"ref":"./placeTags#PlaceTagsSchema.points?[].on?|0.mover"},
   "./placeTags#PlaceTagsSchema.points?[].radius": {"type":"exact_optional","expects":"number"},
   "./placeTags#PlaceTagsSchema.points?[].radius?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=2000","requirement":2000}]},
-  "./placeTags#PlaceTagsSchema.points?[].tags": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"},
+  "./placeTags#PlaceTagsSchema.points?[].tags": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"},
   "./placeTags#PlaceTagsSchema.points?[].yaw": {"type":"exact_optional","expects":"number"},
   "./placeTags#PlaceTagsSchema.points?[].yaw?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=-6.283185307179586","requirement":-6.283185307179586},{"kind":"validation","type":"max_value","expects":"<=6.283185307179586","requirement":6.283185307179586}]},
   "./placeTags#PlaceTagsSchema.tags": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=256","requirement":256},{"kind":"validation","type":"check","expects":null,"requirement":"fn:48d440fb0ce16723"}]},
   "./placeTags#PlaceTagsSchema.tags[]": {"type":"strict_object","expects":"Object"},
-  "./placeTags#PlaceTagsSchema.tags[].id": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags[]"},
+  "./placeTags#PlaceTagsSchema.tags[].id": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0[]"},
   "./placeTags#PlaceTagsSchema.tags[].meaning": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^\\S[^\\n\\r\\u2028\\u2029]*$/u","requirement":"re:/^\\S[^\\n\\r\\u2028\\u2029]*$/u"},{"kind":"validation","type":"max_length","expects":"<=200","requirement":200}]},
   "./placeTags#PlaceTagsSchema.volumes": {"type":"exact_optional","expects":"Array"},
   "./placeTags#PlaceTagsSchema.volumes?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=512","requirement":512}]},
@@ -63,5 +63,5 @@
   "./placeTags#PlaceTagsSchema.volumes?[].shape|2.height?": {"ref":"./placeTags#PlaceTagsSchema.volumes?[].shape|0.half[0]"},
   "./placeTags#PlaceTagsSchema.volumes?[].shape|2.kind": {"type":"literal","expects":"\"cylinder\"","literal":"cylinder"},
   "./placeTags#PlaceTagsSchema.volumes?[].shape|2.radius": {"ref":"./placeTags#PlaceTagsSchema.volumes?[].shape|0.half[0]"},
-  "./placeTags#PlaceTagsSchema.volumes?[].tags": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags"}
+  "./placeTags#PlaceTagsSchema.volumes?[].tags": {"ref":"./creatures#CreaturesSchema.camps?[].shelter?.tags|0"}
 }

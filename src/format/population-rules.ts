@@ -262,6 +262,11 @@ function shardPopulationRules(
       creatures.camps ?? [],
       sections,
       creatures.population?.slots,
+      new Set(
+        shard.encounters.map(
+          (row: Readonly<{ entity: string }>): string => row.entity,
+        ),
+      ),
     ),
   ]
   if (

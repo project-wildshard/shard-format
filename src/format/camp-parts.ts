@@ -270,6 +270,7 @@ type CampParts = {
   >
   readonly brain: string | null
   readonly group?: string
+  readonly when?: unknown
   readonly rank?: CreatureRank
   readonly scale?: CampScale
   readonly points?: readonly Readonly<CampPoint>[]
@@ -322,22 +323,50 @@ function campBodyRows(camps: readonly CampParts[]): BodyRow[] {
 
 /** Each camp's largest body scale (its range's top or a point's own) with its rank, for the height check. */
 function campSizeRows(camps: readonly CampParts[]): SizeRow[] {
-  return camps.map((camp: CampParts): SizeRow => {
+  // Codex HA15 r2: a camp that sets no rank or scale keeps 0.99.0's rule (no spawn height check), and a camp
+  // default every point overrides is never stood at
+  const sized = camps.filter(
+    (camp: CampParts): boolean =>
+      camp.rank !== undefined ||
+      camp.scale !== undefined ||
+      (camp.points ?? []).some(
+        (point: Readonly<CampPoint>): boolean => point.scale !== undefined,
+      ),
+  )
+  return sized.map((camp: CampParts): SizeRow => {
     const own =
       typeof camp.scale === 'number' ? camp.scale : (camp.scale?.[ONE] ?? ONE)
-    const scale = Math.max(
-      own,
-      ...(camp.points ?? []).map(
-        (point: Readonly<CampPoint>): number => point.scale ?? own,
-      ),
-    )
-    return {
-      id: camp.id,
-      species: camp.species,
-      scale,
-      ...(camp.rank === undefined ? {} : { rank: camp.rank }),
+    const scale =
+      camp.points === undefined
+        ? own
+        : Math.max(
+            ...camp.points.map(
+              (point: Readonly<CampPoint>): number => point.scale ?? own,
+            ),
+          )
+    const row: SizeRow = { id: camp.id, species: camp.species, scale }
+    if (camp.rank !== undefined) {
+      row.rank = camp.rank
     }
+    return row
   })
+}
+
+/** The most bodies each camp can stand: its `count.max`, under the `slots` the camps before it leave when each of
+ *  them stands its least (a camp with a `when` may stand none). Without slots, its `count.max`. */
+function campMost(
+  camps: readonly CampParts[],
+  slots: number | undefined,
+): Map<string, number> {
+  const most = new Map<string, number>()
+  let least = NONE
+  for (const camp of camps) {
+    const room =
+      slots === undefined ? camp.count.max : Math.max(NONE, slots - least)
+    most.set(camp.id, Math.min(camp.count.max, room))
+    least += camp.when === undefined ? camp.count.min : NONE
+  }
+  return most
 }
 
 /** Whether a point stands inside its camp's disc or ring. */
@@ -435,9 +464,15 @@ function bodyIdErrors(
 ): string[] {
   const errors: string[] = []
   const seen = new Map<string, number>()
+  // Codex HA15 r2: a drawn camp reserves only the ids of the bodies the slots let it stand
+  const most = campMost(camps, context.slots)
   for (const id of [
     ...context.spawns,
-    ...camps.flatMap((camp: CampParts): string[] => campBodyIds(camp)),
+    ...camps.flatMap((camp: CampParts): string[] =>
+      camp.points === undefined
+        ? campBodyIds(camp).slice(NONE, most.get(camp.id))
+        : campBodyIds(camp),
+    ),
   ]) {
     seen.set(id, (seen.get(id) ?? NONE) + ONE)
   }
@@ -518,6 +553,7 @@ export {
   SHELTER_PART_ENTRIES,
   campBodyIds,
   campBodyRows,
+  campMost,
   campPartErrors,
   campSizeRows,
   limbPoseErrors,
