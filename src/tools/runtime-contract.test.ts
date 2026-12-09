@@ -55,7 +55,7 @@ describe('runtime contract lists', (): void => {
   it('reads every list it publishes', (): void => {
     assert.equal(sectionNames().length, 85)
     assert.equal(clientPlanKinds().length, 56)
-    assert.equal(nativeAssemblyHosts().length, 46)
+    assert.equal(nativeAssemblyHosts().length, 42)
     assert.deepEqual(runtimePlanKinds(), ['held-melee'])
     assert.equal(assemblyStages().length, 18)
     assert.ok(fileFamilies().length > 0)

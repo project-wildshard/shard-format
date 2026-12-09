@@ -99,3 +99,20 @@ catalogue here works: handles are compiled into the module from the
 same product, and no save holds one. And that sharddev's generator
 throws on the new events (its handler map has no entry), which is the
 S pin bump's job.
+
+## HA2: the four population hosts
+
+Engine main dropped its `RETIRED_HOSTS` guard (b3093e6a1), so the
+four retired population hosts (`mixed`, `poses`, `reactions`,
+`settle`) go from `NativeAssemblySchema` and the primitive table.
+Checked first, read-only: engine origin/main source, sharddev and
+every shard repo's source name none of them; neither do the 54 hashes
+engine pins (`test/pins/shardfiles.json`, `staging.json`) or the
+kept originals in the corpus cache. Some older pin tars in
+`~/.cache/wildshard/pins` still carry them; none of them is pinned or
+kept now, and an old upload naming a deleted host is refused (HD6).
+
+Removing two variants from the middle of the host union moves every
+later variant up an index, so the format gate saw 62 "breaking"
+paths. Each is a `noFileChange` entry with one reason. RUNTIME-CONTRACT
+lists 42 hosts now; its test's count follows. Engine typechecks.

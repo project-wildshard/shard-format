@@ -13,7 +13,7 @@ export type NativeAssemblyRead = { file: string; path?: string[] } | { section: 
 /** One host's rows: what it reads and its data-only settings, in the install order the plan lists. */
 export type NativeAssemblyFeature =
   | { host: 'quest.body-scripts' }
-  | { host: 'decisions' | 'commands' | 'loadout' | 'population.elites-ready' | 'population.reactions' | 'population.settle' | 'riding.elites-ready' | 'water.field' }
+  | { host: 'decisions' | 'commands' | 'loadout' | 'population.elites-ready' | 'riding.elites-ready' | 'water.field' }
   | { host: 'collision'; skipOnRestore?: boolean } | { host: 'collision.pieces'; rows: NativeAssemblyRead }
   | { host: 'day.keyed-sky' } | { host: 'day.toon'; start: number; cycle: number; phases: Record<string, string> } | { host: 'day.declared'; clock: NativeAssemblyRead }
   | { host: 'water.sea'; id: string } | { host: 'combat.motion'; speed: number }
@@ -26,8 +26,7 @@ export type NativeAssemblyFeature =
   | { host: 'weather.program'; program: NativeAssemblyRead } | { host: 'weather.native'; program: NativeAssemblyRead; shelters: NativeAssemblyRead; rows: NativeAssemblyRead }
   | { host: 'population.environment' | 'population.shelter' | 'population.roster' | 'riding.groups'; rows: NativeAssemblyRead }
   | { host: 'population.elites'; file: string }
-  | { host: 'population.spawn-script'; id: string } | { host: 'population.poses'; step: string }
-  | { host: 'population.mixed'; rows: NativeAssemblyRead; perch: NativeAssemblyRead; keeper: NativeAssemblyRead; placement: NativeAssemblyRead; launch: string; sea: string }
+  | { host: 'population.spawn-script'; id: string }
   | { host: 'riding.roster' } | { host: 'riding.trample'; id: string; radius: number; strength: number; speedLimit: number }
   | { host: 'riding.environment'; wind: { x: number; z: number; strength: number }; flatten: number }
   | { host: 'riding.elites'; rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
@@ -100,7 +99,7 @@ const QUEST_HOST_ROWS = [
   v.strictObject({ host: v.literal('quest.body-scripts') }),
 ] as const;
 const feature = v.variant('host', [
-  v.strictObject({ host: v.picklist(['decisions', 'commands', 'loadout', 'population.elites-ready', 'population.reactions', 'population.settle', 'riding.elites-ready', 'water.field']) }),
+  v.strictObject({ host: v.picklist(['decisions', 'commands', 'loadout', 'population.elites-ready', 'riding.elites-ready', 'water.field']) }),
   v.strictObject({ host: v.literal('collision'), skipOnRestore: flag }), v.strictObject({ host: v.literal('collision.pieces'), rows: read }),
   v.strictObject({ host: v.literal('day.keyed-sky') }), v.strictObject({ host: v.literal('day.toon'), start: number, cycle: number, phases: v.record(key, key) }), v.strictObject({ host: v.literal('day.declared'), clock: read }),
   v.strictObject({ host: v.literal('water.sea'), id: key }), v.strictObject({ host: v.literal('combat.motion'), speed: number }),
@@ -110,8 +109,7 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('weather.program'), program: read }), v.strictObject({ host: v.literal('weather.native'), program: read, shelters: read, rows: read }),
   v.strictObject({ host: v.picklist(['population.environment', 'population.shelter', 'population.roster', 'riding.groups']), rows: read }),
   v.strictObject({ host: v.literal('population.elites'), file: key }),
-  v.strictObject({ host: v.literal('population.spawn-script'), id: key }), v.strictObject({ host: v.literal('population.poses'), step: key }),
-  v.strictObject({ host: v.literal('population.mixed'), rows: read, perch: read, keeper: read, placement: read, launch: key, sea: key }),
+  v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
   v.strictObject({ host: v.literal('riding.roster') }), v.strictObject({ host: v.literal('riding.trample'), id: key, radius: number, strength: number, speedLimit: number }),
   v.strictObject({ host: v.literal('riding.environment'), wind: v.strictObject({ x: number, z: number, strength: number }), flatten: number }),
   v.strictObject({ host: v.literal('riding.elites'), rows: read, strikes: read, conditions, projected: number }),

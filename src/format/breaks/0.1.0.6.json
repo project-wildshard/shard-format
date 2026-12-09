@@ -804,6 +804,254 @@
     {
       "path": "./moverMotion#MOVER_DRIVER_MODULES",
       "noFileChange": "HOST-AUDIT HA17 (the deck): the table gains follow, a native-only driver identity (sha256 of \"wildshard mover driver follow v1\") beside steer; every existing identity is unchanged, so no admitted mover row changes"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.step",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.keeper",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.launch",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.perch",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.placement",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.rows",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.sea",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.id",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.radius",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.speedLimit",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.strength",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.flatten",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.wind",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.conditions",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.projected",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.rows",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.strikes",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.config",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.pose",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.poses",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.guard",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.hooks",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.mode",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.profile",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.rise",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.input",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.rows",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.body",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.entrance",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.file",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.id",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.reward",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.rows",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.step",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.grants",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.groups",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.host",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.id",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.input.aim",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.input.attack",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.input.pitch",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.input.swap",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.slots",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.speed",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.step",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.target",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.view",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33.weather",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|34",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|35",
+      "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
     }
   ]
 }
