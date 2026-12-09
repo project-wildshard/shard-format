@@ -332,6 +332,10 @@
     {
       "path": "./scriptContract#ScriptContractSchema|=2",
       "noFileChange": "WASM-HOST H26 retires ABI 0 and v1 in the format as H13 did in the engine: engine's census KNOWN is empty at 7ff6ebf33 (2026-12-07), so no pinned shard ships an ABI 0 or v1 module, and all 27 engine pins validate on this tree. These are admission code and build-time contract metadata, never a shard file field; a v2 program's names-only '1.0' script descriptor still parses (script-abi-retired.test.ts)"
+    },
+    {
+      "path": "./primitives#PRIMITIVES",
+      "noFileChange": "HOST-AUDIT HA2 (SILLY-LIST S50, S53): the world/field section is deleted at zero users, so the water.field family loses its section switch and waits for G4 (on: later); a scan of all 110 kept originals on api.wildshard.io and the 27 engine pins (2026-12-08) finds none shipping world/field"
     }
   ]
 }

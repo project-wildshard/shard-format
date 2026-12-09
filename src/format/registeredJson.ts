@@ -63,9 +63,9 @@ import { AdventurePersistenceSchema,PageReturnRowsSchema,PosedLibrarySchema,Ques
 import { WorldScenePlacementSchema,parseWorldScenePlacement,WorldScenePlacementPageSchema,parseWorldScenePlacementPage } from './worldScenePlacement.ts';
 import { QuestPageInteractionsSchema,parseQuestPageInteractions } from './questInteractions.ts';
 import { PageLifeSchema,parsePageLife } from './pageLife.ts';
-import { PopulationProjectionSchema, EnemyPlacementsSchema } from './populationProjection.ts';
+import { EnemyPlacementsSchema } from './populationProjection.ts';
 import { PopulationShelterSchema,parsePopulationShelter } from './herdShelter.ts';
-import { CreatureInstallSchema,PackedCreatureLooksSchema } from './speciesLooks.ts';
+import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 
 /** Shared logical documents keep their existing names and defining parsers.
  * The private named-JSON bridge is separate until its remaining exit rows land. */
@@ -163,8 +163,6 @@ export interface RegisteredJsonContracts {
   readonly 'world/floor.json':{readonly schema:typeof ForestGroundLayoutSchema;readonly source:'@wildshard/format/forestPage#ForestGroundLayoutSchema'};
   readonly 'world/crag-cave.json':{readonly schema:typeof CaveFileSchema;readonly source:'@wildshard/format/caveInterior#CaveFileSchema'};
   readonly 'world/cave-interior.json':{readonly schema:typeof CaveInteriorSchema;readonly source:'@wildshard/format/caveInterior#CaveInteriorSchema'};
-  readonly 'actors/creature-install.json':{readonly schema:typeof CreatureInstallSchema;readonly source:'@wildshard/format/speciesLooks#CreatureInstallSchema'};
-  readonly 'actors/projection.json':{readonly schema:typeof PopulationProjectionSchema;readonly source:'@wildshard/format/populationProjection#PopulationProjectionSchema'};
   readonly 'actors/shelter.json':{readonly schema:typeof PopulationShelterSchema;readonly source:'@wildshard/format/herdShelter#PopulationShelterSchema'};
   readonly 'world/forest-weather.json':{readonly schema:typeof ForestWeatherSchema;readonly source:'@wildshard/format/forestWeather#ForestWeatherSchema'};
   readonly 'models/world-scenes.json':{readonly schema:typeof WorldSceneModelsSchema;readonly source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'};
@@ -285,8 +283,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'world/floor.json':{schema:ForestGroundLayoutSchema,source:'@wildshard/format/forestPage#ForestGroundLayoutSchema'},
   'world/crag-cave.json':{schema:CaveFileSchema,source:'@wildshard/format/caveInterior#CaveFileSchema'},
   'world/cave-interior.json':{schema:CaveInteriorSchema,source:'@wildshard/format/caveInterior#CaveInteriorSchema'},
-  'actors/creature-install.json': {schema:CreatureInstallSchema,source:'@wildshard/format/speciesLooks#CreatureInstallSchema'},
-  'actors/projection.json': {schema:PopulationProjectionSchema,source:'@wildshard/format/populationProjection#PopulationProjectionSchema'},
   'actors/shelter.json': {schema:PopulationShelterSchema,source:'@wildshard/format/herdShelter#PopulationShelterSchema'},
   'world/forest-weather.json':{schema:ForestWeatherSchema,source:'@wildshard/format/forestWeather#ForestWeatherSchema'},
   'models/world-scenes.json':{schema:WorldSceneModelsSchema,source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'},
@@ -490,8 +486,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/floor.json':v.parse(ForestGroundLayoutSchema,value);break;
     case 'world/crag-cave.json':v.parse(CaveFileSchema,value);break;
     case 'world/cave-interior.json':v.parse(CaveInteriorSchema,value);break;
-    case 'actors/creature-install.json':v.parse(CreatureInstallSchema,value);break;
-    case 'actors/projection.json':v.parse(PopulationProjectionSchema,value);break;
     case 'actors/shelter.json':parsePopulationShelter(value);break;
     case 'world/forest-weather.json':v.parse(ForestWeatherSchema,value);break;
     case 'models/world-scenes.json':parseWorldSceneModels(value);break;

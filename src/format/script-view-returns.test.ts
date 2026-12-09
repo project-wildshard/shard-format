@@ -249,7 +249,6 @@ describe('a built product', (): void => {
       const [old, stream] = await verdicts(driftwoodViewHead())
       for (const at of [
         'sim/returns.json (program)',
-        'actors/projection.json (practice.program)',
         'poses/monkey.json (program)',
       ]) {
         expect(old).toContain(

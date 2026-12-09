@@ -192,7 +192,16 @@ shard starts to use also leaves the count.
 - **No SILLY-LIST row yet** (HA4 gives each a verdict): families
   `audio/scene` (Nalati) and `world/(casts|fabric)` (Nine).
 
-HA2's dead names (S49–S51) have no user, so no counter here holds them.
+HA2's dead names (S49–S51) have no user, so no counter here holds them
+and no ceiling moves as they go. The format has deleted the `world/field`
+section and the `actors/projection` and `actors/creature-install`
+families. `boss.held`, `boss.spawned`, `held.claims.enter` and the four
+retired `population.*` hosts go in the same commit that moves engine to
+the new format, since engine's installers name them (its push gate
+typechecks engine against format). `combat.targets` and
+`population.wildlife` stay: no shard writes them, but engine stands both
+rows itself (`withDeclaredWildlife`, OF38c's listless targets), so they
+leave with HA3 and HA15.
 
 ## Relation to the November 15 audit
 

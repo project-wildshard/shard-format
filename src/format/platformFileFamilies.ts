@@ -3,7 +3,7 @@ import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
 import { PerchBodyFileSchema } from './mixedPopulation.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
-import { EnemyPlacementsSchema, PopulationProjectionSchema } from './populationProjection.ts';
+import { EnemyPlacementsSchema } from './populationProjection.ts';
 import { HeldJianDocumentSchema } from './heldJianDocument.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } from './heldWeaponDocuments.ts';
 import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
@@ -52,7 +52,7 @@ import { AchievementCounterDataSchema } from './achievementCounters.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { QuestPageCompositionSchema, ChapterViewSchema } from './questPageComposition.ts';
 import { AdventurePersistenceSchema, PosedLibrarySchema, QuestTraderSchema, PageReturnRowsSchema } from './namedJsonContracts.ts';
-import { PackedCreatureLooksSchema, CreatureInstallSchema } from './speciesLooks.ts';
+import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { QuestStorySchema, ChapterStoryPresentationSchema, AdventureContentSchema } from './questStory.ts';
 import { PageLifeSchema } from './pageLife.ts';
 import { ChapterDirectorSchema, ChapterWakeSchema } from './chapterDirector.ts';
@@ -93,8 +93,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   { pattern: /^quests\/content\.json$/u, schema: ChapterViewSchema,
     source: '@wildshard/format/questPageComposition#ChapterViewSchema', reader: 'src/game/quest/pageComposition.ts' },
 
-  { pattern: /^actors\/projection\.json$/u, schema: PopulationProjectionSchema,
-    source: '@wildshard/format/populationProjection#PopulationProjectionSchema', reader: 'src/game/population/projection.ts' },
   { pattern: /^poses\/monkey\.json$/u, schema: PerchBodyFileSchema,
     source: '@wildshard/format/mixedPopulation#PerchBodyFileSchema', reader: 'src/game/population/productCreatures.ts' },
   { pattern: /^quests\/interaction-source\.json$/u, schema: QuestInteractionSourceSchema,
@@ -119,8 +117,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questSteps#CarriedQuestSchema', reader: 'src/game/quest/carriedProp.ts' },
   { pattern: /^quests\/finds\.json$/u, schema: FindsCatalogueSchema,
     source: '@wildshard/format/findsCatalogue#FindsCatalogueSchema', reader: 'src/game/shardfile/clientFinds.ts' },
-  { pattern: /^actors\/creature-install\.json$/u, schema: CreatureInstallSchema,
-    source: '@wildshard/format/speciesLooks#CreatureInstallSchema', reader: 'src/game/population/productCreatures.ts' },
   { pattern: /^sim\/returns\.json$/u, schema: PageReturnRowsSchema,
     source: '@wildshard/format/namedJsonContracts#PageReturnRowsSchema', reader: 'src/game/population/pageReturns.ts' },
   { pattern: /^actors\/roster\.json$/u, schema: NativePopulationRowsSchema,

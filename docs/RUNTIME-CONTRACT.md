@@ -124,7 +124,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/collision` | `wildshard:world/collision@1` | root `meshCollision` | `installShardfileColliders` (both) |
 | `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) |
 | `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) |
-| `world/field` | `wildshard:world/field@1` | plain value | `bindShardfileSim` (server) |
 | `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) |
 | `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) |
 | `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. |
@@ -325,7 +324,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` |
 | `^quests\/forest-story\.json$` | `@wildshard/format/questStoryBindings#QuestStoryBindingsSchema` |
 | `^quests\/content\.json$` | `@wildshard/format/questPageComposition#ChapterViewSchema` |
-| `^actors\/projection\.json$` | `@wildshard/format/populationProjection#PopulationProjectionSchema` |
 | `^poses\/monkey\.json$` | `@wildshard/format/mixedPopulation#PerchBodyFileSchema` |
 | `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` |
 | `^sim\/enemy-placement\.json$` | `@wildshard/format/populationProjection#EnemyPlacementsSchema` |
@@ -338,7 +336,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/wake-boss\.json$` | `@wildshard/format/chapterDirector#ChapterWakeSchema` |
 | `^quests\/carried\.json$` | `@wildshard/format/questSteps#CarriedQuestSchema` |
 | `^quests\/finds\.json$` | `@wildshard/format/findsCatalogue#FindsCatalogueSchema` |
-| `^actors\/creature-install\.json$` | `@wildshard/format/speciesLooks#CreatureInstallSchema` |
 | `^sim\/returns\.json$` | `@wildshard/format/namedJsonContracts#PageReturnRowsSchema` |
 | `^actors\/roster\.json$` | `@wildshard/format/populationRoster#NativePopulationRowsSchema` |
 | `^actors\/elites\.json$` | `@wildshard/format/eliteFeature#EliteFeatureSchema` |

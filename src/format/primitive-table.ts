@@ -199,7 +199,9 @@ const TABLE: readonly Primitive[] = [
   {
     name: 'water.field',
     row: 'OF40',
-    on: { section: 'world/field', path: [] },
+    // HOST-AUDIT HA2 (S50): the `world/field` section that switched it on had no user and is gone; the engine derives the
+    // host from a native world's meadow (G4 one water replaces both).
+    on: 'later',
     hosts: ['water.field'],
   },
   {
