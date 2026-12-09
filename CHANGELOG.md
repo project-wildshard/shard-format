@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.94.0 (2026-12-09)
+
+- Migration now fits the source byte cap in one pass; a repair that would overflow it is dropped.
+- Creatures gain night, weather and water spawn conditions, leash modes, a population row and seeded camps.
+- New world/pages section: stacked layers, interior, cave and backdrop pages, shadow flags, scatter, lamp maps.
+- New player/levels section for levels and XP; goods and cosmetics may name an atlas icon.
+- Old population files, page kinds and the cosmetics kind are deprecated; engine fallbacks stay for now.
+
 ## v0.93.0 (2026-12-09)
 
 - One look style: look/look gains `style` (a lighting preset or graph, masks, tone, screen states, tier costs, an image chain) and `fields`.
