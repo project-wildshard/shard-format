@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.92.0 (2026-12-09)
+
+- Items declare equip slots, held files, upgrades, an ammo kind and touch verbs; a step fills them from the old fields.
+- Strikes gain timed effects, pull, reflects and kill credit.
+- ui/ui gains widgets the engine draws: meters, tabs, panels, settings, a theme, icon atlases and more, bound to declared state.
+- A step writes the old day badge and bag tabs as widgets; markers and boss panels gain optional parts.
+- New core actions ammo.next and mode.toggle; bolt.cycle and hover are deprecated (bind both for now).
+
 ## v0.91.0 (2026-12-09)
 
 - One water: a body can carry its own swell and a level driver (a tide, or states a puzzle moves between).
