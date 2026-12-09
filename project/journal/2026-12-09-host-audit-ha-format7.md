@@ -150,3 +150,19 @@ it. Codex confirmed that the round 2 fix holds in both the folder and
 the stream validator, that the SDK's partial path still admits
 precompile input, and that the new import adds no cycle. That was the
 third round, so there is no fourth.
+
+## HA23: the primitives guide
+
+`docs/guide/` has an index and 18 pages, one per primitive in the
+format (G1 to G14, G16, G19, G21 with G26, G25). Each has its rows and
+refusals, an SDK example, a JSON example and a live user. The site's
+`DOCS` list carries them. Every JSON example parses with its section's
+schema; the checker stayed in scratch. The index lists the half-landed
+primitives (G15, G17, G27, G28, G30, G31) and the ones not in the
+format yet (G29, G15's player half, G17's records and medals). Most
+live users read "none yet", because no pin declares the HA sections
+yet.
+
+Not done: RUNTIME-CONTRACT's users column. It needs a home for usage
+data that a clean copy can regenerate (the pins are not in the repo),
+and HOST-BAR's rule line belongs to meta. Both go to the coordinator.
