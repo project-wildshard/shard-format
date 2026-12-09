@@ -116,3 +116,23 @@ Removing two variants from the middle of the host union moves every
 later variant up an index, so the format gate saw 62 "breaking"
 paths. Each is a `noFileChange` entry with one reason. RUNTIME-CONTRACT
 lists 42 hosts now; its test's count follows. Engine typechecks.
+
+## HA23: RUNTIME-CONTRACT's users column
+
+The seventh session stopped here because the pins are not in this
+repo, and the contract page must regenerate in a clean copy (its test
+compares the page with the code in the push gate's copy). So the
+users are a committed record: `src/tools/contract-users.json`, written
+by `node src/tools/contract-users.ts write`, which reads engine's
+`test/pins/shardfiles.json` at origin/main and the pinned tars (cache
+or pins release) through the one-way counters' `pinnedProducts`, and
+records which pinned shard uses each section, client plan kind, server
+host and named-file family. `runtime-contract.ts write` reads it and
+adds a Users column to those four tables (the server host list became
+a table for it). It is re-measured by hand, as `runtime-hosts.json` is
+copied by hand; the page says so. 27 pinned shards at engine
+a9844b3cc.
+
+A cell names up to three slugs, else "n of 27" and the first three:
+a section all 27 ship would otherwise be a wall of slugs. HOST-BAR's
+rule line is meta's, not this repo's: left for the coordinator.

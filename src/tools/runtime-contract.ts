@@ -1,3 +1,4 @@
+// oxlint-disable eslint/max-lines -- the contract page's generated tables and their engine and users columns read as one
 import { readFile, writeFile } from 'node:fs/promises'
 import process from 'node:process'
 
@@ -20,13 +21,17 @@ import {
   sectionHolds,
   sectionNames,
 } from './contract-lists.ts'
+import { readContractUsers, usersCell } from './contract-users.ts'
 
 import type { Limit, Sided } from './contract-lists.ts'
+import type { ContractUsers } from './contract-users.ts'
 
 // SHARD-AUTHORING SA19: docs/RUNTIME-CONTRACT.md lists what a shard may declare. Every list shard-format holds is
 // generated between `<!-- generated:<block> -->` and `<!-- /generated:<block> -->`; the engine-only columns come from
 // runtime-hosts.json, copied by hand from engine. `node src/tools/runtime-contract.ts write` rewrites the blocks;
-// runtime-contract.test.ts fails when the page drifts from the code or the host file misses a name.
+// runtime-contract.test.ts fails when the page drifts from the code or the host file misses a name. HOST-AUDIT HA23:
+// the Users columns come from contract-users.json (the engine-pinned shards using each name), re-measured by
+// `node src/tools/contract-users.ts write`.
 
 const ROOT = new URL('../../', import.meta.url)
 const CONTRACT_PATH = 'docs/RUNTIME-CONTRACT.md'
@@ -153,7 +158,7 @@ function holdsCell(name: string): string {
 }
 
 /** The sections table. */
-function sectionsBlock(hosts: RuntimeHosts): string {
+function sectionsBlock(hosts: RuntimeHosts, users: ContractUsers): string {
   const rows = sectionNames().map((name: string): string[] => {
     const row = hosts.sections[name]
     if (row === undefined) {
@@ -164,9 +169,15 @@ function sectionsBlock(hosts: RuntimeHosts): string {
         ? `none: ${row.note ?? 'metadata'}`
         : hostCells(row.hosts)
     const schema = code(`wildshard:${name}@1`)
-    return [code(name), schema, holdsCell(name), engine]
+    return [
+      code(name),
+      schema,
+      holdsCell(name),
+      engine,
+      usersCell(users.sections, name, users.shards.length),
+    ]
   })
-  return table(['Section', 'Schema', 'Holds', 'Engine host'], rows)
+  return table(['Section', 'Schema', 'Holds', 'Engine host', 'Users'], rows)
 }
 
 /** The side word and server host cell of one sided row. */
@@ -177,16 +188,30 @@ function sideCells(row: Sided): readonly [string, string] {
 }
 
 /** The `client/plan` kinds table. */
-function kindsBlock(hosts: RuntimeHosts): string {
+function kindsBlock(hosts: RuntimeHosts, users: ContractUsers): string {
   const rows = clientPlanKinds().map((sided: Sided): string[] => {
     const row = hosts.kinds[sided.kind]
     if (row === undefined) {
       throw new Error(`runtime-hosts.json has no kind ${sided.kind}`)
     }
     const [side, server] = sideCells(sided)
-    return [code(sided.kind), side, server, codes(row.page), codes(row.reads)]
+    return [
+      code(sided.kind),
+      side,
+      server,
+      codes(row.page),
+      codes(row.reads),
+      usersCell(users.kinds, sided.kind, users.shards.length),
+    ]
   })
-  const head = ['Kind', 'Side', 'Server host', 'Page host', 'Reads sections']
+  const head = [
+    'Kind',
+    'Side',
+    'Server host',
+    'Page host',
+    'Reads sections',
+    'Users',
+  ]
   return table(head, rows)
 }
 
@@ -200,23 +225,30 @@ function stagesBlock(): string {
 }
 
 /** The server-class plans and their host names. */
-function serverBlock(): string {
+function serverBlock(users: ContractUsers): string {
   const hosts = nativeAssemblyHosts()
   const count = String(hosts.length)
+  const rows = hosts.map((host: string): string[] => [
+    code(host),
+    usersCell(users.hosts, host, users.shards.length),
+  ])
   return [
-    `\`server/native-assembly.json\` \`features[].host\`, ${count} hosts: ${codes(hosts)}.`,
+    `\`server/native-assembly.json\` \`features[].host\`, ${count} hosts:`,
+    '',
+    table(['Host', 'Users'], rows),
     '',
     `\`sim/runtime-plan\` \`kind\`: ${codes(runtimePlanKinds())}.`,
   ].join('\n')
 }
 
 /** The registered named-file families table. */
-function familiesBlock(): string {
+function familiesBlock(users: ContractUsers): string {
   const rows = fileFamilies().map((family): string[] => [
     code(family.pattern),
     code(family.schema),
+    usersCell(users.families, family.pattern, users.shards.length),
   ])
-  return table(['Name pattern', 'Defining schema'], rows)
+  return table(['Name pattern', 'Defining schema', 'Users'], rows)
 }
 
 /** The limits table; a limit without a meaning refuses. */
@@ -232,13 +264,16 @@ function limitsBlock(): string {
 }
 
 /** Every generated block, as [name, body]. */
-function generatedBlocks(hosts: RuntimeHosts): (readonly [string, string])[] {
+function generatedBlocks(
+  hosts: RuntimeHosts,
+  users: ContractUsers,
+): (readonly [string, string])[] {
   return [
-    ['sections', sectionsBlock(hosts)],
-    ['kinds', kindsBlock(hosts)],
+    ['sections', sectionsBlock(hosts, users)],
+    ['kinds', kindsBlock(hosts, users)],
     ['stages', stagesBlock()],
-    ['server', serverBlock()],
-    ['families', familiesBlock()],
+    ['server', serverBlock(users)],
+    ['families', familiesBlock(users)],
     ['limits', limitsBlock()],
   ]
 }
@@ -271,7 +306,10 @@ if (import.meta.main) {
   if (process.argv[COMMAND_ARG] === 'write') {
     const page = await readContract()
     const hosts = await readRuntimeHosts()
-    const next = renderContract(page, generatedBlocks(hosts))
+    const next = renderContract(
+      page,
+      generatedBlocks(hosts, await readContractUsers()),
+    )
     await writeFile(new URL(CONTRACT_PATH, ROOT), next)
     const said = page === next ? 'unchanged' : 'rewritten'
     process.stdout.write(`${CONTRACT_PATH} ${said}\n`)

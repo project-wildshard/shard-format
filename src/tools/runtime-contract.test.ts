@@ -9,6 +9,7 @@ import {
   runtimePlanKinds,
   sectionNames,
 } from './contract-lists.ts'
+import { contractUsers, readContractUsers } from './contract-users.ts'
 import {
   CONTRACT_PATH,
   generatedBlocks,
@@ -21,7 +22,10 @@ describe('docs/RUNTIME-CONTRACT.md', (): void => {
   it('matches the code: run `node src/tools/runtime-contract.ts write`', async (): Promise<void> => {
     const page = await readContract()
     const hosts = await readRuntimeHosts()
-    const fresh = renderContract(page, generatedBlocks(hosts))
+    const fresh = renderContract(
+      page,
+      generatedBlocks(hosts, await readContractUsers()),
+    )
 
     assert.equal(page, fresh, `${CONTRACT_PATH} is stale`)
   })
@@ -62,11 +66,64 @@ describe('runtime contract lists', (): void => {
   })
 
   it('refuses a page without a block marker', async (): Promise<void> => {
-    const blocks = generatedBlocks(await readRuntimeHosts())
+    const blocks = generatedBlocks(
+      await readRuntimeHosts(),
+      await readContractUsers(),
+    )
 
     assert.throws(
       (): string => renderContract('# no markers\n', blocks),
       /no generated:sections block/u,
     )
+  })
+})
+
+// HOST-AUDIT HA23: the Users columns come from the committed contract-users.json, so a clean copy rebuilds the page
+describe('contract users', (): void => {
+  it('records users by pinned shard, from the products', async (): Promise<void> => {
+    const users = await readContractUsers()
+    const shards = new Set(users.shards)
+    for (const table of [
+      users.sections,
+      users.kinds,
+      users.hosts,
+      users.families,
+    ]) {
+      for (const slugs of Object.values(table)) {
+        assert.ok(
+          slugs.length > 0 &&
+            slugs.every((slug: string): boolean => shards.has(slug)),
+        )
+      }
+    }
+    const bare = {
+      kinds: [],
+      missingLooks: 0,
+      manifestFields: [],
+      names: [],
+      families: [],
+    }
+    const made = contractUsers('sha', [
+      {
+        ...bare,
+        slug: 'b',
+        sections: ['world/tags'],
+        pageKinds: [],
+        hosts: ['collision'],
+      },
+      {
+        ...bare,
+        slug: 'a',
+        sections: ['world/tags', 'world/pages'],
+        pageKinds: ['sky'],
+        hosts: [],
+      },
+    ])
+    assert.deepEqual(made.shards, ['a', 'b'])
+    assert.deepEqual(made.sections, {
+      'world/pages': ['a'],
+      'world/tags': ['a', 'b'],
+    })
+    assert.deepEqual(made.hosts, { collision: ['b'] })
   })
 })

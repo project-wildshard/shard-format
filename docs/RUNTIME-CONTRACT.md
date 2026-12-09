@@ -46,6 +46,12 @@ this package defines, or names one it doesn't. It cannot see an engine host that
 table, copy it again and rerun `write`. The follow-up that closes this gap is an engine check (HOST-RULER) that reads
 `@wildshard/shard-format/runtime-hosts.json` (it ships in the package) from the pinned shard-format and fails when `SECTION_HOSTS` or `CLIENT_FEATURES` differ from it.
 
+The **Users** columns (HOST-AUDIT HA23) say which engine-pinned shards use a section, a kind, a server host or a
+named-file family: up to three by slug, else a count of all with the first three. They come from
+[`src/tools/contract-users.json`](../src/tools/contract-users.json), which `node src/tools/contract-users.ts write`
+measures from engine's `test/pins/shardfiles.json` at its origin/main and the pinned tars (the pins are not in this
+repo, so the page reads the record, and a clean copy rebuilds the page from it). Re-measure when engine moves a pin.
+
 ## 1. Sections
 
 A section is one file, `sections/<name>.json` in the shard file folder, listed in `shard.json` `sections[]` with its
@@ -57,93 +63,93 @@ sections; together they may not pass `sourceBytes` (section 7). There are no cus
 and nothing else. A **plain value** section holds its own schema's value, defined in `src/format/platformDataSections.ts`.
 
 <!-- generated:sections -->
-| Section | Schema | Holds | Engine host |
-| --- | --- | --- | --- |
-| `actors/creatures` | `wildshard:actors/creatures@1` | root `creatures` | `installDeclaredBrains` (server) |
-| `actors/crowds` | `wildshard:actors/crowds@1` | root `crowds` | `prepareDeclaredCrowds` (both) |
-| `actors/moves` | `wildshard:actors/moves@1` | plain value | `ActorMoveRunner` (server), `parseActorMoves` (shard-format) |
-| `actors/npcs` | `wildshard:actors/npcs@1` | root `questNpcs` | `installDeclaredQuestHost` (server) |
-| `actors/return-scripts` | `wildshard:actors/return-scripts@1` | plain value | `ReturnProgram` (both), `parseDecisionScripts` (shard-format) |
-| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
-| `actors/spawn-scripts` | `wildshard:actors/spawn-scripts@1` | plain value | `SpawnScript` (server), `parseSpawnScript` (shard-format) |
-| `actors/spawns` | `wildshard:actors/spawns@1` | root `runtime.spawns` | `installDeclaredBrains` (server) |
-| `actors/species` | `wildshard:actors/species@1` | root `rows.species` | `speciesResolver` (server), `clientSpeciesLooks` (page) |
-| `actors/strikes` | `wildshard:actors/strikes@1` | plain value | none: Consumed by the runtime's explicitly imported creature host. |
-| `audio/audio` | `wildshard:audio/audio@1` | root `audio` | `installDeclaredAudio` (page) |
-| `client/plan` | `wildshard:client/plan@1` | plain value | `installClientPhase` (page) |
-| `collections/displays` | `wildshard:collections/displays@1` | plain value | `CollectionCatalogue` (page) |
-| `combat/encounters` | `wildshard:combat/encounters@1` | root `encounters` | `createShardfileSim` (server) |
-| `combat/items` | `wildshard:combat/items@1` | root `items` | `installDeclaredItems` (both) |
-| `combat/strikes` | `wildshard:combat/strikes@1` | root `rows.strikes` | `createShardfileSim` (server) |
-| `economy/ledger` | `wildshard:economy/ledger@1` | root `ledger` | `Ledger` (both), `installLedgerEmitter` (both) |
-| `economy/loot` | `wildshard:economy/loot@1` | root `rows.loot` | `declaredLootPresentation` (both) |
-| `explore/catalogue` | `wildshard:explore/catalogue@1` | plain value | `explorerRoster` (page) |
-| `held/arms` | `wildshard:held/arms@1` | plain value | `HeldClaims` (page), `HeldView` (page) |
-| `held/equipment` | `wildshard:held/equipment@1` | plain value | `HeldEquipment` (page) |
-| `held/finishes` | `wildshard:held/finishes@1` | plain value | `HeldFinishes` (page) |
-| `held/gear` | `wildshard:held/gear@1` | plain value | `heldGear` (page) |
-| `held/loadout` | `wildshard:held/loadout@1` | plain value | `installHeldLoadout` (page) |
-| `held/melee` | `wildshard:held/melee@1` | plain value | none: Read by a native world whose plan names no item.swept host (engine, meta ONE-FORMAT OF22d2); until then each shard's item.swept host reads its server policy file. |
-| `look/colour-functions` | `wildshard:look/colour-functions@1` | plain value | `materialColourGraph` (page) |
-| `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) |
-| `look/look` | `wildshard:look/look@1` | root `look`, `presentation` | `shardfileLook` (page) |
-| `look/map` | `wildshard:look/map@1` | root `map` | `reserveMapImage` (page) |
-| `look/materials` | `wildshard:look/materials@1` | root `rows.looks` | `clientMaterials` (page) |
-| `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) |
-| `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) |
-| `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) |
-| `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
-| `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. |
-| `player/stealth` | `wildshard:player/stealth@1` | plain value | `StealthController` (page), `StealthRowsSchema` (shard-format) |
-| `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) |
-| `quests/host` | `wildshard:quests/host@1` | root `questHost` | `installDeclaredQuestHost` (server) |
-| `quests/quests` | `wildshard:quests/quests@1` | root `quests` | `DeclaredQuests` (both) |
-| `server/boss` | `wildshard:server/boss@1` | plain value | `prepareNativeAssembly` (server) |
-| `server/patrol` | `wildshard:server/patrol@1` | plain value | `prepareNativeAssembly` (server) |
-| `server/plan` | `wildshard:server/plan@1` | plain value | `serverPlan` (server) |
-| `server/quest` | `wildshard:server/quest@1` | plain value | `prepareNativeAssembly` (server) |
-| `server/riding` | `wildshard:server/riding@1` | plain value | `prepareNativeAssembly` (server) |
-| `server/world` | `wildshard:server/world@1` | plain value | `prepareNativeAssembly` (server) |
-| `sim/bodies` | `wildshard:sim/bodies@1` | plain value | `DeclaredBodyOps` (server), `DeclaredBodyOpsSchema` (shard-format) |
-| `sim/client-channels` | `wildshard:sim/client-channels@1` | root `clientChannels` | `ClientScriptViews` (page) |
-| `sim/client-scripts` | `wildshard:sim/client-scripts@1` | root `clientScripts` | `createShardfileClientScripts` (page) |
-| `sim/hooks` | `wildshard:sim/hooks@1` | root `hooks` | `createShardfileScriptLane` (server) |
-| `sim/modules` | `wildshard:sim/modules@1` | plain value | `SimModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
-| `sim/plumbing` | `wildshard:sim/plumbing@1` | root `plumbing` | `installDeclaredPlumbing` (page) |
-| `sim/reads` | `wildshard:sim/reads@1` | plain value | `installSimReads` (server), `SimReadsV2Schema` (shard-format) |
-| `sim/runtime-plan` | `wildshard:sim/runtime-plan@1` | plain value | `prepareProductRuntimePlan` (server) |
-| `sim/scripts` | `wildshard:sim/scripts@1` | plain value | `DecisionHost` (server), `parseDecisionScripts` (shard-format) |
-| `sim/sim` | `wildshard:sim/sim@1` | root `sim` | `createShardfileScriptLane` (server) |
-| `state/migrations` | `wildshard:state/migrations@1` | root `migrations` | `logicalStateFromLane` (both) |
-| `state/modes` | `wildshard:state/modes@1` | root `modes` | `playerModes` (both) |
-| `state/state` | `wildshard:state/state@1` | root `state` | `numericScriptState` (server) |
-| `ui/card` | `wildshard:ui/card@1` | root `accent` | none: Discovery metadata; no per-shard executable implementation. |
-| `ui/compendium` | `wildshard:ui/compendium@1` | root `rows.compendiums` | `declaredProductCompendium` (both) |
-| `ui/completion` | `wildshard:ui/completion@1` | plain value | `installCompletion` (page) |
-| `ui/level` | `wildshard:ui/level@1` | root `manifest` | none: Metadata read by another host. |
-| `ui/strings` | `wildshard:ui/strings@1` | plain value | none: Read by an explicitly imported consumer, not executed. |
-| `ui/ui` | `wildshard:ui/ui@1` | root `ui`, `targets`, `widgets` | `mountDeclaredUi` (page), `installDeclaredTargets` (page) |
-| `view/modules` | `wildshard:view/modules@1` | plain value | `ViewModulesSchema` (shard-format), `admitScriptContract` (shard-format) |
-| `world/collision` | `wildshard:world/collision@1` | root `meshCollision` | `installShardfileColliders` (both) |
-| `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) |
-| `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) |
-| `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) |
-| `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) |
-| `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. |
-| `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. |
-| `world/props` | `wildshard:world/props@1` | root `props` | `propColliderDescriptors` (both) |
-| `world/scenes` | `wildshard:world/scenes@1` | plain value | `installWorldScenes` (page) |
-| `world/spawn` | `wildshard:world/spawn@1` | root `spawn` | none: Level admission metadata. |
-| `world/tags` | `wildshard:world/tags@1` | plain value | none: HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them. |
-| `world/targets` | `wildshard:world/targets@1` | plain value | `WorldTargetHost` (both) |
-| `world/terrain` | `wildshard:world/terrain@1` | root `terrain`, `nativeGround` | `clientGround` (both) |
-| `world/tiles` | `wildshard:world/tiles@1` | root `tiles`, `far`, `near`, `ring` | `clientTileViews` (page) |
-| `world/traversal` | `wildshard:world/traversal@1` | root `traversal` | `createPortalTraversal` (both) |
-| `world/trees` | `wildshard:world/trees@1` | plain value | `productTreeSet` (page), `placeForestPageModels` (page) |
-| `world/vehicles` | `wildshard:world/vehicles@1` | plain value | none: Read by the vehicle runtime (meta MIRROR-SALT-ZONE MSZ6 to MSZ9); until then the engine runs each dock as its steer carry (`vehicleCarryMovers`). |
-| `world/water` | `wildshard:world/water@1` | root `water`, `falls` | `installClientWater` (page), `shardfileWater` (page) |
-| `world/waypoints` | `wildshard:world/waypoints@1` | plain value | none: HOST-AUDIT HA29 (G26, G21): read by the engine's one placement path (respawn, checkpoints, travel, the saved place) once its reader lands (the E step); until then admission checks the posts and nothing else reads them. |
-| `world/weather` | `wildshard:world/weather@1` | root `rows.weather` | `declaredWeather` (both) |
+| Section | Schema | Holds | Engine host | Users |
+| --- | --- | --- | --- | --- |
+| `actors/creatures` | `wildshard:actors/creatures@1` | root `creatures` | `installDeclaredBrains` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `actors/crowds` | `wildshard:actors/crowds@1` | root `crowds` | `prepareDeclaredCrowds` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `actors/moves` | `wildshard:actors/moves@1` | plain value | `ActorMoveRunner` (server), `parseActorMoves` (shard-format) | 6 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `actors/npcs` | `wildshard:actors/npcs@1` | root `questNpcs` | `installDeclaredQuestHost` (server) | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
+| `actors/return-scripts` | `wildshard:actors/return-scripts@1` | plain value | `ReturnProgram` (both), `parseDecisionScripts` (shard-format) | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
+| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
+| `actors/spawn-scripts` | `wildshard:actors/spawn-scripts@1` | plain value | `SpawnScript` (server), `parseSpawnScript` (shard-format) | nalati-grasslands, pine-hollow |
+| `actors/spawns` | `wildshard:actors/spawns@1` | root `runtime.spawns` | `installDeclaredBrains` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
+| `actors/species` | `wildshard:actors/species@1` | root `rows.species` | `speciesResolver` (server), `clientSpeciesLooks` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `actors/strikes` | `wildshard:actors/strikes@1` | plain value | none: Consumed by the runtime's explicitly imported creature host. | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
+| `audio/audio` | `wildshard:audio/audio@1` | root `audio` | `installDeclaredAudio` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `client/plan` | `wildshard:client/plan@1` | plain value | `installClientPhase` (page) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
+| `collections/displays` | `wildshard:collections/displays@1` | plain value | `CollectionCatalogue` (page) | driftwood-isle |
+| `combat/encounters` | `wildshard:combat/encounters@1` | root `encounters` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `combat/items` | `wildshard:combat/items@1` | root `items` | `installDeclaredItems` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `combat/strikes` | `wildshard:combat/strikes@1` | root `rows.strikes` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `economy/ledger` | `wildshard:economy/ledger@1` | root `ledger` | `Ledger` (both), `installLedgerEmitter` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `economy/loot` | `wildshard:economy/loot@1` | root `rows.loot` | `declaredLootPresentation` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `explore/catalogue` | `wildshard:explore/catalogue@1` | plain value | `explorerRoster` (page) | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `held/arms` | `wildshard:held/arms@1` | plain value | `HeldClaims` (page), `HeldView` (page) | driftwood-isle, nine-dragon-stack |
+| `held/equipment` | `wildshard:held/equipment@1` | plain value | `HeldEquipment` (page) | pine-hollow |
+| `held/finishes` | `wildshard:held/finishes@1` | plain value | `HeldFinishes` (page) | nalati-grasslands, pine-hollow |
+| `held/gear` | `wildshard:held/gear@1` | plain value | `heldGear` (page) | pine-hollow |
+| `held/loadout` | `wildshard:held/loadout@1` | plain value | `installHeldLoadout` (page) | pine-hollow |
+| `held/melee` | `wildshard:held/melee@1` | plain value | none: Read by a native world whose plan names no item.swept host (engine, meta ONE-FORMAT OF22d2); until then each shard's item.swept host reads its server policy file. | driftwood-isle |
+| `look/colour-functions` | `wildshard:look/colour-functions@1` | plain value | `materialColourGraph` (page) | nalati-grasslands |
+| `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) | pine-hollow |
+| `look/look` | `wildshard:look/look@1` | root `look`, `presentation` | `shardfileLook` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `look/map` | `wildshard:look/map@1` | root `map` | `reserveMapImage` (page) | 23 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `look/materials` | `wildshard:look/materials@1` | root `rows.looks` | `clientMaterials` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) | far-reach, sunscar-dunes |
+| `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) | driftwood-isle |
+| `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) | driftwood-isle |
+| `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
+| `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. | — |
+| `player/stealth` | `wildshard:player/stealth@1` | plain value | `StealthController` (page), `StealthRowsSchema` (shard-format) | nalati-grasslands |
+| `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) | far-reach, nine-dragon-stack, sunscar-dunes |
+| `quests/host` | `wildshard:quests/host@1` | root `questHost` | `installDeclaredQuestHost` (server) | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
+| `quests/quests` | `wildshard:quests/quests@1` | root `quests` | `DeclaredQuests` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `server/boss` | `wildshard:server/boss@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands, pine-hollow |
+| `server/patrol` | `wildshard:server/patrol@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
+| `server/plan` | `wildshard:server/plan@1` | plain value | `serverPlan` (server) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
+| `server/quest` | `wildshard:server/quest@1` | plain value | `prepareNativeAssembly` (server) | driftwood-isle, pine-hollow |
+| `server/riding` | `wildshard:server/riding@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
+| `server/world` | `wildshard:server/world@1` | plain value | `prepareNativeAssembly` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
+| `sim/bodies` | `wildshard:sim/bodies@1` | plain value | `DeclaredBodyOps` (server), `DeclaredBodyOpsSchema` (shard-format) | driftwood-isle |
+| `sim/client-channels` | `wildshard:sim/client-channels@1` | root `clientChannels` | `ClientScriptViews` (page) | 5 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `sim/client-scripts` | `wildshard:sim/client-scripts@1` | root `clientScripts` | `createShardfileClientScripts` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `sim/hooks` | `wildshard:sim/hooks@1` | root `hooks` | `createShardfileScriptLane` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `sim/modules` | `wildshard:sim/modules@1` | plain value | `SimModulesSchema` (shard-format), `admitScriptContract` (shard-format) | 6 of 27 (brasscap-mesa, driftwood-isle, glowfen …) |
+| `sim/plumbing` | `wildshard:sim/plumbing@1` | root `plumbing` | `installDeclaredPlumbing` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `sim/reads` | `wildshard:sim/reads@1` | plain value | `installSimReads` (server), `SimReadsV2Schema` (shard-format) | nalati-grasslands |
+| `sim/runtime-plan` | `wildshard:sim/runtime-plan@1` | plain value | `prepareProductRuntimePlan` (server) | far-reach, sunscar-dunes |
+| `sim/scripts` | `wildshard:sim/scripts@1` | plain value | `DecisionHost` (server), `parseDecisionScripts` (shard-format) | 7 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `sim/sim` | `wildshard:sim/sim@1` | root `sim` | `createShardfileScriptLane` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `state/migrations` | `wildshard:state/migrations@1` | root `migrations` | `logicalStateFromLane` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `state/modes` | `wildshard:state/modes@1` | root `modes` | `playerModes` (both) | 5 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `state/state` | `wildshard:state/state@1` | root `state` | `numericScriptState` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `ui/card` | `wildshard:ui/card@1` | root `accent` | none: Discovery metadata; no per-shard executable implementation. | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `ui/compendium` | `wildshard:ui/compendium@1` | root `rows.compendiums` | `declaredProductCompendium` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `ui/completion` | `wildshard:ui/completion@1` | plain value | `installCompletion` (page) | driftwood-isle, mirror-salt, mossgate |
+| `ui/level` | `wildshard:ui/level@1` | root `manifest` | none: Metadata read by another host. | 7 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `ui/strings` | `wildshard:ui/strings@1` | plain value | none: Read by an explicitly imported consumer, not executed. | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `ui/ui` | `wildshard:ui/ui@1` | root `ui`, `targets`, `widgets` | `mountDeclaredUi` (page), `installDeclaredTargets` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `view/modules` | `wildshard:view/modules@1` | plain value | `ViewModulesSchema` (shard-format), `admitScriptContract` (shard-format) | driftwood-isle, nalati-grasslands, nine-dragon-stack |
+| `world/collision` | `wildshard:world/collision@1` | root `meshCollision` | `installShardfileColliders` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
+| `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. | pine-hollow |
+| `world/props` | `wildshard:world/props@1` | root `props` | `propColliderDescriptors` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/scenes` | `wildshard:world/scenes@1` | plain value | `installWorldScenes` (page) | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `world/spawn` | `wildshard:world/spawn@1` | root `spawn` | none: Level admission metadata. | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/tags` | `wildshard:world/tags@1` | plain value | none: HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them. | — |
+| `world/targets` | `wildshard:world/targets@1` | plain value | `WorldTargetHost` (both) | 5 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/terrain` | `wildshard:world/terrain@1` | root `terrain`, `nativeGround` | `clientGround` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/tiles` | `wildshard:world/tiles@1` | root `tiles`, `far`, `near`, `ring` | `clientTileViews` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/traversal` | `wildshard:world/traversal@1` | root `traversal` | `createPortalTraversal` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/trees` | `wildshard:world/trees@1` | plain value | `productTreeSet` (page), `placeForestPageModels` (page) | nalati-grasslands, pine-hollow |
+| `world/vehicles` | `wildshard:world/vehicles@1` | plain value | none: Read by the vehicle runtime (meta MIRROR-SALT-ZONE MSZ6 to MSZ9); until then the engine runs each dock as its steer carry (`vehicleCarryMovers`). | mirror-salt |
+| `world/water` | `wildshard:world/water@1` | root `water`, `falls` | `installClientWater` (page), `shardfileWater` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/waypoints` | `wildshard:world/waypoints@1` | plain value | none: HOST-AUDIT HA29 (G26, G21): read by the engine's one placement path (respawn, checkpoints, travel, the saved place) once its reader lands (the E step); until then admission checks the posts and nothing else reads them. | — |
+| `world/weather` | `wildshard:world/weather@1` | root `rows.weather` | `declaredWeather` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 <!-- /generated:sections -->
 
 An `itemActions` row under `targets` may declare `setsFlag`, a single flag id
@@ -209,64 +215,64 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 `look/hull-book`.
 
 <!-- generated:kinds -->
-| Kind | Side | Server host | Page host | Reads sections |
-| --- | --- | --- | --- | --- |
-| `arena-room.entry` | view | — | `installArenaRoomEntry` | — |
-| `audio.cues` | view | — | `installClientCues` | `world/scenes` |
-| `audio.scene` | view | — | `enterClientAudioScene`, `installClientAudioScene` | — |
-| `bag.finds` | view | — | `installClientFinds` | — |
-| `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` |
-| `combat.targets` | both | `heldArms` | `installCombatTargets` | — |
-| `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` |
-| `debug.expose` | view | — | `SceneDressing` | — |
-| `elite.construct` | both | `windElite` | `installClientEliteConstruction` | — |
-| `elite.entry` | both | `windElite` | `installClientEliteEntry` | — |
-| `fx.trail` | view | — | `installClientTrails` | `world/scenes` |
-| `held.claims.install` | both | `heldArms` | `installHeldClaimsEntry` | — |
-| `held.claims.prepare` | both | `heldArms` | `prepareHeldClaimsEntry` | `held/arms` |
-| `held.cosmetics` | view | — | `installClientCosmeticFinishes` | `held/finishes` |
-| `held.melee` | both | `melee` | `enterClientHeldMelee`, `installClientHeldMelee` | `look/painted` |
-| `held.ranged-feel` | view | — | `installHeldRangedFeel` | — |
-| `held.ranged-page` | both | `heldRanged` | `installEntryRangedPage`, `prepareRangedPage` | `held/finishes` |
-| `light.emitters` | view | — | `installLightEmitters` | `world/scenes` |
-| `look.painterly` | view | — | `setPainterlyLook` | — |
-| `motion.channels` | view | — | `installSceneMotion` | `world/scenes` |
-| `page.life` | view | — | `installClientPageLife` | — |
-| `player.enter` | both | `fallFloor` | `enterClientPlayer`, `installClientPlayerEnter` | — |
-| `population.wildlife` | view | — | `clientWildlife`, `installClientWildlife` | — |
-| `portal.ride` | both | `portalRide` | `installDeclaredPortalRide` | — |
-| `practice.course` | view | — | `installPracticeCourse` | — |
-| `quest.chapter-view` | view | — | `installEntryChapterView` | — |
-| `quest.composition` | both | `questComposition` | `installEntryQuestComposition` | — |
-| `quest.continuation` | both | `keepsakes` | `installQuestContinuationFile` | — |
-| `quest.page` | both | `questHost` | `finishClientQuestPage`, `installClientQuestPage` | `world/scenes`, `world/targets`, `look/painted` |
-| `quest.reference` | both | `places` | `installEntryQuestReference` | — |
-| `quest.spawns` | view | — | `installDeclaredQuestSpawns`, `publishEntryOwner` | — |
-| `quest.views` | view | — | `installEntryQuestViews` | `world/scenes` |
-| `quest.world` | both | `places` | `prepareQuestWorldEntry` | — |
-| `riding.session` | view | — | `installClientRiding` | — |
-| `state.adventure` | both | `saves` | `installClientAdventurePersistence` | — |
-| `stealth.entry` | both | `stealth` | `installClientStealthEntry`, `prepareClientStealthEntry` | `player/stealth` |
-| `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` |
-| `taming.entry` | view | — | `installTamingEntry` | — |
-| `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — |
-| `view.program` | both | `poseViews` | `installViewProgram` | `view/modules` |
-| `weather.fields` | view | — | `installWeatherFields` | — |
-| `weather.forest` | view | — | `installClientForestWeather` | — |
-| `world.ambient-life` | both | `harvest` | `installClientAmbientLife` | — |
-| `world.assembly` | both | `collision` | `installClientWorldAssembly` | `world/scenes` |
-| `world.baked` | both | `collision` | `installClientBakedTiles` | — |
-| `world.bind-sets` | view | — | `bindEnteredClientPlaceSets` | — |
-| `world.dressing` | both | `collision` | `SceneDressing` | `world/scenes` |
-| `world.forest-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — |
-| `world.meadow` | view | — | `installClientMeadow` | — |
-| `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` |
-| `world.paths` | both | `collision` | `installClientPathRamps` | — |
-| `world.runtime-hooks` | both | `fallFloor` | `installClientRuntimeHooks` | — |
-| `world.scenes` | both | `collision` | `StreamingCamera`, `cameraCone`, `followResidentTiles`, `installWorldScenes`, `noteTileBytes`, `productTileRing`, `residentTiles` | `world/scenes` |
-| `world.sets` | view | — | `installClientPlaceSets` | — |
-| `world.updates` | view | — | `installWorldUpdates` | `look/toon` |
-| `world.water` | view | — | `installClientWaterSurfaces` | — |
+| Kind | Side | Server host | Page host | Reads sections | Users |
+| --- | --- | --- | --- | --- | --- |
+| `arena-room.entry` | view | — | `installArenaRoomEntry` | — | nalati-grasslands |
+| `audio.cues` | view | — | `installClientCues` | `world/scenes` | far-reach, nalati-grasslands, pine-hollow |
+| `audio.scene` | view | — | `enterClientAudioScene`, `installClientAudioScene` | — | 19 of 27 (nalati-grasslands, nine-dragon-stack, open-plot-alien-plain …) |
+| `bag.finds` | view | — | `installClientFinds` | — | nalati-grasslands |
+| `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` | far-reach, sunscar-dunes |
+| `combat.targets` | both | `heldArms` | `installCombatTargets` | — | — |
+| `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` | driftwood-isle, nalati-grasslands, pine-hollow |
+| `debug.expose` | view | — | `SceneDressing` | — | 5 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `elite.construct` | both | `windElite` | `installClientEliteConstruction` | — | nalati-grasslands |
+| `elite.entry` | both | `windElite` | `installClientEliteEntry` | — | nalati-grasslands |
+| `fx.trail` | view | — | `installClientTrails` | `world/scenes` | far-reach |
+| `held.claims.install` | both | `heldArms` | `installHeldClaimsEntry` | — | driftwood-isle, nalati-grasslands |
+| `held.claims.prepare` | both | `heldArms` | `prepareHeldClaimsEntry` | `held/arms` | driftwood-isle, nalati-grasslands |
+| `held.cosmetics` | view | — | `installClientCosmeticFinishes` | `held/finishes` | nalati-grasslands |
+| `held.melee` | both | `melee` | `enterClientHeldMelee`, `installClientHeldMelee` | `look/painted` | far-reach, sunscar-dunes |
+| `held.ranged-feel` | view | — | `installHeldRangedFeel` | — | nalati-grasslands, pine-hollow |
+| `held.ranged-page` | both | `heldRanged` | `installEntryRangedPage`, `prepareRangedPage` | `held/finishes` | pine-hollow |
+| `light.emitters` | view | — | `installLightEmitters` | `world/scenes` | glowfen, sunscar-dunes |
+| `look.painterly` | view | — | `setPainterlyLook` | — | nalati-grasslands |
+| `motion.channels` | view | — | `installSceneMotion` | `world/scenes` | far-reach, sunscar-dunes |
+| `page.life` | view | — | `installClientPageLife` | — | pine-hollow |
+| `player.enter` | both | `fallFloor` | `enterClientPlayer`, `installClientPlayerEnter` | — | far-reach, sunscar-dunes |
+| `population.wildlife` | view | — | `clientWildlife`, `installClientWildlife` | — | — |
+| `portal.ride` | both | `portalRide` | `installDeclaredPortalRide` | — | nine-dragon-stack |
+| `practice.course` | view | — | `installPracticeCourse` | — | nalati-grasslands, nine-dragon-stack |
+| `quest.chapter-view` | view | — | `installEntryChapterView` | — | nalati-grasslands |
+| `quest.composition` | both | `questComposition` | `installEntryQuestComposition` | — | driftwood-isle, pine-hollow |
+| `quest.continuation` | both | `keepsakes` | `installQuestContinuationFile` | — | driftwood-isle |
+| `quest.page` | both | `questHost` | `finishClientQuestPage`, `installClientQuestPage` | `world/scenes`, `world/targets`, `look/painted` | far-reach, sunscar-dunes |
+| `quest.reference` | both | `places` | `installEntryQuestReference` | — | driftwood-isle |
+| `quest.spawns` | view | — | `installDeclaredQuestSpawns`, `publishEntryOwner` | — | pine-hollow |
+| `quest.views` | view | — | `installEntryQuestViews` | `world/scenes` | pine-hollow |
+| `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | driftwood-isle |
+| `riding.session` | view | — | `installClientRiding` | — | nalati-grasslands |
+| `state.adventure` | both | `saves` | `installClientAdventurePersistence` | — | nalati-grasslands |
+| `stealth.entry` | both | `stealth` | `installClientStealthEntry`, `prepareClientStealthEntry` | `player/stealth` | nalati-grasslands |
+| `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `taming.entry` | view | — | `installTamingEntry` | — | nalati-grasslands |
+| `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — | nalati-grasslands |
+| `view.program` | both | `poseViews` | `installViewProgram` | `view/modules` | driftwood-isle, nalati-grasslands, nine-dragon-stack |
+| `weather.fields` | view | — | `installWeatherFields` | — | glowfen, sunscar-dunes |
+| `weather.forest` | view | — | `installClientForestWeather` | — | nalati-grasslands, pine-hollow |
+| `world.ambient-life` | both | `harvest` | `installClientAmbientLife` | — | driftwood-isle |
+| `world.assembly` | both | `collision` | `installClientWorldAssembly` | `world/scenes` | driftwood-isle, nalati-grasslands, nine-dragon-stack |
+| `world.baked` | both | `collision` | `installClientBakedTiles` | — | driftwood-isle |
+| `world.bind-sets` | view | — | `bindEnteredClientPlaceSets` | — | driftwood-isle |
+| `world.dressing` | both | `collision` | `SceneDressing` | `world/scenes` | nalati-grasslands |
+| `world.forest-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | pine-hollow |
+| `world.meadow` | view | — | `installClientMeadow` | — | nalati-grasslands |
+| `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | driftwood-isle |
+| `world.paths` | both | `collision` | `installClientPathRamps` | — | driftwood-isle, nalati-grasslands |
+| `world.runtime-hooks` | both | `fallFloor` | `installClientRuntimeHooks` | — | driftwood-isle, nine-dragon-stack |
+| `world.scenes` | both | `collision` | `StreamingCamera`, `cameraCone`, `followResidentTiles`, `installWorldScenes`, `noteTileBytes`, `productTileRing`, `residentTiles` | `world/scenes` | 4 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `world.sets` | view | — | `installClientPlaceSets` | — | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
+| `world.updates` | view | — | `installWorldUpdates` | `look/toon` | 19 of 27 (driftwood-isle, nalati-grasslands, open-plot-alien-plain …) |
+| `world.water` | view | — | `installClientWaterSurfaces` | — | driftwood-isle, nalati-grasslands |
 <!-- /generated:kinds -->
 
 ### `world.assembly` stages
@@ -304,7 +310,52 @@ reads (J90). They ship only in `shard.json` `admission.server`: never in `files`
 fetch one (J91). The plan's `features[]` each name a server host:
 
 <!-- generated:server -->
-`server/native-assembly.json` `features[].host`, 42 hosts: `ammunition`, `boss.arena`, `boss.ground`, `boss.open-arena`, `collision`, `collision.pieces`, `combat.motion`, `commands`, `day.declared`, `day.keyed-sky`, `day.toon`, `decisions`, `encounter.patrol`, `grapple`, `held.arms`, `item.ranged`, `item.swept`, `loadout`, `population.elites`, `population.elites-ready`, `population.environment`, `population.roster`, `population.shelter`, `population.spawn-script`, `portal.ride`, `quest.body-scripts`, `quest.chapter`, `quest.composition`, `quest.kill-steps`, `riding.elites`, `riding.elites-ready`, `riding.environment`, `riding.groups`, `riding.hunt`, `riding.mounted`, `riding.roster`, `riding.taming`, `riding.trample`, `water.field`, `water.sea`, `weather.native`, `weather.program`.
+`server/native-assembly.json` `features[].host`, 42 hosts:
+
+| Host | Users |
+| --- | --- |
+| `ammunition` | — |
+| `boss.arena` | nalati-grasslands |
+| `boss.ground` | pine-hollow |
+| `boss.open-arena` | nalati-grasslands |
+| `collision` | — |
+| `collision.pieces` | — |
+| `combat.motion` | — |
+| `commands` | — |
+| `day.declared` | — |
+| `day.keyed-sky` | — |
+| `day.toon` | — |
+| `decisions` | — |
+| `encounter.patrol` | nalati-grasslands |
+| `grapple` | — |
+| `held.arms` | — |
+| `item.ranged` | — |
+| `item.swept` | — |
+| `loadout` | — |
+| `population.elites` | — |
+| `population.elites-ready` | — |
+| `population.environment` | — |
+| `population.roster` | — |
+| `population.shelter` | — |
+| `population.spawn-script` | — |
+| `portal.ride` | — |
+| `quest.body-scripts` | driftwood-isle |
+| `quest.chapter` | driftwood-isle |
+| `quest.composition` | driftwood-isle, pine-hollow |
+| `quest.kill-steps` | driftwood-isle |
+| `riding.elites` | nalati-grasslands |
+| `riding.elites-ready` | nalati-grasslands |
+| `riding.environment` | nalati-grasslands |
+| `riding.groups` | nalati-grasslands |
+| `riding.hunt` | nalati-grasslands |
+| `riding.mounted` | nalati-grasslands |
+| `riding.roster` | nalati-grasslands |
+| `riding.taming` | — |
+| `riding.trample` | nalati-grasslands |
+| `water.field` | — |
+| `water.sea` | — |
+| `weather.native` | — |
+| `weather.program` | — |
 
 `sim/runtime-plan` `kind`: `held-melee`.
 <!-- /generated:server -->
@@ -320,105 +371,105 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 `@wildshard/format` spelling; it is a string, not an import path (import from `@wildshard/shard-format`).
 
 <!-- generated:families -->
-| Name pattern | Defining schema |
-| --- | --- |
-| `^server\/native-assembly\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblySchema` |
-| `^server\/[a-z0-9][a-z0-9.-]*\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblyDataSchema` |
-| `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` |
-| `^quests\/forest-story\.json$` | `@wildshard/format/questStoryBindings#QuestStoryBindingsSchema` |
-| `^quests\/content\.json$` | `@wildshard/format/questPageComposition#ChapterViewSchema` |
-| `^poses\/monkey\.json$` | `@wildshard/format/mixedPopulation#PerchBodyFileSchema` |
-| `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` |
-| `^sim\/enemy-placement\.json$` | `@wildshard/format/populationProjection#EnemyPlacementsSchema` |
-| `^sim\/population-metadata\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` |
-| `^sim\/taming-poses\.json$` | `@wildshard/format/populationRoster#TamingPoseFileSchema` |
-| `^quests\/native-spots\.json$` | `@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema` |
-| `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` |
-| `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` |
-| `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` |
-| `^quests\/wake-boss\.json$` | `@wildshard/format/chapterDirector#ChapterWakeSchema` |
-| `^quests\/carried\.json$` | `@wildshard/format/questSteps#CarriedQuestSchema` |
-| `^quests\/finds\.json$` | `@wildshard/format/findsCatalogue#FindsCatalogueSchema` |
-| `^sim\/returns\.json$` | `@wildshard/format/namedJsonContracts#PageReturnRowsSchema` |
-| `^actors\/roster\.json$` | `@wildshard/format/populationRoster#NativePopulationRowsSchema` |
-| `^actors\/elites\.json$` | `@wildshard/format/eliteFeature#EliteFeatureSchema` |
-| `^actors\/shelter\.json$` | `@wildshard/format/herdShelter#PopulationShelterSchema` |
-| `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` |
-| `^actors\/wildlife\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` |
-| `^combat\/roaming\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` |
-| `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` |
-| `^combat\/room-entry\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` |
-| `^combat\/timed-encounters\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` |
-| `^combat\/titan-fight\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` |
-| `^combat\/titan-geometry\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` |
-| `^models\/cloud-specimen\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` |
-| `^riding\/mounted-figure\.json$` | `@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema` |
-| `^riding\/session\.json$` | `@wildshard/format/riding#ClientRidingSessionSchema` |
-| `^geometry\/fixed-kits\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` |
-| `^models\/fixed-geometry\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` |
-| `^models\/cover-phone\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` |
-| `^models\/cover-desktop\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` |
-| `^models\/gear-book\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` |
-| `^models\/held-cards\.json$` | `@wildshard/format/heldArms#HeldGraphCardsSchema` |
-| `^look\/cover-appearance\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` |
-| `^world\/island\/plan-(?:phone\|desktop)\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` |
-| `^people\/cards\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` |
-| `^world\/building-life\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` |
-| `^world\/cover-composition\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` |
-| `^models\/shape-book\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` |
-| `^quests\/chapters\.json$` | `@wildshard/format/questStory#ChapterStoryPresentationSchema` |
-| `^world\/weather\.json$` | `@wildshard/format/weatherBundle#WeatherDocumentSchema` |
-| `^audio\/scene\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` |
-| `^look\/post\.json$` | `@wildshard/format/postGraphLook#PostGraphLookSchema` |
-| `^world\/scene-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePages#WorldScenePageSchema` |
-| `^world\/sources\/bakes\.json$` | `@wildshard/format/sceneSources#SceneBakeSourceSchema` |
-| `^world\/sources\/(?:models\|heroes\|sky)\.json$` | `@wildshard/format/sceneSources#SceneModelSourceSchema` |
-| `^world\/(?:casts\|fabric)\.json$` | `@wildshard/format/worldSceneWeld#WorldSceneWeldSchema` |
-| `^world\/placement-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema` |
-| `^(?:scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|world\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|world\/portals\/scene)\.json$` | `@wildshard/format/clientChannels#WorldSceneSchema` |
-| `^world\/(?:fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|cards\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|portals\/sparks)\.json$` | `@wildshard/format/sceneBuffers#SceneBuffersSchema` |
-| `^models\/world-scenes\.json$` | `@wildshard/format/worldSceneModels#WorldSceneModelsSchema` |
-| `^quests\/achievements\.json$` | `@wildshard/format/achievementCounters#AchievementCounterDataSchema` |
-| `^people\/catalogue\.json$` | `@wildshard/format/figures#FigureCatalogueSchema` |
-| `^quests\/page-composition\.json$` | `@wildshard/format/questPageComposition#QuestPageCompositionSchema` |
-| `^quests\/stall\.json$` | `@wildshard/format/namedJsonContracts#QuestTraderSchema` |
-| `^(?:look\/creature-looks\|actors\/species-looks)\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` |
-| `^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$` | `@wildshard/format/namedJsonContracts#PosedLibrarySchema` |
-| `^quests\/story\.json$` | `@wildshard/format/questStory#QuestStorySchema` |
-| `^actors\/page-life\.json$` | `@wildshard/format/pageLife#PageLifeSchema` |
-| `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` |
-| `^quests\/(?:trader\|mill-door\|lanterns)\.json$` | `@wildshard/format/questInteractions#QuestPageInteractionsSchema` |
-| `^quests\/services\.json$` | `@wildshard/format/questSteps#QuestServiceActionsSchema` |
-| `^directors\/main\.json$` | `@wildshard/format/directorDocument#DirectorDocumentSchema` |
-| `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` |
-| `^world\/forest-weather\.json$` | `@wildshard/format/forestWeather#ForestWeatherSchema` |
-| `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` |
-| `^world\/weather-fx\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` |
-| `^world\/rain\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` |
-| `^world\/weather-observations\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` |
-| `^world\/dressing-pages\/0\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` |
-| `^world\/dressing-pages\/1\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` |
-| `^world\/dressing-phone\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` |
-| `^world\/dressing-desktop\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` |
-| `^world\/floor\.json$` | `@wildshard/format/forestPage#ForestGroundLayoutSchema` |
-| `^world\/crag-cave\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` |
-| `^world\/cave-interior\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` |
-| `^world\/forest-page\.json$` | `@wildshard/format/forestPage#ForestPageSchema` |
-| `^world\/building-sites\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` |
-| `^data\/physics\.generated\.json$` | `@wildshard/format/forestNativeInputs#ForestNativeInputsSchema` |
-| `^world\/meadow\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` |
-| `^world\/water\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` |
-| `^weapons\/bow-page\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` |
-| `^weapons\/rifle-page\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` |
-| `^weapons\/sabre\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` |
-| `^weapons\/spear\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` |
-| `^held\/slots\.json$` | `@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema` |
-| `^weapons\/jian-row\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` |
-| `^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` |
-| `^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` |
-| `^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` |
-| `^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` |
-| `^items\/held\/grapple\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` |
+| Name pattern | Defining schema | Users |
+| --- | --- | --- |
+| `^server\/native-assembly\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblySchema` | — |
+| `^server\/[a-z0-9][a-z0-9.-]*\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblyDataSchema` | driftwood-isle, nalati-grasslands, pine-hollow |
+| `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` | pine-hollow |
+| `^quests\/forest-story\.json$` | `@wildshard/format/questStoryBindings#QuestStoryBindingsSchema` | pine-hollow |
+| `^quests\/content\.json$` | `@wildshard/format/questPageComposition#ChapterViewSchema` | nalati-grasslands |
+| `^poses\/monkey\.json$` | `@wildshard/format/mixedPopulation#PerchBodyFileSchema` | driftwood-isle |
+| `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` | driftwood-isle |
+| `^sim\/enemy-placement\.json$` | `@wildshard/format/populationProjection#EnemyPlacementsSchema` | driftwood-isle |
+| `^sim\/population-metadata\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
+| `^sim\/taming-poses\.json$` | `@wildshard/format/populationRoster#TamingPoseFileSchema` | nalati-grasslands |
+| `^quests\/native-spots\.json$` | `@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema` | pine-hollow |
+| `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
+| `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
+| `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
+| `^quests\/wake-boss\.json$` | `@wildshard/format/chapterDirector#ChapterWakeSchema` | driftwood-isle |
+| `^quests\/carried\.json$` | `@wildshard/format/questSteps#CarriedQuestSchema` | nalati-grasslands |
+| `^quests\/finds\.json$` | `@wildshard/format/findsCatalogue#FindsCatalogueSchema` | nalati-grasslands |
+| `^sim\/returns\.json$` | `@wildshard/format/namedJsonContracts#PageReturnRowsSchema` | driftwood-isle |
+| `^actors\/roster\.json$` | `@wildshard/format/populationRoster#NativePopulationRowsSchema` | pine-hollow |
+| `^actors\/elites\.json$` | `@wildshard/format/eliteFeature#EliteFeatureSchema` | pine-hollow |
+| `^actors\/shelter\.json$` | `@wildshard/format/herdShelter#PopulationShelterSchema` | pine-hollow |
+| `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
+| `^actors\/wildlife\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
+| `^combat\/roaming\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | pine-hollow |
+| `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | pine-hollow |
+| `^combat\/room-entry\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | nalati-grasslands |
+| `^combat\/timed-encounters\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | nalati-grasslands |
+| `^combat\/titan-fight\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | nalati-grasslands |
+| `^combat\/titan-geometry\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | nalati-grasslands |
+| `^models\/cloud-specimen\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | nalati-grasslands |
+| `^riding\/mounted-figure\.json$` | `@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema` | nalati-grasslands |
+| `^riding\/session\.json$` | `@wildshard/format/riding#ClientRidingSessionSchema` | nalati-grasslands |
+| `^geometry\/fixed-kits\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | nine-dragon-stack |
+| `^models\/fixed-geometry\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | driftwood-isle |
+| `^models\/cover-phone\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
+| `^models\/cover-desktop\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
+| `^models\/gear-book\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
+| `^models\/held-cards\.json$` | `@wildshard/format/heldArms#HeldGraphCardsSchema` | nine-dragon-stack |
+| `^look\/cover-appearance\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | pine-hollow |
+| `^world\/island\/plan-(?:phone\|desktop)\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | driftwood-isle |
+| `^people\/cards\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | driftwood-isle |
+| `^world\/building-life\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | driftwood-isle |
+| `^world\/cover-composition\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | driftwood-isle |
+| `^models\/shape-book\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | nalati-grasslands |
+| `^quests\/chapters\.json$` | `@wildshard/format/questStory#ChapterStoryPresentationSchema` | nalati-grasslands |
+| `^world\/weather\.json$` | `@wildshard/format/weatherBundle#WeatherDocumentSchema` | nalati-grasslands, pine-hollow |
+| `^audio\/scene\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` | nalati-grasslands |
+| `^look\/post\.json$` | `@wildshard/format/postGraphLook#PostGraphLookSchema` | nalati-grasslands |
+| `^world\/scene-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePages#WorldScenePageSchema` | driftwood-isle, pine-hollow |
+| `^world\/sources\/bakes\.json$` | `@wildshard/format/sceneSources#SceneBakeSourceSchema` | far-reach, sunscar-dunes |
+| `^world\/sources\/(?:models\|heroes\|sky)\.json$` | `@wildshard/format/sceneSources#SceneModelSourceSchema` | far-reach, sunscar-dunes |
+| `^world\/(?:casts\|fabric)\.json$` | `@wildshard/format/worldSceneWeld#WorldSceneWeldSchema` | nine-dragon-stack |
+| `^world\/placement-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema` | driftwood-isle, nine-dragon-stack, pine-hollow |
+| `^(?:scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|world\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|world\/portals\/scene)\.json$` | `@wildshard/format/clientChannels#WorldSceneSchema` | 5 of 27 (driftwood-isle, far-reach, nine-dragon-stack …) |
+| `^world\/(?:fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|cards\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|portals\/sparks)\.json$` | `@wildshard/format/sceneBuffers#SceneBuffersSchema` | far-reach, nine-dragon-stack, sunscar-dunes |
+| `^models\/world-scenes\.json$` | `@wildshard/format/worldSceneModels#WorldSceneModelsSchema` | driftwood-isle, nine-dragon-stack, pine-hollow |
+| `^quests\/achievements\.json$` | `@wildshard/format/achievementCounters#AchievementCounterDataSchema` | driftwood-isle, pine-hollow |
+| `^people\/catalogue\.json$` | `@wildshard/format/figures#FigureCatalogueSchema` | driftwood-isle, pine-hollow |
+| `^quests\/page-composition\.json$` | `@wildshard/format/questPageComposition#QuestPageCompositionSchema` | driftwood-isle, pine-hollow |
+| `^quests\/stall\.json$` | `@wildshard/format/namedJsonContracts#QuestTraderSchema` | driftwood-isle, pine-hollow |
+| `^(?:look\/creature-looks\|actors\/species-looks)\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | nalati-grasslands |
+| `^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$` | `@wildshard/format/namedJsonContracts#PosedLibrarySchema` | driftwood-isle, pine-hollow |
+| `^quests\/story\.json$` | `@wildshard/format/questStory#QuestStorySchema` | driftwood-isle, pine-hollow |
+| `^actors\/page-life\.json$` | `@wildshard/format/pageLife#PageLifeSchema` | driftwood-isle, pine-hollow |
+| `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` | driftwood-isle, pine-hollow |
+| `^quests\/(?:trader\|mill-door\|lanterns)\.json$` | `@wildshard/format/questInteractions#QuestPageInteractionsSchema` | driftwood-isle, pine-hollow |
+| `^quests\/services\.json$` | `@wildshard/format/questSteps#QuestServiceActionsSchema` | driftwood-isle, pine-hollow |
+| `^directors\/main\.json$` | `@wildshard/format/directorDocument#DirectorDocumentSchema` | driftwood-isle, pine-hollow |
+| `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` | nalati-grasslands, pine-hollow |
+| `^world\/forest-weather\.json$` | `@wildshard/format/forestWeather#ForestWeatherSchema` | nalati-grasslands, pine-hollow |
+| `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` | nalati-grasslands, pine-hollow |
+| `^world\/weather-fx\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` | nalati-grasslands |
+| `^world\/rain\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` | pine-hollow |
+| `^world\/weather-observations\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` | pine-hollow |
+| `^world\/dressing-pages\/0\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | nalati-grasslands |
+| `^world\/dressing-pages\/1\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | nalati-grasslands |
+| `^world\/dressing-phone\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | nalati-grasslands |
+| `^world\/dressing-desktop\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | nalati-grasslands |
+| `^world\/floor\.json$` | `@wildshard/format/forestPage#ForestGroundLayoutSchema` | pine-hollow |
+| `^world\/crag-cave\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` | pine-hollow |
+| `^world\/cave-interior\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | pine-hollow |
+| `^world\/forest-page\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | pine-hollow |
+| `^world\/building-sites\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | pine-hollow |
+| `^data\/physics\.generated\.json$` | `@wildshard/format/forestNativeInputs#ForestNativeInputsSchema` | pine-hollow |
+| `^world\/meadow\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | nalati-grasslands |
+| `^world\/water\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | nalati-grasslands |
+| `^weapons\/bow-page\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | nalati-grasslands |
+| `^weapons\/rifle-page\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` | nalati-grasslands |
+| `^weapons\/sabre\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` | nalati-grasslands |
+| `^weapons\/spear\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` | nalati-grasslands |
+| `^held\/slots\.json$` | `@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema` | nalati-grasslands |
+| `^weapons\/jian-row\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` | nine-dragon-stack |
+| `^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | — |
+| `^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` | — |
+| `^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` | — |
+| `^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` | — |
+| `^items\/held\/grapple\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` | — |
 <!-- /generated:families -->
 
 ## 5. Scripts
