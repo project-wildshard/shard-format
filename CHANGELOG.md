@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.91.0 (2026-12-09)
+
+- One water: a body can carry its own swell and a level driver (a tide, or states a puzzle moves between).
+- Waterfalls are water bodies of kind `fall`, and one swell function serves the drawn water, swimming and boats.
+- `world/waypoints` holds respawn points, checkpoints and travel posts by id; saves keep place and progress by id.
+- Old `world/spawn`, encounter respawns and `waves: true` seas are copied into the new rows; nothing is removed.
+- Script ABI ids lose their `V1` (`scriptAbiIds`; old names deprecated), and an ABI 2 decision row may be page-run `view`.
+
 ## v0.90.0 (2026-12-09)
 
 - Placed things (movers, props, scene pieces, creatures) can carry tags; `world/tags` declares the tags and named points.
