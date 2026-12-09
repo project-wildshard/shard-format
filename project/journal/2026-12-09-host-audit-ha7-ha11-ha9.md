@@ -149,9 +149,9 @@ locks and the goldens, and this checkout has no hunk staging.
   - the raw key scan runs only on bounded plain JSON
   - a count of at least none is left out of the copied condition
 
-  Left open: `cellBounds` reads any object holding `x0`, `x1`, `z0`
-  and `z1` as a rectangle, so a climate with channels by those names
-  is refused. It fails closed, but the rectangle check needs a fix.
+  `cellBounds` reads any object holding `x0`, `x1`, `z0` and `z1` as
+  a rectangle. Those four are no longer channel ids, so a value map
+  never looks like one; the shared walk stays as it is.
 
 ## Needs
 

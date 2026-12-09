@@ -454,6 +454,12 @@ test('Codex HA9 r3: a refused row is left alone, maps are objects, raw scan is b
   const admits = (extra: Json): boolean =>
     safeParse(WeatherClimateSchema, { ...CLIMATE, ...extra }).success
   expect(admits({ values: [] })).toBe(false)
+  expect(
+    admits({ channels: [...(CLIMATE.channels ?? []), { id: 'x0', rest: 0 }] }),
+  ).toBe(false)
+  expect(
+    admits({ channels: [...(CLIMATE.channels ?? []), { id: 'x2', rest: 0 }] }),
+  ).toBe(true)
   expect(admits({ values: { storm: [] } })).toBe(false)
   const hold = { id: 'h', while: { all: ['a.b'] }, priority: 1 }
   expect(admits({ holds: [{ ...hold, values: [] }] })).toBe(false)

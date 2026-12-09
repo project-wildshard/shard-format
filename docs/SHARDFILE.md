@@ -2207,7 +2207,8 @@ global state. At most one row carries the optional `climate` (`weather-climate.t
 radians.
 
 - `channels` (up to 24): declared channels past the five (dust, mist,
-  a lightning flash): `id` (never `constructor` or `prototype`), `rest`, a `range` in the channel's own
+  a lightning flash): `id` (never `constructor`, `prototype`, or
+  `x0`, `x1`, `z0`, `z1`, which cell bounds read as a rectangle), `rest`, a `range` in the channel's own
   units (0 to 1 when absent), an `ease` rate, and optionally `sky`, a
   sky named key of the first `world/days` row with `from: weather`
   whose weight the channel writes (the one blend stack). Every

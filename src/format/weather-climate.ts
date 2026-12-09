@@ -95,8 +95,10 @@ const MAX_COVER_CELL = 8
 const HALF_TURNS = 2
 const TURN = Math.PI * HALF_TURNS
 /** A declared channel's id: lower case, digits and dashes. */
-/** A declared channel's id: lower case, digits and dashes; never a word an object's own keys hide (Codex HA9 r1). */
-const CHANNEL_ID = /^(?!constructor$|prototype$)[a-z][a-z0-9-]{0,31}$/u
+/** A declared channel's id: lower case, digits and dashes; never a word an object's own keys hide (Codex HA9 r1), nor
+ * `x0`, `x1`, `z0`, `z1`, which cell bounds read as a rectangle in any value map (Codex HA9 r3). */
+const CHANNEL_ID =
+  /^(?!constructor$|prototype$|[xz][01]$)[a-z][a-z0-9-]{0,31}$/u
 const ID = /^[a-z][a-zA-Z0-9.:-]*$/u
 
 type XZ = [number, number]
