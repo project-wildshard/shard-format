@@ -47,6 +47,8 @@ import {
   unknown,
 } from 'valibot'
 
+import { isJsonData } from './json.ts'
+
 import type { GenericSchema } from 'valibot'
 
 /** The events the engine raises (Codex HA9 r1): `weather:state` with the new state (and the cell, for a cell's state),
@@ -368,8 +370,8 @@ const WeatherHoldSchema: GenericSchema<WeatherHold, WeatherHold> = pipe(
   }),
   check(
     (row: WeatherHold): boolean =>
-      row.state !== undefined || row.values !== undefined,
-    'a hold forces a state or channel values',
+      row.state !== undefined || Object.keys(row.values ?? {}).length > NONE,
+    'a hold forces a state or some channel values',
   ),
   check(
     (row: WeatherHold): boolean =>
@@ -521,11 +523,47 @@ const WeatherClimateShapeSchema: GenericSchema<WeatherClimate, WeatherClimate> =
     ),
     check(oddsLeave, 'the odds out of a state weigh more than nothing'),
   )
+/** Whether a raw value map is an object (a record turns a list into an empty object). */
+function isMap(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (typeof value === 'object' && value !== null && !Array.isArray(value))
+  )
+}
+
+/** Codex HA9 r3: the climate's state values, each state's values and each hold's values are objects, raw. */
+function mapsAreObjects(input: unknown): boolean {
+  if (typeof input !== 'object' || input === null) {
+    return true
+  }
+  const values: unknown = 'values' in input ? input.values : undefined
+  const holds: unknown = 'holds' in input ? input.holds : undefined
+  return (
+    isMap(values) &&
+    Object.values(values ?? {}).every((state: unknown): boolean =>
+      isMap(state),
+    ) &&
+    (!Array.isArray(holds) ||
+      holds.every(
+        (hold: unknown): boolean =>
+          typeof hold !== 'object' ||
+          hold === null ||
+          !('values' in hold) ||
+          isMap(hold.values),
+      ))
+  )
+}
+
 /** The climate: its keys checked raw first, so a value map never loses a `constructor` or `prototype` key unseen. */
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the raw check reads before the shape, which types it
 const WeatherClimateSchema = pipe(
   unknown(),
-  check(noHiddenKeys, 'no key named constructor, prototype or __proto__'),
+  // Codex HA9 r3: plain JSON first, so the scan meets no getter, cycle or depth past the bound
+  check(
+    (input: unknown): boolean => isJsonData(input) && noHiddenKeys(input),
+    'plain JSON with no key named constructor, prototype or __proto__',
+  ),
+  check(mapsAreObjects, 'channel values are objects, never lists'),
   WeatherClimateShapeSchema,
 ) as unknown as GenericSchema<WeatherClimate, WeatherClimate>
 

@@ -136,6 +136,23 @@ locks and the goldens, and this checkout has no hunk staging.
     looked up against `ui/ui`. Finds is a blob, so the lookup belongs
     in folder admission.
 
+  Round 3 (the cap), final verdict, quoted:
+
+  > NO — The repair can modify a weather row that admission rejects,
+  > and the climate schema still has validation gaps.
+
+  Fixed:
+  - the repair writes only when the weather rows still admit
+  - value maps must be objects, never lists (a record turns a list
+    into `{}`)
+  - a hold without a state sets at least one channel
+  - the raw key scan runs only on bounded plain JSON
+  - a count of at least none is left out of the copied condition
+
+  Left open: `cellBounds` reads any object holding `x0`, `x1`, `z0`
+  and `z1` as a rectangle, so a climate with channels by those names
+  is refused. It fails closed, but the rectangle check needs a fix.
+
 ## Needs
 
 - E:

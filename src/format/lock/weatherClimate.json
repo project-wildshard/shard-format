@@ -1,7 +1,7 @@
 {
   "./weatherClimate#WEATHER_CHANNELS": ["overcast","rain","wet","wind","fog"],
   "./weatherClimate#WEATHER_EVENTS": {"state":"weather:state","strike":"weather:strike"},
-  "./weatherClimate#WeatherClimateSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:59a279f4c4dca265"},{"kind":"schema","type":"strict_object","expects":"Object"}]},
+  "./weatherClimate#WeatherClimateSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:6ca5bc77aad63cac"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:b4d894e51dfc7a46"},{"kind":"schema","type":"strict_object","expects":"Object"}]},
   "./weatherClimate#WeatherClimateShapeSchema": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:bc2a7eef295eb093"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:2016c5567cbb94c9"}]},
   "./weatherClimate#WeatherClimateShapeSchema.cells": {"type":"exact_optional","expects":"Array"},
   "./weatherClimate#WeatherClimateShapeSchema.cells?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32},{"kind":"validation","type":"check","expects":null,"requirement":"fn:f8818f6f7121c2ad"}]},
@@ -62,7 +62,7 @@
   "./weatherClimate#WeatherClimateShapeSchema.cover?.volumes?[]": {"ref":"./weatherClimate#WeatherClimateShapeSchema.cells?[].id"},
   "./weatherClimate#WeatherClimateShapeSchema.holds": {"type":"exact_optional","expects":"Array"},
   "./weatherClimate#WeatherClimateShapeSchema.holds?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=128","requirement":128},{"kind":"validation","type":"check","expects":null,"requirement":"fn:b6caa0938cbf61dc"}]},
-  "./weatherClimate#WeatherClimateShapeSchema.holds?[]": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:0ee6fde8f1ee57dd"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:e3177cd73b2baf75"}]},
+  "./weatherClimate#WeatherClimateShapeSchema.holds?[]": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:11f12ca4f06840ff"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:e3177cd73b2baf75"}]},
   "./weatherClimate#WeatherClimateShapeSchema.holds?[].cell": {"type":"exact_optional","expects":"string"},
   "./weatherClimate#WeatherClimateShapeSchema.holds?[].cell?": {"ref":"./weatherClimate#WeatherClimateShapeSchema.cells?[].id"},
   "./weatherClimate#WeatherClimateShapeSchema.holds?[].id": {"ref":"./weatherClimate#WeatherClimateShapeSchema.cells?[].id"},

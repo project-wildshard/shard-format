@@ -12,6 +12,7 @@
 import { safeParse } from 'valibot'
 
 import { fitsSourceBytes } from './format-migration-fit.ts'
+import { RowsSchema } from './rows.ts'
 import { WEATHER_CHANNELS, WeatherClimateSchema } from './weather-climate.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
@@ -101,6 +102,16 @@ function neverMatches(step: unknown): boolean {
   return need > of
 }
 
+/** An old condition with a count of at least none left out: it always held, so its names are no flag to check (Codex
+ *  HA9 r3). */
+function liveCondition(when: unknown): JsonRecord {
+  if (!isRecord(when)) {
+    return {}
+  }
+  const { count, ...rest } = when
+  return isRecord(count) && countOf(when).need <= NONE ? rest : when
+}
+
 /** Codex HA9 r1: the old table took the first match, so a step with no flags is the value whenever no earlier step
  *  matches (the channel's rest) and the steps after it never ran. */
 function firstMatch(steps: readonly unknown[]): {
@@ -140,7 +151,7 @@ function fieldOf(
   }
   const holds = reached.map((step: unknown, index: number): JsonRecord => ({
     id: `${id}.step-${String(index + ONE)}`,
-    while: isRecord(step) ? step['when'] : {},
+    while: liveCondition(isRecord(step) ? step['when'] : undefined),
     quest,
     values: { [id]: isRecord(step) ? step['value'] : NONE },
     priority: Math.max(NONE, MAX_PRIORITY - index),
@@ -242,6 +253,21 @@ function questFlagsFit(
   )
 }
 
+/** Whether the weather rows, the climate on, still admit as rows (Codex HA9 r3: a row the format refuses is never
+ *  written to). */
+function weatherAdmits(section: unknown): boolean {
+  const rows = isRecord(section) ? section['rows'] : undefined
+  return safeParse(RowsSchema, {
+    strikes: [],
+    weather: isRecord(rows) ? rows['weather'] : undefined,
+    days: [],
+    species: [],
+    looks: [],
+    compendiums: [],
+    loot: [],
+  }).success
+}
+
 /** The climate the step would write: the feature's, when the first plain row has none. */
 function pendingClimate(
   shard: Readonly<MigratingShard>,
@@ -272,7 +298,9 @@ function filledSection(shard: Readonly<MigratingShard>): unknown {
     return undefined
   }
   target['climate'] = climate
-  return fitsSourceBytes(shard, WEATHER, section) ? section : undefined
+  return weatherAdmits(section) && fitsSourceBytes(shard, WEATHER, section)
+    ? section
+    : undefined
 }
 
 /** HA9: a client plan's eased weather fields become the first plain weather row's climate. */

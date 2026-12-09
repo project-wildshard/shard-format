@@ -443,3 +443,37 @@ test('Codex HA9 r2: an impossible step drops, a count of none always holds, one 
   expect(safeParse(WeatherClimateSchema, raw).success).toBe(false)
   expect(safeParse(WeatherClimateSchema, CLIMATE).output).toEqual(CLIMATE)
 })
+
+test('Codex HA9 r3: a refused row is left alone, maps are objects, raw scan is bounded, a count of none is no flag', (): void => {
+  const empty = structuredClone(fixture.before.sections)
+  empty['world/weather'].rows.weather[0].states = []
+  const shard = shardOf(empty)
+  weatherClimate.apply(shard)
+  expect(shard.sections.get('world/weather')).toEqual(empty['world/weather'])
+
+  const admits = (extra: Json): boolean =>
+    safeParse(WeatherClimateSchema, { ...CLIMATE, ...extra }).success
+  expect(admits({ values: [] })).toBe(false)
+  expect(admits({ values: { storm: [] } })).toBe(false)
+  const hold = { id: 'h', while: { all: ['a.b'] }, priority: 1 }
+  expect(admits({ holds: [{ ...hold, values: [] }] })).toBe(false)
+  expect(admits({ holds: [{ ...hold, values: {} }] })).toBe(false)
+  const cyclic: Json = { channels: [] }
+  cyclic.self = cyclic
+  expect(safeParse(WeatherClimateSchema, cyclic).success).toBe(false)
+
+  const counted = structuredClone(fixture.before.sections)
+  const quests = {
+    flags: ['storm.rising', 'storm.calm', 'storm.over'],
+    quests: [{ id: 'storm-trial' }],
+  }
+  counted['quests/quests'] = { quests }
+  counted['client/plan'].features[0].rows.fields[0].steps[0].when.count = {
+    of: ['other.flag'],
+    atLeast: 0,
+  }
+  const moved = shardOf(counted)
+  weatherClimate.apply(moved)
+  const [row] = (moved.sections.get('world/weather') as Json).rows.weather
+  expect(row.climate.holds[0].while).toEqual({ all: ['storm.rising'] })
+})

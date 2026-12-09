@@ -2256,7 +2256,9 @@ steps after it are dropped; a count needing more names than it lists
 never matched and is dropped. It writes nothing when a weather row
 already has a climate, or when `quests/quests` declares the quest
 without the flags the steps read. A climate refuses any key named
-`constructor`, `prototype` or `__proto__`, anywhere in it. It writes nothing when a field is named
+`constructor`, `prototype` or `__proto__`, anywhere in it, and a list
+where a value map goes. The repair writes only when the weather rows
+still admit. It writes nothing when a field is named
 like a built-in or not as a channel id, a step reads no flag, or the
 row already has a climate. Deprecated: `weather.eased-fields` (mended),
 and with no migration `weather.forest-family` (the `weather.forest`
