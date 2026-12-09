@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.97.0 (2026-12-09)
+
+- One graph op table: the look style's sceneMask and worldField are ordinary graph ops now.
+- Quests may name a giver and list the events a script signals; every goal's target must be declared.
+- Boss fights: scripted: true makes a fight wait for its own decision row, which must name its actor.
+- Legacy story chapters are flag-only in their schema, JSON Schema and types.
+- Retired: page kinds boss.held, boss.spawned, held.claims.enter and waterField; save lists and debug handle deprecated.
+
 ## v0.96.0 (2026-12-09)
 
 - Boss fights: encounters gain arena kinds, a reset leash, resume after a wipe, kept wounds, hazards, phase moves and modifiers.
