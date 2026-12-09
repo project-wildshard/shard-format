@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.95.0 (2026-12-09)
+
+- Species senses gain alert and lose timers, sight behind, a height gap and light.
+- New actors/senses section: cover the player hides in, stance, noise, ambush, safe volumes and talk grace.
+- The species mount gains riders, turn, jump, stamina, taming, release events, indoor riding, a deck and saddles.
+- The old stealth section and the riding hosts, kinds and files are deprecated; engine fallbacks stay for now.
+
 ## v0.94.0 (2026-12-09)
 
 - Migration now fits the source byte cap in one pass; a repair that would overflow it is dropped.
