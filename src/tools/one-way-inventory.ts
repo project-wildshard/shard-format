@@ -186,6 +186,9 @@ async function collectInventory(
             ),
           ),
         ],
+        shardNames: products.flatMap(
+          (product: Readonly<ProductFacts>): readonly string[] => product.names,
+        ),
       }),
       ...productCounts(products),
       ...corpusCounts(await migratedCorpus(input.formatRoot, format)),

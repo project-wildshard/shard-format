@@ -1,3 +1,5 @@
+import { zoneNounCount } from './one-way-zone-nouns.ts'
+
 import type { SourceFile } from './one-way-source.ts'
 
 interface SourceInventory {
@@ -5,6 +7,8 @@ interface SourceInventory {
   readonly format: readonly SourceFile[]
   readonly sdk: readonly SourceFile[]
   readonly kinds: readonly string[]
+  /** Every pinned shard's slug and display name: the zone-noun counter's words (HOST-AUDIT HA1). */
+  readonly shardNames: readonly string[]
 }
 const NONE = 0
 /** ONE-FORMAT OF10b: each dangerous gate is one deprecated engine function; OF10c1 to OF10c4 take it to 0. */
@@ -220,6 +224,7 @@ function sourceCounts(
       named(input.format, '/compendiumRows.ts'),
       /\bicon:\s*v\.picklist\(\[[^\]]*["'](?:boar|bear|deer|elk)["'][^\]]*\]\)/gu,
     ),
+    'format.zone-noun-names': zoneNounCount(input.format, input.shardNames),
     ...languageCounts(input),
   }
 }

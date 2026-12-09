@@ -25,7 +25,10 @@
     "products.rows-without-look": 0,
     "products.repeated-manifest-fields": 0,
     "products.single-shard-server-hosts": 15,
-    "products.single-shard-page-features": 23,
+    "products.single-shard-page-features": 28,
+    "products.single-shard-sections": 16,
+    "products.single-shard-file-families": 68,
+    "format.zone-noun-names": 7,
     "corpus.rows-without-look": 0,
     "corpus.repeated-manifest-fields": 0
   }

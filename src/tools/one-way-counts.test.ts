@@ -10,6 +10,7 @@ import type { SourceFile } from './one-way-source.ts'
 const files = (path: string, text: string): SourceFile => ({ path, text })
 const input: SourceInventory = {
   kinds: ['boar', 'bear'],
+  shardNames: [],
   engine: [
     files(
       'src/client/game/systems/species/install.ts',
@@ -164,7 +165,7 @@ test('product inventory reads addressed plans, explicit looks and manifest dupli
   assert.equal(counts['products.rows-without-look'], 1)
   assert.equal(counts['products.repeated-manifest-fields'], 2)
   assert.equal(counts['products.single-shard-server-hosts'], 1)
-  assert.equal(counts['products.single-shard-page-features'], 2)
+  assert.equal(counts['products.single-shard-page-features'], 5)
 })
 
 test('FP48: server section hosts count as hosts, as native assemblies did', (): void => {
@@ -192,7 +193,7 @@ test('duplicate appearances in one shard never masquerade as two users', (): voi
     productFacts('one', product),
   ])
   assert.equal(counts['products.single-shard-server-hosts'], 2)
-  assert.equal(counts['products.single-shard-page-features'], 2)
+  assert.equal(counts['products.single-shard-page-features'], 5)
 })
 
 test('an open item identity is not a fixed kind vocabulary', (): void => {

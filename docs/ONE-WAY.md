@@ -3,6 +3,8 @@
 > Written by: Codex
 > State: the ratchet reads today's mains and every engine pin, 2026-11-24
 > (FORMAT-PRUNE FP42; the frozen M1 snapshot let a rise on main pass).
+> HOST-AUDIT HA1 (Claude, 2026-12-08) dropped the J367 (7) exclusions and
+> added the one-user section, file-family and zone-noun counters.
 
 There is one shard format. `src/tools/one-way-baseline.json` records the
 ceilings and the corpus JSON digests. A drop is allowed; a rise or a new
@@ -27,8 +29,9 @@ counter needs a fix, never a raised ceiling.
 
 ## Counts and removal rows
 
-Ceilings as of 2026-11-24, M1's in brackets. Removal rows are meta's
-FORMAT-PRUNE rows.
+Ceilings as of 2026-11-24 (the five HOST-AUDIT counters 2026-12-08), M1's
+in brackets. Removal rows are meta's FORMAT-PRUNE rows, and HOST-AUDIT's
+for its five counters.
 
 | Counter | Ceiling | Removal row |
 |---|---:|---|
@@ -50,8 +53,11 @@ FORMAT-PRUNE rows.
 | sdk.retired-vocabulary | 0 (84) | done (FP46) |
 | products.rows-without-look | 0 (0) | done |
 | products.repeated-manifest-fields | 7 (12) | FP47 |
-| products.single-shard-server-hosts | 16 (41) | FP48 |
-| products.single-shard-page-features | 23 (30) | FP49 |
+| products.single-shard-server-hosts | 15 (41) | HOST-AUDIT, below |
+| products.single-shard-page-features | 28 (30) | HOST-AUDIT, below |
+| products.single-shard-sections | 16 (new) | HOST-AUDIT, below |
+| products.single-shard-file-families | 68 (new) | HOST-AUDIT, below |
+| format.zone-noun-names | 7 (new) | HOST-AUDIT, below |
 | corpus.rows-without-look | 0 (0) | done |
 | corpus.repeated-manifest-fields | 9 (11) | FP47 |
 
@@ -77,11 +83,116 @@ come from addressed native-assembly documents; page features come from
 client/plan. Repeated manifest fields count unique field names, rather than
 all appearances across shards.
 
-J367 (7) excludes page families world.*, view.* and page.life (world rendering,
-view programs and page lifetime). debug.expose remains in scope. No server
-host is excluded. Distinct users are catalogue shard names; repeating a host
-within one shard never supplies another user. Corpus copies do not become
+No page kind, server host, section or file family is excluded: HOST-AUDIT
+HA1 dropped J367 (7)'s `world.*`, `view.*` and `page.life` exclusions
+(SILLY-LIST S54), which hid a third of the one-user kinds, so the page
+ceiling rose once, from 23 to 28, at the change of definition. Distinct
+users are catalogue shard names; repeating a host within one shard never
+supplies another user. Corpus copies do not become
 extra runtime users: their row, section and manifest counts are separate.
+
+## HOST-AUDIT: the five one-user counters
+
+Meta's HOST-AUDIT plan (`docs/plans-jake/0review-2026-10-22-opus-host-audit-PLAN.md`)
+keeps one count, five counters that only fall. Each landed row lowers
+its ceilings by the names it removes; HA24 closes at 0, or at names Jake
+kept as a KEEP row in its SILLY-LIST. `one-way.test.ts` prints all five
+on every run (`host-audit <counter>: <count> (ceiling <n>)`).
+
+| Counter | Ceiling | What counts |
+|---|---:|---|
+| products.single-shard-server-hosts | 15 | a server host one shard names |
+| products.single-shard-page-features | 28 | a `client/plan` kind |
+| products.single-shard-sections | 16 | a `sections/<name>.json` |
+| products.single-shard-file-families | 68 | a registered family |
+| format.zone-noun-names | 7 | a format name with a zone noun |
+
+- **Users** are the engine pins (`test/pins/shardfiles.json`, 27 shards
+  at engine `9712e7a90`), read from each pinned shard file: its
+  `sections/*.json` members, its `client/plan` kinds, its server hosts,
+  and its named JSON files (`shard.json` `files` and `admission.server`),
+  each matched to a family by name and defining schema as validation
+  admits it (`platformFileFamily`).
+- **Zone nouns** are the words of each pinned shard's slug and display
+  name (`shard.json` `identity`), plus `kurgan` and `titan` from
+  engine's `lint/engine-words.json` seed. A word that also names a
+  generic thing (`far`, `sky`, `stack`, `open`, `plot`, `night` ...)
+  counts only beside another word of its zone (`far reach`, `open
+  plot`). The names searched are each `src/format/<module>.ts` (its
+  package export), each name it exports and each `pattern:` of a
+  named-file family. Words such as forest, cabin and meadow are not a
+  slug or a name, so they are not counted here.
+
+### What removes them
+
+Rows are HOST-AUDIT's; S numbers are its SILLY-LIST. A name a second
+shard starts to use also leaves the count.
+
+- **HA6** (S11): section `look/keyed-sky`.
+- **HA7** (S17, S18): kind `look.painterly`; sections `look/toon`,
+  `look/colour-functions`; family `look/post`.
+- **HA9** (S10, S64): families `world/weather-fx`, `world/rain`,
+  `world/weather-observations`.
+- **HA10** (S40): family `world/water`.
+- **HA11** (S14, S15, S16): sections `models/island-library`,
+  `collections/displays`; families `models/fixed-geometry`,
+  `people/cards`, `models/cover-phone`, `models/cover-desktop`,
+  `models/gear-book`, `models/shape-book`, `models/cloud-specimen`,
+  `look/cover-appearance`, `geometry/fixed-kits`; zone nouns: module
+  `islandLibrary` and its three `ResolvedIslandLibrary*` exports.
+- **HA12** (S3, S37; S36 and S64 have no row yet, Pine's G1 rebuild
+  takes them): kind `world.forest-page`; section `world/physics`;
+  families `world/forest-page`, `world/floor`, `world/building-sites`,
+  `world/crag-cave`, `world/cave-interior`, `data/physics.generated`.
+- **HA13** (S12, S13, S14, S35, S39): kinds `world.dressing`,
+  `world.baked`, `world.meadow`, `world.bind-sets`, `world.movers`;
+  families `world/dressing-pages/0`, `world/dressing-pages/1`,
+  `world/dressing-phone`, `world/dressing-desktop`,
+  `world/island/plan-*`, `world/building-life`,
+  `world/cover-composition`, `world/meadow`; zone noun: the
+  `world/island/plan-*` pattern.
+- **HA14** (S6, S28, S29, S31, S32): kind `held.ranged-page`;
+  sections `held/equipment`, `held/gear`, `held/loadout`,
+  `held/melee`; families `weapons/bow-page`, `weapons/rifle-page`,
+  `weapons/sabre`, `weapons/spear`, `held/slots`, `weapons/jian-row`,
+  `models/held-cards`, `client/ranged-page`.
+- **HA15** (S8, S26, S27): families `actors/roster`, `actors/elites`,
+  `actors/shelter`, `actors/sheep`, `actors/wildlife`,
+  `sim/population-metadata`, `look/creature-looks`, `poses/monkey`,
+  `sim/enemy-placement`, `sim/returns`.
+- **HA16** (S19, S20, S38): kinds `page.life`, `quest.views`,
+  `world.ambient-life`.
+- **HA17** (S1, S63): hosts `riding.roster`, `riding.trample`,
+  `riding.environment`, `riding.groups`, `riding.elites`,
+  `riding.hunt`, `riding.mounted`, `riding.elites-ready`; kinds
+  `riding.session`, `taming.entry`; section `server/riding`; families
+  `riding/session`, `riding/mounted-figure`, `sim/taming-poses`.
+- **HA18** (S2, S5, S7, S42, S43): hosts `boss.arena`,
+  `boss.open-arena`, `boss.ground`; kinds `arena-room.entry`,
+  `timed.encounters`, `elite.construct`, `elite.entry`; families
+  `combat/room-entry`, `combat/titan-fight`, `combat/titan-geometry`,
+  `combat/timed-encounters`, `combat/roaming`, `quests/wake-boss`
+  (S22 names it too); zone nouns: the two `combat/titan-*` patterns.
+  Not in SILLY-LIST, HA4 gives them a verdict: host `encounter.patrol`
+  and section `server/patrol` (Nalati).
+- **HA19** (S21–S24, S44): hosts `quest.chapter`, `quest.kill-steps`,
+  `quest.body-scripts`; kinds `quest.spawns`, `quest.chapter-view`,
+  `quest.continuation`, `quest.reference`, `quest.world`, `bag.finds`;
+  families `quests/runtime`, `quests/forest-story`,
+  `quests/native-spots`, `quests/contracts`, `quests/discovery`,
+  `quests/hints`, `quests/interaction-source`, `quests/carried`,
+  `quests/chapters`, `quests/content`, `quests/finds`.
+- **HA20** (S33): kind `stealth.entry`; section `player/stealth`.
+- **HA21** or **HA29** (S45): kind `state.adventure`.
+- **HA30** (S30): kind `held.cosmetics`.
+- **KEEP candidates**, generic in shape with one user today (SILLY-LIST
+  "Checked and found generic"): kinds `portal.ride` (S47) and
+  `fx.trail`; sections `sim/bodies`, `sim/reads`, `world/vehicles`. A
+  second user lowers the count; HA24 asks Jake for the rest.
+- **No SILLY-LIST row yet** (HA4 gives each a verdict): families
+  `audio/scene` (Nalati) and `world/(casts|fabric)` (Nine).
+
+HA2's dead names (S49–S51) have no user, so no counter here holds them.
 
 ## Relation to the November 15 audit
 

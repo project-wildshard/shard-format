@@ -152,6 +152,7 @@ async function engineCounts(
     format: [],
     sdk: [],
     kinds: [],
+    shardNames: [],
   })
 }
 function refusesGrowth(
@@ -194,6 +195,7 @@ async function kindCounts(
     format: [],
     sdk: [],
     kinds: ['horse'],
+    shardNames: [],
   })
 }
 

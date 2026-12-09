@@ -1,3 +1,5 @@
+import { platformFileFamily } from '../format/platformFileFamilies.ts'
+
 import type { SourceFile } from './one-way-source.ts'
 
 interface ProductFacts {
@@ -7,6 +9,12 @@ interface ProductFacts {
   readonly kinds: readonly string[]
   readonly missingLooks: number
   readonly manifestFields: readonly string[]
+  /** HOST-AUDIT HA1: the platform sections it ships (`sections/<name>.json`). */
+  readonly sections: readonly string[]
+  /** HOST-AUDIT HA1: the registered named-file families its named JSON files match, by pattern. */
+  readonly families: readonly string[]
+  /** HOST-AUDIT HA1: its slug and display name, the zone-noun counter's words. */
+  readonly names: readonly string[]
 }
 const NONE = 0
 const ONE = 1
@@ -23,8 +31,7 @@ const repeatedFields = new Set([
   'faunaTuning',
   'audio',
 ])
-const excludedPagePrefixes = ['world.', 'view.']
-const excludedPageKinds = new Set(['page.life'])
+const SECTION_FILE = /^sections\/(?<name>.+)\.json$/u
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -115,6 +122,63 @@ function repeatedManifestFields(
     : fields
 }
 
+function sectionNames(files: readonly SourceFile[]): readonly string[] {
+  return strings(
+    files.map(
+      (file: Readonly<SourceFile>): unknown =>
+        SECTION_FILE.exec(file.path)?.groups?.['name'],
+    ),
+  )
+}
+/** A named JSON file's name and the schema id it declares: a client file's `jsonSchema.$comment`, a server file's
+ * `schema` (`admission.server`). */
+function namedJson(
+  entry: unknown,
+): readonly [string, string | undefined] | undefined {
+  const { kind, name, schema, jsonSchema } = object(entry)
+  if (kind !== 'json' || typeof name !== 'string') {
+    return undefined
+  }
+  const source = schema ?? object(jsonSchema)['$comment']
+  return [name, typeof source === 'string' ? source : undefined]
+}
+function familyOf(entry: unknown): string | undefined {
+  const named = namedJson(entry)
+  return named === undefined
+    ? undefined
+    : platformFileFamily(...named)?.pattern.source
+}
+function index(
+  files: readonly SourceFile[],
+): Readonly<Record<string, unknown>> {
+  const file = files.find(
+    (candidate: Readonly<SourceFile>): boolean =>
+      candidate.path === 'shard.json',
+  )
+  return file === undefined ? {} : read(file)
+}
+/** HOST-AUDIT HA1: the registered families a product's named JSON files match, read from its `shard.json` the way
+ * validation admits them (name and defining schema). */
+function fileFamilies(files: readonly SourceFile[]): readonly string[] {
+  const shard = index(files)
+  const entries = [
+    ...rows(shard['files']),
+    ...rows(object(shard['admission'])['server']),
+  ]
+  return [
+    ...new Set(
+      strings(entries.map((entry: unknown): unknown => familyOf(entry))),
+    ),
+  ]
+}
+function shardNames(
+  slug: string,
+  files: readonly SourceFile[],
+): readonly string[] {
+  const identity = object(index(files)['identity'])
+  return [...new Set(strings([slug, identity['slug'], identity['name']]))]
+}
+
 function productFacts(
   slug: string,
   files: readonly SourceFile[],
@@ -136,27 +200,24 @@ function productFacts(
     manifestFields: repeatedManifestFields(
       object(section(files, 'ui/level')['manifest']),
     ),
+    sections: sectionNames(files),
+    families: fileFamilies(files),
+    names: shardNames(slug, files),
   }
 }
 
+/** HOST-AUDIT HA1 (SILLY-LIST S54): every name counts; J367 (7)'s `world.*`, `view.*` and `page.life` exclusions
+ * hid a third of the one-user page kinds. */
 function singleUse(
   products: readonly ProductFacts[],
-  field: 'hosts' | 'pageKinds',
+  field: 'families' | 'hosts' | 'pageKinds' | 'sections',
 ): number {
   const users = new Map<string, Set<string>>()
   for (const product of products) {
     for (const name of product[field]) {
-      if (
-        field !== 'pageKinds' ||
-        (!excludedPageKinds.has(name) &&
-          !excludedPagePrefixes.some((prefix: string): boolean =>
-            name.startsWith(prefix),
-          ))
-      ) {
-        const slugs = users.get(name) ?? new Set<string>()
-        slugs.add(product.slug)
-        users.set(name, slugs)
-      }
+      const slugs = users.get(name) ?? new Set<string>()
+      slugs.add(product.slug)
+      users.set(name, slugs)
     }
   }
   return [...users.values()].filter(
@@ -181,6 +242,8 @@ function productCounts(
     ).size,
     'products.single-shard-server-hosts': singleUse(products, 'hosts'),
     'products.single-shard-page-features': singleUse(products, 'pageKinds'),
+    'products.single-shard-sections': singleUse(products, 'sections'),
+    'products.single-shard-file-families': singleUse(products, 'families'),
   }
 }
 
