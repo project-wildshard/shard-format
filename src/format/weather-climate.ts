@@ -44,6 +44,7 @@ import {
   strictTuple,
   string,
   union,
+  unknown,
 } from 'valibot'
 
 import type { GenericSchema } from 'valibot'
@@ -82,6 +83,12 @@ const MAX_RATE = 1000
 const MAX_WEIGHT = 1000
 const MIN_COVER_CELL = 0.25
 const MIN_EVERY = 0.1
+/** The keys a parsed record drops without a word. */
+const HIDDEN_KEYS: ReadonlySet<string> = new Set([
+  'constructor',
+  'prototype',
+  '__proto__',
+])
 const MAX_COVER_CELL = 8
 const HALF_TURNS = 2
 const TURN = Math.PI * HALF_TURNS
@@ -430,7 +437,19 @@ function liftsUnique(rows: WeatherLift[]): boolean {
 }
 
 /** HA9: a plain weather row's `climate`. */
-const WeatherClimateSchema: GenericSchema<WeatherClimate, WeatherClimate> =
+/** Whether no key anywhere in the value is one a parsed record drops unseen (Codex HA9 r2). */
+function noHiddenKeys(input: unknown): boolean {
+  if (typeof input !== 'object' || input === null) {
+    return true
+  }
+  return Object.entries(input).every(
+    ([key, child]: [string, unknown]): boolean =>
+      !HIDDEN_KEYS.has(key) && noHiddenKeys(child),
+  )
+}
+
+/** The climate's shape and cross-checks (what the format lock reads); `WeatherClimateSchema` checks raw keys first. */
+const WeatherClimateShapeSchema: GenericSchema<WeatherClimate, WeatherClimate> =
   pipe(
     strictObject({
       channels: exactOptional(
@@ -502,6 +521,13 @@ const WeatherClimateSchema: GenericSchema<WeatherClimate, WeatherClimate> =
     ),
     check(oddsLeave, 'the odds out of a state weigh more than nothing'),
   )
+/** The climate: its keys checked raw first, so a value map never loses a `constructor` or `prototype` key unseen. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the raw check reads before the shape, which types it
+const WeatherClimateSchema = pipe(
+  unknown(),
+  check(noHiddenKeys, 'no key named constructor, prototype or __proto__'),
+  WeatherClimateShapeSchema,
+) as unknown as GenericSchema<WeatherClimate, WeatherClimate>
 
 // ---------------------------------------------------------------------------------------------------------------
 // Rules
@@ -864,6 +890,7 @@ export {
   WEATHER_CHANNELS,
   WEATHER_EVENTS,
   WeatherClimateSchema,
+  WeatherClimateShapeSchema,
   shardWeatherClimateRules,
   weatherClimateRules,
   weatherLookInputs,

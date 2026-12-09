@@ -116,6 +116,26 @@ locks and the goldens, and this checkout has no hunk staging.
   - An assembly failure mid-chain still counts as a fit (other steps
     lean on it).
 
+  Round 2, quoted:
+
+  > NO — HA9 can emit a shard that admission rejects, and the repair
+  > can change which legacy weather step wins.
+
+  Fixed (in a second commit): the repair writes nothing when any row
+  already has a climate, or when the declared quest lacks the flags.
+  Steps are read as the engine's evaluator reads them: a step that can
+  never match is dropped, and a count of at least none always matches.
+  Raw keys are checked before the record parse, so no `constructor` or
+  `prototype` key disappears unseen. `WeatherClimateShapeSchema` is
+  exported so the lock still sees the shape.
+
+  Left open:
+  - The fit gate does not count pack growth or member offsets in the
+    rebuilt index. This is shared by every step; it needs its own row.
+  - Atlas icons in `quests/finds.json` and `held/finishes` are not
+    looked up against `ui/ui`. Finds is a blob, so the lookup belongs
+    in folder admission.
+
 ## Needs
 
 - E:

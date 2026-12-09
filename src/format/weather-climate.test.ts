@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines, max-lines-per-function, unicorn/no-useless-undefined, max-statements, typescript/no-explicit-any, typescript/no-unsafe-type-assertion, typescript/no-unsafe-argument, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-member-access, typescript/no-unsafe-return -- HA9 fixtures: made-up JSON, read loosely and compared whole */
+/* oxlint-disable max-lines, unicorn/consistent-function-scoping, max-lines-per-function, unicorn/no-useless-undefined, max-statements, typescript/no-explicit-any, typescript/no-unsafe-type-assertion, typescript/no-unsafe-argument, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-member-access, typescript/no-unsafe-return -- HA9 fixtures: made-up JSON, read loosely and compared whole */
 import { readFileSync } from 'node:fs'
 
 import { safeParse } from 'valibot'
@@ -396,4 +396,50 @@ test('Codex HA9 r1: an open step is the rest, reserved ids, positive intervals a
   expect(shardWeatherClimateRules(quested, undefined)).toEqual([
     'world/weather a climate hold h: tide.up is not a quest flag',
   ])
+})
+
+test('Codex HA9 r2: an impossible step drops, a count of none always holds, one climate, quest flags, raw keys', (): void => {
+  const fields = (sections: Json): Json =>
+    sections['client/plan'].features[0].rows.fields[0]
+  const climateAfter = (sections: Json): Json => {
+    const shard = shardOf(sections)
+    weatherClimate.apply(shard)
+    return (shard.sections.get('world/weather') as Json).rows.weather[0].climate
+  }
+
+  const never = structuredClone(fixture.before.sections)
+  fields(never).steps.unshift({
+    when: { count: { of: [], atLeast: 1 } },
+    value: 9,
+  })
+  expect(climateAfter(never)).toEqual(climateAfter(fixture.before.sections))
+
+  const always = structuredClone(fixture.before.sections)
+  fields(always).steps[1].when = { count: { of: ['storm.calm'], atLeast: 0 } }
+  const opened = climateAfter(always)
+  expect(opened.channels[0].rest).toBe(0.2)
+  expect(opened.holds).toHaveLength(1)
+
+  const later = structuredClone(fixture.before.sections)
+  const [first] = later['world/weather'].rows.weather
+  later['world/weather'].rows.weather.push({
+    ...first,
+    id: 'later',
+    climate: {},
+  })
+  expect(climateAfter(later)).toBeUndefined()
+
+  const quested = structuredClone(fixture.before.sections)
+  quested['quests/quests'] = {
+    quests: { flags: ['storm.rising'], quests: [{ id: 'storm-trial' }] },
+  }
+  expect(climateAfter(quested)).toBeUndefined()
+  quested['quests/quests'].quests.flags.push('storm.calm', 'storm.over')
+  expect(climateAfter(quested)).toBeDefined()
+
+  const raw = JSON.parse(
+    '{"values":{"storm":{"constructor":0.5}},"channels":[]}',
+  ) as unknown
+  expect(safeParse(WeatherClimateSchema, raw).success).toBe(false)
+  expect(safeParse(WeatherClimateSchema, CLIMATE).output).toEqual(CLIMATE)
 })

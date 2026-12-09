@@ -58,21 +58,47 @@ function plainRow(shard: Readonly<MigratingShard>): JsonRecord | undefined {
   )
 }
 
-/** Whether an old step's condition names any flag (one with none always matched). */
-function hasFlags(step: unknown): boolean {
+/** An old step's names under `key`, or none. */
+function namesAt(when: Readonly<JsonRecord>, key: string): number {
+  const names = when[key]
+  return Array.isArray(names) ? names.length : NONE
+}
+
+/** An old step's count clause: how many it needs of how many (none when it has no clause). */
+function countOf(when: Readonly<JsonRecord>): { need: number; of: number } {
+  const { count } = when
+  if (!isRecord(count)) {
+    return { need: NONE, of: NONE }
+  }
+  const { atLeast, of } = count
+  return {
+    need: typeof atLeast === 'number' ? atLeast : NONE,
+    of: Array.isArray(of) ? of.length : NONE,
+  }
+}
+
+/** Whether an old step always matched, as the engine read it (Codex HA9 r2): an empty `all`, `any` or `none` holds,
+ *  and so does a count of at least none. */
+function alwaysMatches(step: unknown): boolean {
+  const when = isRecord(step) ? step['when'] : undefined
+  if (!isRecord(when)) {
+    return true
+  }
+  return (
+    ['all', 'any', 'none'].every(
+      (key: string): boolean => namesAt(when, key) === NONE,
+    ) && countOf(when).need <= NONE
+  )
+}
+
+/** Whether an old step never matched: a count needing more names than it lists. */
+function neverMatches(step: unknown): boolean {
   const when = isRecord(step) ? step['when'] : undefined
   if (!isRecord(when)) {
     return false
   }
-  const { count } = when
-  return [
-    when['all'],
-    when['any'],
-    when['none'],
-    isRecord(count) ? count['of'] : undefined,
-  ].some(
-    (names: unknown): boolean => Array.isArray(names) && names.length > NONE,
-  )
+  const { need, of } = countOf(when)
+  return need > of
 }
 
 /** Codex HA9 r1: the old table took the first match, so a step with no flags is the value whenever no earlier step
@@ -81,10 +107,11 @@ function firstMatch(steps: readonly unknown[]): {
   fallback: unknown
   reached: readonly unknown[]
 } {
-  const open = steps.findIndex((step: unknown): boolean => !hasFlags(step))
+  const live = steps.filter((step: unknown): boolean => !neverMatches(step))
+  const open = live.findIndex((step: unknown): boolean => alwaysMatches(step))
   return open === -ONE
-    ? { fallback: undefined, reached: steps }
-    : { fallback: steps[open], reached: steps.slice(NONE, open) }
+    ? { fallback: undefined, reached: live }
+    : { fallback: live[open], reached: live.slice(NONE, open) }
 }
 
 /** One old field as a channel and its holds; undefined when it does not carry over. */
@@ -156,17 +183,81 @@ function climateOf(feature: Readonly<JsonRecord>): JsonRecord | undefined {
   return safeParse(WeatherClimateSchema, climate).success ? climate : undefined
 }
 
+/** Whether some weather row already carries a climate (Codex HA9 r2: one row carries it). */
+function anyClimate(shard: Readonly<MigratingShard>): boolean {
+  const section = shard.sections.get(WEATHER)
+  const rows = isRecord(section) ? section['rows'] : undefined
+  const weather = isRecord(rows) ? rows['weather'] : undefined
+  return (
+    Array.isArray(weather) &&
+    weather.some((row: unknown): boolean => isRecord(row) && 'climate' in row)
+  )
+}
+
+/** Every flag a condition names. */
+function conditionFlagsOf(when: unknown): string[] {
+  if (!isRecord(when)) {
+    return []
+  }
+  const { count } = when
+  return [
+    when['all'],
+    when['any'],
+    when['none'],
+    isRecord(count) ? count['of'] : undefined,
+  ].flatMap((names: unknown): string[] =>
+    Array.isArray(names)
+      ? names.filter(
+          (name: unknown): name is string => typeof name === 'string',
+        )
+      : [],
+  )
+}
+
+/** Whether the holds' flags are the quest's own, when `quests/quests` declares the quest (Codex HA9 r2: the shard
+ *  rules check exactly this). */
+function questFlagsFit(
+  shard: Readonly<MigratingShard>,
+  feature: Readonly<JsonRecord>,
+  climate: Readonly<JsonRecord>,
+): boolean {
+  const book = shard.sections.get('quests/quests')
+  const data = isRecord(book) ? book['quests'] : undefined
+  const quests = isRecord(data) ? data['quests'] : undefined
+  const declared =
+    Array.isArray(quests) &&
+    quests.some(
+      (row: unknown): boolean =>
+        isRecord(row) && row['id'] === feature['quest'],
+    )
+  if (!declared || !isRecord(data)) {
+    return true
+  }
+  const flags = new Set(Array.isArray(data['flags']) ? data['flags'] : [])
+  const holds = Array.isArray(climate['holds']) ? climate['holds'] : []
+  return holds.every((hold: unknown): boolean =>
+    conditionFlagsOf(isRecord(hold) ? hold['while'] : undefined).every(
+      (flag: string): boolean => flags.has(flag),
+    ),
+  )
+}
+
 /** The climate the step would write: the feature's, when the first plain row has none. */
 function pendingClimate(
   shard: Readonly<MigratingShard>,
 ): JsonRecord | undefined {
   const feature = fieldsFeature(shard)
-  const row = plainRow(shard)
-  return feature === undefined ||
-    row === undefined ||
-    row['climate'] !== undefined
-    ? undefined
-    : climateOf(feature)
+  if (
+    feature === undefined ||
+    plainRow(shard) === undefined ||
+    anyClimate(shard)
+  ) {
+    return undefined
+  }
+  const climate = climateOf(feature)
+  return climate !== undefined && questFlagsFit(shard, feature, climate)
+    ? climate
+    : undefined
 }
 
 /** The weather section with the climate on its first plain row, when the step applies. */
