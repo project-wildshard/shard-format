@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.99.0 (2026-12-09)
+
+- Shard WASM hears the weather (script events 24 and 25), and quests gain `weather` and `weather.strike` triggers.
+- Movers gain a native `follow` driver: a platform posed from a named creature or actor. A mount's `deck` must ride one.
+- A decision row can bind to a quest happening (`binding: {happening: id}`), with binding-scoped state only.
+- The four retired `population.*` hosts are gone; RUNTIME-CONTRACT shows which pinned shards use each section and host.
+- Stricter: a spawn id may not be a counted row's copy (`herd.2` beside a counted `herd`).
+
 ## v0.98.0 (2026-12-09)
 
 - Species mounts lose tame.calm and safe volumes lose weather: neither had a defined meaning.
