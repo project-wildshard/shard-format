@@ -1132,6 +1132,18 @@
     {
       "path": "./scriptContract#ReturnModulesSchema|0",
       "noFileChange": "HOST-AUDIT HA15 (Codex r3): the section's 64-binding count charges a {camp} row nothing (the whole-file camp rule charges its standing bodies); 0.99.0 had no camp binding, so every row it admitted counts as before (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./modelLibrary#ModelLibrarySchema>2.models[]",
+      "noFileChange": "HOST-AUDIT HA11: a model row's check now also refuses a variant's own far image (variants[].far, new) where the row has no far form; every row 0.99.0 admitted has no variant far, so its result is unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./modelLibrary#ModelLibraryShapeSchema.models[]",
+      "noFileChange": "HOST-AUDIT HA11: a model row's check now also refuses a variant's own far image (variants[].far, new) where the row has no far form; every row 0.99.0 admitted has no variant far, so its result is unchanged (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./modelLibrary#ModelRowSchema",
+      "noFileChange": "HOST-AUDIT HA11: a model row's check now also refuses a variant's own far image (variants[].far, new) where the row has no far form; every row 0.99.0 admitted has no variant far, so its result is unchanged (journal host-audit-ha-format9)"
     }
   ]
 }

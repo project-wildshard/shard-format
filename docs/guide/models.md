@@ -23,10 +23,15 @@ Section `models/library`, `{ models: [...] }` (`model-library.ts`,
   `image` or graph `material`, `size`, `facing`). `made`: `code`,
   `modelled`, `scan`, `generated`, `library`.
 - `lods` (1 to 6), each `from` farther than the last; `far`: a far
-  `card` or `impostor` past the last lod.
+  `card` or `impostor` past the last lod (grid columns azimuth from
+  +z towards +x, rows elevation, the top row the lowest view); a variant may carry its
+  own far `file`.
 - `shadow`: `self`, `none` or a `proxy` (a lod index from 0, a
   file or a mesh).
-- `channels` (up to 16): vertex channels a graph `attribute` reads.
+- `channels` (up to 16): vertex channels a graph `attribute` reads,
+  carried in the GLB as `_NAME` (`aSway` is `_SWAY`); the build's
+  validation reads the GLBs and warns at a missing file, far image,
+  mesh or channel.
 - `sockets` (up to 64): `at`, `yaw`, optional `bone`.
 - `colliders` (up to 256): `box`, `sphere`, `capsule` or `mesh`.
 - `lights` (up to 32), `fadesForCamera`, `contact`, `variants` (up

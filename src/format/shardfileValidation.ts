@@ -24,7 +24,7 @@ import { assertSectionSides } from './feature-sides.ts';
 import { assertScriptSides } from './script-sides.ts';
 import { shardfileRecordings } from './shardfile-audio.ts';
 import type { RecordingMeasure } from './audio-measure.ts';
-import { issueError, withIssueCode as coded } from './issue-codes.ts';
+import { issueError, withIssueCode as coded } from './issue-codes.ts'; import { modelLibraryWarnings } from './model-library-glb.ts'; import { worldFieldWarnings } from './world-field-bytes.ts';
 import { phoneCopyWarnings } from './phone-copy-warnings.ts';
 import { staleRuntimeIssues } from './memory-epoch.ts';
 import { memoryContext, offlineMemoryIssues } from './memory-line.ts';
@@ -295,5 +295,5 @@ export function validateShardfileFolder(files: ShardfileFiles, ports: ShardfileV
   checkWorldTargets(shard, payloads.get('world/targets'));
   checkItemFolder(shard.items, index.files, payloads);
   if (!declaredSourceMatches(shard, index, ports.hash)) throw issueError('source-hash', 'Output sections differ from the declared source hash');
-  return { index, shard, assets, sections: payloads, scripts, ...deprecationReport({ index, sections: payloads, cook }, [...warnings, ...phoneCopyWarnings(cook?.mounts ?? [])]), policy: admittedVerdict(shard), audio: shardfileRecordings({ cook, read: files.read, shard, assets }) };
+  return { index, shard, assets, sections: payloads, scripts, ...deprecationReport({ index, sections: payloads, cook }, [...warnings, ...phoneCopyWarnings(cook?.mounts ?? []), ...modelLibraryWarnings(payloads.get('models/library'), index.files, assets), ...worldFieldWarnings(shard.look.fields ?? [], assets)]), policy: admittedVerdict(shard), audio: shardfileRecordings({ cook, read: files.read, shard, assets }) };
 }

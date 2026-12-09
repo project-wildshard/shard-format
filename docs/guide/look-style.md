@@ -36,7 +36,10 @@ RGB, distances metres, times seconds.
   `tone`, `grade`, `screen`, `sharpen`, `grain`, `aa` and `graph`
   passes, each once, in the engine's order.
 - `look.fields` (G30, up to 8): world-space RGBA fields a material
-  graph samples, from a `bake`, `bodies` or a `script`.
+  graph samples, from a `bake`, `bodies` or a `script`. A bake is
+  headerless cells, rows from min z, in its `encoding` (`u8` default,
+  `u16`, `f16`, `f32`), exactly sized (validation warns otherwise); a script writes one with the
+  view command `view.worldField` (id 106).
 
 Refusals: a chain out of order or with a pass twice, a `glow` bloom
 without the `glow` mask, a `graph` pass with no `post` (or one naming

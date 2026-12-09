@@ -345,7 +345,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   // HOST-AUDIT HA30 (G19): a good's or a bag cosmetic's atlas icon names a declared cell too
   const listedIcons = goodIcons([s.rows.loot, sections?.get('client/plan'), sections?.get('economy/loot')]);
   // HOST-AUDIT HA28 (G25): an atlas icon anywhere in items or quests names a declared `icons` cell
-  errors.push(...uiRules(s.ui, s.state), ...widgetRules(s.widgets ?? [], { ui: s.ui, state: s.state, declared: widgetDeclarationsOf(s.items.slots, s.plumbing?.input) }), ...iconRefRules(s.widgets ?? [], [s.items, s.quests, ...listedIcons]));
+  errors.push(...uiRules(s.ui, s.state), ...widgetRules(s.widgets ?? [], { ui: s.ui, state: s.state, declared: widgetDeclarationsOf(s.items.slots, s.plumbing?.input, s.quests.flags) }), ...iconRefRules(s.widgets ?? [], [s.items, s.quests, ...listedIcons]));
   errors.push(...hookRules(s.hooks, s.state));
   errors.push(...meshCollisionRules(s));
   errors.push(...nativeGroundRules(s), ...navigationRules(s));

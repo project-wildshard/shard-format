@@ -193,6 +193,8 @@
   "./items#ItemFamilyNameSchema": {"ref":"./items#HeldMeleeSchema.slots[].combo[]"},
   "./items#ItemsSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:423531be388dd500"}]},
   "./items#ItemsSchema>2": {"type":"strict_object","expects":"Object"},
+  "./items#ItemsSchema>2.arms": {"type":"exact_optional","expects":"Object"},
+  "./items#ItemsSchema>2.arms?": {"ref":"./itemArms#ItemArmsSchema"},
   "./items#ItemsSchema>2.catalogue": {"type":"exact_optional","expects":"Array"},
   "./items#ItemsSchema>2.catalogue?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=256","requirement":256}]},
   "./items#ItemsSchema>2.catalogue?[]": {"type":"strict_object","expects":"Object"},

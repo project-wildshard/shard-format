@@ -1,0 +1,5 @@
+{
+  "./worldFieldBytes#ENCODING_BYTES": {"f16":2,"f32":4,"u16":2,"u8":1},
+  "./worldFieldBytes#WORLD_FIELD_COMMANDS": {"view.worldField":106},
+  "./worldFieldBytes#WORLD_FIELD_ENCODINGS": ["u8","u16","f16","f32"]
+}

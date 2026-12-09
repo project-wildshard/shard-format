@@ -1888,6 +1888,32 @@ or a declared atlas cell (`ui-icons.ts`, `<atlas>:<cell>`).
   `items/held/<class>/<id>.json` checked by its class's schema: `bow`,
   `firearm`, `blade`, `polearm` or `grapple`. One row per document,
   and the folder must carry a file of that name (`item-templates`).
+- `arms` (section, `item-arms.ts`, `@wildshard/format/itemArms`): the
+  held arms the engine stands from the rows, everything
+  `held/slots.json` said beyond `equip` and `held`. `id` is the arms'
+  stable id (their steps and saves key off it); `slots` (1 to 32) put
+  each held item row (`item`, a row with a `held` document whose
+  class its kind and profile family match: a `grapple` on a `tool`
+  row; a `blade`, `polearm`, `bow` or `firearm` on a `weapon` row of
+  family `melee`, `thrown`, `bow` or `firearm`) under a stable slot
+  `id`, in construction order, and `registration` (every
+  slot once) the order they register in, else the same. `bindAt`
+  (`equipment`, the default, or `entered`) and `pause` (default
+  false: the loader yields between slot constructions). `primary`,
+  `rifle` (a firearm), `secondary`, `extras` and `order` place the
+  slots among the hands, every weapon slot once; no list but
+  `registration` names a tool (a `grapple` document or a `tool`
+  row); `unlock` and
+  `initial` are where selection starts; `mount` lists the slots usable
+  while mounted (a bow, polearm or blade document); `refills` give a
+  slot `add-magazine` (a bow) or `fill-capacity` (a polearm), once a
+  slot; `upgrades` swap a slot's item for a `replacement` (a
+  `weapon.` `item` and a `name`, never an item a slot holds) as a
+  `bow` or `blade-pass` by its document's class, a bow's with an
+  optional `charged-pierce` `power` whose rows carry the
+  replacement's id and name, a trail of at most 48 points and a whole
+  return-script declaration. Saves hold slot ids, so an item id can change under its
+  slot.
 - `upgrades` (row): an upgrade track, tiers 1, 2, 3 ... in order, each
   a `label`, what unlocks it (`needs`, a catalogue or goods id) and
   its stat `modifiers` (the economy's `attr`, `op`, `value`).
@@ -2015,7 +2041,15 @@ panel), `panel` (a panel template, the language `quests/panels.json`
 used under a quest name, admitted as that file's parser admits it), `mapLayer` (a height band `from` below `to`
 with a label, `fog` and order), `setting` (a settings choice in a
 `group` whose 2 to 16 `options` are rows; the chosen id is written to
-a declared string field).
+a declared string field). A setting may also write back (HA28,
+`setting-writes.ts`, `@wildshard/format/settingWrites`): `index`, a
+declared numeric `player` state field that takes the chosen option's
+place (0 first), and an option's `flag`, a declared quest flag set on
+the player while that option is chosen and cleared when another is
+(each flag on one option of one setting). The `index` field's bounds
+hold every option's place, and one setting owns each index field. A
+setting with an `index` or flags owns its `writes` field too. The authority writes them for that player
+only.
 
 Look: `theme` (one per shard: display and body font assets, a
 palette of `ink`, `paper`, `accent`, `good`, `warn`, `bad`, `calm`,
@@ -2128,11 +2162,27 @@ Colours are linear RGB, distances metres, times seconds.
   (`name` the field, a world x, z; one sampler per field). Each has an
   `id`, 1 to 4 `channels`, a `cell` size, `min` and `max` corners (at
   most 2048 cells a side), `rest` values, an optional `relax` (seconds
-  back to rest), and a `source`: `bake` (its `file`, the hash of a
+  back to rest), an optional `encoding` (`u8`, the default, `u16`,
+  `f16`, `f32`) and a `source`: `bake` (its `file`, the hash of a
   `files` row), `bodies` (a
   `stamp`: the channel, value and radius a body standing there writes)
-  or `script` (a shard view writes cells; the write return is WASM-HOST
-  work). A graph that samples an undeclared field is refused.
+  or `script` (a shard view writes cells). A graph that samples an
+  undeclared field is refused.
+- a baked field's bytes (HA7, `world-field-bytes.ts`,
+  `@wildshard/format/worldFieldBytes`): no header; `width =
+  ceil((max.x - min.x) / cell)`, `depth` likewise on z; rows run from
+  `min.z` up, each from `min.x` up (cell (i, j) at `j * width + i`);
+  a cell's channels sit together in RGBA order, each in the
+  `encoding`, little-endian (`u8`/`u16` map 0..1 to the integer range,
+  `f16`/`f32` hold the value). The file is exactly `width * depth *
+  channels * bytes` long; folder validation warns at any other
+  length (`world field files: ...`) until the D step refuses it.
+- a `script` field is written by the view command `view.worldField`
+  (ABI id 106, in `WORLD_FIELD_COMMANDS` beside `SCRIPT_COMMANDS` until
+  the engine lowers it): operands `[field, channel, x, z, radius,
+  value, mode]`, `field` the row's place in `look.fields` (0 first),
+  the cells within `radius` set (`mode` 0), raised to at least (1) or
+  lowered to at most (2) `value`, then relaxing to `rest`.
 
 Graph budgets: the 16-step loop cap and the sky graph's zero samplers
 stand. The re-audit's over-cap cases (24-tap sun shafts, a 14-plus-5
@@ -2174,12 +2224,18 @@ dots, slashes, dashes). Distances are metres or `{ phone, desktop }`.
 - `far`: a far `card` (its `facing`, `camera` or `upright`) or
   `impostor` (an atlas of 4 to 256 `frames` over `views`: a `ring`
   round the model, a `hemisphere` or a `sphere`, laid out row by row)
-  from a distance past the last lod, `size` metres.
+  from a distance past the last lod, `size` metres. An impostor's
+  `grid` columns are azimuth, from +z turning towards +x; its rows
+  are elevation, the image's top row the lowest view (the horizon
+  for a `hemisphere`, straight below for a `sphere`), rising row by
+  row.
 - `shadow`: what casts: `self`, `none`, or a `proxy` (a `lod` level
   the row has, or a `file` or `mesh`; a `mesh` alone is a mesh of the
   row's own GLB).
 - `channels` (up to 16): the vertex channels the model carries, `name`
-  as a graph `attribute` reads it (`aSway`) and `size` 1 to 4. When the
+  as a graph `attribute` reads it (`aSway`) and `size` 1 to 4. In the
+  GLB a channel travels as the glTF attribute `_NAME` (`aSway` is
+  `_SWAY`). When the
   row's material or card material is an inline graph, every
   `attribute` it reads with no `default` must be declared here, and
   every declared one it reads must be read at its own width.
@@ -2194,10 +2250,20 @@ dots, slashes, dashes). Distances are metres or `{ phone, desktop }`.
 - `fadesForCamera`: fades while between the camera and the player.
 - `contact`: a soft contact shadow (`radius`, `strength`).
 - `variants` (up to 128): palette slots (linear colours) and part
-  toggles by variant `id`. Both are objects, never lists. A slot is
+  toggles by variant `id`, and a variant's own `far` image (`file`)
+  where the row has a far form. Both are objects, never lists. A slot is
   never named `min`, `max`, `x0`, `x1`, `z0` or `z1` (cell bounds
   would read it as a box), and no key in the section is
   `constructor`, `prototype` or `__proto__`.
+
+Folder validation (`model-library-glb.ts`,
+`@wildshard/format/modelLibraryGlb`, so a build's report carries it)
+reads each row's files: every GLB and far image the rows name is in
+the product, a `mesh` is in its GLB, and every declared channel is on
+each primitive at its width. It warns (`model library files: ...`, a GLB it can't read
+included)
+until the D step makes it a refusal on folder and stream admission
+alike, so every product 0.99.0 admitted still admits.
 
 The engine's LOD knobs become these rows' distances: no knob named for
 one kind of model reads them. Migration `ha11-model-library`

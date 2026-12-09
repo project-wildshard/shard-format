@@ -24,6 +24,11 @@ its base fields is `item-template.ts`
   checked as a `bow`, `firearm`, `blade`, `polearm` or `grapple`.
 - `upgrades` (row): tiers 1, 2, 3 ... in order, each a `label`,
   `needs` and stat `modifiers` (`attr`, `op`, `value`).
+- `arms` (section): the held arms from the rows: a stable `id`,
+  `slots` (a stable slot id per held item row), `registration`,
+  `bindAt`, `pause`, the hands (`primary`, `rifle`, `secondary`,
+  `extras`, `order`), `unlock` and `initial`, `mount`, `refills` and
+  `upgrades`, what `held/slots.json` said.
 - `equipment.ui.ammo.kind`: `draw`, `single` or `magazine`.
 - `equipment.ui.verbs` (1 to 7): touch buttons, primary first, each
   an input `action` and a `press` (`tap`, `hold`, `toggle`, `draw`,

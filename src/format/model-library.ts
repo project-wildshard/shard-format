@@ -8,10 +8,14 @@
  * - **source**: `file` (a product file: a GLB, `mesh` one mesh in it) or `card` (a flat card: an image, or a
  *   `look.materials` graph, `size` metres, facing the camera or fixed).
  * - **lods**: lower levels by distance (`from` metres, or `{ phone, desktop }`), each its own file or mesh.
- * - **far**: a far `card` (one facing quad) or `impostor` (an atlas of `frames` views) from a distance.
+ * - **far**: a far `card` (one facing quad) or `impostor` (an atlas of `frames` views) from a distance. An impostor's
+ *   atlas is `grid` [columns, rows] cells: columns are azimuth, from +z turning towards +x, rows are elevation, the
+ *   image's top row the lowest view (the horizon for a `hemisphere`, straight below for a `sphere`), rising row by
+ *   row (Codex HA11 r1: as the engine's draw picks its cell). A variant may carry its own far image in the same shape.
  * - **shadow**: what casts the shadow: the model itself, a `proxy` (a cheaper mesh or a lod level) or nothing.
  * - **channels**: the vertex channels the model carries for its material (name and size), which a graph's `attribute`
- *   node reads.
+ *   node reads. A channel `aName` travels in the GLB as the custom attribute `_NAME` (glTF wants the underscore; `aSway`
+ *   is `_SWAY`), on every primitive the row and its lods draw, one value per vertex at its size.
  * - **sockets**: named points (and an optional bone) items, riders and effects attach to.
  * - **colliders**: the one authoritative collider set (boxes, spheres, capsules, a mesh): never changed by tier.
  * - **lights**: light points it carries (a lantern's flame).
@@ -143,6 +147,8 @@ type ModelVariant = {
   id: string
   palette?: Record<string, Rgb>
   parts?: Record<string, boolean>
+  /** HA11: this variant's own far image (the row's far form's kind, size, facing and grid), else the row's. */
+  far?: { file: string }
 }
 /** One model of the library. */
 type ModelRow = {
@@ -334,6 +340,7 @@ const ModelVariantSchema: GenericSchema<ModelVariant, ModelVariant> =
     id,
     palette: exactOptional(slots(linear)),
     parts: exactOptional(slots(boolean())),
+    far: exactOptional(strictObject({ file })),
   })
 
 function lodsInOrder(rows: ModelLod[]): boolean {
@@ -374,7 +381,12 @@ function rowConsistent(row: ModelRow): boolean {
         (tier: 'phone' | 'desktop'): boolean =>
           distanceOn(far.from, tier) > distanceOn(last.from, tier),
       )) &&
-    proxyNamed(shadow, lods.length, row.file !== undefined)
+    proxyNamed(shadow, lods.length, row.file !== undefined) &&
+    // HA11: a variant's own far image needs the row's far form to take its shape from
+    (far !== undefined ||
+      (row.variants ?? []).every(
+        (entry: ModelVariant): boolean => entry.far === undefined,
+      ))
   )
 }
 
@@ -444,7 +456,7 @@ const ModelRowSchema: GenericSchema<ModelRow, ModelRow> = pipe(
   }),
   check(
     rowConsistent,
-    'a model is a file (mesh optional) or a card (no lods, no far form, no vertex channels: the engine makes its quad); its far form stands past its last lod; a shadow proxy names a lod it has, or a file or mesh',
+    'a model is a file (mesh optional) or a card (no lods, no far form, no vertex channels: the engine makes its quad); its far form stands past its last lod; a shadow proxy names a lod it has, or a file or mesh; a variant far image needs the row’s far form',
   ),
 )
 

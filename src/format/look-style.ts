@@ -48,7 +48,9 @@ import {
 } from 'valibot'
 
 import { GRAPH_FIELD_ID, GRAPH_MASK_CHANNELS } from './graph-style-ops.ts'
+import { WORLD_FIELD_BYTE_ENTRIES } from './world-field-bytes.ts'
 
+import type { WorldFieldEncoding } from './world-field-bytes.ts'
 import type { GenericSchema } from 'valibot'
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -268,6 +270,8 @@ type WorldField = {
   file?: string
   /** `bodies`: what a body standing on a cell writes. */
   stamp?: { channel: number; value: number; radius: number }
+  /** HA7: how a baked cell's values are stored (`world-field-bytes.ts`, default `u8`). */
+  encoding?: WorldFieldEncoding
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -612,6 +616,7 @@ const WorldFieldSchema: GenericSchema<WorldField, WorldField> = pipe(
         radius: bounded(NONE, MAX_RADIUS),
       }),
     ),
+    ...WORLD_FIELD_BYTE_ENTRIES,
   }),
   check(
     fieldFits,

@@ -82,3 +82,67 @@ files you wrote.
 
 All four fixed with tests. No round 4 per the brief; the edges left
 are a shelter's placements (above) and the engine reading it all.
+
+## Items 2-5 (second release)
+
+- HA14 `items.arms` (`item-arms.ts`): what Pine's `held/slots.json`
+  said beyond the rows. A stable arms `id`, `slots` (slot id over item
+  row; saves hold slot ids), `registration`, `bindAt`, `pause`, the
+  hands (`primary`, `rifle`, `secondary`, `extras`, `order`),
+  `unlock`/`initial`, `mount`, `refills`, `upgrades`. Rules read each
+  row's held document class (`heldClassOf`).
+- HA28 `setting` write-back (`setting-writes.ts`): `index`, a numeric
+  player field taking the option's place, and an option's `flag`.
+- HA7 (`world-field-bytes.ts`): the bake layout (no header, rows
+  from min z, RGBA interleaved, little-endian) with `encoding`
+  u8/u16/f16/f32, and `view.worldField` as ABI id 106 in its own
+  table until the engine lowers it.
+- HA11: per-variant far image, `_NAME` and impostor order in docs,
+  and the engine's GLB checks ported (`model-library-glb.ts`).
+
+## Codex round 1 on items 2-5 (NO, 5 findings) and what changed
+
+- The GLB and bake length checks refused 0.99.0 products and only
+  ran on the folder path, not the stream. Now they are folder
+  validation warnings (`model library files: ...`, `world field
+  files: ...`) until the D step makes them refusals on both paths.
+  The brief asked for a refusal; additive-only wins until D.
+- HA14 lost old invariants: hands cover every weapon once, a rifle is
+  a firearm, no tool in any list but registration, a `weapon.`
+  replacement, a bow power that matches its upgrade (trail <= 48).
+- HA28: the index field's bounds must hold every option's place; a
+  flag belongs to one setting.
+- Far images (row and variant) are checked present.
+- Doc: the impostor's top image row is the lowest view, which is what
+  the engine's draw does. I had it upside down.
+
+## Codex round 2 on items 2-5 (NO, 4 findings) and what changed
+
+- A GLB the reader couldn't walk threw out of the warning path; now
+  it is a warning too.
+- A charged bow power must declare its whole return script, as the
+  old document's projection did.
+- A `tool` row takes no weapon place whatever its held document.
+- One setting owns each `index` field.
+- Left (closed in round 3): a weapon's profile family against its
+  held class.
+
+## Codex round 3 on items 2-5 (NO, 3 findings), the last round
+
+- A slot's item kind and profile family must match its held class
+  (the engine's held claims), so the round 2 leftover is closed.
+- A setting with an index or flags owns its `writes` field.
+- The GLB warning test now uses a non-iterable `nodes` and proves the
+  reader throws without the guard.
+- Left: a full-product test through both validators for the GLB
+  warning (unit tests cover the folder side; the stream never calls
+  it).
+
+## Left for E and Z
+
+- HA11 cook: library colliders onto placement `colliders`. The
+  world/scenes registry union holds box/treads/hull only; sphere,
+  capsule and mesh need a widened union and the engine cook. Not
+  started here.
+- The D step: GLB and bake warnings become refusals, on the stream
+  path too (it needs the blobs in its placed roots).

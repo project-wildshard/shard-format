@@ -46,6 +46,13 @@ import {
 import { inputActionOwned } from './inputDeclarations.ts'
 import { TouchVerbsSchema } from './item-template.ts'
 import { PanelDefinitionSchema, parsePanelDefinition } from './panelTemplate.ts'
+import {
+  SETTING_OPTION_ENTRIES,
+  SETTING_WRITE_ENTRIES,
+  settingFlagErrors,
+  settingIndexErrors,
+  settingWriteErrors,
+} from './setting-writes.ts'
 import { sketchReference } from './sketch.ts'
 import { atlasCellOf, IconRefSchema } from './ui-icons.ts'
 
@@ -462,6 +469,7 @@ const mapLayer: GenericSchema<MapLayer> = pipe(
 interface SettingOption {
   id: string
   label: string
+  flag?: string
 }
 interface Setting {
   kind: 'setting'
@@ -471,8 +479,9 @@ interface Setting {
   options: SettingOption[]
   default: string
   writes: StateBinding
+  index?: { state: string; scope: 'player' }
 }
-const option = strictObject({ id, label: text })
+const option = strictObject({ id, label: text, ...SETTING_OPTION_ENTRIES })
 const options = pipe(
   array(option),
   minLength(MIN_OPTIONS),
@@ -492,6 +501,8 @@ const settingFields = strictObject({
   options,
   default: id,
   writes: stateBinding,
+  // HOST-AUDIT HA28: the chosen option's index and its flag (setting-writes.ts)
+  ...SETTING_WRITE_ENTRIES,
 })
 const setting: GenericSchema<Setting> = pipe(
   settingFields,
@@ -661,6 +672,8 @@ interface StateField {
   readonly name: string
   readonly type: string
   readonly privacy?: string
+  readonly min?: number | undefined
+  readonly max?: number | undefined
 }
 interface StateFields {
   readonly shared: readonly StateField[]
@@ -724,7 +737,12 @@ function valueBindingsOf(row: Readonly<UiWidget>): Bound[] {
       [row.next, NUMERIC],
     ]
   }
-  return row.kind === 'setting' ? [[row.writes, STRING]] : []
+  return row.kind === 'setting'
+    ? [
+        [row.writes, STRING],
+        [row.index, NUMERIC],
+      ]
+    : []
 }
 
 /** The bindings a row reads: its values and its `when`, each with the field types it needs. */
@@ -947,6 +965,8 @@ function oldRowErrors(row: UiRow, state: StateFields): string[] {
 interface WidgetDeclarations {
   readonly slots: ReadonlySet<string>
   readonly action: (action: string) => boolean
+  /** HA28: the declared quest flags a setting option may set, when known. */
+  readonly flags?: ReadonlySet<string>
 }
 
 /** A slot bar's slots are declared equip slots; a mode's verbs are declared input actions. */
@@ -975,6 +995,7 @@ function widgetDeclarationsOf(
   input:
     | readonly Readonly<{ actions: readonly Readonly<{ id: string }>[] }>[]
     | undefined,
+  flags?: readonly string[],
 ): WidgetDeclarations {
   const actions = new Set(
     (input ?? []).flatMap(
@@ -992,6 +1013,7 @@ function widgetDeclarationsOf(
     ),
     action: (action: string): boolean =>
       inputActionOwned(action, '') || actions.has(action),
+    ...(flags === undefined ? {} : { flags: new Set(flags) }),
   }
 }
 
@@ -1000,6 +1022,23 @@ interface WidgetContext {
   readonly ui: readonly Readonly<{ id: string }>[]
   readonly state: StateFields
   readonly declared?: WidgetDeclarations
+}
+
+/** HA28's whole-list setting rules: each index field's bounds, and each flag on one setting. */
+function settingRules(
+  widgets: readonly Readonly<UiWidget>[],
+  state: StateFields,
+): string[] {
+  const settings = widgets.filter(
+    (row: Readonly<UiWidget>): row is Readonly<Setting> =>
+      row.kind === 'setting',
+  )
+  return [
+    ...settings.flatMap((row: Readonly<Setting>): string[] =>
+      settingIndexErrors(row, state.player),
+    ),
+    ...settingFlagErrors(settings),
+  ]
 }
 
 /** The `widgets` rules: ids apart from each other and from the `ui` rows', `uiWidgetRules`, and (given the shard's
@@ -1015,11 +1054,15 @@ function widgetRules(
   return [
     ...(new Set(ids).size === ids.length ? [] : ['unique ui and widget ids']),
     ...uiWidgetRules(widgets, context.state),
+    ...settingRules(widgets, context.state),
     ...(declared === undefined
       ? []
-      : widgets.flatMap((row: Readonly<UiWidget>): string[] =>
-          declaredErrors(row, declared),
-        )),
+      : widgets.flatMap((row: Readonly<UiWidget>): string[] => [
+          ...declaredErrors(row, declared),
+          ...(row.kind === 'setting'
+            ? settingWriteErrors(row, declared.flags)
+            : []),
+        ])),
   ]
 }
 
