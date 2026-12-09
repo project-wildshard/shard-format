@@ -1,3 +1,20 @@
 {
-  "./questContinuation#QuestContinuationSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"}]}
+  "./questContinuation#QuestContinuationSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"}]},
+  "./questContinuation#QuestContinuationSchema>2": {"type":"strict_object","expects":"Object"},
+  "./questContinuation#QuestContinuationSchema>2.collection": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=256","requirement":256}]},
+  "./questContinuation#QuestContinuationSchema>2.collections": {"type":"literal","expects":"\"collections/displays\"","literal":"collections/displays"},
+  "./questContinuation#QuestContinuationSchema>2.cosmetics": {"type":"strict_object","expects":"Object"},
+  "./questContinuation#QuestContinuationSchema>2.cosmetics.file": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.cosmetics.models": {"type":"record","expects":"Object","pipe":[{"kind":"validation","type":"max_entries","expects":"<=32","requirement":32}]},
+  "./questContinuation#QuestContinuationSchema>2.cosmetics.models{k}": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.cosmetics.models{v}": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.loot": {"type":"strict_object","expects":"Object"},
+  "./questContinuation#QuestContinuationSchema>2.loot.bag": {"type":"exact_optional","expects":"unknown"},
+  "./questContinuation#QuestContinuationSchema>2.loot.bag?": {"ref":"./lootBag#LootBagSchema"},
+  "./questContinuation#QuestContinuationSchema>2.loot.before": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64}]},
+  "./questContinuation#QuestContinuationSchema>2.loot.before[]": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.loot.id": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.loot.minimap": {"type":"boolean","expects":"boolean"},
+  "./questContinuation#QuestContinuationSchema>2.loot.shop": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.quest": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"}
 }

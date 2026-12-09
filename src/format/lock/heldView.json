@@ -1,7 +1,7 @@
 {
   "./heldView#HeldViewSchema": {"type":"variant","expects":"Object"},
   "./heldView#HeldViewSchema|0": {"type":"strict_object","expects":"Object"},
-  "./heldView#HeldViewSchema|0.bladeBase": {"ref":"./heldArms#HeldArmsSchema|0.cards[].size[0]"},
+  "./heldView#HeldViewSchema|0.bladeBase": {"ref":"./heldArms#HeldArmsSchema|0.cards[].copies>0"},
   "./heldView#HeldViewSchema|0.frame": {"ref":"./heldArms#HeldArmsSchema|0.look.frame"},
   "./heldView#HeldViewSchema|0.id": {"ref":"./heldArms#HeldArmsSchema|0.cards[].file"},
   "./heldView#HeldViewSchema|0.joints": {"ref":"./heldArms#HeldArmsSchema|0.look.joints"},
@@ -11,7 +11,7 @@
   "./heldView#HeldViewSchema|0.offset": {"ref":"./heldArms#HeldArmsSchema|0.cards[].size"},
   "./heldView#HeldViewSchema|0.skeleton": {"ref":"./heldArms#HeldArmsSchema|0.cards[].file"},
   "./heldView#HeldViewSchema|0.sockets": {"ref":"./heldArms#HeldArmsSchema|0.look.joints.arm"},
-  "./heldView#HeldViewSchema|0.sunward": {"ref":"./heldArms#HeldArmsSchema|0.cards[].size[0]"},
+  "./heldView#HeldViewSchema|0.sunward": {"ref":"./heldArms#HeldArmsSchema|0.cards[].copies>0"},
   "./heldView#HeldViewSchema|0.swim": {"ref":"./heldArms#HeldArmsSchema|0.look.swim"},
   "./heldView#HeldViewSchema|0.url": {"ref":"./heldArms#HeldArmsSchema|0.cards[].file"},
   "./heldView#HeldViewSchema|1": {"type":"strict_object","expects":"Object"},

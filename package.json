@@ -455,6 +455,8 @@
     "./scenePages": "./src/format/scene-pages.ts",
     "./playerLevels": "./src/format/player-levels.ts",
     "./senses": "./src/format/senses.ts",
+    "./bossArena": "./src/format/boss-arena.ts",
+    "./questTable": "./src/format/quest-table.ts",
     "./vehicle-lift": "./src/format/vehicle-lift.ts",
     "./worldUpdates": "./src/format/worldUpdates.ts",
     "./incomingCapPolicy": "./src/format/incoming-cap-policy.ts",

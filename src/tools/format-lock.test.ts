@@ -12,6 +12,7 @@ import {
   picklist,
   pipe,
   string,
+  unknown,
 } from 'valibot'
 
 import { chainIdOf, LockWalk } from './format-lock-core.ts'
@@ -75,6 +76,44 @@ test('one maxLength change moves one row', (): void => {
   const before = rowsOf(sample(LIMIT))
   const after = rowsOf(sample(LIMIT + 1))
   assert.deepEqual(moved(before, after), ['./sample#ShardSchema.name'])
+})
+
+/** A section schema behind a plain-data wrapper, as `world/pages` and `player/levels` write theirs. */
+function wrapped(max: number): Readonly<Record<string, unknown>> {
+  const name = pipe(string(), maxLength(max))
+  const shape = object({ name })
+  const plain = check((input: unknown): boolean => input !== null)
+  return { Wrapped: pipe(unknown(), plain, shape) }
+}
+
+/** The same wrapper piped once more, so the shape sits inside the outer pipe's first item. */
+function nested(max: number): Readonly<Record<string, unknown>> {
+  const { Wrapped: inner } = wrapped(max)
+  const outer = check((input: unknown): boolean => input !== undefined)
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the wrapper above is a valibot schema
+  return { Nested: pipe(inner as ReturnType<typeof unknown>, outer) }
+}
+
+/** A pipe whose first item is a pipe with its own length action. */
+function headed(max: number): Readonly<Record<string, unknown>> {
+  const head = pipe(string(), maxLength(max))
+  const outer = check((input: string): boolean => input.length > 0)
+  return { Headed: pipe(head, outer) }
+}
+
+test('a schema later in a pipe is walked: its fields are rows', (): void => {
+  const before = rowsOf(wrapped(LIMIT))
+  const after = rowsOf(wrapped(LIMIT + 1))
+  assert.ok(Object.hasOwn(before, './sample#Wrapped>2.name'))
+  assert.deepEqual(moved(before, after), ['./sample#Wrapped>2.name'])
+  // Codex r1: a pipe inside a pipe's first item is walked too
+  const inner = rowsOf(nested(LIMIT))
+  const longer = rowsOf(nested(LIMIT + 1))
+  assert.deepEqual(moved(inner, longer), ['./sample#Nested>0>2.name'])
+  // Codex r2: the inner pipe's own actions are a row too
+  const narrow = rowsOf(headed(LIMIT))
+  const wide = rowsOf(headed(LIMIT + 1))
+  assert.deepEqual(moved(narrow, wide), ['./sample#Headed>0'])
 })
 
 test('a constant is a row, a function is excluded with its reason', (): void => {

@@ -1,15 +1,18 @@
 import { CatalogueIconSchema } from './items.ts';
 import * as v from 'valibot';
+import { QUEST_CONDITION_ENTRIES, conditionReads, questTableEntries, questTableRules, SENSES, StepGoalSchema, stepFailOf, flagOnly } from './quest-table.ts';
+import type { QuestTable, QuestWorld, SenseTrigger, StepFail, StepGoal } from './quest-table.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const text = v.pipe(v.string(), v.minLength(1), v.maxLength(512));
 const finite = v.pipe(v.number(), v.finite());
 const names = v.pipe(v.array(id), v.maxLength(128));
-const condition = v.strictObject({ all: v.exactOptional(names), any: v.exactOptional(names), none: v.exactOptional(names) });
+// HOST-AUDIT HA19 (G11): a condition reads the world as well as flags (quest-table.ts)
+const condition = v.strictObject({ all: v.exactOptional(names), any: v.exactOptional(names), none: v.exactOptional(names), ...QUEST_CONDITION_ENTRIES });
 const worldAt = v.strictObject({ poi: v.literal('world'), x: finite, z: finite, y: v.exactOptional(finite) });
 const marker = v.strictObject({ id, label: text, short: v.exactOptional(v.pipe(text, v.maxLength(18))), at: worldAt, hideWhen: v.exactOptional(condition) });
 const markers = v.pipe(v.array(marker), v.maxLength(32));
-const done = v.pipe(condition, v.check((c) => [...(c.all ?? []), ...(c.any ?? []), ...(c.none ?? [])].length > 0, 'nonempty done condition'));
+const done = v.pipe(condition, v.check(conditionReads, 'nonempty done condition'));
 /** Meta MOSSGATE-ZONE MZ31 (QA 11-19 row 35, "nothing happens"): where a quest beat lands, and how. The engine flares the
  *  spot in `colour`, spreads its light over the ground for `radius` metres, pops a small reward there and sounds one of its own
  *  synth voices (`InteractSfx`, no recorded audio). */
@@ -30,14 +33,16 @@ const optionalPayoff = v.exactOptional(payoff);
 interface QuestFeedbackRows { at: Record<'x' | 'z', number> & Partial<Record<'y', number>>; colour?: string; radius?: number; sound?: 'chime' | 'glyph' | 'ignite' | 'chest' | 'lever' | 'plate' | 'door' | 'grate' }
 /** MZ31: a quest's payoff as it completes. */
 interface QuestPayoffRows extends QuestFeedbackRows { music?: 'dawn' | 'none'; next?: string }
-const step = v.strictObject({ id, objective: text, chip: v.exactOptional(v.pipe(text, v.maxLength(18))), hint: v.exactOptional(text), done, count: v.exactOptional(names), markers: v.exactOptional(markers), feedback: v.exactOptional(feedback) });
+const step = v.strictObject({ id, objective: text, chip: v.exactOptional(v.pipe(text, v.maxLength(18))), hint: v.exactOptional(text), done, count: v.exactOptional(names), markers: v.exactOptional(markers), feedback: v.exactOptional(feedback), fail: v.exactOptional(stepFailOf(condition)), goal: v.exactOptional(StepGoalSchema) });
 const quest = v.strictObject({ id, title: text, track: v.exactOptional(v.boolean()), completeFlag: id, startWhen: v.exactOptional(condition), intro: v.exactOptional(v.strictObject({ objective: text, chip: v.exactOptional(v.pipe(text, v.maxLength(18))), hint: v.exactOptional(text), markers: v.exactOptional(markers) })), steps: v.pipe(v.array(step), v.minLength(1), v.maxLength(64)), onComplete: v.exactOptional(v.strictObject({ fact: v.exactOptional(id), scene: v.exactOptional(id), coins: v.exactOptional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100))), payoff: optionalPayoff })) });
 /** Complete presentation chapter after its native completion owner is omitted. */
-export const QuestPresentationChapterSchema:v.GenericSchema<Omit<QuestDataInput['quests'][number],'onComplete'>,Omit<QuestData['quests'][number],'onComplete'>>=v.omit(quest,['onComplete']);
+export const QuestPresentationChapterSchema:v.GenericSchema<Omit<QuestDataInput['quests'][number],'onComplete'>,Omit<QuestData['quests'][number],'onComplete'>>=v.pipe(v.omit(quest,['onComplete']),v.check<Omit<QuestData['quests'][number],'onComplete'>,string>(flagOnly,'a presentation chapter reads flags only: world conditions, fails and goals are quests/quests rows (Codex HA19 r2)'));
 const trigger = v.variant('kind', [
   v.strictObject({ id, kind: v.literal('region'), flag: id, x: finite, z: finite, radius: v.pipe(finite, v.minValue(0.01), v.maxValue(500)), when: v.exactOptional(condition) }),
   v.strictObject({ id, kind: v.literal('death'), flag: id, tag: id, when: v.exactOptional(condition) }),
   v.strictObject({ id, kind: v.literal('script'), flag: id, condition: id, when: v.exactOptional(condition) }),
+  // HOST-AUDIT HA19: a flag raised when a foe has noticed, seen or lost the player (HA20's senses events)
+  v.strictObject({ id, kind: v.literal('sense'), sense: v.picklist(SENSES), flag: id, species: v.exactOptional(id), when: v.exactOptional(condition) }),
 ]);
 /** A timed run: per player, the ticks from `start` rising to `stop` rising file `fact` with the seconds; past `cap` the run lapses. */
 const RACE_CAP_MAX_S = 3600;
@@ -82,7 +87,7 @@ const dialogue = v.strictObject({ id, name: text, start: id, nodes: v.pipe(v.arr
 /** Display metadata for the existing achievement registry and ledger; no new progress save. */
 const achievement = v.strictObject({ id, name: text, goal: text, count: v.pipe(finite, v.safeInteger(), v.minValue(1), v.maxValue(4096)),
   kind: v.exactOptional(id), variant: v.exactOptional(id), event: v.exactOptional(id), title: text, icon: CatalogueIconSchema });
-const raw: v.GenericSchema<{ [K in keyof QuestDataInput]: QuestDataInput[K] }, QuestData> = v.strictObject({ achievements: v.exactOptional(v.pipe(v.array(achievement), v.maxLength(256))), flags: names, quests: v.pipe(v.array(quest), v.maxLength(32)), triggers: v.pipe(v.array(trigger), v.maxLength(128)), races: raceList, dialogue: v.pipe(v.array(dialogue), v.maxLength(32)) });
+const raw: v.GenericSchema<{ [K in keyof QuestDataInput]: QuestDataInput[K] }, QuestData> = v.strictObject({ achievements: v.exactOptional(v.pipe(v.array(achievement), v.maxLength(256))), flags: names, quests: v.pipe(v.array(quest), v.maxLength(32)), triggers: v.pipe(v.array(trigger), v.maxLength(128)), races: raceList, dialogue: v.pipe(v.array(dialogue), v.maxLength(32)), ...questTableEntries(condition) });
 /** Plain quest graphs, declared flags/triggers and finite dialogue trees; hooks name platform-resolved script ports. */
 
 const reads = (c: v.InferOutput<typeof condition> | undefined): string[] => [...(c?.all ?? []), ...(c?.any ?? []), ...(c?.none ?? [])];
@@ -123,6 +128,7 @@ export function questDataRules(data: QuestData): string[] {
     checkFlags(raceFlags(run)); errors.push(...checkpointRules(run), ...rivalRules(run));
   }
   unique(raceIds);
+  errors.push(...questTableRules(data));
   for (const d of data.dialogue) {
     unique(d.nodes.map((n) => n.id)); const nodes = new Map(d.nodes.map((n) => [n.id, n])), visited = new Set<string>(), active = new Set<string>();
     const visit = (name: string): void => {
@@ -142,7 +148,7 @@ export const QuestDataSchema: v.GenericSchema<{ [K in keyof QuestDataRowsInput]:
 export function parseQuestData(input: unknown): QuestData { return v.parse(QuestDataSchema, input); }
 
 /** Admitted data contracts, independent of validator implementation metadata. */
-interface QuestDataInputFields {
+interface QuestDataInputFields extends QuestTable {
     achievements?: ({
         id: string;
         name: string;
@@ -164,6 +170,7 @@ interface QuestDataInputFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
         intro?: {
             objective: string;
@@ -183,6 +190,7 @@ interface QuestDataInputFields {
                     all?: (string)[];
                     any?: (string)[];
                     none?: (string)[];
+                    world?: QuestWorld;
                 };
             })[];
         };
@@ -195,9 +203,12 @@ interface QuestDataInputFields {
                 all?: (string)[];
                 any?: (string)[];
                 none?: (string)[];
+                world?: QuestWorld;
             };
             count?: (string)[];
             feedback?: QuestFeedbackRows;
+            fail?: StepFail;
+            goal?: StepGoal;
             markers?: ({
                 id: string;
                 label: string;
@@ -212,6 +223,7 @@ interface QuestDataInputFields {
                     all?: (string)[];
                     any?: (string)[];
                     none?: (string)[];
+                    world?: QuestWorld;
                 };
             })[];
         })[];
@@ -233,6 +245,7 @@ interface QuestDataInputFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
     }) | ({
         id: string;
@@ -243,6 +256,7 @@ interface QuestDataInputFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
     }) | ({
         id: string;
@@ -253,8 +267,9 @@ interface QuestDataInputFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
-    }))[];
+    }) | SenseTrigger)[];
     races?: ({
         id: string;
         start: string;
@@ -290,6 +305,7 @@ interface QuestDataInputFields {
                     all?: (string)[];
                     any?: (string)[];
                     none?: (string)[];
+                    world?: QuestWorld;
                 };
                 sets?: (string)[];
                 scene?: string;
@@ -298,7 +314,7 @@ interface QuestDataInputFields {
     })[];
 }
 export type QuestDataInput = { [Key in keyof QuestDataInputFields]: QuestDataInputFields[Key] };
-interface QuestDataFields {
+interface QuestDataFields extends QuestTable {
     achievements?: ({
         id: string;
         name: string;
@@ -320,6 +336,7 @@ interface QuestDataFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
         intro?: {
             objective: string;
@@ -339,6 +356,7 @@ interface QuestDataFields {
                     all?: (string)[];
                     any?: (string)[];
                     none?: (string)[];
+                    world?: QuestWorld;
                 };
             })[];
         };
@@ -351,9 +369,12 @@ interface QuestDataFields {
                 all?: (string)[];
                 any?: (string)[];
                 none?: (string)[];
+                world?: QuestWorld;
             };
             count?: (string)[];
             feedback?: QuestFeedbackRows;
+            fail?: StepFail;
+            goal?: StepGoal;
             markers?: ({
                 id: string;
                 label: string;
@@ -368,6 +389,7 @@ interface QuestDataFields {
                     all?: (string)[];
                     any?: (string)[];
                     none?: (string)[];
+                    world?: QuestWorld;
                 };
             })[];
         })[];
@@ -389,6 +411,7 @@ interface QuestDataFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
     }) | ({
         id: string;
@@ -399,6 +422,7 @@ interface QuestDataFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
     }) | ({
         id: string;
@@ -409,8 +433,9 @@ interface QuestDataFields {
             all?: (string)[];
             any?: (string)[];
             none?: (string)[];
+            world?: QuestWorld;
         };
-    }))[];
+    }) | SenseTrigger)[];
     races?: ({
         id: string;
         start: string;
@@ -446,6 +471,7 @@ interface QuestDataFields {
                     all?: (string)[];
                     any?: (string)[];
                     none?: (string)[];
+                    world?: QuestWorld;
                 };
                 sets?: (string)[];
                 scene?: string;

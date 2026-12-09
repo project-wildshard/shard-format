@@ -59,6 +59,7 @@
   "./look-level#LookLevelSchema.sky.hdri?": {"type":"union","expects":"string"},
   "./look-level#LookLevelSchema.sky.hdri?|0": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"max_length","expects":"<=16384","requirement":16384},{"kind":"validation","type":"regex","expects":"/^(?:\\/src\\/|\\/assets\\/|data:image\\/|\\/shardfiles\\/(?:_[a-z]+|[a-z][a-z0-9-]*)\\/blobs\\/image\\/[a-f0-9]{64}\\.(?:webp|jpg|png)$)/u","requirement":"re:/^(?:\\/src\\/|\\/assets\\/|data:image\\/|\\/shardfiles\\/(?:_[a-z]+|[a-z][a-z0-9-]*)\\/blobs\\/image\\/[a-f0-9]{64}\\.(?:webp|jpg|png)$)/u"}]},
   "./look-level#LookLevelSchema.sky.hdri?|1": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-z0-9_-]+$/u","requirement":"re:/^[a-z0-9_-]+$/u"}]},
+  "./look-level#LookLevelSchema.sky.hdri?|1>0": {"ref":"./audio#AudioDataSchema.level?.ambience"},
   "./look-level#LookLevelSchema.sky.hemiGround": {"ref":"./audio#AudioDataSchema.level?.samples?.loopGains{v}"},
   "./look-level#LookLevelSchema.sky.hemiIntensity": {"ref":"./audio#AudioDataSchema.level?.samples?.loopGains{v}"},
   "./look-level#LookLevelSchema.sky.hemiSky": {"ref":"./audio#AudioDataSchema.level?.samples?.loopGains{v}"},

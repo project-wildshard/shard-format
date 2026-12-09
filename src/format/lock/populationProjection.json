@@ -19,6 +19,7 @@
   "./populationProjection#EnemyPlacementsSchema.native.enemies[].yaw": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#EnemyPlacementsSchema.native.enemies[].z": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#EnemyPlacementsSchema.native.herds": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
+  "./populationProjection#EnemyPlacementsSchema.native.herds>0": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#EnemyPlacementsSchema.native.kinds": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=16","requirement":16}]},
   "./populationProjection#EnemyPlacementsSchema.native.kinds[]": {"type":"picklist","expects":"(\"crab\" | \"monkey\")"},
   "./populationProjection#EnemyPlacementsSchema.native.kinds[]|": ["crab","monkey"],
@@ -145,6 +146,7 @@
   "./populationProjection#PopulationProjectionSchema.seed": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#PopulationProjectionSchema.splash": {"type":"strict_object","expects":"Object"},
   "./populationProjection#PopulationProjectionSchema.splash.capacity": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=240","requirement":240}]},
+  "./populationProjection#PopulationProjectionSchema.splash.capacity>0": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#PopulationProjectionSchema.splash.colour": {"type":"tuple","expects":"Array"},
   "./populationProjection#PopulationProjectionSchema.splash.colour[0]": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#PopulationProjectionSchema.splash.colour[1]": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
@@ -169,6 +171,6 @@
   "./populationProjection#PopulationProjectionSchema.strike": {"type":"strict_object","expects":"Object"},
   "./populationProjection#PopulationProjectionSchema.strike.damage": {"ref":"./populationProjection#EnemyPlacementsSchema.hold.x"},
   "./populationProjection#PopulationProjectionSchema.strike.id": {"ref":"./populationProjection#PopulationProjectionSchema.contact.landSound"},
-  "./populationProjection#PopulationProjectionSchema.strike.tags": {"ref":"./nativeItems#NativeRangedRowSchema.tags"},
+  "./populationProjection#PopulationProjectionSchema.strike.tags": {"ref":"./items#ItemsSchema>2.rows[]|0.profile?>2|5.gust.tags"},
   "./populationProjection#PopulationProjectionSchema.volley": {"ref":"./bodySlots#BodySlotsSchema"}
 }

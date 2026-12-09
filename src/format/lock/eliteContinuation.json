@@ -7,6 +7,7 @@
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed": {"type":"exact_optional","expects":"Object"},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed?": {"type":"strict_object","expects":"Object"},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed?.group": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
+  "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed?.group>0": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"}]},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed?.role": {"type":"literal","expects":"\"guard\"","literal":"guard"},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.detachable": {"type":"exact_optional","expects":"true"},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.detachable?": {"type":"literal","expects":"true","literal":true},
@@ -22,7 +23,7 @@
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].pack?.variants": {"type":"array","expects":"Array"},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].pack?.variants[]": {"type":"string","expects":"string"},
   "./eliteContinuation#EliteContinuationRowsSchema.rows[].snapshot": {"type":"string","expects":"string"},
-  "./eliteContinuation#EliteContinuationRowsSchema.version": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"}]},
+  "./eliteContinuation#EliteContinuationRowsSchema.version": {"ref":"./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed?.group>0"},
   "./eliteContinuation#EliteContinuationRowsSchema.wire": {"type":"strict_object","expects":"Object"},
   "./eliteContinuation#EliteContinuationRowsSchema.wire.detached": {"type":"exact_optional","expects":"string"},
   "./eliteContinuation#EliteContinuationRowsSchema.wire.detached?": {"type":"string","expects":"string"},
@@ -62,5 +63,6 @@
   "./eliteContinuation#EliteMemberContinuationSchema.keeper": {"type":"unknown","expects":"unknown"},
   "./eliteContinuation#EliteMemberContinuationSchema.pack": {"type":"nullable","expects":"(number | null)"},
   "./eliteContinuation#EliteMemberContinuationSchema.pack?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
+  "./eliteContinuation#EliteMemberContinuationSchema.pack?>0": {"ref":"./eliteContinuation#EliteContinuationRowsSchema.rows[].continuation?.borrowed?.group>0"},
   "./eliteContinuation#EliteMemberContinuationSchema.phase2": {"type":"boolean","expects":"boolean"}
 }

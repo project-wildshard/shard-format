@@ -4,6 +4,7 @@ import { BODY_DEPRECATIONS } from './body-rules.ts'
  * both validators warn on it and the corpus counts its kept users (`shard-format corpus`). A path with a migration is
  * mended by the chain; one without is deleted once no kept file uses it. */
 import { COOK_DEPRECATIONS } from './cook-deprecations.ts'
+import { BOSS_DEPRECATIONS } from './format-migration-boss.ts'
 import { DAY_SKY_DEPRECATIONS } from './format-migration-day.ts'
 import { HUD_DEPRECATIONS } from './format-migration-hud.ts'
 import { ITEM_DEPRECATIONS } from './format-migration-items.ts'
@@ -19,6 +20,7 @@ import {
   MAP_IMAGE_DEPRECATION,
 } from './manifest-deprecations.ts'
 import { PROGRESS_DEPRECATIONS } from './player-level-rules.ts'
+import { QUEST_DEPRECATIONS } from './quest-table-rules.ts'
 import { SAVE_REVISION_DEPRECATION } from './save-revision.ts'
 import { PAGE_DEPRECATIONS } from './scene-page-deprecations.ts'
 import { SCHEMA_SOURCE_DEPRECATION } from './schema-source.ts'
@@ -134,6 +136,8 @@ const RULES: readonly DeprecationRule[] = [
   ...PAGE_DEPRECATIONS,
   ...PROGRESS_DEPRECATIONS,
   ...BODY_DEPRECATIONS,
+  ...BOSS_DEPRECATIONS,
+  ...QUEST_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',

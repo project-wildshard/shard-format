@@ -34,6 +34,8 @@ import { modelLibraryRules } from './model-library.ts';
 import { shardScenePagesRules } from './scene-page-rules.ts';
 import { goodIcons, shardPlayerLevelRules } from './player-level-rules.ts';
 import { shardBodyRules } from './body-rules.ts';
+import { shardEncounterFightRules } from './boss-arena-rules.ts';
+import { shardQuestTableRules } from './quest-table-rules.ts';
 import { shardWeatherClimateRules } from './weather-climate.ts';
 import { shardPopulationRules } from './population-rules.ts';
 import type { WaterFall } from './water-motion.ts';
@@ -363,7 +365,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
   // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
-  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...shardEncounterFightRules(s, sections), ...shardQuestTableRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');

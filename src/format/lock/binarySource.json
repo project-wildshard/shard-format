@@ -13,5 +13,8 @@
   "./binarySource#BinarySourceBanksSchema[].members[].file": {"ref":"./binarySource#BinarySourceBanksSchema[].file"},
   "./binarySource#BinarySourceBanksSchema[].members[].offset": {"ref":"./binarySource#BinarySourceBanksSchema[].bytes"},
   "./binarySource#BinarySourceBanksSchema[].members[].sha256": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-f0-9]{64}$/u","requirement":"re:/^[a-f0-9]{64}$/u"}]},
-  "./binarySource#BinarySourceSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"union","expects":"Object"}]}
+  "./binarySource#BinarySourceSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"union","expects":"Object"}]},
+  "./binarySource#BinarySourceSchema>2": {"type":"union","expects":"Object"},
+  "./binarySource#BinarySourceSchema>2|0": {"ref":"./binarySource#BinaryDataSchema"},
+  "./binarySource#BinarySourceSchema>2|1": {"ref":"./binarySource#BinaryFileSchema"}
 }

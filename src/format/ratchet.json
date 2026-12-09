@@ -3184,16 +3184,16 @@
   },
   "src/format/quests.ts": {
    "eslint(curly)": 9,
-   "eslint(id-length)": 41,
+   "eslint(id-length)": 40,
    "eslint(max-lines)": 1,
    "eslint(max-statements)": 2,
-   "eslint(no-magic-numbers)": 28,
+   "eslint(no-magic-numbers)": 27,
    "eslint(sort-vars)": 1,
    "import(exports-last)": 5,
    "import(group-exports)": 8,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 11,
-   "typescript(prefer-readonly-parameter-types)": 13,
+   "typescript(explicit-function-return-type)": 10,
+   "typescript(prefer-readonly-parameter-types)": 12,
    "unicorn(max-nested-calls)": 19
   },
   "src/format/questSteps.ts": {
@@ -5162,7 +5162,6 @@
   "src/format/eliteScripts.ts",
   "src/format/encounter-declarations.test.ts",
   "src/format/encounterRows.ts",
-  "src/format/encounters.ts",
   "src/format/entry-reads.test.ts",
   "src/format/entryClearance.ts",
   "src/format/entryCoverage.ts",

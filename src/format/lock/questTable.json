@@ -1,0 +1,6 @@
+{
+  "./questTable#BOARD_KEYS": ["daily","weekly"],
+  "./questTable#GOAL_KINDS": ["kill","collect","talk","reach","interact","event"],
+  "./questTable#SENSES": ["noticed","seen","lost"],
+  "./questTable#StepGoalSchema": {"ref":"./questRuntime#QuestContentDocumentSchema.chapters[].steps[].goal?"}
+}

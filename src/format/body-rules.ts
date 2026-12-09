@@ -233,4 +233,4 @@ const BODY_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
 ]
 
-export { BODY_DEPRECATIONS, shardBodyRules }
+export { BODY_DEPRECATIONS, shardBodyRules, volumeTagsOf }

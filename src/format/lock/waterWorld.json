@@ -13,12 +13,13 @@
   "./waterWorld#WaterWorldSchema.placeSets[].pois?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=128","requirement":128},{"kind":"validation","type":"check","expects":null,"requirement":"fn:91ff2406b07398fc"}]},
   "./waterWorld#WaterWorldSchema.placeSets[].pois?[]": {"ref":"./waterWorld#WaterWorldSchema.placeSets[].file"},
   "./waterWorld#WaterWorldSchema.placeSets[].r": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
-  "./waterWorld#WaterWorldSchema.placeSets[].x": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"}]},
-  "./waterWorld#WaterWorldSchema.placeSets[].z": {"ref":"./waterWorld#WaterWorldSchema.placeSets[].x"},
+  "./waterWorld#WaterWorldSchema.placeSets[].r>0": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"}]},
+  "./waterWorld#WaterWorldSchema.placeSets[].x": {"ref":"./waterWorld#WaterWorldSchema.placeSets[].r>0"},
+  "./waterWorld#WaterWorldSchema.placeSets[].z": {"ref":"./waterWorld#WaterWorldSchema.placeSets[].r>0"},
   "./waterWorld#WaterWorldSchema.practice": {"type":"intersect","expects":"Object"},
   "./waterWorld#WaterWorldSchema.practice|0": {"ref":"./practiceCourseRows#RidingPracticeSchema"},
   "./waterWorld#WaterWorldSchema.practice|1": {"type":"loose_object","expects":"Object"},
-  "./waterWorld#WaterWorldSchema.practice|1.program": {"ref":"./heldWeaponDocuments#BladeDocumentSchema|1.power|1.program|0"},
+  "./waterWorld#WaterWorldSchema.practice|1.program": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1"},
   "./waterWorld#WaterWorldSchema.surface": {"ref":"./clientPlan#ClientFeatureSchema|44.rows[]|0.surface"},
   "./waterWorld#WaterWorldSchema.terrain": {"ref":"./clientChannels#WorldSceneSchema"}
 }

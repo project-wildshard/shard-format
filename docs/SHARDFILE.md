@@ -2474,8 +2474,12 @@ Each tag and layer a row names must be declared. A volume cover row
 and a safe row need a `world/tags` volume that carries one of their
 tags. The engine emits `senses.noticed`, `senses.seen` and
 `senses.lost`. What being seen costs (a step fails, a gate shuts)
-belongs in the zone's quest rows or WASM. Deprecated with no
-migration: `senses.stealth` (the `player/stealth` section and the
+belongs in the zone's quest rows or WASM: a decision row subscribes
+to them (`on`, event ids 21 to 23, [actor, player seat]; ABI 2 rows
+only, as are the world reads `worldLight`, `waterLevel`,
+`weatherShare` and `night`, ids 27 to 30) and a
+`quests/quests` `sense` trigger raises a flag on them. Deprecated with
+no migration: `senses.stealth` (the `player/stealth` section and the
 `stealth.entry` kind).
 
 ### Mounts (the species `mount`, HOST-AUDIT HA17, G9)
@@ -2505,6 +2509,114 @@ rules live in its own WASM. Deprecated with no migration:
 `mounts.riding` (the `server/riding` section, the `riding.session`
 and `taming.entry` kinds, and the riding session, mounted-figure and
 taming-poses files).
+
+### Boss, arena, tells (`combat/encounters`, HOST-AUDIT HA18, G10)
+
+Every fight is a `combat/encounters` row (J420 (1)). HA18 adds optional
+fields to it (`boss-arena.ts`, `@wildshard/format/bossArena`). Metres
+and seconds.
+
+- `arena.kind`: `volume` (the sphere at `at`, or the `world/tags`
+  volume its `tags` name), `interior` (its `page`, a `world/pages`
+  interior or cave page), `mover` (its `mover`, a native `world/movers`
+  row; `at` is in the mover's frame) or `route` (its centre travels a
+  `route` of 2 to 64 declared `world/tags` points at `speed`, maybe in
+  a `loop`). An arena
+  carries its kind's field and no other kind's. Its tags and a
+  hazard's are carried by a declared volume; a mover is native.
+- `arena.reset`: the leash. `left` resets the fight when every
+  contender has left the arena; `drawn` resets it when the boss is
+  drawn past `leash` metres (its radius when none). It replaces
+  `bounds` (`room` is `left`, `open` is `drawn`); both together must
+  agree.
+- `resume` after a wipe: `full` (the boss returns whole), `phase`
+  (back to the threshold of the phase it reached) or `keep` (its
+  wounds and phase held for `keep` seconds).
+- `persist`: what the world's save keeps of the fight, `wounds` (with
+  its phase) and `place`. It belongs to the encounter and is shared by
+  every player, never kept in one player's save.
+- `grace`: seconds after the fight starts in which the boss takes no
+  damage (an intro).
+- `windup`: the fight's least wind-up, at or above the population's
+  (HD40).
+- `hazards`: a `disc`, a `ring` (with its `inner` edge) or a tag
+  `volume` that strikes with a declared strike `every` so many
+  seconds. A phase's `hazards` switch them on, and they last to the
+  end of the fight (or for `lasts` seconds).
+- a phase's `moves`: the declared strikes the boss uses from then on.
+- `modifiers`: rules a fight may carry (scales on `hp`, `damage`,
+  `speed` and `windup`; a wind-up is never shortened). `pick` of the
+  `rows` are chosen per `key`: the platform's `daily` or `weekly`
+  reset key, or each `run`.
+
+What a fight does with the world (a ward while the tide is in, a cloak
+out of the light, a forced storm) is the zone's WASM on the
+encounter's decision row. Its ABI reads `worldLight`, `waterLevel`,
+`weatherShare` and `night` (read ids 27 to 30). Poise, openings, dodge
+windows and finishers are the strike and species `rules` HA14 reserved
+(HD34). The repair `ha18-arena-reset` writes `reset` beside `bounds`.
+Deprecated: `encounters.arena-bounds` (mended), and, with no
+migration, `boss.arena-hosts` (`boss.arena`, `boss.open-arena`,
+`arena-room.entry`), `boss.ground` (with the wake-boss and roaming
+files), `boss.timed` (`timed.encounters`) and `boss.elite-entries`
+(`elite.construct`, `elite.entry`).
+
+### The quest table (`quests/quests`, HOST-AUDIT HA19, G11)
+
+`quests/quests` is the one home of steps, givers and rewards. HA19
+adds these optional parts (`quest-table.ts`,
+`@wildshard/format/questTable`):
+
+- `world` on every condition: `night` or day `phase`s, `weather`
+  bands, water depth (`water`), `indoor` and `height` (as a spawn reads
+  them), plus the world water's level (`tide`), `mounted`, a `level`
+  band, the `world/pages` `layers` the player stands on and whether an
+  encounter is `fighting` them. A `done` may read the world alone.
+- a step's `goal`: `need` events of a `kind` (`kill`, `collect`,
+  `talk`, `reach`, `interact`, or a named `event` a WASM row signals)
+  that `match` an id, maybe only `where` these tags, counted from when
+  the step begins. It raises its `sets` flag, which `done` must
+  require (in `all`, or as the only `any`). A `kill` counts a declared
+  species; `where` and a `reach` name tags a placed point or volume
+  carries; the other kinds' matches resolve when the engine reader
+  lands.
+- a step's `fail`: a condition (`when`), a time limit (`after`), or
+  both; the flags a failure `sets`; and whether the step is tried again
+  (`retry`) or the quest is given up.
+- a `sense` trigger: raises its flag when a foe (of `species`, if
+  named) has `noticed`, `seen` or `lost` the player.
+- `happenings`: scheduled world events. Each stands on a disc (`at`,
+  `radius`) or on `world/tags` `tags`. It comes `every` so many seconds
+  (with `jitter`), only with a player `near` and its `when`, and
+  `lasts` so long. Happenings in one `queue` run one at a time. A
+  `scope` keeps it out of `fights` or to some `layers`. A `beacon` is
+  `seen` from far, with a `countdown` and `won` and `lost` lines. `won`
+  and `lost` are conditions, and each `outcome` sets or clears lasting
+  world flags. Its `active` flag is raised while it runs and cleared on
+  every exit. Its tags are carried by a declared volume. A goal's flag
+  and an `active` flag are each one row's own: no trigger, fail,
+  outcome or reward writes them.
+- `boards`: `pick` of their `offers` (quests or happenings) each
+  period of the platform's `daily` or `weekly` reset key.
+- `chapters`: ordered quests a chapter view shows, each `after` the
+  one before. A quest is in one chapter at most.
+- `collections`: `finds` (flags) and the `rewards` at rising counts
+  (flags set, coins).
+
+Every flag a row names is declared. A world condition reads a
+declared day clock, water body, weather channel and page layer, and a
+level band starts at or below `player/levels`' top, and a weather
+band sits inside its channel's range. A happening id is apart from
+every quest id. Its logic runs on a zone- or shard-bound decision row
+that reads its `active` flag and raises the flags its `won` and `lost`
+read; a binding to the happening itself is a later step. A legacy
+presentation chapter stays flag-only: world conditions, fails and
+goals are `quests/quests` rows. The quest logic (a photo, a scan, a sabotage, a fallback) is the zone's
+WASM on a quest-bound decision row, which raises the flags these rows
+read. Deprecated with no migration: `quests.zone-kinds` (the
+`server/quest` hosts and the chapter, continuation, reference, world,
+composition, spawns and finds kinds) and `quests.zone-files` (the
+one-zone named quest files).
 
 ### Portal entry links (SF8c, G224)
 

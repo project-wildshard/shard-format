@@ -1,3 +1,5 @@
+import { SENSE_EVENTS, WORLD_READS } from './script-abi-world.ts'
+
 /** ONE-FORMAT CC32: `lockable` [target own actor, 0|1]; `heal` [own actor, hp]; `pull` [player, metres, own actor];
  *  `root` [player, seconds]. Additive: a guest that never names them is unchanged. */
 const CREATURE_COMMANDS = {
@@ -40,7 +42,8 @@ export const SCRIPT_EVENTS: Readonly<
     cue: 31
     channel: 32
   } & typeof CREATURE_EVENTS &
-    typeof WAKE_EVENTS
+    typeof WAKE_EVENTS &
+    typeof SENSE_EVENTS
 > = Object.freeze({
   start: 1,
   tick: 2,
@@ -62,39 +65,42 @@ export const SCRIPT_EVENTS: Readonly<
   stop: 18,
   ...CREATURE_EVENTS,
   ...WAKE_EVENTS,
+  ...SENSE_EVENTS,
   field: 30,
   cue: 31,
   channel: 32,
 })
-/** Scalar reads; timer and random are answered by the host's own binding state. */
-export const SCRIPT_READS: Readonly<{
-  x: 1
-  y: 2
-  z: 3
-  yaw: 4
-  hpShare: 5
-  alive: 6
-  field: 7
-  distance: 8
-  nearestPlayer: 9
-  flag: 10
-  timerLeft: 11
-  random: 12
-  actorInZone: 13
-  playersInZone: 14
-  moving: 15
-  strikeState: 16
-  playerFlag: 17
-  spawnGroupAlive: 18
-  bearing: 19
-  bodyX: 20
-  bodyY: 21
-  bodyZ: 22
-  bodyAlive: 23
-  bodyYaw: 24
-  bodyVisible: 25
-  playerIntent: 26
-}> = Object.freeze({
+/** Scalar reads; timer and random are answered by the host's own binding state. HA18's world reads: `script-abi-world`. */
+export const SCRIPT_READS: Readonly<
+  {
+    x: 1
+    y: 2
+    z: 3
+    yaw: 4
+    hpShare: 5
+    alive: 6
+    field: 7
+    distance: 8
+    nearestPlayer: 9
+    flag: 10
+    timerLeft: 11
+    random: 12
+    actorInZone: 13
+    playersInZone: 14
+    moving: 15
+    strikeState: 16
+    playerFlag: 17
+    spawnGroupAlive: 18
+    bearing: 19
+    bodyX: 20
+    bodyY: 21
+    bodyZ: 22
+    bodyAlive: 23
+    bodyYaw: 24
+    bodyVisible: 25
+    playerIntent: 26
+  } & typeof WORLD_READS
+> = Object.freeze({
   x: 1,
   y: 2,
   z: 3,
@@ -121,6 +127,7 @@ export const SCRIPT_READS: Readonly<{
   bodyYaw: 24,
   bodyVisible: 25,
   playerIntent: 26,
+  ...WORLD_READS,
 })
 /** Bounded list queries. Ground/navigation keep the existing physics query semantics. */
 export const SCRIPT_LISTS: Readonly<{

@@ -6,6 +6,7 @@
   "./mixedPopulation#MixedPopulationSchema.hunted": {"type":"array","expects":"Array"},
   "./mixedPopulation#MixedPopulationSchema.hunted[]": {"ref":"./creaturePerch#CreaturePerchBodiesSchema[].policy|0.actions.actions[].effect"},
   "./mixedPopulation#MixedPopulationSchema.limit": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=256","requirement":256}]},
+  "./mixedPopulation#MixedPopulationSchema.limit>0": {"ref":"./creaturePerch#CreaturePerchBodiesSchema[].policy|0.actions.actions[].once.value"},
   "./mixedPopulation#MixedPopulationSchema.perch": {"ref":"./creaturePerch#CreaturePerchBodiesSchema[].policy|0"},
   "./mixedPopulation#MixedPopulationSchema.poses": {"type":"array","expects":"Array"},
   "./mixedPopulation#MixedPopulationSchema.poses[]": {"type":"strict_object","expects":"Object"},

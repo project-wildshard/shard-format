@@ -1,0 +1,130 @@
+// oxlint-disable typescript/prefer-readonly-parameter-types -- valibot's output rows have mutable types and nothing here writes them
+/**
+ * HOST-AUDIT HA19 (G11): the cross-section half of the quest table (`quest-table.ts`). A world condition reads a
+ * declared day clock, water body, weather channel, page layer and a level at or below the top; a happening stands on
+ * declared tags and layers; a sense trigger names a declared species.
+ */
+import { safeParse } from 'valibot'
+
+import { volumeTagsOf } from './body-rules.ts'
+import { PlaceTagsSchema } from './place-tags.ts'
+import { PlayerLevelsSchema } from './player-levels.ts'
+import { channelsOf, idsOf, tagsOf } from './population-rules.ts'
+import { questTableShardRules } from './quest-table.ts'
+import { pageWord } from './scene-page-deprecations.ts'
+import { readScenePages } from './scene-pages.ts'
+
+import type { SceneLayer } from './scene-pages.ts'
+import type { Shardfile } from './shardSchema.ts'
+
+const NONE = 0
+
+/** The `world/pages` layer ids, or undefined when this check holds no sections. */
+function layersOf(
+  sections: ReadonlyMap<string, unknown> | undefined,
+): ReadonlySet<string> | undefined {
+  if (sections === undefined) {
+    return undefined
+  }
+  const layers = readScenePages(sections.get('world/pages'))?.layers ?? []
+  return new Set(layers.map((layer: Readonly<SceneLayer>): string => layer.id))
+}
+
+/** `player/levels`' top level, when the file declares one that admits. */
+function topOf(
+  sections: ReadonlyMap<string, unknown> | undefined,
+): number | undefined {
+  const parsed = safeParse(PlayerLevelsSchema, sections?.get('player/levels'))
+  return parsed.success ? parsed.output.top : undefined
+}
+
+/** Codex HA19 r3: the tags placed `world/tags` points and volumes carry, or undefined when this check holds no
+ *  sections. */
+function placedTagsOf(
+  sections: ReadonlyMap<string, unknown> | undefined,
+): ReadonlySet<string> | undefined {
+  if (sections === undefined) {
+    return undefined
+  }
+  const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))
+  const places = parsed.success
+    ? [...(parsed.output.points ?? []), ...(parsed.output.volumes ?? [])]
+    : []
+  return new Set(
+    places.flatMap(
+      (place: Readonly<{ tags: string[] }>): string[] => place.tags,
+    ),
+  )
+}
+
+/** HA19's rules over a whole file. */
+function shardQuestTableRules(
+  shard: Readonly<Shardfile>,
+  sections: ReadonlyMap<string, unknown> | undefined,
+): string[] {
+  return questTableShardRules(shard.quests, {
+    channels: channelsOf(shard.rows.weather),
+    days: shard.rows.days.length > NONE,
+    water: shard.water.length > NONE,
+    layers: layersOf(sections),
+    top: topOf(sections),
+    tags: tagsOf(sections),
+    volumeTags: volumeTagsOf(sections),
+    placedTags: placedTagsOf(sections),
+    species: idsOf(shard.rows.species),
+  })
+}
+
+const QUEST_TABLE =
+  'quests/quests rows (steps with world conditions and fails, sense triggers, happenings, boards, chapters, collections); the quest logic in the zone’s WASM on a quest-bound decision row'
+
+/** HA19: the one-zone quest words the table replaces, deprecated with no migration: their data lives in named files
+ *  and plan kinds the chain cannot read, so the zone writes its table when it rebuilds (Z) and the D step deletes them. */
+const QUEST_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
+  pageWord('quests.zone-kinds', {
+    kinds: [
+      'quest.spawns',
+      'quest.chapter-view',
+      'quest.continuation',
+      'quest.reference',
+      'quest.world',
+      'quest.composition',
+      'bag.finds',
+    ],
+    files: [],
+    sections: ['server/quest'],
+    row: 'HA19, G11',
+    replacement: QUEST_TABLE,
+  }),
+  pageWord('quests.zone-files', {
+    kinds: [],
+    files: [
+      'quests/runtime.json',
+      'quests/forest-story.json',
+      'quests/native-spots.json',
+      'quests/native-story.json',
+      'quests/contracts.json',
+      'quests/chapter-director.json',
+      'quests/chapters.json',
+      'quests/content.json',
+      'quests/carried.json',
+      'quests/finds.json',
+      'quests/steps.json',
+      'quests/discovery.json',
+      'quests/hints.json',
+      'quests/interaction-source.json',
+      'quests/page-composition.json',
+      'quests/story.json',
+      'quests/services.json',
+      'quests/stall.json',
+      'quests/trader.json',
+      'quests/mill-door.json',
+      'quests/lanterns.json',
+      'quests/panels.json',
+    ],
+    row: 'HA19, G11',
+    replacement: QUEST_TABLE,
+  }),
+]
+
+export { QUEST_DEPRECATIONS, shardQuestTableRules }

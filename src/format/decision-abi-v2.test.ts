@@ -99,6 +99,14 @@ const parses = (row: object): boolean =>
 
 // WASM-HOST H8 (W9, W28): the decision row is the shard-owned sim row. 10 Hz is its rate; 30 Hz needs a written
 // reason, and a row with `inputs` reads its seats and their input edges in a wider frame.
+// Codex HA20 r2: the world reads and senses events are ABI 2 operations
+it('takes world reads and senses events only on an ABI 2 row', (): void => {
+  const world = { ...ROW, on: ['senses.noticed'], reads: ['night'] }
+  expect(parses(world)).toBe(true)
+  expect(parses({ ...world, abi: '1.0' })).toBe(false)
+  expect(parses({ ...ROW, abi: '1.0', reads: ['waterLevel'] })).toBe(false)
+})
+
 it('takes 30 Hz only on an ABI 2 row with its written reason', (): void => {
   const fast = { ...ROW, on: ['start', 'tick'], tick: 30 }
   expect(parses({ ...fast, tickReason: 'a combo window is 50 ms' })).toBe(true)

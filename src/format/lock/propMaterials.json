@@ -38,6 +38,7 @@
   "./propMaterials#PropMaterialsSchema{v}.normal??.minFilter": {"ref":"./propMaterials#PropMaterialsSchema{v}.colour??.minFilter"},
   "./propMaterials#PropMaterialsSchema{v}.normal??.scale": {"type":"optional","expects":"(number | undefined)","default":1},
   "./propMaterials#PropMaterialsSchema{v}.normal??.scale?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=4","requirement":4}]},
+  "./propMaterials#PropMaterialsSchema{v}.normal??.scale?>0": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"}]},
   "./propMaterials#PropMaterialsSchema{v}.normal??.wrapS": {"ref":"./propMaterials#PropMaterialsSchema{v}.colour??.wrapS"},
   "./propMaterials#PropMaterialsSchema{v}.normal??.wrapT": {"ref":"./propMaterials#PropMaterialsSchema{v}.colour??.wrapT"},
   "./propMaterials#PropMaterialsSchema{v}.occlusion": {"type":"optional","expects":"((Object | null) | undefined)","default":null},
@@ -49,6 +50,7 @@
   "./propMaterials#PropMaterialsSchema{v}.occlusion??.minFilter": {"ref":"./propMaterials#PropMaterialsSchema{v}.colour??.minFilter"},
   "./propMaterials#PropMaterialsSchema{v}.occlusion??.strength": {"type":"optional","expects":"(number | undefined)","default":1},
   "./propMaterials#PropMaterialsSchema{v}.occlusion??.strength?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=1","requirement":1}]},
+  "./propMaterials#PropMaterialsSchema{v}.occlusion??.strength?>0": {"ref":"./propMaterials#PropMaterialsSchema{v}.normal??.scale?>0"},
   "./propMaterials#PropMaterialsSchema{v}.occlusion??.wrapS": {"ref":"./propMaterials#PropMaterialsSchema{v}.colour??.wrapS"},
   "./propMaterials#PropMaterialsSchema{v}.occlusion??.wrapT": {"ref":"./propMaterials#PropMaterialsSchema{v}.colour??.wrapT"}
 }

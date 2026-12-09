@@ -42,6 +42,8 @@ const CHILD_KEYS = [
   'value',
 ] as const
 type ChildKey = (typeof CHILD_KEYS)[number]
+/** A pipe's first item is the piped schema itself. */
+const FIRST_PIPE_ITEM = 0
 const FUNCTION_REASON =
   'function: behaviour, not a shape (its schema inputs are locked)'
 const RECORD_REASON =
@@ -112,6 +114,23 @@ class LockWalk {
     this.#rows[path] = ownRow(schema)
     for (const key of CHILD_KEYS) {
       this.#child(schema[key], key, path)
+    }
+    this.#piped(schema['pipe'], path)
+  }
+
+  /** A schema later in a pipe (`pipe(unknown(), check, Shape)`), walked under `>n` so its fields are rows too. The
+   *  pipe's first item is the piped schema itself, already walked (HOST-AUDIT F: the blind spot Codex HA20 r2 named). */
+  #piped(pipe: unknown, path: string): void {
+    if (!Array.isArray(pipe)) {
+      return
+    }
+    for (const [index, item] of pipe.entries()) {
+      if (index > FIRST_PIPE_ITEM && isSchema(item)) {
+        this.#schema(item, `${path}>${String(index)}`)
+      } else if (isSchema(item) && Array.isArray(item['pipe'])) {
+        // Codex r1 and r2: a piped schema that is itself a pipe holds its own actions and later schemas; walk it whole
+        this.#schema(item, `${path}>${String(index)}`)
+      }
     }
   }
 

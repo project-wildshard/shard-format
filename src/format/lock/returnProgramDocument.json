@@ -1,4 +1,4 @@
 {
-  "./returnProgramDocument#ReturnProgramDocumentSchema": {"ref":"./heldWeaponDocuments#BladeDocumentSchema|1.power|1.program|0"},
+  "./returnProgramDocument#ReturnProgramDocumentSchema": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1"},
   "./returnProgramDocument#ReturnProgramWireDocumentSchema": {"ref":"./creaturePerch#CreaturePerchBodiesSchema[].program"}
 }

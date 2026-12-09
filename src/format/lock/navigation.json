@@ -13,6 +13,7 @@
   "./navigation#NavigationSchema.layers[].cellHeight": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=5e-324","requirement":5e-324},{"kind":"validation","type":"max_value","expects":"<=16384","requirement":16384}]},
   "./navigation#NavigationSchema.layers[].cellSize": {"ref":"./navigation#NavigationSchema.layers[].cellHeight"},
   "./navigation#NavigationSchema.layers[].climb": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
+  "./navigation#NavigationSchema.layers[].climb>0": {"ref":"./navigation#NavigationSchema.bounds[0]"},
   "./navigation#NavigationSchema.layers[].height": {"ref":"./navigation#NavigationSchema.layers[].cellHeight"},
   "./navigation#NavigationSchema.layers[].origin": {"type":"tuple","expects":"Array"},
   "./navigation#NavigationSchema.layers[].origin[0]": {"ref":"./navigation#NavigationSchema.bounds[0]"},
@@ -26,5 +27,16 @@
   "./navigation#NavigationSchema.layers[].tiles[][1]": {"ref":"./navigation#NavigationSchema.layers[].tiles[][0]"},
   "./navigation#NavigationSchema.layout": {"type":"literal","expects":"\"wsnm-v1-le-quantized\"","literal":"wsnm-v1-le-quantized"},
   "./navigation#NavigationSchema.version": {"type":"literal","expects":"1","literal":1},
-  "./navigation#NavmeshGroundSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"}]}
+  "./navigation#NavmeshGroundSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"}]},
+  "./navigation#NavmeshGroundSchema>2": {"type":"strict_object","expects":"Object"},
+  "./navigation#NavmeshGroundSchema>2.trailClearance": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
+  "./navigation#NavmeshGroundSchema>2.trailClearance>0": {"ref":"./navigation#NavigationSchema.bounds[0]"},
+  "./navigation#NavmeshGroundSchema>2.waterMargin": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0}]},
+  "./navigation#NavmeshGroundSchema>2.waterMargin>0": {"ref":"./navigation#NavigationSchema.bounds[0]"},
+  "./navigation#NavmeshGroundSchema>2.wet": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:86f44b8b6139b13a"}]},
+  "./navigation#NavmeshGroundSchema>2.wet>2": {"type":"strict_object","expects":"Object"},
+  "./navigation#NavmeshGroundSchema>2.wet>2.res": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=2","requirement":2},{"kind":"validation","type":"max_value","expects":"<=2048","requirement":2048}]},
+  "./navigation#NavmeshGroundSchema>2.wet>2.size": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=5e-324","requirement":5e-324}]},
+  "./navigation#NavmeshGroundSchema>2.wet>2.values": {"ref":"./audio#AudioDataSchema.scene?.fields.channels{v}|1"},
+  "./navigation#NavmeshGroundSchema>2.wetThreshold": {"ref":"./navigation#NavigationSchema.bounds[0]"}
 }

@@ -1,3 +1,6 @@
 {
-  "./uiStrings#UiStringsSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:d389e9a407bee7fb"},{"kind":"schema","type":"record","expects":"Object"},{"kind":"validation","type":"max_entries","expects":"<=1024","requirement":1024}]}
+  "./uiStrings#UiStringsSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:d389e9a407bee7fb"},{"kind":"schema","type":"record","expects":"Object"},{"kind":"validation","type":"max_entries","expects":"<=1024","requirement":1024}]},
+  "./uiStrings#UiStringsSchema>3": {"type":"record","expects":"Object"},
+  "./uiStrings#UiStringsSchema>3{k}": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[A-Za-z][A-Za-z0-9_.-]{0,127}$/u","requirement":"re:/^[A-Za-z][A-Za-z0-9_.-]{0,127}$/u"}]},
+  "./uiStrings#UiStringsSchema>3{v}": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"max_length","expects":"<=4096","requirement":4096}]}
 }

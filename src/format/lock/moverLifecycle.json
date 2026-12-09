@@ -4,7 +4,14 @@
   "./moverLifecycle#MoverAtEndSchema.field": {"type":"picklist","expects":"(1 | 2 | 3 | 4 | 5 | 6)"},
   "./moverLifecycle#MoverAtEndSchema.field|": [1,2,3,4,5,6],
   "./moverLifecycle#MoverLifecycleRowsSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"array","expects":"Array"},{"kind":"validation","type":"max_length","expects":"<=32","requirement":32},{"kind":"validation","type":"check","expects":null,"requirement":"fn:729823164aeb1e74"}]},
-  "./moverLifecycle#MoverRestoreFromSchema": {"type":"strict_object","expects":"Object"},
-  "./moverLifecycle#MoverRestoreFromSchema.action": {"type":"literal","expects":"\"end\"","literal":"end"},
-  "./moverLifecycle#MoverRestoreFromSchema.flag": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[A-Za-z][A-Za-z0-9._:-]*$/u","requirement":"re:/^[A-Za-z][A-Za-z0-9._:-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]}
+  "./moverLifecycle#MoverLifecycleRowsSchema>2": {"type":"array","expects":"Array"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[]": {"type":"strict_object","expects":"Object"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].atEnd": {"type":"exact_optional","expects":"Object"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].atEnd?": {"ref":"./moverLifecycle#MoverAtEndSchema"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].id": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[A-Za-z][A-Za-z0-9._:-]*$/u","requirement":"re:/^[A-Za-z][A-Za-z0-9._:-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].restoreFrom": {"type":"exact_optional","expects":"Object"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].restoreFrom?": {"type":"strict_object","expects":"Object"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].restoreFrom?.action": {"type":"literal","expects":"\"end\"","literal":"end"},
+  "./moverLifecycle#MoverLifecycleRowsSchema>2[].restoreFrom?.flag": {"ref":"./moverLifecycle#MoverLifecycleRowsSchema>2[].id"},
+  "./moverLifecycle#MoverRestoreFromSchema": {"ref":"./moverLifecycle#MoverLifecycleRowsSchema>2[].restoreFrom?"}
 }

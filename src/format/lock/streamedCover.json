@@ -6,5 +6,5 @@
   "./streamedCover#CoverCompositionSchema.userData": {"type":"record","expects":"Object"},
   "./streamedCover#CoverCompositionSchema.userData{k}": {"ref":"./streamedCover#CoverCompositionSchema.mesh"},
   "./streamedCover#CoverCompositionSchema.userData{v}": {"type":"boolean","expects":"boolean"},
-  "./streamedCover#StreamedCoverSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:b3e96a67b86ef4a3"}]}
+  "./streamedCover#StreamedCoverSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|11.rows"}
 }

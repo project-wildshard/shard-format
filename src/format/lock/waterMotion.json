@@ -1,18 +1,6 @@
 {
   "./waterMotion#LAGOON_SWELL": {"waves":[{"amplitude":0.17,"direction":[0.86,0.51],"speed":3.4,"steepness":0.55,"wavelength":27},{"amplitude":0.12,"direction":[-0.34,0.94],"speed":2.6,"steepness":0.5,"wavelength":17},{"amplitude":0.07,"direction":[0.62,-0.78],"speed":2.1,"steepness":0.45,"wavelength":11.5},{"amplitude":0.06,"direction":[-0.9,-0.43],"speed":2.3,"steepness":0.4,"wavelength":14}]},
-  "./waterMotion#WaterDriverSchema": {"ref":"./water#WaterBodySchema|0.driver?"},
-  "./waterMotion#WaterFallsSchema": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64},{"kind":"validation","type":"check","expects":null,"requirement":"fn:70cc51391fe07ca6"}]},
-  "./waterMotion#WaterFallsSchema[]": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:d3d2f4fdad51f573"}]},
-  "./waterMotion#WaterFallsSchema[].feeds": {"type":"exact_optional","expects":"string"},
-  "./waterMotion#WaterFallsSchema[].feeds?": {"ref":"./water#WaterBodySchema|0.driver?|1.start"},
-  "./waterMotion#WaterFallsSchema[].from": {"type":"strict_tuple","expects":"Array"},
-  "./waterMotion#WaterFallsSchema[].from[0]": {"ref":"./water#WaterBodySchema|0.driver?|0.high"},
-  "./waterMotion#WaterFallsSchema[].from[1]": {"ref":"./water#WaterBodySchema|0.driver?|0.high"},
-  "./waterMotion#WaterFallsSchema[].from[2]": {"ref":"./water#WaterBodySchema|0.driver?|0.high"},
-  "./waterMotion#WaterFallsSchema[].id": {"ref":"./water#WaterBodySchema|0.driver?|1.start"},
-  "./waterMotion#WaterFallsSchema[].kind": {"type":"literal","expects":"\"fall\"","literal":"fall"},
-  "./waterMotion#WaterFallsSchema[].speed": {"ref":"./water#WaterBodySchema|0.swell?.waves[].speed"},
-  "./waterMotion#WaterFallsSchema[].to": {"ref":"./waterMotion#WaterFallsSchema[].from"},
-  "./waterMotion#WaterFallsSchema[].width": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0.01","requirement":0.01},{"kind":"validation","type":"max_value","expects":"<=200","requirement":200}]},
-  "./waterMotion#WaterSwellSchema": {"ref":"./water#WaterBodySchema|0.swell?"}
+  "./waterMotion#WaterDriverSchema": {"ref":"./shardSchema#ShardfileSchema>2.water?[]|0.driver?"},
+  "./waterMotion#WaterFallsSchema": {"ref":"./shardSchema#ShardfileSchema>2.falls?"},
+  "./waterMotion#WaterSwellSchema": {"ref":"./shardSchema#ShardfileSchema>2.water?[]|0.swell?"}
 }

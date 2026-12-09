@@ -1,8 +1,10 @@
 {
-  "./sceneRefs#HandleIdSchema": {"ref":"./clientPlan#ClientFeatureSchema|17.rows.debug?"},
+  "./sceneRefs#HandleIdSchema": {"ref":"./buildings#BuildingCloudPoseSchema>2.at|1>2|0.part"},
   "./sceneRefs#ObservationRefSchema": {"ref":"./chapterDirector#ChapterWakeSchema.cues[].effects[]|0.when?"},
-  "./sceneRefs#ScenePointRefSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"union","expects":"Object"}]},
+  "./sceneRefs#ScenePointRefSchema": {"ref":"./buildings#BuildingCloudPoseSchema>2.at|1"},
   "./sceneRefs#SceneRefSchema": {"type":"union","expects":"unknown"},
-  "./sceneRefs#SceneRefSchema|0": {"ref":"./sceneRefs#ScenePointRefSchema"},
-  "./sceneRefs#SceneRefSchema|1": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"}]}
+  "./sceneRefs#SceneRefSchema|0": {"ref":"./buildings#BuildingCloudPoseSchema>2.at|1"},
+  "./sceneRefs#SceneRefSchema|1": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"}]},
+  "./sceneRefs#SceneRefSchema|1>2": {"type":"strict_object","expects":"Object"},
+  "./sceneRefs#SceneRefSchema|1>2.prompt": {"ref":"./chapterDirector#ChapterWakeSchema.cues[].effects[]|0.when?>2|0.flag"}
 }

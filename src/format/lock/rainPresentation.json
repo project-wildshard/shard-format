@@ -28,6 +28,7 @@
   "./rainPresentation#RainPresentationSchema.hood?.z": {"ref":"./rainPresentation#RainPresentationSchema.hood?.hw"},
   "./rainPresentation#RainPresentationSchema.look": {"type":"strict_object","expects":"Object"},
   "./rainPresentation#RainPresentationSchema.look.coverN": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=8","requirement":8}]},
+  "./rainPresentation#RainPresentationSchema.look.coverN>0": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=1024","requirement":1024}]},
   "./rainPresentation#RainPresentationSchema.look.lensDrops": {"type":"strict_object","expects":"Object"},
   "./rainPresentation#RainPresentationSchema.look.lensDrops.desktop": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=64","requirement":64}]},
   "./rainPresentation#RainPresentationSchema.look.lensDrops.phone": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=64","requirement":64}]},

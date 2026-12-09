@@ -1,4 +1,18 @@
 {
   "./spawnCombat#SpawnCombatSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"array","expects":"Array"},{"kind":"validation","type":"max_length","expects":"<=32","requirement":32},{"kind":"validation","type":"check","expects":null,"requirement":"fn:f2d4b6edc26f75d4"}]},
+  "./spawnCombat#SpawnCombatSchema>2": {"type":"array","expects":"Array"},
+  "./spawnCombat#SpawnCombatSchema>2[]": {"type":"strict_object","expects":"Object"},
+  "./spawnCombat#SpawnCombatSchema>2[].activeCue": {"type":"exact_optional","expects":"string"},
+  "./spawnCombat#SpawnCombatSchema>2[].activeCue?": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
+  "./spawnCombat#SpawnCombatSchema>2[].doneCue": {"type":"exact_optional","expects":"string"},
+  "./spawnCombat#SpawnCombatSchema>2[].doneCue?": {"ref":"./spawnCombat#SpawnCombatSchema>2[].activeCue?"},
+  "./spawnCombat#SpawnCombatSchema>2[].id": {"ref":"./spawnCombat#SpawnCombatSchema>2[].activeCue?"},
+  "./spawnCombat#SpawnCombatSchema>2[].row": {"ref":"./actorProjectionV2#ActorProjectionStepV2Schema.operations[]|11.strike"},
+  "./spawnCombat#SpawnCombatSchema>2[].startCue": {"type":"exact_optional","expects":"string"},
+  "./spawnCombat#SpawnCombatSchema>2[].startCue?": {"ref":"./spawnCombat#SpawnCombatSchema>2[].activeCue?"},
+  "./spawnCombat#SpawnCombatSchema>2[].stun": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=60","requirement":60}]},
+  "./spawnCombat#SpawnCombatSchema>2[].tell": {"type":"exact_optional","expects":"(\"lane\" | \"ring\")"},
+  "./spawnCombat#SpawnCombatSchema>2[].tell?": {"ref":"./creatureLayers#CreatureAbilitySchema.tell?"},
+  "./spawnCombat#SpawnCombatSchema>2[].trauma": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=1","requirement":1}]},
   "./spawnCombat#StrikeTellKindSchema": {"ref":"./creatureLayers#CreatureAbilitySchema.tell?"}
 }

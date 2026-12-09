@@ -604,6 +604,66 @@
     {
       "path": "./lootEconomy#LootEconomySchema.presentation.cosmetics[].icon",
       "noFileChange": "HOST-AUDIT HA30 (G19): an icon is now an atlas cell or one of the fixed names; the fixed names still admit as they were, so a file that passed still passes"
+    },
+    {
+      "path": "./encounters#EncountersSchema",
+      "noFileChange": "HOST-AUDIT HA18 (G10): an encounter's checks gain the arena kind's own field and the phase hazards rule, both over new optional fields, and the file was reformatted; a row that passed still passes"
+    },
+    {
+      "path": "./encounters#EncountersSchema[]",
+      "noFileChange": "HOST-AUDIT HA18 (G10): an encounter's checks gain the arena kind's own field and the phase hazards rule, both over new optional fields, and the file was reformatted; a row that passed still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters",
+      "noFileChange": "HOST-AUDIT HA18 (G10): an encounter's checks gain the arena kind's own field and the phase hazards rule, both over new optional fields, and the file was reformatted; a row that passed still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[]",
+      "noFileChange": "HOST-AUDIT HA18 (G10): an encounter's checks gain the arena kind's own field and the phase hazards rule, both over new optional fields, and the file was reformatted; a row that passed still passes"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].steps[].done",
+      "noFileChange": "HOST-AUDIT HA19 (G11): a done condition may read the world as well as flags; every flag-only done that passed still passes"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].steps[].done",
+      "noFileChange": "HOST-AUDIT HA19 (G11): a done condition may read the world as well as flags; every flag-only done that passed still passes"
+    },
+    {
+      "path": "./quests#QuestDataSchema.quests[].steps[].done",
+      "noFileChange": "HOST-AUDIT HA19 (G11): a done condition may read the world as well as flags; every flag-only done that passed still passes"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.steps[].done",
+      "noFileChange": "HOST-AUDIT HA19 (G11): a done condition may read the world as well as flags; every flag-only done that passed still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.quests.quests[].steps[].done",
+      "noFileChange": "HOST-AUDIT HA19 (G11): a done condition may read the world as well as flags; every flag-only done that passed still passes"
+    },
+    {
+      "path": "./scriptAbiIds#SCRIPT_EVENTS",
+      "noFileChange": "HOST-AUDIT HA20 and HA18: ids appended (senses events 21 to 23, world reads 27 to 30); every existing id keeps its number"
+    },
+    {
+      "path": "./scriptAbiIds#SCRIPT_READS",
+      "noFileChange": "HOST-AUDIT HA20 and HA18: ids appended (senses events 21 to 23, world reads 27 to 30); every existing id keeps its number"
+    },
+    {
+      "path": "./scriptAbiV1#SCRIPT_V1_READS",
+      "noFileChange": "HOST-AUDIT HA20 and HA18: ids appended (senses events 21 to 23, world reads 27 to 30); every existing id keeps its number"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[]",
+      "noFileChange": "HOST-AUDIT HA19 (Codex r2): a legacy presentation chapter refuses only the world conditions, step fails and step goals this same release adds, so no file written before it carries them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[]",
+      "noFileChange": "HOST-AUDIT HA19 (Codex r2): a legacy presentation chapter refuses only the world conditions, step fails and step goals this same release adds, so no file written before it carries them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema",
+      "noFileChange": "HOST-AUDIT HA19 (Codex r2): a legacy presentation chapter refuses only the world conditions, step fails and step goals this same release adds, so no file written before it carries them"
     }
   ]
 }

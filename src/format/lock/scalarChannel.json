@@ -1,5 +1,9 @@
 {
   "./scalarChannel#ScalarChannelSchema": {"ref":"./audio#AudioDataSchema.scene?.fields.channels{v}|1"},
-  "./scalarChannel#ScalarLatticeSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:86f44b8b6139b13a"}]},
-  "./scalarChannel#ScalarTripletSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_tuple","expects":"Array"}]}
+  "./scalarChannel#ScalarLatticeSchema": {"ref":"./navigation#NavmeshGroundSchema>2.wet"},
+  "./scalarChannel#ScalarTripletSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_tuple","expects":"Array"}]},
+  "./scalarChannel#ScalarTripletSchema>2": {"type":"strict_tuple","expects":"Array"},
+  "./scalarChannel#ScalarTripletSchema>2[0]": {"ref":"./navigation#NavmeshGroundSchema>2.wet"},
+  "./scalarChannel#ScalarTripletSchema>2[1]": {"ref":"./navigation#NavmeshGroundSchema>2.wet"},
+  "./scalarChannel#ScalarTripletSchema>2[2]": {"ref":"./navigation#NavmeshGroundSchema>2.wet"}
 }

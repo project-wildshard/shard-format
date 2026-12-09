@@ -27,6 +27,7 @@
   "./limbPopulation#LimbPopulationSchema.blend.look.runFade": {"ref":"./limbPopulation#LimbPopulationSchema.blend.attacks[].action"},
   "./limbPopulation#LimbPopulationSchema.blend.look.up": {"ref":"./limbPopulation#LimbPopulationSchema.blend.attacks[].action"},
   "./limbPopulation#LimbPopulationSchema.blend.look.yaw": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=5e-324","requirement":5e-324}]},
+  "./limbPopulation#LimbPopulationSchema.blend.look.yaw>0": {"ref":"./limbPopulation#LimbPopulationSchema.blend.attacks[].action"},
   "./limbPopulation#LimbPopulationSchema.blend.memory": {"type":"strict_object","expects":"Object"},
   "./limbPopulation#LimbPopulationSchema.blend.memory.action": {"ref":"./limbPopulation#LimbPopulationSchema.blend.attacks[].clip"},
   "./limbPopulation#LimbPopulationSchema.blend.memory.held": {"ref":"./limbPopulation#LimbPopulationSchema.blend.attacks[].clip"},

@@ -228,4 +228,4 @@ function shardPopulationRules(
   return errors
 }
 
-export { campBudgetErrors, idsOf, shardPopulationRules, tagsOf }
+export { campBudgetErrors, channelsOf, idsOf, shardPopulationRules, tagsOf }

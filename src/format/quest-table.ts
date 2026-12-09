@@ -1,0 +1,919 @@
+// oxlint-disable typescript/prefer-readonly-parameter-types, unicorn/max-nested-calls, typescript/consistent-type-definitions, eslint/max-lines -- valibot check callbacks take its mutable output rows and nothing here writes them; the table's rows, schemas and rules read as one
+/**
+ * HOST-AUDIT HA19 (G11): the quest table. `quests/quests` is the one home of steps, givers and rewards; these are the
+ * rows it gains so no zone needs a quest kind, a host or a named file of its own:
+ *
+ * - **world conditions** (`world` on every condition): the one world-phase read (`night`, or day `phase`s), weather
+ *   bands, water depth, indoor, height (as a spawn reads them, HA15), plus the world water's level (`tide`), whether
+ *   the player is `mounted`, their `level` band, the `world/pages` `layers` they stand on and whether an encounter is
+ *   `fighting` them. A condition no longer reads flags only.
+ * - **a step's goal**: `need` events of a `kind` (kill, collect, talk, reach, interact, or a named event a WASM row
+ *   signals) matching `match`, maybe only in tagged places, counted from when the step begins; it raises `sets`.
+ * - **a step's fail**: a condition, a time limit, or both; the flags a failure sets, and whether the step is tried
+ *   again (`retry`) or the quest is given up.
+ * - **sense triggers**: raise a flag when a foe has `noticed`, `seen` or `lost` the player (HA20's senses events).
+ * - **happenings**: scheduled world events. Where (a disc or tag volumes), how often, how long, an optional nearness
+ *   and condition to start, one at a time per `queue`, a scope (never during a fight, only on some layers), a beacon
+ *   seen from far with a countdown and won and lost lines, what wins and loses it, and the lasting world flags each
+ *   outcome sets or clears.
+ * - **boards**: `pick` quests or happenings offered each period of the platform's `daily` or `weekly` reset key.
+ * - **chapters**: ordered quests a chapter view shows, one after another (S22).
+ * - **collections**: finds (flags) and what a count of them pays.
+ *
+ * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
+ * raises the flags these rows read. Plain data and checks.
+ */
+import {
+  array,
+  boolean,
+  check,
+  exactOptional,
+  finite,
+  integer,
+  maxLength,
+  maxValue,
+  minLength,
+  minValue,
+  number,
+  picklist,
+  pipe,
+  strictObject,
+  string,
+  tuple,
+} from 'valibot'
+
+import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
+
+import type { SpawnConditionParts } from './population.ts'
+import type { ExactOptionalSchema, GenericSchema } from 'valibot'
+
+const SENSES = ['noticed', 'seen', 'lost'] as const
+const BOARD_KEYS = ['daily', 'weekly'] as const
+/** What a goal counts: a foe killed (by species), an item collected, a giver talked to, a place reached (by tag), a
+ *  target interacted with, or a named event a WASM row signals. */
+const GOAL_KINDS = [
+  'kill',
+  'collect',
+  'talk',
+  'reach',
+  'interact',
+  'event',
+] as const
+const MAX_NEED = 9999
+
+type Band = { min?: number; max?: number }
+/** HA19: what a condition reads of the world. */
+type QuestWorld = Omit<SpawnConditionParts, 'flags'> & {
+  tide?: Band
+  mounted?: boolean
+  level?: Band
+  layers?: string[]
+  fighting?: boolean
+}
+/** A condition as `quests/quests` writes it: flags all, any and none, and the world. */
+type QuestCondition = {
+  all?: string[]
+  any?: string[]
+  none?: string[]
+  world?: QuestWorld
+}
+type StepFail = {
+  when?: QuestCondition
+  after?: number
+  sets?: string[]
+  retry: boolean
+}
+/** HA19: a step's counted goal (COVERAGE 11a): `need` matching events since the step began, raising `sets`. */
+type StepGoal = {
+  kind: (typeof GOAL_KINDS)[number]
+  match: string
+  need: number
+  where?: string[]
+  sets: string
+}
+type SenseTrigger = {
+  id: string
+  kind: 'sense'
+  sense: (typeof SENSES)[number]
+  flag: string
+  species?: string
+  when?: QuestCondition
+}
+type Outcome = { sets?: string[]; clears?: string[] }
+type Happening = {
+  id: string
+  title: string
+  at?: [number, number, number]
+  radius?: number
+  tags?: string[]
+  every: number
+  jitter?: number
+  near?: number
+  when?: QuestCondition
+  lasts: number
+  queue?: string
+  scope?: { fights?: boolean; layers?: string[] }
+  beacon?: { seen: number; countdown?: boolean; won?: string; lost?: string }
+  active?: string
+  won: QuestCondition
+  lost?: QuestCondition
+  outcome?: { won?: Outcome; lost?: Outcome }
+}
+type Board = {
+  id: string
+  title: string
+  key: (typeof BOARD_KEYS)[number]
+  pick: number
+  offers: string[]
+}
+type Chapter = { id: string; title: string; quests: string[]; after?: string }
+type CollectionReward = { count: number; sets?: string[]; coins?: number }
+type Collection = {
+  id: string
+  title: string
+  finds: string[]
+  rewards: CollectionReward[]
+}
+/** HA19: the lists the table gains. */
+type QuestTable = {
+  happenings?: Happening[]
+  boards?: Board[]
+  chapters?: Chapter[]
+  collections?: Collection[]
+}
+
+type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
+type QuestTableEntries = {
+  readonly [Key in keyof QuestTable]-?: Optional<NonNullable<QuestTable[Key]>>
+}
+
+const NONE = 0
+const ONE = 1
+const MAX_ID = 128
+const MAX_TEXT = 512
+const MAX_TAGS = 16
+const MAX_FLAGS = 128
+const MAX_ROWS = 64
+const MAX_OFFERS = 64
+const MAX_PICK = 16
+const MAX_FINDS = 256
+const MAX_REWARDS = 32
+const MAX_COINS = 100_000
+const MAX_LEVEL = 1000
+const MAX_TIDE = 2000
+const CELL_HALF = 250
+const MAX_RANGE = 500
+const MAX_BEACON = 30_000
+const MAX_SECONDS = 86_400
+const MAX_EVERY = 604_800
+const MIN_EVERY = 60
+
+const between = (least: number, most: number): GenericSchema<number> =>
+  pipe(number(), finite(), minValue(least), maxValue(most))
+const whole = (least: number, most: number): GenericSchema<number> =>
+  pipe(number(), integer(), minValue(least), maxValue(most))
+const ref = pipe(string(), minLength(ONE), maxLength(MAX_ID))
+const text = pipe(string(), minLength(ONE), maxLength(MAX_TEXT))
+const coord = between(-CELL_HALF, CELL_HALF)
+
+/** A list of ids, each once. */
+const idList = (most: number): GenericSchema<string[]> =>
+  pipe(
+    array(ref),
+    minLength(ONE),
+    maxLength(most),
+    check(
+      (ids: string[]): boolean => new Set(ids).size === ids.length,
+      'each id once',
+    ),
+  )
+
+/** A band between `least` and `most`, naming min or max, min at or below max. */
+const bandOf = (
+  least: number,
+  most: number,
+  step: GenericSchema<number>,
+): GenericSchema<Band> =>
+  pipe(
+    strictObject({ min: exactOptional(step), max: exactOptional(step) }),
+    check(
+      (band: Band): boolean => band.min !== undefined || band.max !== undefined,
+      'a band names min or max',
+    ),
+    check(
+      (band: Band): boolean => (band.min ?? least) <= (band.max ?? most),
+      'a band with min at or below max',
+    ),
+  )
+
+/** Rows with unique ids. */
+const rowsOf = <Row extends { id: string }>(
+  row: GenericSchema<Row>,
+  most: number,
+): GenericSchema<Row[]> =>
+  pipe(
+    array(row),
+    minLength(ONE),
+    maxLength(most),
+    check(
+      (rows: Row[]): boolean =>
+        new Set(rows.map((entry: Row): string => entry.id)).size ===
+        rows.length,
+      'each id once',
+    ),
+  )
+
+const QuestWorldSchema: GenericSchema<QuestWorld> = pipe(
+  strictObject({
+    night: SPAWN_CONDITION_PARTS.night,
+    phase: SPAWN_CONDITION_PARTS.phase,
+    weather: SPAWN_CONDITION_PARTS.weather,
+    water: SPAWN_CONDITION_PARTS.water,
+    indoor: SPAWN_CONDITION_PARTS.indoor,
+    height: SPAWN_CONDITION_PARTS.height,
+    tide: exactOptional(
+      bandOf(-MAX_TIDE, MAX_TIDE, between(-MAX_TIDE, MAX_TIDE)),
+    ),
+    mounted: exactOptional(boolean()),
+    level: exactOptional(bandOf(ONE, MAX_LEVEL, whole(ONE, MAX_LEVEL))),
+    layers: exactOptional(idList(MAX_TAGS)),
+    fighting: exactOptional(boolean()),
+  }),
+  check(
+    (world: QuestWorld): boolean => conditionCoherent(world),
+    'a world condition reads night or phases, not both',
+  ),
+  check(
+    (world: QuestWorld): boolean => Object.keys(world).length > NONE,
+    'a world condition reads something',
+  ),
+)
+
+/** HA19: the `world` part, spread into every `quests/quests` condition. */
+const QUEST_CONDITION_ENTRIES: { readonly world: Optional<QuestWorld> } = {
+  world: exactOptional(QuestWorldSchema),
+}
+
+/** Whether a condition reads anything: a flag or the world. */
+function conditionReads(condition: Readonly<QuestCondition>): boolean {
+  return (
+    (condition.all?.length ?? NONE) +
+      (condition.any?.length ?? NONE) +
+      (condition.none?.length ?? NONE) >
+      NONE || condition.world !== undefined
+  )
+}
+
+/** A condition that reads something, from `quests.ts`'s condition schema. */
+const readingOf = (
+  condition: GenericSchema<QuestCondition>,
+): GenericSchema<QuestCondition> =>
+  pipe(
+    condition,
+    check(conditionReads, 'a condition reads a flag or the world'),
+  )
+
+/** HA19: a step's counted goal. */
+const StepGoalSchema: GenericSchema<StepGoal> = strictObject({
+  kind: picklist(GOAL_KINDS),
+  match: ref,
+  need: whole(ONE, MAX_NEED),
+  where: exactOptional(idList(MAX_TAGS)),
+  sets: ref,
+})
+
+/** HA19: a step's fail, built on `quests.ts`'s condition schema. */
+function stepFailOf(
+  condition: GenericSchema<QuestCondition>,
+): GenericSchema<StepFail> {
+  return pipe(
+    strictObject({
+      when: exactOptional(readingOf(condition)),
+      after: exactOptional(between(ONE, MAX_SECONDS)),
+      sets: exactOptional(idList(MAX_FLAGS)),
+      retry: boolean(),
+    }),
+    check(
+      (fail: StepFail): boolean =>
+        fail.when !== undefined || fail.after !== undefined,
+      'a fail has a condition or a time limit',
+    ),
+  )
+}
+
+const OutcomeSchema: GenericSchema<Outcome> = pipe(
+  strictObject({
+    sets: exactOptional(idList(MAX_FLAGS)),
+    clears: exactOptional(idList(MAX_FLAGS)),
+  }),
+  check(
+    (row: Outcome): boolean =>
+      !(row.sets ?? []).some((flag: string): boolean =>
+        (row.clears ?? []).includes(flag),
+      ),
+    'a flag is never both set and cleared',
+  ),
+)
+
+/** Whether a happening says where by a disc or by tags, not both. */
+function placeHolds(row: Happening): boolean {
+  const disc = row.at !== undefined && row.radius !== undefined
+  const loose = (row.at === undefined) !== (row.radius === undefined)
+  return !loose && disc !== (row.tags !== undefined)
+}
+
+const ScopeSchema: GenericSchema<NonNullable<Happening['scope']>> =
+  strictObject({
+    fights: exactOptional(boolean()),
+    layers: exactOptional(idList(MAX_TAGS)),
+  })
+const BeaconSchema: GenericSchema<NonNullable<Happening['beacon']>> =
+  strictObject({
+    seen: between(ONE, MAX_BEACON),
+    countdown: exactOptional(boolean()),
+    won: exactOptional(text),
+    lost: exactOptional(text),
+  })
+
+function happeningOf(
+  condition: GenericSchema<QuestCondition>,
+): GenericSchema<Happening> {
+  const reading = readingOf(condition)
+  return pipe(
+    strictObject({
+      id: ref,
+      title: text,
+      at: exactOptional(tuple([coord, coord, coord])),
+      radius: exactOptional(between(ONE, MAX_RANGE)),
+      tags: exactOptional(idList(MAX_TAGS)),
+      every: between(MIN_EVERY, MAX_EVERY),
+      jitter: exactOptional(between(NONE, MAX_EVERY)),
+      near: exactOptional(between(ONE, MAX_RANGE)),
+      when: exactOptional(reading),
+      lasts: between(ONE, MAX_SECONDS),
+      queue: exactOptional(ref),
+      scope: exactOptional(ScopeSchema),
+      beacon: exactOptional(BeaconSchema),
+      // Codex HA19 r2: the scheduler raises `active` on entry and clears it on every exit, so a bound row sees it run
+      active: exactOptional(ref),
+      won: reading,
+      lost: exactOptional(reading),
+      outcome: exactOptional(
+        strictObject({
+          won: exactOptional(OutcomeSchema),
+          lost: exactOptional(OutcomeSchema),
+        }),
+      ),
+    }),
+    check(
+      placeHolds,
+      'a happening stands on a disc (at and radius) or on tags',
+    ),
+    check(
+      (row: Happening): boolean => (row.jitter ?? NONE) < row.every,
+      'a happening’s jitter below its period',
+    ),
+    check(
+      (row: Happening): boolean => row.lasts <= row.every,
+      'a happening lasts no longer than its period',
+    ),
+  )
+}
+
+const BoardSchema: GenericSchema<Board> = pipe(
+  strictObject({
+    id: ref,
+    title: text,
+    key: picklist(BOARD_KEYS),
+    pick: whole(ONE, MAX_PICK),
+    offers: idList(MAX_OFFERS),
+  }),
+  check(
+    (row: Board): boolean => row.pick <= row.offers.length,
+    'a board picks no more than it offers',
+  ),
+)
+
+const ChapterSchema: GenericSchema<Chapter> = strictObject({
+  id: ref,
+  title: text,
+  quests: idList(MAX_ROWS),
+  after: exactOptional(ref),
+})
+
+const CollectionSchema: GenericSchema<Collection> = pipe(
+  strictObject({
+    id: ref,
+    title: text,
+    finds: idList(MAX_FINDS),
+    rewards: pipe(
+      array(
+        strictObject({
+          count: whole(ONE, MAX_FINDS),
+          sets: exactOptional(idList(MAX_FLAGS)),
+          coins: exactOptional(whole(ONE, MAX_COINS)),
+        }),
+      ),
+      minLength(ONE),
+      maxLength(MAX_REWARDS),
+    ),
+  }),
+  check(
+    (row: Collection): boolean =>
+      row.rewards.every(
+        (reward: CollectionReward, index: number): boolean =>
+          reward.count <= row.finds.length &&
+          (index === NONE ||
+            (row.rewards[index - ONE]?.count ?? NONE) < reward.count),
+      ),
+    'rewards at rising counts, none past the finds',
+  ),
+  check(
+    (row: Collection): boolean =>
+      row.rewards.every(
+        (reward: CollectionReward): boolean =>
+          reward.sets !== undefined || reward.coins !== undefined,
+      ),
+    'a reward pays something',
+  ),
+)
+
+/** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
+function questTableEntries(
+  condition: GenericSchema<QuestCondition>,
+): QuestTableEntries {
+  return {
+    happenings: exactOptional(rowsOf(happeningOf(condition), MAX_ROWS)),
+    boards: exactOptional(rowsOf(BoardSchema, MAX_ROWS)),
+    chapters: exactOptional(rowsOf(ChapterSchema, MAX_ROWS)),
+    collections: exactOptional(rowsOf(CollectionSchema, MAX_ROWS)),
+  }
+}
+
+/** What the section rules read of a step. */
+type TableStep = Readonly<{
+  done?: Readonly<QuestCondition>
+  fail?: StepFail
+  goal?: StepGoal
+}>
+
+/** What the section rules read of the rest of `quests/quests`. */
+type QuestTableData = Readonly<QuestTable> &
+  Readonly<{
+    flags: readonly string[]
+    quests: readonly Readonly<{
+      id: string
+      steps: readonly TableStep[]
+    }>[]
+    triggers: readonly Readonly<{ kind: string; flag: string }>[]
+  }>
+
+/** The flags a condition reads. */
+function conditionFlags(
+  condition: Readonly<QuestCondition> | undefined,
+): string[] {
+  return [
+    ...(condition?.all ?? []),
+    ...(condition?.any ?? []),
+    ...(condition?.none ?? []),
+  ]
+}
+
+/** Codex HA19 r2: a step with a goal reads the goal's flag in its `done`, so the count is what finishes it. */
+function goalDone(step: TableStep): boolean {
+  const { done, goal } = step
+  if (goal === undefined) {
+    return true
+  }
+  // Codex HA19 r3: the goal flag is required (in `all`, or the sole `any`), never in `none`
+  const required =
+    (done?.all ?? []).includes(goal.sets) ||
+    (done?.any?.length === ONE && done.any[NONE] === goal.sets)
+  return required && !(done?.none ?? []).includes(goal.sets)
+}
+
+/** The flags a step's fail and goal read and raise. */
+function stepFlags(step: TableStep): string[] {
+  const goal = step.goal === undefined ? [] : [step.goal.sets]
+  return [
+    ...(step.fail?.sets ?? []),
+    ...conditionFlags(step.fail?.when),
+    ...goal,
+  ]
+}
+
+/** The flags an outcome sets and clears. */
+function outcomeFlags(row: Readonly<Outcome> | undefined): string[] {
+  return [...(row?.sets ?? []), ...(row?.clears ?? [])]
+}
+
+/** The flags a happening, a collection and a step's fail name. */
+function tableFlags(data: QuestTableData): string[] {
+  const happenings = data.happenings ?? []
+  const collections = data.collections ?? []
+  return [
+    ...happenings
+      .flatMap((row: Readonly<Happening>): (Outcome | undefined)[] => [
+        row.outcome?.won,
+        row.outcome?.lost,
+      ])
+      .flatMap((row: Readonly<Outcome> | undefined): string[] =>
+        outcomeFlags(row),
+      ),
+    ...happenings.flatMap((row: Readonly<Happening>): string[] =>
+      row.active === undefined ? [] : [row.active],
+    ),
+    ...collections.flatMap((row: Readonly<Collection>): string[] => row.finds),
+    ...collections
+      .flatMap((row: Readonly<Collection>): CollectionReward[] => row.rewards)
+      .flatMap(
+        (reward: Readonly<CollectionReward>): string[] => reward.sets ?? [],
+      ),
+    ...data.quests
+      .flatMap(
+        (quest: QuestTableData['quests'][number]): readonly TableStep[] =>
+          quest.steps,
+      )
+      .flatMap((step: TableStep): string[] => stepFlags(step)),
+    // Codex HA19 r1: a happening's conditions read declared flags too
+    ...happenings
+      .flatMap((row: Readonly<Happening>): (QuestCondition | undefined)[] => [
+        row.when,
+        row.won,
+        row.lost,
+      ])
+      .flatMap((condition: Readonly<QuestCondition> | undefined): string[] =>
+        conditionFlags(condition),
+      ),
+  ]
+}
+
+/** Whether following `after` from any chapter ever comes back to it. */
+function chaptersLoop(chapters: readonly Readonly<Chapter>[]): boolean {
+  const after = new Map(
+    chapters.map((row: Readonly<Chapter>): [string, string | undefined] => [
+      row.id,
+      row.after,
+    ]),
+  )
+  return chapters.some((row: Readonly<Chapter>): boolean => {
+    const seen = new Set<string>([row.id])
+    let next = row.after
+    while (next !== undefined) {
+      if (seen.has(next)) {
+        return true
+      }
+      seen.add(next)
+      next = after.get(next)
+    }
+    return false
+  })
+}
+
+/** The messages of the checks that fail. */
+function failing(checks: readonly (readonly [boolean, string])[]): string[] {
+  return checks
+    .filter(([holds]: readonly [boolean, string]): boolean => !holds)
+    .map(([, message]: readonly [boolean, string]): string => message)
+}
+
+/** Chapters hold declared quests, each in one chapter, after declared chapters, in an order without a loop. */
+function chapterChecks(
+  chapters: readonly Readonly<Chapter>[],
+  quests: ReadonlySet<string>,
+): (readonly [boolean, string])[] {
+  const chapterIds = new Set(
+    chapters.map((row: Readonly<Chapter>): string => row.id),
+  )
+  const inChapters = chapters.flatMap(
+    (row: Readonly<Chapter>): string[] => row.quests,
+  )
+  return [
+    [
+      inChapters.every((id: string): boolean => quests.has(id)),
+      'a chapter holds declared quests',
+    ],
+    [
+      new Set(inChapters).size === inChapters.length,
+      'a quest in one chapter at most',
+    ],
+    [
+      chapters.every(
+        (row: Readonly<Chapter>): boolean =>
+          row.after === undefined || chapterIds.has(row.after),
+      ),
+      'a chapter comes after a declared chapter',
+    ],
+    [!chaptersLoop(chapters), 'chapters in an order without a loop'],
+  ]
+}
+
+/** The flags the table's other rows write: triggers, fails, outcomes and collection rewards. */
+function writtenFlags(data: QuestTableData): string[] {
+  return [
+    ...data.triggers.map((row: Readonly<{ flag: string }>): string => row.flag),
+    ...data.quests
+      .flatMap(
+        (quest: QuestTableData['quests'][number]): readonly TableStep[] =>
+          quest.steps,
+      )
+      .flatMap((step: TableStep): string[] => step.fail?.sets ?? []),
+    ...(data.happenings ?? [])
+      .flatMap((row: Readonly<Happening>): (Outcome | undefined)[] => [
+        row.outcome?.won,
+        row.outcome?.lost,
+      ])
+      .flatMap((row: Readonly<Outcome> | undefined): string[] =>
+        outcomeFlags(row),
+      ),
+    ...(data.collections ?? [])
+      .flatMap((row: Readonly<Collection>): CollectionReward[] => row.rewards)
+      .flatMap(
+        (reward: Readonly<CollectionReward>): string[] => reward.sets ?? [],
+      ),
+  ]
+}
+
+/** Codex HA19 r3: the flags the platform owns (a goal's count, a happening's `active`) are distinct, and no other row
+ *  of the table writes them, so nothing raises a goal early or clears a running happening. */
+function ownedFlagsHold(data: QuestTableData): boolean {
+  const owned = [
+    ...data.quests
+      .flatMap(
+        (quest: QuestTableData['quests'][number]): readonly TableStep[] =>
+          quest.steps,
+      )
+      .flatMap((step: TableStep): string[] =>
+        step.goal === undefined ? [] : [step.goal.sets],
+      ),
+    ...(data.happenings ?? []).flatMap((row: Readonly<Happening>): string[] =>
+      row.active === undefined ? [] : [row.active],
+    ),
+  ]
+  const ownedSet = new Set(owned)
+  return (
+    ownedSet.size === owned.length &&
+    writtenFlags(data).every((flag: string): boolean => !ownedSet.has(flag))
+  )
+}
+
+/** HA19's rules inside `quests/quests`: declared flags, offers and chapter quests that exist, ids apart from quests. */
+function questTableRules(data: QuestTableData): string[] {
+  const flags = new Set(data.flags)
+  const quests = new Set(
+    data.quests.map((quest: Readonly<{ id: string }>): string => quest.id),
+  )
+  const happenings = new Set(
+    (data.happenings ?? []).map((row: Readonly<Happening>): string => row.id),
+  )
+  const checks: readonly (readonly [boolean, string])[] = [
+    [
+      tableFlags(data).every((flag: string): boolean => flags.has(flag)),
+      'quest table flags are declared',
+    ],
+    [
+      [...happenings].every((id: string): boolean => !quests.has(id)),
+      'a happening id apart from every quest id',
+    ],
+    [
+      (data.boards ?? []).every((row: Readonly<Board>): boolean =>
+        row.offers.every(
+          (id: string): boolean => quests.has(id) || happenings.has(id),
+        ),
+      ),
+      'a board offers declared quests and happenings',
+    ],
+    ...chapterChecks(data.chapters ?? [], quests),
+    [
+      data.quests.every((quest: QuestTableData['quests'][number]): boolean =>
+        quest.steps.every((step: TableStep): boolean => goalDone(step)),
+      ),
+      'a step with a goal is done when its goal flag is raised',
+    ],
+    [
+      ownedFlagsHold(data),
+      'goal and active flags are each one row’s own, written by nothing else',
+    ],
+  ]
+  return failing(checks)
+}
+
+/** Every world condition in `quests/quests`, wherever it stands. */
+function worldConditions(value: unknown): QuestWorld[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item: unknown): QuestWorld[] => worldConditions(item))
+  }
+  if (typeof value !== 'object' || value === null) {
+    return []
+  }
+  const own: unknown = Reflect.get(value, 'world')
+  const nested = Object.entries(value)
+    .filter(([key]: readonly [string, unknown]): boolean => key !== 'world')
+    .flatMap(([, item]: readonly [string, unknown]): QuestWorld[] =>
+      worldConditions(item),
+    )
+  return typeof own === 'object' && own !== null ? [own, ...nested] : nested
+}
+
+/** What the flag-only check reads of a chapter's step, whatever its condition type. */
+type ChapterStep = { fail?: unknown; goal?: unknown }
+
+/** Codex HA19 r2: the legacy chapter reader reads flags only, so a presentation chapter carries no world condition,
+ *  step fail or step goal. */
+function flagOnly(
+  chapter: Readonly<{ steps: readonly Readonly<ChapterStep>[] }>,
+): boolean {
+  return (
+    worldConditions(chapter).length === NONE &&
+    chapter.steps.every(
+      (row: Readonly<ChapterStep>): boolean =>
+        row.fail === undefined && row.goal === undefined,
+    )
+  )
+}
+
+/** What the cross-section rules read of the rest of the file. */
+interface QuestTableContext {
+  /** Weather channels a condition may read, with their ranges. */
+  readonly channels: ReadonlyMap<string, readonly [number, number]>
+  /** Whether `world/days` declares a clock (night and phases read it). */
+  readonly days: boolean
+  /** Whether `world/water` declares a body (tide and depth read it). */
+  readonly water: boolean
+  /** `world/pages` layer ids, or undefined when this check holds no sections. */
+  readonly layers: ReadonlySet<string> | undefined
+  /** `player/levels`' top level, when the file declares one. */
+  readonly top: number | undefined
+  /** Declared `world/tags` tags, or undefined when this check holds no sections. */
+  readonly tags: ReadonlySet<string> | undefined
+  /** The tags declared `world/tags` volumes carry, or undefined when this check holds no sections. */
+  readonly volumeTags: ReadonlySet<string> | undefined
+  /** The tags placed points and volumes carry, or undefined when this check holds no sections. */
+  readonly placedTags: ReadonlySet<string> | undefined
+  /** `actors/species` ids. */
+  readonly species: ReadonlySet<string>
+}
+
+/** Codex HA19 r1: a weather band sits inside its channel's own range. */
+function bandInRange(
+  band: Readonly<{ min?: number; max?: number }>,
+  range: readonly [number, number] | undefined,
+): boolean {
+  if (range === undefined) {
+    return false
+  }
+  const [low, high] = range
+  return [band.min, band.max].every(
+    (edge: number | undefined): boolean =>
+      edge === undefined || (edge >= low && edge <= high),
+  )
+}
+
+/** One world condition's cross-section errors. */
+function worldErrors(
+  world: Readonly<QuestWorld>,
+  context: QuestTableContext,
+): string[] {
+  const { layers, top } = context
+  const checks: readonly (readonly [boolean, string])[] = [
+    [
+      (world.night === undefined && world.phase === undefined) || context.days,
+      'a quest condition reads night or phases of a declared day clock',
+    ],
+    [
+      (world.tide === undefined && world.water === undefined) || context.water,
+      'a quest condition reads tide or depth of declared water',
+    ],
+    [
+      (world.weather ?? []).every(
+        (
+          band: Readonly<{ channel: string; min?: number; max?: number }>,
+        ): boolean => bandInRange(band, context.channels.get(band.channel)),
+      ),
+      'a quest condition reads declared weather channels, each band inside its range',
+    ],
+    [
+      layers === undefined ||
+        (world.layers ?? []).every((id: string): boolean => layers.has(id)),
+      'a quest condition names declared page layers',
+    ],
+    [
+      top === undefined || (world.level?.min ?? ONE) <= top,
+      'a quest condition’s level band starts at or below the top level',
+    ],
+  ]
+  return checks
+    .filter(([holds]: readonly [boolean, string]): boolean => !holds)
+    .map(([, message]: readonly [boolean, string]): string => message)
+}
+
+/** Codex HA19 r2: a goal's places are declared tags; a kill counts a declared species and a reach a declared tag. The
+ *  other kinds' matches (items, givers, targets, named events) resolve when the engine reader lands (HA19 E). */
+function goalErrors(
+  quests: readonly Readonly<{ steps: readonly TableStep[] }>[],
+  context: QuestTableContext,
+): string[] {
+  const { placedTags, species } = context
+  const goals = quests
+    .flatMap(
+      (
+        quest: Readonly<{ steps: readonly TableStep[] }>,
+      ): readonly TableStep[] => quest.steps,
+    )
+    .flatMap((step: TableStep): StepGoal[] =>
+      step.goal === undefined ? [] : [step.goal],
+    )
+  const holds = goals.every((goal: Readonly<StepGoal>): boolean => {
+    const placed =
+      placedTags === undefined ||
+      [
+        ...(goal.where ?? []),
+        ...(goal.kind === 'reach' ? [goal.match] : []),
+      ].every((tag: string): boolean => placedTags.has(tag))
+    return placed && (goal.kind !== 'kill' || species.has(goal.match))
+  })
+  return holds
+    ? []
+    : [
+        'a step goal names declared species and tags a placed point or volume carries',
+      ]
+}
+
+/** HA19's cross-section rules: world conditions read what the file declares; happenings stand on declared tags and
+ *  layers; a sense trigger names a declared species. */
+function questTableShardRules(
+  data: unknown,
+  context: QuestTableContext,
+): string[] {
+  const { tags, layers, volumeTags } = context
+  const table = (
+    typeof data === 'object' && data !== null ? data : {}
+  ) as QuestTable & {
+    triggers?: readonly Readonly<{ kind: string; species?: string }>[]
+    quests?: readonly Readonly<{ steps: readonly TableStep[] }>[]
+  }
+  const happeningTags = (table.happenings ?? []).flatMap(
+    (row: Readonly<Happening>): string[] => row.tags ?? [],
+  )
+  const happeningLayers = (table.happenings ?? []).flatMap(
+    (row: Readonly<Happening>): string[] => row.scope?.layers ?? [],
+  )
+  const errors = [
+    ...worldConditions(data).flatMap((world: QuestWorld): string[] =>
+      worldErrors(world, context),
+    ),
+    ...(tags === undefined ||
+    happeningTags.every((tag: string): boolean => tags.has(tag))
+      ? []
+      : ['a happening stands on declared tags']),
+    // Codex HA19 r2: a happening's tags mark a declared volume, not only a point
+    ...(volumeTags === undefined ||
+    (table.happenings ?? []).every(
+      (row: Readonly<Happening>): boolean =>
+        row.tags === undefined ||
+        row.tags.some((tag: string): boolean => volumeTags.has(tag)),
+    )
+      ? []
+      : ['a happening stands on tags a declared volume carries']),
+    ...(layers === undefined ||
+    happeningLayers.every((id: string): boolean => layers.has(id))
+      ? []
+      : ['a happening scope names declared page layers']),
+    ...goalErrors(table.quests ?? [], context),
+    ...((table.triggers ?? []).every(
+      (row: Readonly<{ kind: string; species?: string }>): boolean =>
+        row.species === undefined || context.species.has(row.species),
+    )
+      ? []
+      : ['a sense trigger names a declared species']),
+  ]
+  return [...new Set(errors)]
+}
+
+export {
+  BOARD_KEYS,
+  QUEST_CONDITION_ENTRIES,
+  SENSES,
+  conditionReads,
+  flagOnly,
+  questTableEntries,
+  questTableRules,
+  questTableShardRules,
+  GOAL_KINDS,
+  StepGoalSchema,
+  stepFailOf,
+  worldConditions,
+}
+export type {
+  Board,
+  Chapter,
+  Collection,
+  Happening,
+  QuestCondition,
+  QuestTable,
+  QuestTableContext,
+  QuestWorld,
+  SenseTrigger,
+  StepFail,
+  StepGoal,
+}

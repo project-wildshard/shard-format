@@ -1,0 +1,270 @@
+{
+ "before": {
+  "index": {
+   "sections": [
+    {
+     "name": "combat/encounters",
+     "path": "sections/combat/encounters.json",
+     "schema": "wildshard:combat/encounters@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "combat/encounters": {
+    "encounters": [
+     {
+      "id": "hall",
+      "entity": "hall-boss",
+      "kind": "boss",
+      "panel": null,
+      "name": "Warden",
+      "title": "The Warden",
+      "retry": "Try again",
+      "arena": {
+       "at": [
+        10,
+        0,
+        10
+       ],
+       "radius": 30,
+       "bounds": "room"
+      },
+      "intro": 2,
+      "introShort": 1,
+      "respawn": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0
+      },
+      "phases": [
+       {
+        "at": 1,
+        "name": "one",
+        "caption": "It wakes",
+        "speed": 3,
+        "stopDistance": 2,
+        "turnRate": 4
+       }
+      ]
+     },
+     {
+      "id": "ridge",
+      "entity": "ridge-boss",
+      "kind": "boss",
+      "panel": null,
+      "name": "Warden",
+      "title": "The Warden",
+      "retry": "Try again",
+      "arena": {
+       "at": [
+        10,
+        0,
+        10
+       ],
+       "radius": 30,
+       "bounds": "open"
+      },
+      "intro": 2,
+      "introShort": 1,
+      "respawn": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0
+      },
+      "phases": [
+       {
+        "at": 1,
+        "name": "one",
+        "caption": "It wakes",
+        "speed": 3,
+        "stopDistance": 2,
+        "turnRate": 4
+       }
+      ]
+     },
+     {
+      "id": "plain",
+      "entity": "plain-boss",
+      "kind": "boss",
+      "panel": null,
+      "name": "Warden",
+      "title": "The Warden",
+      "retry": "Try again",
+      "arena": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "radius": 20
+      },
+      "intro": 2,
+      "introShort": 1,
+      "respawn": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0
+      },
+      "phases": [
+       {
+        "at": 1,
+        "name": "one",
+        "caption": "It wakes",
+        "speed": 3,
+        "stopDistance": 2,
+        "turnRate": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {
+   "sections": [
+    {
+     "name": "combat/encounters",
+     "path": "sections/combat/encounters.json",
+     "schema": "wildshard:combat/encounters@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "combat/encounters": {
+    "encounters": [
+     {
+      "id": "hall",
+      "entity": "hall-boss",
+      "kind": "boss",
+      "panel": null,
+      "name": "Warden",
+      "title": "The Warden",
+      "retry": "Try again",
+      "arena": {
+       "at": [
+        10,
+        0,
+        10
+       ],
+       "radius": 30,
+       "bounds": "room",
+       "reset": "left"
+      },
+      "intro": 2,
+      "introShort": 1,
+      "respawn": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0
+      },
+      "phases": [
+       {
+        "at": 1,
+        "name": "one",
+        "caption": "It wakes",
+        "speed": 3,
+        "stopDistance": 2,
+        "turnRate": 4
+       }
+      ]
+     },
+     {
+      "id": "ridge",
+      "entity": "ridge-boss",
+      "kind": "boss",
+      "panel": null,
+      "name": "Warden",
+      "title": "The Warden",
+      "retry": "Try again",
+      "arena": {
+       "at": [
+        10,
+        0,
+        10
+       ],
+       "radius": 30,
+       "bounds": "open",
+       "reset": "drawn"
+      },
+      "intro": 2,
+      "introShort": 1,
+      "respawn": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0
+      },
+      "phases": [
+       {
+        "at": 1,
+        "name": "one",
+        "caption": "It wakes",
+        "speed": 3,
+        "stopDistance": 2,
+        "turnRate": 4
+       }
+      ]
+     },
+     {
+      "id": "plain",
+      "entity": "plain-boss",
+      "kind": "boss",
+      "panel": null,
+      "name": "Warden",
+      "title": "The Warden",
+      "retry": "Try again",
+      "arena": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "radius": 20
+      },
+      "intro": 2,
+      "introShort": 1,
+      "respawn": {
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0
+      },
+      "phases": [
+       {
+        "at": 1,
+        "name": "one",
+        "caption": "It wakes",
+        "speed": 3,
+        "stopDistance": 2,
+        "turnRate": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ }
+}
