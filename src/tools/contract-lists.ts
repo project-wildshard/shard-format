@@ -8,8 +8,8 @@ import { NativeRuntimePlanSchema } from '../format/nativeRuntimePlan.ts'
 import { OUTPUT_SECTIONS } from '../format/outputFields.ts'
 import { PLATFORM_DATA_SECTIONS } from '../format/platformDataSections.ts'
 import { PLATFORM_FILE_FAMILIES } from '../format/platformFileFamilies.ts'
+import { SCRIPT_LAYOUT } from '../format/script-abi-ids.ts'
 import { SCRIPT_ABI } from '../format/scriptAbi.ts'
-import { SCRIPT_V1_LAYOUT } from '../format/scriptAbiV1.ts'
 
 import type { SideEntry } from '../format/feature-sides.ts'
 
@@ -161,7 +161,7 @@ function limitsOf(
 function constantLimits(): Limit[] {
   return [
     ...limitsOf('SHARDFILE_ADMISSION_LIMITS', SHARDFILE_ADMISSION_LIMITS),
-    ...limitsOf('SCRIPT_V1_LAYOUT', SCRIPT_V1_LAYOUT),
+    ...limitsOf('SCRIPT_LAYOUT', SCRIPT_LAYOUT),
     ...limitsOf('SCRIPT_ABI', SCRIPT_ABI),
   ]
 }

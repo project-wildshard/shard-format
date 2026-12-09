@@ -1,12 +1,12 @@
-import { SCRIPT_V1_REFERENCE_KINDS, type DecisionScriptRow, type ScriptV1ReferenceKind } from './decisionScripts.ts';
+import { SCRIPT_REFERENCE_KINDS, type DecisionScriptRow, type ScriptReferenceKind } from './decisionScripts.ts';
 import type { Shardfile } from './shardSchema.ts';
 import type { ActorMove } from './actorMoves.ts';
 import type { WorldTargets } from './worldTargets.ts';
 import type { CreatureStrikes } from './creatures.ts';
 
 /** Authoritative platform ids; actor handles are never allocated from aliases or guessed from row order. */
-export type DecisionRegistries = Readonly<Partial<Record<ScriptV1ReferenceKind, ReadonlyMap<string, number>>>>;
-type Namespace = ScriptV1ReferenceKind | 'timers';
+export type DecisionRegistries = Readonly<Partial<Record<ScriptReferenceKind, ReadonlyMap<string, number>>>>;
+type Namespace = ScriptReferenceKind | 'timers';
 /** One defining map for generated constants, the production resolver and scenario labels. */
 export interface DecisionBindingMap {
   ids: Readonly<Partial<Record<Namespace, Readonly<Record<string, number>>>>>;
@@ -18,7 +18,7 @@ export interface DecisionBindingMap {
 export function decisionBindingMap(row: DecisionScriptRow, registries: DecisionRegistries): DecisionBindingMap {
   const ids: Partial<Record<Namespace, Readonly<Record<string, number>>>> = {};
   const inverse: Partial<Record<Namespace, ReadonlyMap<number, string>>> = {};
-  for (const kind of SCRIPT_V1_REFERENCE_KINDS) {
+  for (const kind of SCRIPT_REFERENCE_KINDS) {
     const registry = registries[kind], handles = new Set<number>();
     for (const handle of registry?.values() ?? []) {
       if (!Number.isSafeInteger(handle) || handle < 1 || handle > 0x7fffffff || handles.has(handle)) throw new Error(`Invalid or duplicate ${kind} registry handle`);

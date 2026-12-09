@@ -1,9 +1,9 @@
 import * as v from 'valibot';
 import { decisionContract } from './decision-frame-v2.ts';
 import { isJsonData } from './json.ts';
-import { SCRIPT_V1_COMMANDS, SCRIPT_V1_EVENTS, SCRIPT_V1_LISTS, SCRIPT_V1_READS } from './scriptAbiV1.ts';
+import { SCRIPT_COMMANDS, SCRIPT_EVENTS, SCRIPT_LISTS, SCRIPT_READS } from './script-abi-ids.ts';
 import { SCRIPT_LIMITS } from './scriptLimits.ts';
-import { SCRIPT_V1_SIDES, VIEW_WRITES_GAMEPLAY, isViewCommand } from './script-sides.ts';
+import { SCRIPT_SIDES, VIEW_WRITES_GAMEPLAY, isViewCommand } from './script-sides.ts';
 
 function keys<T extends Readonly<Record<string, number>>>(table: T): (keyof T & string)[] { return Object.keys(table); }
 const id = v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9.:-]*$/u), v.maxLength(128));
@@ -18,17 +18,25 @@ const hitTag = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)+$/
 const hitTags = v.pipe(v.record(local, hitTag), v.check((value: Readonly<Record<string, string>>): boolean => Object.keys(value).length <= HIT_TAGS, 'at most 16 hit tags'));
 const aliases = v.pipe(v.record(local, id), v.check(value => Object.keys(value).length <= 256, 'bounded script id map'));
 const unique = (values: readonly unknown[]): boolean => new Set(values).size === values.length;
-const readNames: ("x" | "y" | "z" | "yaw" | "hpShare" | "alive" | "field" | "distance" | "nearestPlayer" | "flag" | "timerLeft" | "random" | "actorInZone" | "playersInZone" | "moving" | "strikeState" | "playerFlag" | "spawnGroupAlive" | "bearing" | "bodyX" | "bodyY" | "bodyZ" | "bodyAlive" | "bodyYaw" | "bodyVisible" | "playerIntent" | "actorsInZone" | "playersWithin" | "groundHeight" | "nearestWalkable" | "path" | "radial" | "declaredFloor")[] = [...keys(SCRIPT_V1_READS), ...keys(SCRIPT_V1_LISTS)];
+const readNames: ("x" | "y" | "z" | "yaw" | "hpShare" | "alive" | "field" | "distance" | "nearestPlayer" | "flag" | "timerLeft" | "random" | "actorInZone" | "playersInZone" | "moving" | "strikeState" | "playerFlag" | "spawnGroupAlive" | "bearing" | "bodyX" | "bodyY" | "bodyZ" | "bodyAlive" | "bodyYaw" | "bodyVisible" | "playerIntent" | "actorsInZone" | "playersWithin" | "groundHeight" | "nearestWalkable" | "path" | "radial" | "declaredFloor")[] = [...keys(SCRIPT_READS), ...keys(SCRIPT_LISTS)];
 const state = v.strictObject({ name: local, type: v.picklist(['bool', 'i32', 'f64']), default: v.union([v.boolean(), finite]),
   scope: v.picklist(['binding', 'actor', 'player']), min: v.exactOptional(finite), max: v.exactOptional(finite) });
 /** Named ids that must resolve in another platform section. Timers are binding-local names. */
-export const SCRIPT_V1_REFERENCE_KINDS = ['actors', 'moves', 'strikes', 'cues', 'fields', 'flags', 'zones', 'spots', 'targets', 'spawns', 'signals', 'facts', 'rewards', 'channels', 'impulses', 'weather', 'bodies', 'colliders'] as const;
-export type ScriptV1ReferenceKind = typeof SCRIPT_V1_REFERENCE_KINDS[number];
+export const SCRIPT_REFERENCE_KINDS = ['actors', 'moves', 'strikes', 'cues', 'fields', 'flags', 'zones', 'spots', 'targets', 'spawns', 'signals', 'facts', 'rewards', 'channels', 'impulses', 'weather', 'bodies', 'colliders'] as const;
+export type ScriptReferenceKind = typeof SCRIPT_REFERENCE_KINDS[number];
+/** @deprecated HOST-AUDIT HA27: use `SCRIPT_REFERENCE_KINDS` (kept one release). */
+// oxlint-disable-next-line import/group-exports, import/exports-last -- a deprecated HA27 alias beside its new name, kept one release
+export const SCRIPT_V1_REFERENCE_KINDS: typeof SCRIPT_REFERENCE_KINDS = SCRIPT_REFERENCE_KINDS;
+/** @deprecated HOST-AUDIT HA27: use `ScriptReferenceKind` (kept one release). */
+// oxlint-disable-next-line import/group-exports, import/exports-last -- a deprecated HA27 alias beside its new name, kept one release
+export type ScriptV1ReferenceKind = ScriptReferenceKind;
 const rowEntries = {
   // SERVER-PARITY SS7: `sim` is server-owned gameplay; `view` runs on the page only and writes no gameplay (row rules).
   // Per-frame view is still the v2 view lane's (view/modules, client view.program).
-  // WASM-HOST H13: '2.0' is the same row compiled as an ABI v2 sim module (scriptWireV2 decisionLayoutV2).
-  id, abi: v.picklist(['1.0', '2.0']), side: v.picklist(SCRIPT_V1_SIDES),
+  // WASM-HOST H13: '2.0' is the same row compiled as an ABI v2 module over the decision frame (decisionLayoutV2). A view
+  // row may be '2.0' too (HOST-AUDIT HA27 follow-up): the page runs it, it keeps the view rules (view commands only, no 30
+  // Hz, no input edges), and sim/scripts and spawn rows stay sim (script-sides, spawnScripts).
+  id, abi: v.picklist(['1.0', '2.0']), side: v.picklist(SCRIPT_SIDES),
   module: v.pipe(v.string(), v.regex(/^blobs\/wasm\/[a-f0-9]{64}\.wasm$/u)),
   source: v.pipe(v.string(), v.maxLength(256), v.regex(/^behaviour\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.as$/u),
     v.check(value => !value.split('/').includes('generated'), 'authored script source, not generated glue')),
@@ -36,14 +44,14 @@ const rowEntries = {
   // CC59: `brain` hooks a script onto a brain-owned creature; the brain keeps its body (no move, strike or stop).
   binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id })]),
   pages: v.optional(v.pipe(positive, v.maxValue(4)), 1), onFail: v.picklist(['hold', 'reset', 'skip']),
-  on: v.pipe(v.array(v.picklist(keys(SCRIPT_V1_EVENTS))), v.minLength(1), v.maxLength(23), v.check(values => unique(values), 'unique subscribed events')),
+  on: v.pipe(v.array(v.picklist(keys(SCRIPT_EVENTS))), v.minLength(1), v.maxLength(23), v.check(values => unique(values), 'unique subscribed events')),
   // WASM-HOST H8 (W9): 10 Hz is the sim lane's rate; 30 Hz needs an ABI 2 row and its written reason.
   tick: v.optional(v.nullable(v.picklist([1, 2, 5, 10, SIM_RATE.fast])), null),
   tickReason: v.exactOptional(v.pipe(v.string(), v.nonEmpty(), v.maxLength(SIM_RATE.reason))),
   // WASM-HOST H8: an ABI 2 row that reads its seats and their input edges (W28) in its v2 frame.
   inputs: v.exactOptional(v.literal(true)),
   reads: v.pipe(v.array(v.picklist(readNames)), v.maxLength(readNames.length), v.check(values => unique(values), 'unique script reads')),
-  commands: v.pipe(v.array(v.picklist(keys(SCRIPT_V1_COMMANDS))), v.maxLength(21), v.check(values => unique(values), 'unique script commands')),
+  commands: v.pipe(v.array(v.picklist(keys(SCRIPT_COMMANDS))), v.maxLength(21), v.check(values => unique(values), 'unique script commands')),
   actors: v.optional(aliases, {}), moves: v.optional(aliases, {}), strikes: v.optional(aliases, {}), cues: v.optional(aliases, {}),
   fields: v.optional(aliases, {}), flags: v.optional(aliases, {}), zones: v.optional(aliases, {}), spots: v.optional(aliases, {}),
   targets: v.optional(aliases, {}), spawns: v.optional(aliases, {}), signals: v.optional(aliases, {}), facts: v.optional(aliases, {}),
@@ -65,13 +73,16 @@ function omitEmptyBodyMaps(script: DecisionScriptRow): DecisionScriptRow {
 }
 const reserved = new Set('abstract as assert async await boolean break case catch class const constructor continue debugger declare default delete do else enum export extends false final finally for from function get if implements import in instanceof interface is keyof let namespace never new null number of package private protected public readonly return set static string super switch symbol __proto__ prototype this throw true try type typeof undefined unknown var void while with yield bool i32 i64 f32 f64 usize'.split(' '));
 /** The same generated identifier rule applies to all namespaces, slots and parameters. */
-export function scriptV1Identifier(name: string): string {
+export function scriptIdentifier(name: string): string {
   const value = name.replaceAll(/[._-]+([A-Za-z0-9])/gu, (_match, next: string) => next.toUpperCase());
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/u.test(value) || reserved.has(name) || reserved.has(value)) throw new Error(`Invalid script binding identifier ${name}`);
   return value;
 }
+/** @deprecated HOST-AUDIT HA27: use `scriptIdentifier` (kept one release). */
+// oxlint-disable-next-line import/group-exports, import/exports-last -- a deprecated HA27 alias beside its new name, kept one release
+export const scriptV1Identifier: typeof scriptIdentifier = scriptIdentifier;
 function validNames(names: readonly string[]): boolean {
-  try { return unique(names.map(scriptV1Identifier)); } catch { return false; }
+  try { return unique(names.map(scriptIdentifier)); } catch { return false; }
 }
 /** Row-local checks, independent of any renderer, module execution or source-code evaluator. */
 export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
@@ -80,16 +91,15 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
     errors.push('spawn groups declare members and actor-scoped simulation state');
   if ((script.tick !== null) !== script.on.includes('tick')) errors.push('tick subscription has a declared 1/2/5/10/30 Hz rate');
   if ((script.tick === SIM_RATE.fast) !== (script.tickReason !== undefined)) { errors.push('a 30 Hz row, and only one, gives its written reason (W9)'); }
-  if ((script.tick === SIM_RATE.fast || script.inputs === true) && script.abi !== '2.0') { errors.push('30 Hz and input edges are ABI 2 sim rows'); }
+  if ((script.tick === SIM_RATE.fast || script.inputs === true) && (script.abi !== '2.0' || script.side !== 'sim')) { errors.push('30 Hz and input edges are ABI 2 sim rows'); }
   if ('brain' in script.binding && (!Object.values(script.actors).includes(script.binding.brain)
     || script.commands.some((name): boolean => name === 'move' || name === 'strike' || name === 'stop'))) {
     errors.push('a brain hook names its creature and leaves move, strike and stop to the brain');
   }
   if (script.tags !== undefined && !validNames(Object.keys(script.tags))) { errors.push('unique nonreserved generated binding names'); }
-  if (script.on.some(name => SCRIPT_V1_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_V1_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');
+  if (script.on.some(name => SCRIPT_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');
   if (script.side === 'view' && !script.commands.every(isViewCommand)) { errors.push(VIEW_WRITES_GAMEPLAY); }
-  if (script.abi === '2.0' && script.side !== 'sim') { errors.push('an ABI 2 decision row is a sim module'); }
-  for (const names of [...SCRIPT_V1_REFERENCE_KINDS.map(kind => Object.keys(script[kind] ?? {})), script.timers, script.state.map(slot => slot.name), Object.keys(script.params)]) {
+  for (const names of [...SCRIPT_REFERENCE_KINDS.map(kind => Object.keys(script[kind] ?? {})), script.timers, script.state.map(slot => slot.name), Object.keys(script.params)]) {
     if (!validNames(names)) errors.push('unique nonreserved generated binding names');
   }
   for (const slot of script.state) {
@@ -174,7 +184,7 @@ export function actorDecisionRows(script: DecisionScriptRow): readonly DecisionS
 /** Cross-section facts come from admitted platform registries, never from aliases in the script row itself. */
 export interface DecisionScriptReferences {
   modules: ReadonlyMap<string, { abi: number; pages: number }>;
-  ids: Readonly<Partial<Record<ScriptV1ReferenceKind, ReadonlySet<string>>>>;
+  ids: Readonly<Partial<Record<ScriptReferenceKind, ReadonlySet<string>>>>;
   bindings: { encounters: ReadonlySet<string>; quests: ReadonlySet<string>; zones: ReadonlySet<string> };
   migrations: readonly { scope: string; from: number; to: number }[];
 }
@@ -185,7 +195,7 @@ export function decisionScriptRules(scripts: readonly DecisionScriptRow[], refer
     errors.push(...decisionScriptRowRules(script));
     const module = references.modules.get(script.module);
     if (module?.abi !== decisionContract(script).abi || module.pages !== script.pages) errors.push('script module has matching admitted ABI and fixed pages');
-    for (const kind of SCRIPT_V1_REFERENCE_KINDS) for (const value of Object.values(script[kind] ?? {})) {
+    for (const kind of SCRIPT_REFERENCE_KINDS) for (const value of Object.values(script[kind] ?? {})) {
       if (references.ids[kind]?.has(value) !== true) errors.push(`script ${kind} reference resolves in its platform section`);
     }
     const binding = script.binding;
@@ -235,12 +245,12 @@ interface DecisionScriptRowInputFields {
     });
     pages?: number | undefined;
     onFail: 'hold' | 'reset' | 'skip';
-    on: (keyof typeof SCRIPT_V1_EVENTS)[];
+    on: (keyof typeof SCRIPT_EVENTS)[];
     tick?: (1 | 2 | 5 | 10 | typeof SIM_RATE.fast) | null | undefined;
     tickReason?: string;
     inputs?: true;
     reads: ((typeof readNames)[number])[];
-    commands: (keyof typeof SCRIPT_V1_COMMANDS)[];
+    commands: (keyof typeof SCRIPT_COMMANDS)[];
     actors?: Record<string, string> | undefined;
     moves?: Record<string, string> | undefined;
     strikes?: Record<string, string> | undefined;
@@ -295,12 +305,12 @@ interface DecisionScriptRowFields {
     });
     pages: number;
     onFail: 'hold' | 'reset' | 'skip';
-    on: (keyof typeof SCRIPT_V1_EVENTS)[];
+    on: (keyof typeof SCRIPT_EVENTS)[];
     tick: (1 | 2 | 5 | 10 | typeof SIM_RATE.fast) | null;
     tickReason?: string;
     inputs?: true;
     reads: ((typeof readNames)[number])[];
-    commands: (keyof typeof SCRIPT_V1_COMMANDS)[];
+    commands: (keyof typeof SCRIPT_COMMANDS)[];
     actors: Record<string, string>;
     moves: Record<string, string>;
     strikes: Record<string, string>;

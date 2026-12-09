@@ -5,8 +5,8 @@ import { describe, expect, test } from 'vitest'
 import { DecisionScriptsSchema } from './decisionScripts.ts'
 import {
   PAGE_ONLY_PROGRAM_HOSTS,
-  SCRIPT_V1_FEATURE_SIDES,
-  SCRIPT_V1_VIEW_COMMANDS,
+  SCRIPT_FEATURE_SIDES,
+  SCRIPT_VIEW_COMMANDS,
   SCRIPT_V2_LANE_SIDES,
   pageOnlyHostSides,
   scriptSideRefusals,
@@ -123,12 +123,12 @@ describe('v1 side', (): void => {
       ]).toEqual([false, true])
     }
     expect(
-      admitted({ commands: [...SCRIPT_V1_VIEW_COMMANDS], side: 'view' }),
+      admitted({ commands: [...SCRIPT_VIEW_COMMANDS], side: 'view' }),
     ).toBe(true)
   })
 
   test('maps v1 sides and v2 lanes onto the side table words', (): void => {
-    expect(SCRIPT_V1_FEATURE_SIDES).toEqual({ sim: 'both', view: 'view' })
+    expect(SCRIPT_FEATURE_SIDES).toEqual({ sim: 'both', view: 'view' })
     expect(SCRIPT_V2_LANE_SIDES).toEqual({
       project: 'both',
       sim: 'server',

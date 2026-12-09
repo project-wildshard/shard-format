@@ -3589,6 +3589,13 @@
    "unicorn(filename-case)": 1,
    "unicorn(max-nested-calls)": 101
   },
+  "src/format/script-abi-ids.ts": {
+   "eslint(capitalized-comments)": 1,
+   "eslint(curly)": 1,
+   "eslint(id-length)": 13,
+   "eslint(no-magic-numbers)": 96,
+   "import(group-exports)": 12
+  },
   "src/format/script-abi-v1.test.ts": {
    "eslint(curly)": 2,
    "typescript(explicit-function-return-type)": 5
@@ -3608,11 +3615,6 @@
    "unicorn(numeric-separators-style)": 2
   },
   "src/format/scriptAbiV1.ts": {
-   "eslint(capitalized-comments)": 1,
-   "eslint(curly)": 1,
-   "eslint(id-length)": 13,
-   "eslint(no-magic-numbers)": 96,
-   "import(group-exports)": 12,
    "unicorn(filename-case)": 1
   },
   "src/format/scriptActionsV2.ts": {
@@ -5361,7 +5363,6 @@
   "src/format/script-abi-v1.test.ts",
   "src/format/script-v2-module.test.ts",
   "src/format/scriptAbi.ts",
-  "src/format/scriptAbiV1.ts",
   "src/format/scriptActionsV2.ts",
   "src/format/scriptAdmissionV2.ts",
   "src/format/scriptContract.ts",

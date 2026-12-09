@@ -2,7 +2,7 @@ import { safeParse } from 'valibot'
 import { expect, it } from 'vitest'
 
 import { DecisionScriptsSchema } from './decisionScripts.ts'
-import { SCRIPT_V1_COMMANDS, SCRIPT_V1_EVENTS } from './scriptAbiV1.ts'
+import { SCRIPT_COMMANDS, SCRIPT_EVENTS } from './script-abi-ids.ts'
 
 // ONE-FORMAT CC59: a script hooks a brain-owned creature (`brain` binding), hears its broken parts, reads the last
 // hit's tags as a mask and may replace the brain's next ability.
@@ -35,8 +35,8 @@ function admitted(changes: Readonly<Json>): boolean {
 }
 
 it('keeps the brain-hook wire ids', (): void => {
-  expect(SCRIPT_V1_EVENTS['part.broken']).toBe(19)
-  expect(SCRIPT_V1_COMMANDS.ability).toBe(27)
+  expect(SCRIPT_EVENTS['part.broken']).toBe(19)
+  expect(SCRIPT_COMMANDS.ability).toBe(27)
 })
 
 it('admits a brain hook that names its creature and leaves the body to the brain', (): void => {

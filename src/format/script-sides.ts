@@ -1,3 +1,4 @@
+// oxlint-disable typescript/no-deprecated -- exports the deprecated HA27 V1 aliases for one release
 // SERVER-PARITY SS7 (meta docs/plans/SERVER-PARITY-PLAN.md): a script's declared side must match where it is hosted. A v1
 // row says `sim` or `view` (`decisionScripts.ts`), and a `view` row writes no gameplay (a row rule there). Against the
 // whole product: a `sim` row that a page-only feature runs has no server half there, and a `view` row in `sim/scripts`
@@ -22,20 +23,20 @@ import {
 
 import type { FeatureSide } from './feature-sides.ts'
 import type { OutputIndex } from './outputIndex.ts'
+import type { ScriptCommandName } from './script-abi-ids.ts'
 import type { ScriptSideShardfile } from './script-side-grandfather.ts'
 import type { HostedProgram } from './script-side-projections.ts'
 import type { NamedFiles } from './script-view-returns.ts'
-import type { ScriptV1CommandName } from './scriptAbiV1.ts'
 import type { V2Lane } from './scriptFuelV2.ts'
 
 /** A v1 row's declared side. */
-const SCRIPT_V1_SIDES = ['sim', 'view'] as const
+const SCRIPT_SIDES = ['sim', 'view'] as const
 
-type ScriptV1Side = (typeof SCRIPT_V1_SIDES)[number]
+type ScriptSide = (typeof SCRIPT_SIDES)[number]
 
 /** Each v1 side in SS2's words: a `sim` row's gameplay is the server's, and the page may also project it (return
  *  programs run on both sides); a `view` row is page only. */
-const SCRIPT_V1_FEATURE_SIDES: Readonly<Record<ScriptV1Side, FeatureSide>> =
+const SCRIPT_FEATURE_SIDES: Readonly<Record<ScriptSide, FeatureSide>> =
   Object.freeze({ sim: 'both', view: 'view' })
 
 /** Each v2 lane in SS2's words: `sim` runs only in the server's owned batch; `project` is a stateless return program
@@ -45,7 +46,7 @@ const SCRIPT_V2_LANE_SIDES: Readonly<Record<V2Lane, FeatureSide>> =
 
 /** The only commands a `view` row may emit: a timer, a cue and a projection channel. Every other v1 command writes
  *  gameplay: moves, strikes, fields, spawns, flags, signals, grants, rewards, impulses, encounters, weather, bodies. */
-const SCRIPT_V1_VIEW_COMMANDS: ReadonlySet<ScriptV1CommandName> = new Set([
+const SCRIPT_VIEW_COMMANDS: ReadonlySet<ScriptCommandName> = new Set([
   'channel',
   'cue',
   'timer',
@@ -55,8 +56,8 @@ const VIEW_WRITES_GAMEPLAY =
   'view script writes no gameplay (only timer, cue and channel commands)'
 
 /** Whether a `view` row may emit this command. */
-function isViewCommand(command: ScriptV1CommandName): boolean {
-  return SCRIPT_V1_VIEW_COMMANDS.has(command)
+function isViewCommand(command: ScriptCommandName): boolean {
+  return SCRIPT_VIEW_COMMANDS.has(command)
 }
 
 /**
@@ -108,7 +109,7 @@ function hostedScript(
 
 /** A view script's refusal when it writes gameplay (any command but a timer, a cue and a channel), or nothing. */
 function viewGameplayRefusal(script: unknown, file: string): string[] {
-  const views: readonly string[] = [...SCRIPT_V1_VIEW_COMMANDS]
+  const views: readonly string[] = [...SCRIPT_VIEW_COMMANDS]
   const viewOnly = rowsOf(propOf(script, 'commands')).every(
     (command: unknown): boolean =>
       views.some((name: string): boolean => name === command),
@@ -268,11 +269,25 @@ function pageOnlyHostSides(): Map<string, FeatureSide | undefined> {
   )
 }
 
+/** @deprecated HOST-AUDIT HA27: use `SCRIPT_SIDES` (kept one release). */
+const SCRIPT_V1_SIDES: typeof SCRIPT_SIDES = SCRIPT_SIDES
+/** @deprecated HOST-AUDIT HA27: use `SCRIPT_FEATURE_SIDES` (kept one release). */
+const SCRIPT_V1_FEATURE_SIDES: typeof SCRIPT_FEATURE_SIDES =
+  SCRIPT_FEATURE_SIDES
+/** @deprecated HOST-AUDIT HA27: use `SCRIPT_VIEW_COMMANDS` (kept one release). */
+const SCRIPT_V1_VIEW_COMMANDS: typeof SCRIPT_VIEW_COMMANDS =
+  SCRIPT_VIEW_COMMANDS
+/** @deprecated HOST-AUDIT HA27: use `ScriptSide` (kept one release). */
+type ScriptV1Side = ScriptSide
+
 export {
   PAGE_ONLY_PROGRAM_HOSTS,
+  SCRIPT_FEATURE_SIDES,
   SCRIPT_V1_FEATURE_SIDES,
   SCRIPT_V1_SIDES,
   SCRIPT_V1_VIEW_COMMANDS,
+  SCRIPT_SIDES,
+  SCRIPT_VIEW_COMMANDS,
   SCRIPT_V2_LANE_SIDES,
   VIEW_WRITES_GAMEPLAY,
   assertScriptSides,
@@ -281,4 +296,4 @@ export {
   scriptSideRefusals,
   scriptSideVerdict,
 }
-export type { NamedJson, ScriptV1Side, UncheckedFiles }
+export type { NamedJson, ScriptSide, ScriptV1Side, UncheckedFiles }

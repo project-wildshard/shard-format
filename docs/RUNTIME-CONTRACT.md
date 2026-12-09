@@ -468,18 +468,18 @@ checks print their numbers and do not refuse.
 | `idCharacters` | 128 | characters in an id or name | `SHARDFILE_ADMISSION_LIMITS` |
 | `textCharacters` | 4096 | characters of free text | `SHARDFILE_ADMISSION_LIMITS` |
 | `wireBytes` | 256000000 | distinct declared download bytes, commons included | `SHARDFILE_ADMISSION_LIMITS` |
-| `major` | 1 | script ABI v1 major version | `SCRIPT_V1_LAYOUT` |
-| `slotBytes` | 8 | bytes per slot (one f64) | `SCRIPT_V1_LAYOUT` |
-| `header` | 8 | header slots | `SCRIPT_V1_LAYOUT` |
-| `state` | 16 | declared state slots per script | `SCRIPT_V1_LAYOUT` |
-| `params` | 32 | declared parameters per script | `SCRIPT_V1_LAYOUT` |
-| `events` | 16 | events delivered per call | `SCRIPT_V1_LAYOUT` |
-| `eventWidth` | 6 | slots per event | `SCRIPT_V1_LAYOUT` |
-| `commands` | 32 | commands per call | `SCRIPT_V1_LAYOUT` |
-| `commandWidth` | 5 | slots per command | `SCRIPT_V1_LAYOUT` |
-| `fixedHz` | 60 | fixed simulation steps per second | `SCRIPT_V1_LAYOUT` |
-| `decisionDivisor` | 6 | steps per decision tick (60 / 6 = 10 Hz) | `SCRIPT_V1_LAYOUT` |
-| `maximumPages` | 4 | 64 KiB memory pages per v1 module | `SCRIPT_V1_LAYOUT` |
+| `major` | 1 | script ABI v1 major version | `SCRIPT_LAYOUT` |
+| `slotBytes` | 8 | bytes per slot (one f64) | `SCRIPT_LAYOUT` |
+| `header` | 8 | header slots | `SCRIPT_LAYOUT` |
+| `state` | 16 | declared state slots per script | `SCRIPT_LAYOUT` |
+| `params` | 32 | declared parameters per script | `SCRIPT_LAYOUT` |
+| `events` | 16 | events delivered per call | `SCRIPT_LAYOUT` |
+| `eventWidth` | 6 | slots per event | `SCRIPT_LAYOUT` |
+| `commands` | 32 | commands per call | `SCRIPT_LAYOUT` |
+| `commandWidth` | 5 | slots per command | `SCRIPT_LAYOUT` |
+| `fixedHz` | 60 | fixed simulation steps per second | `SCRIPT_LAYOUT` |
+| `decisionDivisor` | 6 | steps per decision tick (60 / 6 = 10 Hz) | `SCRIPT_LAYOUT` |
+| `maximumPages` | 4 | 64 KiB memory pages per v1 module | `SCRIPT_LAYOUT` |
 | `version` | 0 | core script ABI version (v0) | `SCRIPT_ABI` |
 | `assemblyscript` | 0.28.20 | pinned AssemblyScript compiler | `SCRIPT_ABI` |
 | `binaryen` | 132.0.0 | pinned Binaryen | `SCRIPT_ABI` |

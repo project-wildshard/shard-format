@@ -3,7 +3,7 @@ import { parse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { CreatureBodySchema } from './creature-layers.ts'
-import { SCRIPT_V1_COMMANDS } from './scriptAbiV1.ts'
+import { SCRIPT_COMMANDS } from './script-abi-ids.ts'
 
 const body = {
   skeleton: 'quadruped',
@@ -47,5 +47,5 @@ test.each([
 })
 
 test('the actor channel command is additive', (): void => {
-  expect(SCRIPT_V1_COMMANDS.actorChannel).toBe(28)
+  expect(SCRIPT_COMMANDS.actorChannel).toBe(28)
 })

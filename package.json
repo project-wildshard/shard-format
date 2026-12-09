@@ -338,6 +338,7 @@
     "./sceneRefs": "./src/format/sceneRefs.ts",
     "./sceneSources": "./src/format/sceneSources.ts",
     "./scriptAbi": "./src/format/scriptAbi.ts",
+    "./scriptAbiIds": "./src/format/script-abi-ids.ts",
     "./scriptAbiV1": "./src/format/scriptAbiV1.ts",
     "./scriptActionsV2": "./src/format/scriptActionsV2.ts",
     "./scriptAdmissionV2": "./src/format/scriptAdmissionV2.ts",

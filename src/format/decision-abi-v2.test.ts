@@ -71,10 +71,21 @@ it('admits an abi 2.0 decision row as an ABI 2 sim module over the fixed decisio
   )
 })
 
-it('keeps an abi 2.0 row on the sim side and out of v1 memory', (): void => {
+it('admits an abi 2.0 view row under the view rules, and keeps it out of v1 memory', (): void => {
+  // A page-run row (an ambient return program) may be ABI 2: view commands only, no 30 Hz, no input edges.
+  const view = {
+    ...ROW,
+    side: 'view',
+    commands: ['channel'],
+    flags: {},
+    channels: { glow: 'glow' },
+  }
+  expect(safeParse(DecisionScriptsSchema, [view]).success).toBe(true)
   expect(
-    safeParse(DecisionScriptsSchema, [{ ...ROW, side: 'view', commands: [] }])
-      .success,
+    safeParse(DecisionScriptsSchema, [{ ...view, commands: ['flag'] }]).success,
+  ).toBe(false)
+  expect(
+    safeParse(DecisionScriptsSchema, [{ ...view, inputs: true }]).success,
   ).toBe(false)
   const sections = new Map<string, unknown>([['sim/scripts', [ROW]]])
   const rows = scriptAdmissionRows(sections)

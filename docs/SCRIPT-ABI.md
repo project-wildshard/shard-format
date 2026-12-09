@@ -170,7 +170,11 @@ side words (`SCRIPT_V2_LANE_SIDES` in `script-sides.ts`):
 | `project` | `both` | both; the server owns the gameplay |
 | `view` | `view` | the page only |
 
-An `abi: '2.0'` decision row is `side: "sim"`. Admission refuses:
+An `abi: '2.0'` decision row is `side: "sim"` where a server host runs it
+(`sim/scripts`, spawn scripts), and may be `side: "view"` where the page
+runs it (a page-only feature's return program, such as an ambient row;
+HOST-AUDIT HA27 follow-up). A view row keeps the view rules and takes no
+30 Hz tick and no input edges. Admission refuses:
 
 - a `view` row with any command but `timer`, `cue` or `channel` (a row rule
   in `decisionScripts.ts`);
@@ -241,7 +245,8 @@ state, timers, RNG counter and command checks; `DecisionModuleV2`
 (`shared/engine/script/decisionModuleV2.ts`) runs one binding per call
 through the module.
 
-A row declares `id`, `abi: '2.0'`, `side: 'sim'`, `module`, `source`,
+A row declares `id`, `abi: '2.0'`, `side` (`'sim'`, or `'view'` for a
+page-run row), `module`, `source`,
 `binding`, `pages` (1 to 4), `onFail`, `on` (its events), `tick`, and its
 `reads`, `commands`, `state`, `params` and aliases (`actors`, `moves`,
 `strikes`, `fields`, `flags`, `zones`, `spots`, `targets`, `spawns`,
@@ -288,8 +293,8 @@ events are not retried.
 
 ### Events
 
-Ids are [scriptAbiV1.ts](../src/format/scriptAbiV1.ts)'s
-`SCRIPT_V1_EVENTS` (the decision id file keeps its name); handler
+Ids are [script-abi-ids.ts](../src/format/script-abi-ids.ts)'s
+`SCRIPT_EVENTS` (the decision id file keeps its name); handler
 arguments come from the generated bindings.
 
 | Id | Handler | Delivered when |
