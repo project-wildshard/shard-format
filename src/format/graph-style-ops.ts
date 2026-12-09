@@ -1,8 +1,9 @@
 /**
  * HOST-AUDIT HA7 (G5, G30): the graph IR's words for the one look style. A material graph writes a mask channel
  * (`surface['mask.<channel>']`) a post graph reads (`sceneMask`), and samples a declared world field (`worldField`).
- * The ops join the version 1 vocabulary (`materialGraph.ts` `GRAPH_OPS`); the look declares the channels it keeps and
- * the fields it has (`look-style.ts`). Plain data, no three.js.
+ * The ops are part of the version 1 vocabulary (`materialGraph.ts` spreads them into `GRAPH_OPS`); this table stays
+ * exported as the style subset. The look declares the channels it keeps and the fields it has (`look-style.ts`). Plain
+ * data, no three.js.
  */
 import type { GraphOpSpec } from './materialGraph.ts'
 

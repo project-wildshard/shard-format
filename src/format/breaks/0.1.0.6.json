@@ -664,6 +664,10 @@
     {
       "path": "./quests#QuestPresentationChapterSchema",
       "noFileChange": "HOST-AUDIT HA19 (Codex r2): a legacy presentation chapter refuses only the world conditions, step fails and step goals this same release adds, so no file written before it carries them"
+    },
+    {
+      "path": "./materialGraph#GRAPH_OPS",
+      "noFileChange": "HOST-AUDIT HA7: sceneMask and worldField move from GRAPH_STYLE_OPS into GRAPH_OPS with the same specs; validateGraph admitted both before, so no graph changes meaning (engine lowers both, glsl.ts spreads both tables)"
     }
   ]
 }

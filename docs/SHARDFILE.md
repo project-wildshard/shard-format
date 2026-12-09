@@ -2071,9 +2071,9 @@ Colours are linear RGB, distances metres, times seconds.
   writes `surface['mask.<channel>']` (a float); a post graph reads
   `sceneMask` (`name` the channel, one sampler). A graph that writes or
   reads a channel the style does not declare is refused, inline or a
-  packed graph file. `sceneMask` and `worldField` sit in their own op
-  table (`GRAPH_STYLE_OPS`, `@wildshard/format/graphStyleOps`), not in
-  `GRAPH_OPS`, until the engine lowers them and merges the two.
+  packed graph file. `sceneMask` and `worldField` are in `GRAPH_OPS`;
+  `GRAPH_STYLE_OPS` (`@wildshard/format/graphStyleOps`) still names
+  the two as the style subset.
 - `style.tone`: the display `curve` (`agx`, `neutral`, `aces`,
   `filmic`, `reinhard`, `none`), its hue-keeping share `mix`, `white`
   point, `shoulder` and coloured `toe` (`colour`, `amount`).

@@ -527,10 +527,11 @@ test('Codex HA7 r1: exact tuples, state names, area grades and tier-costed passe
   ).toBe(true)
 })
 
-test('Codex HA7 r1: the style ops admit outside GRAPH_OPS, which the engine lowers in full', (): void => {
-  expect(Object.hasOwn(GRAPH_OPS, 'sceneMask')).toBe(false)
-  expect(Object.hasOwn(GRAPH_OPS, 'worldField')).toBe(false)
+test('HA7: the style ops are merged into GRAPH_OPS, the same specs', (): void => {
   expect(Object.keys(GRAPH_STYLE_OPS)).toEqual(['sceneMask', 'worldField'])
+  for (const op of Object.keys(GRAPH_STYLE_OPS)) {
+    expect(GRAPH_OPS[op]).toBe(GRAPH_STYLE_OPS[op])
+  }
 })
 
 test('Codex HA7 r1: packed graph files get the same style checks', (): void => {

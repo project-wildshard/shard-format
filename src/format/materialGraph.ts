@@ -545,6 +545,8 @@ export const GRAPH_OPS: Readonly<Record<string, GraphOpSpec>> = {
   loop: { arity: [1, 1], rule: 'loop', cost: 1 },
   acc: { arity: [0, 0], rule: 'acc', cost: 0 },
   index: { arity: [0, 0], rule: 'index', cost: 0 },
+  // HOST-AUDIT HA7 (G5, G30): the look style's ops (`sceneMask`, `worldField`), merged in once the engine lowered them
+  ...GRAPH_STYLE_OPS,
 };
 
 /** the ops whose value is one directional light's (a node reading one is built per light, and counted per cascade) */
@@ -810,10 +812,8 @@ export function validateGraph(input: unknown, opts: GraphValidationOptions = {})
     if (visiting.has(key)) return fail(`${at}: cycle`);
     if (!isRecord(raw)) return fail(`${at}: not an object`);
     const op = raw.op;
-    // HOST-AUDIT HA7 (G5, G30): the style ops (`sceneMask`, `worldField`) admit from their own table, so GRAPH_OPS (the
-    // table the engine lowers in full) stays as it was until the engine lowers them and merges the table in (the E step).
-    if (typeof op !== 'string' || !(Object.hasOwn(GRAPH_OPS, op) || Object.hasOwn(GRAPH_STYLE_OPS, op))) return fail(`${at}: unknown op ${String(op)}`);
-    const spec = GRAPH_OPS[op] ?? GRAPH_STYLE_OPS[op];
+    if (typeof op !== 'string' || !Object.hasOwn(GRAPH_OPS, op)) return fail(`${at}: unknown op ${String(op)}`);
+    const spec = GRAPH_OPS[op];
     if (spec === undefined) return fail(`${at}: unknown op ${op}`);
     if (raw['default'] !== undefined && op !== 'attribute') return fail(`${at}: default belongs to an attribute only`);
     if (raw.interpolation !== undefined && (op !== 'varying' || raw.interpolation !== 'flat')) return fail(`${at}: interpolation is flat on a varying only`);
