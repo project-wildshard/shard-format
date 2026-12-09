@@ -74,13 +74,14 @@ type SafeRow = {
   push?: number
   grace?: number
   layers?: string[]
-  weather?: boolean
 }
 type Senses = {
   version: typeof FIRST_VERSION
   cover?: CoverRow[]
   stance?: { crouch: number; sprint: number }
   noise?: NoiseRow[]
+  /** `crit` is reserved (HD34: combat rules are reserved, no crit system yet); the engine ignores it. Still required,
+   *  so a file without it still loads on an engine pinned to 0.95.0 to 0.97.0. */
   ambush?: { damage: number; crit: number }
   safe?: SafeRow[]
   talk?: { grace: boolean }
@@ -165,7 +166,6 @@ const SafeSchema: GenericSchema<SafeRow> = pipe(
     push: exactOptional(between(ONE, MAX_PUSH)),
     grace: exactOptional(seconds),
     layers: exactOptional(listOf(refSchema, MAX_TAGS)),
-    weather: exactOptional(boolean()),
   }),
   check(
     (row: SafeRow): boolean =>
@@ -182,7 +182,11 @@ const SensesShape: GenericSchema<Senses, Senses> = strictObject({
   ),
   noise: exactOptional(rowsOf(NoiseSchema, 'id')),
   ambush: exactOptional(
-    strictObject({ damage: between(ONE, MAX_DAMAGE), crit: fraction }),
+    // HOST-AUDIT HD34: `crit` is reserved, read by no engine until combat rules land
+    strictObject({
+      damage: between(ONE, MAX_DAMAGE),
+      crit: fraction,
+    }),
   ),
   safe: exactOptional(rowsOf(SafeSchema, 'id')),
   // Codex HA20 r1: while a talk line plays, nothing damages the player

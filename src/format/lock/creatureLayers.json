@@ -193,8 +193,6 @@
   "./creatureLayers#CreatureMountSchema.stamina?.regen": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=10000","requirement":10000}]},
   "./creatureLayers#CreatureMountSchema.tame": {"type":"exact_optional","expects":"Object"},
   "./creatureLayers#CreatureMountSchema.tame?": {"type":"strict_object","expects":"Object"},
-  "./creatureLayers#CreatureMountSchema.tame?.calm": {"type":"exact_optional","expects":"number"},
-  "./creatureLayers#CreatureMountSchema.tame?.calm?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=600","requirement":600}]},
   "./creatureLayers#CreatureMountSchema.tame?.hold": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=600","requirement":600}]},
   "./creatureLayers#CreatureMountSchema.tame?.item": {"type":"exact_optional","expects":"string"},
   "./creatureLayers#CreatureMountSchema.tame?.item?": {"ref":"./creatureLayers#CreatureMountSchema.deck?.mover"},

@@ -2461,12 +2461,15 @@ world's half. Metres and seconds.
 - `stance`: the crouch scale on being seen, and the sprint scale.
 - `noise`: sounds `from` a `shot`, `sprint`, `land`, `strike` or a
   named `event`, heard within `radius`, fading over `fade` seconds.
-- `ambush`: an unaware foe takes `damage` times the hit and `crit`
-  more crit chance.
+- `ambush`: an unaware foe takes `damage` times the hit. `crit` is
+  reserved: combat rules are reserved (HD34), so there is no crit
+  system yet and the engine ignores it. It stays required (0 to 1)
+  so that older engine parsers still load the row.
 - `safe`: volumes with these `world/tags` tags that foes never enter
   (`bar`) or are pushed out of (`push`, at `push` m/s). They can have
-  a `grace` on arrival, apply only on `world/pages` `layers`, and keep
-  out `weather` hazards. A safe volume is a motion barrier the
+  a `grace` on arrival and apply only on `world/pages` `layers`. (The
+  first cut's `weather` flag went in 0.98.0: nothing said what it did.
+  Shelter from weather is a page's `indoor` cover.) A safe volume is a motion barrier the
   creature host enforces, not a sense.
 - `talk.grace`: nothing damages the player while a talk line plays.
 
@@ -2492,7 +2495,9 @@ optional fields:
 - `riders` (1 to 8), a `turn` rate in degrees/s and a `jump` in
   metres;
 - `stamina`: `most`, and `drain` and `regen` per second;
-- `tame`: `hold` seconds, an `item` to offer, and `calm` seconds;
+- `tame`: `hold` seconds and an `item` to offer. The taming steps
+  themselves are the shard's WASM. The first cut's `calm` went in
+  0.98.0: nothing said what it did;
 - `release`: the events that hand the rider's body back besides
   dismount, death and a forced move, which always do (`on`: `hit`,
   `fall`, `water`), and the `hook` event the zone hears;

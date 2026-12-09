@@ -166,3 +166,23 @@ yet.
 Not done: RUNTIME-CONTRACT's users column. It needs a home for usage
 data that a clean copy can regenerate (the pins are not in the repo),
 and HOST-BAR's rule line belongs to meta. Both go to the coordinator.
+
+## ha-engine's three questions (after v0.97.0)
+
+The coordinator relayed these from ha-engine. The answers are in the
+schema and the docs:
+
+1. **`tame.calm` (HA17).** Neither SILLY-LIST nor COVERAGE says what it
+   means. COVERAGE 9c makes the taming steps the shard's own WASM. So
+   it is removed, not given an invented meaning. No pin, shard or
+   engine writes it.
+2. **The safe row's `weather` (HA20).** No meaning either: COVERAGE
+   14g's safe zones are settlements, calm zones and towns, and shelter
+   from weather is a page's `indoor` cover (G1). Removed, same reasons.
+3. **`ambush.crit`.** Reserved, as HD34 decides: there are no combat
+   rules yet, so there is no crit system. It is documented as a field
+   the engine ignores. It stays required: Codex showed that the 0.95.0
+   parsers, which engine and the SDK pin, refuse a row without it.
+
+Both removals are breaks entries with `noFileChange` reasons. A test
+pins all three answers.

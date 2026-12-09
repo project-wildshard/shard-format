@@ -48,8 +48,6 @@
   "./senses#SensesSchema.safe?[].push?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=50","requirement":50}]},
   "./senses#SensesSchema.safe?[].tags": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=16","requirement":16},{"kind":"validation","type":"check","expects":null,"requirement":"fn:e49835d0039f6332"}]},
   "./senses#SensesSchema.safe?[].tags[]": {"ref":"./senses#SensesSchema.cover?[].id"},
-  "./senses#SensesSchema.safe?[].weather": {"type":"exact_optional","expects":"boolean"},
-  "./senses#SensesSchema.safe?[].weather?": {"type":"boolean","expects":"boolean"},
   "./senses#SensesSchema.stance": {"type":"exact_optional","expects":"Object"},
   "./senses#SensesSchema.stance?": {"type":"strict_object","expects":"Object"},
   "./senses#SensesSchema.stance?.crouch": {"ref":"./senses#SensesSchema.ambush?.crit"},

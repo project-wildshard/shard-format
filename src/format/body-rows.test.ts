@@ -48,7 +48,7 @@ const SENSES: Senses = {
       grace: 3,
       layers: ['surface'],
     },
-    { id: 'hearth', tags: ['camp'], mode: 'bar', weather: true },
+    { id: 'hearth', tags: ['camp'], mode: 'bar' },
   ],
   talk: { grace: true },
 }
@@ -59,7 +59,7 @@ const MOUNT = {
   turn: 180,
   jump: 1.2,
   stamina: { most: 100, drain: 12, regen: 8 },
-  tame: { hold: 4, item: 'apple', calm: 2 },
+  tame: { hold: 4, item: 'apple' },
   release: { on: ['hit', 'water'], hook: 'ride.released' },
   indoors: false,
   saddles: [{ item: 'saddle', speed: 0.1 }],
@@ -214,4 +214,21 @@ test('HA20 and HA17 deprecations: the stealth and riding words', (): void => {
   expect(used([['server/riding', {}]])).toContain('mounts.riding')
   expect(used([], ['sim/taming-poses.json'])).toContain('mounts.riding')
   expect(used([])).not.toContain('mounts.riding')
+})
+
+/** The world senses row with `extra` over the full one. */
+function worldSenses(extra: Json): boolean {
+  return safeParse(SensesSchema, { ...SENSES, ...extra }).success
+}
+
+test('ha-engine questions: no tame.calm or safe weather (no meaning), ambush.crit reserved', (): void => {
+  expect(mount({ tame: { hold: 4, calm: 2 } })).toBe(false)
+  expect(
+    worldSenses({
+      safe: [{ id: 'x', tags: ['camp'], mode: 'bar', weather: true }],
+    }),
+  ).toBe(false)
+  // Still required, so older engine parsers keep loading the row (Codex)
+  expect(worldSenses({ ambush: { damage: 2 } })).toBe(false)
+  expect(worldSenses({ ambush: { damage: 2, crit: 0.25 } })).toBe(true)
 })

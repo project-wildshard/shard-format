@@ -21,7 +21,8 @@ A field on a species row in section `actors/species`
 - `riders` (1 to 8), `turn` (degrees a second, up to 720), `jump`
   (metres, up to 20);
 - `stamina`: `most`, `drain` and `regen` a second;
-- `tame`: `hold` seconds, an `item` to offer, `calm` seconds;
+- `tame`: `hold` seconds and an `item` to offer (the taming steps are
+  the shard's WASM);
 - `release`: `on` (`hit`, `fall`, `water`) beside dismount, death and
   a forced move, which always end a ride, and the `hook` event the
   shard hears;
@@ -47,7 +48,7 @@ world.creature('horse', horseBody(), {
       gaits: { walk: 1.8, trot: 4.5, canter: 8.5, gallop: 13 },
       riders: 1, turn: 180, jump: 1.2,
       stamina: { most: 100, drain: 8, regen: 12 },
-      tame: { hold: 3, item: 'apple', calm: 10 },
+      tame: { hold: 3, item: 'apple' },
       release: { on: ['hit', 'water'], hook: 'horse.thrown' },
       saddles: [{ item: 'saddle.racing', speed: 0.15 }],
     },
@@ -82,7 +83,7 @@ The body's look row (`horse.look`) lives in `look/materials`
           "turn": 180,
           "jump": 1.2,
           "stamina": { "most": 100, "drain": 8, "regen": 12 },
-          "tame": { "hold": 3, "item": "apple", "calm": 10 },
+          "tame": { "hold": 3, "item": "apple" },
           "release": { "on": ["hit", "water"], "hook": "horse.thrown" },
           "indoors": false,
           "saddles": [{ "item": "saddle.racing", "speed": 0.15 }]

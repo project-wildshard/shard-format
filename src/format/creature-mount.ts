@@ -48,7 +48,7 @@ interface CreatureMount {
   turn?: number
   jump?: number
   stamina?: { most: number; drain: number; regen: number }
-  tame?: { hold: number; item?: string; calm?: number }
+  tame?: { hold: number; item?: string }
   release?: { on: MountRelease[]; hook: string }
   indoors?: boolean
   deck?: { mover: string; carry: boolean; clearance: number }

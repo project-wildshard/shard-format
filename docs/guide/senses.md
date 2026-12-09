@@ -26,10 +26,11 @@ by stance, `reveal`), and HA20 adds `alert`, `lose`, `behind`,
 - `stance`: the `crouch` scale (0 to 1) and `sprint` scale (1 to 4).
 - `noise`: from a `shot`, `sprint`, `land`, `strike` or a named
   `event`, heard within `radius` (1 to 500 m), fading over `fade`.
-- `ambush`: an unaware foe takes `damage` times the hit (1 to 10) and
-  `crit` more crit chance.
+- `ambush`: an unaware foe takes `damage` times the hit (1 to 10).
+  `crit` is reserved: the engine ignores it until combat rules land
+  (HD34).
 - `safe`: tagged volumes foes never enter (`bar`) or are pushed out
-  of (`push`, m/s), with a `grace`, `layers` and `weather`.
+  of (`push`, m/s), with a `grace` and `layers`.
 - `talk.grace`: nothing damages the player while a talk line plays.
 
 The engine emits `senses.noticed`, `senses.seen` and `senses.lost`; a

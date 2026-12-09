@@ -33,7 +33,7 @@ type MountRideEntries = {
   readonly turn: Optional<number>
   readonly jump: Optional<number>
   readonly stamina: Optional<{ most: number; drain: number; regen: number }>
-  readonly tame: Optional<{ hold: number; item?: string; calm?: number }>
+  readonly tame: Optional<{ hold: number; item?: string }>
   readonly release: Optional<{ on: MountRelease[]; hook: string }>
   readonly indoors: Optional<boolean>
   readonly deck: Optional<{ mover: string; carry: boolean; clearance: number }>
@@ -74,7 +74,6 @@ const MOUNT_RIDE_FIELDS: MountRideEntries = {
     strictObject({
       hold: between(ZERO, MAX_SECONDS),
       item: exactOptional(ref),
-      calm: exactOptional(between(ZERO, MAX_SECONDS)),
     }),
   ),
   release: exactOptional(
