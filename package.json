@@ -451,6 +451,8 @@
     "./modelLibrary": "./src/format/model-library.ts",
     "./weatherClimate": "./src/format/weather-climate.ts",
     "./population": "./src/format/population.ts",
+    "./campParts": "./src/format/camp-parts.ts",
+    "./decisionCamp": "./src/format/decision-camp.ts",
     "./scenePages": "./src/format/scene-pages.ts",
     "./playerLevels": "./src/format/player-levels.ts",
     "./senses": "./src/format/senses.ts",

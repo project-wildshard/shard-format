@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { decisionContract } from './decision-frame-v2.ts';
 import { happeningBindingRules, happeningId, happeningReferenceErrors } from './decision-happening.ts';
+import { campBindingRules, campReferenceErrors } from './decision-camp.ts';
 import { isJsonData } from './json.ts';
 import { SCRIPT_COMMANDS, SCRIPT_EVENTS, SCRIPT_LISTS, SCRIPT_READS } from './script-abi-ids.ts';
 import { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts';
@@ -45,7 +46,7 @@ const rowEntries = {
   sourceHash: v.exactOptional(v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u))),
   // CC59: `brain` hooks a script onto a brain-owned creature; the brain keeps its body (no move, strike or stop).
   // HOST-AUDIT HA19: `happening` binds a row to a quests/quests happening: active while one runs (its `active` flag)
-  binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id }), v.strictObject({ happening: happeningId })]),
+  binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id }), v.strictObject({ happening: happeningId }), v.strictObject({ camp: id })]),
   pages: v.optional(v.pipe(positive, v.maxValue(4)), 1), onFail: v.picklist(['hold', 'reset', 'skip']),
   on: v.pipe(v.array(v.picklist(keys(SCRIPT_EVENTS))), v.minLength(1), v.maxLength(28), v.check(values => unique(values), 'unique subscribed events')),
   // WASM-HOST H8 (W9): 10 Hz is the sim lane's rate; 30 Hz needs an ABI 2 row and its written reason.
@@ -102,7 +103,7 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
   // Codex HA20 r2: the world reads and senses events are ABI 2 operations; HA9's weather events too
   if (script.abi !== '2.0' && (script.on.some((name): boolean => name in SENSE_EVENTS || name in WEATHER_EVENTS) || script.reads.some((name): boolean => name in WORLD_READS))) { errors.push('world reads and senses events are ABI 2 rows'); }
   if (script.tags !== undefined && !validNames(Object.keys(script.tags))) { errors.push('unique nonreserved generated binding names'); }
-  errors.push(...happeningBindingRules(script));
+  errors.push(...happeningBindingRules(script), ...campBindingRules(script));
   if (script.on.some(name => SCRIPT_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');
   if (script.side === 'view' && !script.commands.every(isViewCommand)) { errors.push(VIEW_WRITES_GAMEPLAY); }
   for (const names of [...SCRIPT_REFERENCE_KINDS.map(kind => Object.keys(script[kind] ?? {})), script.timers, script.state.map(slot => slot.name), Object.keys(script.params)]) {
@@ -191,8 +192,9 @@ export function actorDecisionRows(script: DecisionScriptRow): readonly DecisionS
 export interface DecisionScriptReferences {
   modules: ReadonlyMap<string, { abi: number; pages: number }>;
   ids: Readonly<Partial<Record<ScriptReferenceKind, ReadonlySet<string>>>>;
-  /** `happenings`: the quests/quests happening ids (HA19); absent, a happening binding resolves nowhere. */
-  bindings: { encounters: ReadonlySet<string>; quests: ReadonlySet<string>; zones: ReadonlySet<string>; happenings?: ReadonlySet<string> };
+  /** `happenings`: the quests/quests happening ids (HA19); absent, a happening binding resolves nowhere. `camps`: the
+   *  actors/creatures camp ids (HA15); absent, a camp binding resolves nowhere. */
+  bindings: { encounters: ReadonlySet<string>; quests: ReadonlySet<string>; zones: ReadonlySet<string>; happenings?: ReadonlySet<string>; camps?: ReadonlySet<string> };
   migrations: readonly { scope: string; from: number; to: number }[];
 }
 /** Every alias resolves in the matching registry, memory matches admitted bytes and migrations reach the latest slots. */
@@ -209,7 +211,7 @@ export function decisionScriptRules(scripts: readonly DecisionScriptRow[], refer
     if (('encounter' in binding && !references.bindings.encounters.has(binding.encounter))
       || ('quest' in binding && !references.bindings.quests.has(binding.quest))
       || ('zone' in binding && !references.bindings.zones.has(binding.zone))) errors.push('script binding resolves in its platform section');
-    errors.push(...happeningReferenceErrors(binding, references.bindings.happenings));
+    errors.push(...happeningReferenceErrors(binding, references.bindings.happenings), ...campReferenceErrors(binding, references.bindings.camps));
     const migrations = references.migrations.filter(value => value.scope === `script:${script.id}`);
     if (!unique(migrations.map(value => value.from)) || migrations.some(value => !Number.isSafeInteger(value.from) || value.from < 1 || value.to !== value.from + 1 || value.to > script.stateVersion)) errors.push('unambiguous consecutive script migrations');
     const chain = [...migrations].sort((a, b) => a.from - b.from);
@@ -252,6 +254,8 @@ interface DecisionScriptRowInputFields {
         brain: string;
     }) | ({
         happening: string;
+    }) | ({
+        camp: string;
     });
     pages?: number | undefined;
     onFail: 'hold' | 'reset' | 'skip';
@@ -314,6 +318,8 @@ interface DecisionScriptRowFields {
         brain: string;
     }) | ({
         happening: string;
+    }) | ({
+        camp: string;
     });
     pages: number;
     onFail: 'hold' | 'reset' | 'skip';

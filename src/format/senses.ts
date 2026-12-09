@@ -16,6 +16,7 @@ import {
   check,
   exactOptional,
   finite,
+  integer,
   literal,
   maxLength,
   maxValue,
@@ -41,6 +42,8 @@ const MAX_SECONDS = 600
 const MAX_SPRINT = 4
 const MAX_DAMAGE = 10
 const MAX_PUSH = 50
+/** A world field's last channel (RGBA). */
+const MAX_CHANNEL = 3
 
 const COVER_KINDS = ['field', 'shadow', 'volume'] as const
 /** Mounted and aboard never hide; a cover row may also refuse these. */
@@ -57,6 +60,9 @@ type CoverRow = {
   crouch: boolean
   still: boolean
   except?: (typeof EXCEPTIONS)[number][]
+  /** HA20/HA7: a `field` cover read from a declared `look.fields` world field: in cover where `channel` is at least
+   *  `min` at the player's feet (a sampled grass or scatter density). Its `tags` may then be empty. */
+  worldField?: { id: string; channel: number; min: number }
 }
 /** A sound: heard within `radius`, fading over `fade` seconds. */
 type NoiseRow = {
@@ -130,12 +136,42 @@ const CoverSchema: GenericSchema<CoverRow> = pipe(
   strictObject({
     id: refSchema,
     kind: picklist(COVER_KINDS),
-    tags: listOf(refSchema, MAX_TAGS),
+    // HA20: a world-field cover may name no tags
+    tags: pipe(
+      array(refSchema),
+      maxLength(MAX_TAGS),
+      check(
+        (values: string[]): boolean => new Set(values).size === values.length,
+        'each once',
+      ),
+    ),
     notice: metres,
     crouch: boolean(),
     still: boolean(),
     except: exactOptional(listOf(picklist(EXCEPTIONS), EXCEPTIONS.length)),
+    worldField: exactOptional(
+      strictObject({
+        id: refSchema,
+        channel: pipe(
+          number(),
+          integer(),
+          minValue(NONE),
+          maxValue(MAX_CHANNEL),
+        ),
+        min: fraction,
+      }),
+    ),
   }),
+  check(
+    (row: CoverRow): boolean =>
+      row.tags.length > NONE || row.worldField !== undefined,
+    'cover names its tags or its world field',
+  ),
+  check(
+    (row: CoverRow): boolean =>
+      row.worldField === undefined || row.kind === 'field',
+    'a world-field cover is a field cover',
+  ),
   // Codex HA20 r1: cover hides a crouched or a still player, never one walking upright
   check(
     (row: CoverRow): boolean => row.crouch || row.still,
@@ -197,5 +233,33 @@ const SensesShape: GenericSchema<Senses, Senses> = strictObject({
  *  HA20 r2). */
 const SensesSchema: GenericSchema<Senses, Senses> = SensesShape
 
-export { COVER_KINDS, EXCEPTIONS, NOISE_FROM, SAFE_MODES, SensesSchema }
+/** HA20: a world-field cover names a declared `look.fields` field and one of its channels. */
+function fieldCoverErrors(
+  senses: Readonly<Senses>,
+  fields: readonly Readonly<{ id: string; channels: number }>[],
+): string[] {
+  return (senses.cover ?? []).flatMap((row: Readonly<CoverRow>): string[] => {
+    const { worldField } = row
+    if (worldField === undefined) {
+      return []
+    }
+    const field = fields.find(
+      (entry: Readonly<{ id: string }>): boolean => entry.id === worldField.id,
+    )
+    return field === undefined || worldField.channel >= field.channels
+      ? [
+          `cover ${row.id}: world field ${worldField.id} channel ${String(worldField.channel)} is not declared in look.fields`,
+        ]
+      : []
+  })
+}
+
+export {
+  COVER_KINDS,
+  fieldCoverErrors,
+  EXCEPTIONS,
+  NOISE_FROM,
+  SAFE_MODES,
+  SensesSchema,
+}
 export type { CoverRow, NoiseRow, SafeRow, Senses }

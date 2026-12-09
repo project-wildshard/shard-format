@@ -23,6 +23,9 @@ by stance, `reveal`), and HA20 adds `alert`, `lose`, `behind`,
   `tags` that make it, a `notice` distance, and whether it hides a
   player who `crouch`es or keeps `still` (at least one). `except`:
   `sprinting`, `striking`. Never while mounted or aboard.
+  A `field` cover can read a `look.fields` world field instead of
+  tags (`worldField`: `id`, `channel`, `min`, with `tags: []`), for
+  cover sampled from a grass or scatter density.
 - `stance`: the `crouch` scale (0 to 1) and `sprint` scale (1 to 4).
 - `noise`: from a `shot`, `sprint`, `land`, `strike` or a named
   `event`, heard within `radius` (1 to 500 m), fading over `fade`.

@@ -6,11 +6,15 @@
  */
 import { safeParse } from 'valibot'
 
+import { campPartErrors, limbPoseErrors, sheltersOf } from './camp-parts.ts'
 import { spawnCapacity } from './creature-sizes.ts'
+import { campBindingErrors } from './decision-camp.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { campCapacity, populationRules } from './population.ts'
+import { copyIds } from './spawn-copies.ts'
 import { weatherLookInputs } from './weather-climate.ts'
 
+import type { CampPartContext } from './camp-parts.ts'
 import type { PlaceTags } from './place-tags.ts'
 import type { PopulationContext } from './population.ts'
 import type { Shardfile } from './shardSchema.ts'
@@ -121,6 +125,7 @@ function contextOf(
     ),
     strikes: idsOf(shard.rows.strikes),
     brains: idsOf(shard.creatures.brains),
+    groups: idsOf(shard.creatures.groups),
     tags: tagsOf(sections),
     quests: new Map(
       shard.quests.quests.map(
@@ -136,6 +141,42 @@ function contextOf(
     days: shard.rows.days.length > NONE,
     water: shard.water.length > NONE,
     spawns: idsOf(shard.creatures.spawns),
+  }
+}
+
+/** What the camp part rules read of the file. */
+function campPartContext(
+  shard: Shardfile,
+  sections: ReadonlyMap<string, unknown> | undefined,
+): CampPartContext {
+  return {
+    variants: new Map(
+      shard.rows.species.map(
+        (row: Shardfile['rows']['species'][number]): [string, string[]] => [
+          row.id,
+          row.variants.map(
+            (variant: Readonly<{ id: string }>): string => variant.id,
+          ),
+        ],
+      ),
+    ),
+    groups: new Map(
+      shard.creatures.groups.map(
+        (group: Readonly<{ id: string; kind: string }>): [string, string] => [
+          group.id,
+          group.kind,
+        ],
+      ),
+    ),
+    spawns: new Set(
+      shard.creatures.spawns.flatMap(
+        (
+          spawn: Readonly<{ id: string; count?: Readonly<{ max: number }> }>,
+        ): string[] => [spawn.id, ...copyIds(spawn)],
+      ),
+    ),
+    slots: shard.creatures.population?.slots,
+    shelters: sheltersOf(sections),
   }
 }
 
@@ -213,7 +254,16 @@ function shardPopulationRules(
       NONE,
     )
   const { creatures } = shard
-  const errors = populationRules(creatures, contextOf(shard, sections))
+  const errors = [
+    ...populationRules(creatures, contextOf(shard, sections)),
+    ...campPartErrors(creatures.camps ?? [], campPartContext(shard, sections)),
+    ...limbPoseErrors(creatures.limbPoses ?? [], idsOf(shard.rows.species)),
+    ...campBindingErrors(
+      creatures.camps ?? [],
+      sections,
+      creatures.population?.slots,
+    ),
+  ]
   if (
     creatures.camps !== undefined &&
     spawnBodies + campCapacity(creatures.camps) > shard.serverBudget.entities

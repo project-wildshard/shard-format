@@ -1,4 +1,5 @@
 import { creatureSizeRules, spawnCapacity } from './creature-sizes.ts';
+import { campBodyRows, campSizeRows } from './camp-parts.ts';
 import type { StrikeDebrisPolicy } from './strike-debris.ts';
 import { strikeDebrisCatalogueRules } from './strike-debris.ts';
 import { harvestSpeciesRules } from './harvest-rows.ts';
@@ -429,12 +430,12 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   if (crowdMembers > 4096) errors.push('declared crowd member capacity');
   if (s.crowds.some(row => Math.abs(row.x) > CHUNK_HALF || Math.abs(row.z) > CHUNK_HALF)) errors.push('declared crowd home in cell');
   if (spawnCapacity(s.creatures.spawns) + crowdMembers > s.serverBudget.entities) errors.push('declared entity capacity');
-  errors.push(...creatureSizeRules(s.rows.species, s.creatures.spawns));
+  errors.push(...creatureSizeRules(s.rows.species, [...s.creatures.spawns, ...campSizeRows(s.creatures.camps ?? [])]));
   for (const { hold } of s.creatures.spawns) { if (hold !== undefined && !s.quests.flags.includes(hold.until)) { errors.push('declared spawn hold flag'); } }
   for (const spawn of s.creatures.spawns) if (!species.get(spawn.species)?.variants.some((row) => row.id === spawn.variant) || (spawn.strike !== null && !strikes.has(spawn.strike))) errors.push(`declared spawn species/variant/strike: ${spawn.id}`);
-  errors.push(...encounterRules(s.encounters, s.creatures.spawns.map((spawn) => spawn.id), s.ui.filter((row) => row.kind === 'bossPanel')));
+  errors.push(...encounterRules(s.encounters, [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])].map((spawn) => spawn.id), s.ui.filter((row) => row.kind === 'bossPanel')));
   const controlled = new Set(s.encounters.map((row) => row.entity));
-  errors.push(...groupBrainRules(s.creatures.groups, s.creatures.spawns, s.creatures.brains.map((row) => row.id), [...controlled]));
+  errors.push(...groupBrainRules(s.creatures.groups, [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])], s.creatures.brains.map((row) => row.id), [...controlled]));
   const packRows = sections?.has('sim/scripts') === true ? sections.get('sim/scripts') : undefined;
   const packOwns = (spawn: string, group: string): boolean => packRows === undefined || (Array.isArray(packRows) && packRows.some((script: unknown): boolean => {
     if (typeof script !== 'object' || script === null || !('binding' in script) || !('actors' in script)) { return false; }

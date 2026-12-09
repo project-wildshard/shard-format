@@ -1,0 +1,461 @@
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/no-non-null-assertion, max-statements, eslint/max-lines, unicorn/consistent-function-scoping, unicorn/no-useless-undefined, unicorn/no-null, eslint/max-lines-per-function, eslint/id-length, eslint/capitalized-comments, typescript/explicit-function-return-type, typescript/prefer-readonly-parameter-types -- a test: rows built inline and edited, points read back from the fixture, an absent field written as undefined, a brain or strike of null as the format writes it
+import { safeParse } from 'valibot'
+import { expect, test } from 'vitest'
+
+import {
+  LimbPosesSchema,
+  campBodyIds,
+  campBodyRows,
+  campPartErrors,
+  campSizeRows,
+  limbPoseErrors,
+} from './camp-parts.ts'
+import { campBindingErrors } from './decision-camp.ts'
+import {
+  DecisionScriptsSchema,
+  decisionScriptRules,
+} from './decisionScripts.ts'
+import { groupBrainRules } from './groupBrains.ts'
+import { CampSchema, populationRules } from './population.ts'
+import { SensesSchema, fieldCoverErrors } from './senses.ts'
+
+import type { CampPartContext, CampParts } from './camp-parts.ts'
+import type { DecisionScriptReferences } from './decisionScripts.ts'
+import type { Camp, PopulationContext } from './population.ts'
+import type { Senses } from './senses.ts'
+
+const HERD: Camp = {
+  id: 'meadow-deer',
+  species: 'deer',
+  count: { min: 3, max: 3 },
+  area: { kind: 'disc', at: [0, 0], radius: 20 },
+  group: 'herd',
+  brain: 'deer-herd',
+  strike: null,
+  rank: 'elite',
+  scale: [0.9, 1.1],
+  points: [
+    { at: [1, 0, 2], yaw: 0.5, variant: 'red', id: 'deer.1' },
+    { at: [-4, 0, 3], scale: 1.2, seed: 9 },
+    { at: [5, 1, -6] },
+  ],
+  shelter: {
+    weather: [{ channel: 'rain', min: 0.5 }],
+    tags: ['shelter'],
+    reach: 40,
+    models: { kinds: ['crown'], share: 0.5 },
+    spread: 3,
+  },
+}
+
+const CONTEXT: CampPartContext = {
+  variants: new Map([['deer', ['red', 'grey']]]),
+  groups: new Map([['deer-herd', 'grazer']]),
+  spawns: new Set(['owl']),
+  shelters: new Map([['crown', 0.8]]),
+}
+
+test('HA15: a camp takes a rank, a scale or scale range, fixed points and shelter models', (): void => {
+  expect(safeParse(CampSchema, HERD).success).toBe(true)
+  const parses = (extra: object): boolean =>
+    safeParse(CampSchema, { ...HERD, ...extra }).success
+  expect(parses({ rank: 'boss' })).toBe(false)
+  expect(parses({ scale: 1.5 })).toBe(true)
+  expect(parses({ scale: [1.2, 0.8] })).toBe(false)
+  expect(parses({ scale: 20 })).toBe(false)
+  expect(parses({ points: [] })).toBe(false)
+  expect(
+    parses({
+      points: [
+        { at: [0, 0, 0], id: 'a' },
+        { at: [1, 0, 0], id: 'a' },
+      ],
+    }),
+  ).toBe(false)
+  expect(parses({ points: [{ at: [0, 0, 0], extra: 1 }] })).toBe(false)
+  expect(
+    parses({ shelter: { ...HERD.shelter, models: { kinds: ['tent'] } } }),
+  ).toBe(false)
+  expect(campPartErrors([HERD as CampParts], CONTEXT)).toEqual([])
+})
+
+test('HA15: points fix the count, stand in the area and name the species’ variants; body ids stay unique', (): void => {
+  const errors = (camp: object, context: CampPartContext = CONTEXT): string[] =>
+    campPartErrors([{ ...HERD, ...camp } as CampParts], context)
+  expect(errors({ count: { min: 2, max: 3 } })).toEqual([
+    'camp meadow-deer: a camp with points stands one body on each',
+  ])
+  expect(
+    errors({ points: [...HERD.points!.slice(0, 2), { at: [30, 0, 0] }] }),
+  ).toEqual(["camp meadow-deer: a point stands outside the camp's area"])
+  expect(
+    errors({
+      area: { kind: 'ring', at: [0, 0], inner: 3, outer: 20 },
+      points: [{ at: [1, 0, 0] }, { at: [10, 0, 0] }, { at: [0, 0, 12] }],
+    }),
+  ).toEqual(["camp meadow-deer: a point stands outside the camp's area"])
+  expect(
+    errors({
+      points: [{ at: [0, 0, 0], variant: 'blue' }, ...HERD.points!.slice(1)],
+    }),
+  ).toEqual(['camp meadow-deer: deer has no variant blue'])
+  expect(campBodyIds(HERD as CampParts)).toEqual([
+    'deer.1',
+    'meadow-deer.2',
+    'meadow-deer.3',
+  ])
+  expect(
+    errors({
+      points: [{ at: [0, 0, 0], id: 'owl' }, ...HERD.points!.slice(1)],
+    }),
+  ).toEqual(['camp meadow-deer: body id owl is taken'])
+  const { points: unused, ...unpointed } = HERD
+  expect(unused).toHaveLength(3)
+  const second = {
+    ...unpointed,
+    id: 'meadow',
+    brain: null,
+    count: { min: 1, max: 4 },
+  } as CampParts
+  const clash = {
+    ...HERD,
+    points: [{ at: [0, 0, 0], id: 'meadow.2' }, ...HERD.points!.slice(1)],
+  } as CampParts
+  expect(campPartErrors([second, clash], CONTEXT)).toEqual([
+    'camp meadow-deer: body id meadow.2 is taken',
+  ])
+})
+
+test('HA15: a camp joins a group controller with fixed points; the roster names its bodies', (): void => {
+  const errors = (camp: object, context: CampPartContext = CONTEXT): string[] =>
+    campPartErrors([{ ...HERD, ...camp } as CampParts], context)
+  expect(errors({ group: 'pack' })).toEqual([
+    "camp meadow-deer: its group pack is not its controller's kind grazer",
+  ])
+  expect(errors({ group: undefined })).toEqual([])
+  const { points, ...drawn } = HERD
+  expect(points).toHaveLength(3)
+  expect(
+    campPartErrors(
+      [{ ...drawn, count: { min: 1, max: 3 } } as CampParts],
+      CONTEXT,
+    ),
+  ).toEqual([
+    'camp meadow-deer: a camp joins a group controller with fixed points',
+  ])
+  expect(campBodyRows([HERD as CampParts, drawn as CampParts])).toEqual([
+    { id: 'deer.1', brain: 'deer-herd' },
+    { id: 'meadow-deer.2', brain: 'deer-herd' },
+    { id: 'meadow-deer.3', brain: 'deer-herd' },
+  ])
+  // The controller's exact roster: its authored members, then the camp bodies that name it
+  const roster = (members: string[]): string[] =>
+    groupBrainRules(
+      [{ id: 'deer-herd', members }],
+      [{ id: 'owl', brain: null }, ...campBodyRows([HERD as CampParts])],
+    )
+  expect(roster(['deer.1', 'meadow-deer.2', 'meadow-deer.3'])).toEqual([])
+  expect(roster(['deer.1'])).toEqual(['exact ordered group roster'])
+  const base: PopulationContext = {
+    species: new Map([['deer', { variants: ['red'], flies: false }]]),
+    strikes: new Set(),
+    brains: new Set(),
+    tags: undefined,
+    quests: new Map(),
+    movers: new Set(),
+    volumes: undefined,
+    flags: new Set(),
+    channels: new Map([['rain', [0, 1]]]),
+    days: false,
+    water: false,
+    spawns: new Set(),
+  }
+  const { shelter, points: fixed, ...camp } = HERD
+  expect([shelter, fixed]).toHaveLength(2)
+  expect(populationRules({ camps: [camp], spawns: [] }, base)).toEqual([
+    'camp meadow-deer: brain deer-herd is not declared',
+  ])
+  expect(
+    populationRules(
+      { camps: [camp], spawns: [] },
+      { ...base, groups: new Set(['deer-herd']) },
+    ),
+  ).toEqual([])
+})
+
+test('Codex HA15 r1: points stand in a disc or ring, inside the slots the camps before leave; sizes count', (): void => {
+  const errors = (camp: object, context: CampPartContext = CONTEXT): string[] =>
+    campPartErrors([{ ...HERD, ...camp } as CampParts], context)
+  const { points: dropped, ...unpointedHerd } = HERD
+  expect(dropped).toHaveLength(3)
+  expect(errors({ area: { kind: 'volume', volume: 'glade' } })).toEqual([
+    'camp meadow-deer: a camp with points has a disc or ring area',
+  ])
+  const first = {
+    ...unpointedHerd,
+    id: 'first',
+    brain: null,
+    count: { min: 1, max: 2 },
+  } as CampParts
+  expect(
+    campPartErrors([first, HERD as CampParts], { ...CONTEXT, slots: 4 }),
+  ).toEqual([
+    'camp meadow-deer: its points fit the slots the camps before it leave',
+  ])
+  expect(
+    campPartErrors([first, HERD as CampParts], { ...CONTEXT, slots: 5 }),
+  ).toEqual([])
+  // a counted spawn row's copy is taken; a camp without points keeps the old rule
+  expect(
+    errors(
+      { points: [{ at: [0, 0, 0], id: 'old.2' }, ...HERD.points!.slice(1)] },
+      {
+        ...CONTEXT,
+        spawns: new Set(['old', 'old.2']),
+      },
+    ),
+  ).toEqual(['camp meadow-deer: body id old.2 is taken'])
+  expect(
+    campPartErrors([{ ...first, id: 'herd' }], {
+      ...CONTEXT,
+      spawns: new Set(['herd.2']),
+    }),
+  ).toEqual([])
+  expect(campSizeRows([HERD as CampParts])).toEqual([
+    { id: 'meadow-deer', species: 'deer', scale: 1.2, rank: 'elite' },
+  ])
+})
+
+test('HA15: shelter models need a library row that shelters so', (): void => {
+  const errors = (shelters: CampPartContext['shelters']): string[] =>
+    campPartErrors([HERD as CampParts], { ...CONTEXT, shelters })
+  expect(errors(new Map([['crown', 0.4]]))).toEqual([
+    'camp meadow-deer: no models/library row shelters as crown',
+  ])
+  expect(errors(new Map([['roof', 1]]))).toHaveLength(1)
+  expect(errors(undefined)).toEqual([])
+})
+
+test('HA15: limb pose rows name declared species, each species once', (): void => {
+  expect(
+    limbPoseErrors(
+      [{ id: 'legs', species: ['deer', 'elk'] }],
+      new Set(['deer']),
+    ),
+  ).toEqual(['limb pose legs: species elk is not declared'])
+  const row = {
+    id: 'legs',
+    species: ['deer'],
+    limit: 8,
+    near: 40,
+    head: 'head',
+    collision: {},
+    blend: {},
+    clips: {},
+  }
+  // A malformed bake fails; the duplicate checks run on the list
+  expect(safeParse(LimbPosesSchema, [row]).success).toBe(false)
+  expect(safeParse(LimbPosesSchema, []).success).toBe(false)
+})
+
+test('Codex HA15 r1: a limb pose row reads its collision bake and holds every clip its blend names', (): void => {
+  const matrix = Array.from({ length: 16 }, (): number => 0)
+  const frame = (tick: number, phase: number): object => ({
+    tick,
+    phase,
+    transforms: [matrix, matrix, matrix, matrix],
+  })
+  const clip = {
+    name: 'walk',
+    duration: 1 / 60,
+    frames: [frame(0, 0), frame(1, 1)],
+  }
+  const collision = {
+    version: 1,
+    hz: 60,
+    joints: [
+      { parent: -1, position: [0, 0, 0] },
+      { parent: 0, position: [0, 1, 0] },
+      { parent: 1, position: [0, 1, 0] },
+      { parent: 2, position: [0, 1, 0] },
+    ],
+    rest: {
+      at: {},
+      rootPos: { x: 0, y: 0, z: 0 },
+      H: 1,
+      walkStride: 1,
+      chargeStride: 1,
+    },
+    volumes: {
+      head: [0, 1, 0],
+      body: { at: [0, 1, 0], pitch: 0, halfLength: 0.5 },
+      fore: { at: [0, 1, 0], halfLength: 0.5 },
+      ribs: [0, 1, 0],
+    },
+    clips: [clip],
+  }
+  const baked = { channels: [], x: [0, 1, 1, 0], values: [] }
+  const names = ['idle', 'walk', 'run', 'death', 'hit', 'bite']
+  const clips = {
+    version: 1,
+    clips: Object.fromEntries(names.map((name: string) => [name, baked])),
+  }
+  const window = [0, 1]
+  const blend = {
+    clips: {
+      idle: 'idle',
+      walk: 'walk',
+      run: 'run',
+      death: 'death',
+      hit: 'hit',
+    },
+    memory: { walk: 'w', run: 'r', phase: 'p', action: 'a', held: 'h' },
+    walk: window,
+    run: window,
+    response: [1, 1],
+    hold: window,
+    defaultAttack: 'bite',
+    attacks: [],
+    brace: 0,
+    look: {
+      yaw: 1,
+      up: 0,
+      down: 0,
+      fallbackHeight: 1,
+      runFade: 0,
+      neckYaw: 0,
+      headYaw: 0,
+      headPitch: 0,
+    },
+  }
+  const row = {
+    id: 'legs',
+    species: ['deer'],
+    limit: 8,
+    near: 40,
+    head: 'head',
+    collision,
+    blend,
+    clips,
+  }
+  const parses = (edit: object): boolean =>
+    safeParse(LimbPosesSchema, [{ ...row, ...edit }]).success
+  expect(parses({})).toBe(true)
+  expect(
+    parses({ collision: { ...collision, clips: [{ ...clip, frames: [] }] } }),
+  ).toBe(false)
+  expect(parses({ clips: { version: 1, clips: {} } })).toBe(false)
+  expect(parses({ blend: { ...blend, defaultAttack: 'kick' } })).toBe(false)
+})
+
+const module = `blobs/wasm/${'b'.repeat(64)}.wasm`
+const ROW = {
+  abi: '2.0',
+  binding: { camp: 'meadow-deer' },
+  commands: [],
+  id: 'elite.brain',
+  module,
+  on: ['start'],
+  onFail: 'hold',
+  pages: 1,
+  params: {},
+  reads: [],
+  side: 'sim',
+  source: 'behaviour/elite.as',
+  state: [],
+  stateVersion: 1,
+}
+
+test('HA15: a decision row binds to a camp, one run per body, actor-scoped state, declared camps only', (): void => {
+  expect(safeParse(DecisionScriptsSchema, [ROW]).success).toBe(true)
+  const slot = { name: 'seen', type: 'bool', default: false }
+  expect(
+    safeParse(DecisionScriptsSchema, [
+      { ...ROW, state: [{ ...slot, scope: 'actor' }] },
+    ]).success,
+  ).toBe(true)
+  expect(
+    safeParse(DecisionScriptsSchema, [
+      { ...ROW, state: [{ ...slot, scope: 'binding' }] },
+    ]).success,
+  ).toBe(false)
+  const parsed = safeParse(DecisionScriptsSchema, [ROW])
+  if (!parsed.success) {
+    throw new Error('Missing row')
+  }
+  const references: DecisionScriptReferences = {
+    bindings: { encounters: new Set(), quests: new Set(), zones: new Set() },
+    ids: {},
+    migrations: [],
+    modules: new Map([[module, { abi: 2, pages: 1 }]]),
+  }
+  expect(decisionScriptRules(parsed.output, references)).toEqual([
+    'script binding resolves in its platform section',
+  ])
+  expect(
+    decisionScriptRules(parsed.output, {
+      ...references,
+      bindings: { ...references.bindings, camps: new Set(['meadow-deer']) },
+    }),
+  ).toEqual([])
+  const scripts = (...rows: object[]): ReadonlyMap<string, unknown> =>
+    new Map([['sim/scripts', rows]])
+  const ELITE = { ...HERD, brain: null }
+  expect(campBindingErrors([ELITE], scripts(ROW))).toEqual([])
+  expect(campBindingErrors([], scripts(ROW))).toEqual([
+    'a decision row bound to a camp names a declared camp',
+  ])
+  // Codex r1: one controller per body, counted at the bodies the slots let stand, over every decision row source
+  expect(campBindingErrors([HERD], scripts(ROW))).toEqual([
+    'a camp bound by a decision row has no brain of its own',
+  ])
+  expect(campBindingErrors([ELITE], scripts(ROW, ROW))).toEqual([
+    'one decision row binds a camp',
+  ])
+  const big = [{ id: 'meadow-deer', brain: null, count: { max: 64 } }]
+  expect(
+    campBindingErrors(big, scripts(ROW, { binding: { shard: true } })),
+  ).toEqual(['at most 64 logical decision bindings, a camp’s bodies each'])
+  expect(
+    campBindingErrors(big, scripts(ROW, { binding: { shard: true } }), 8),
+  ).toEqual([])
+  expect(
+    campBindingErrors(
+      big,
+      new Map<string, unknown>([
+        ['actors/spawn-scripts', [{ script: ROW }]],
+        ['actors/return-scripts', [{ binding: { shard: true } }]],
+      ]),
+    ),
+  ).toEqual(['at most 64 logical decision bindings, a camp’s bodies each'])
+})
+
+test('HA20: a field cover reads a declared world field’s channel; it may then name no tags', (): void => {
+  const cover = {
+    id: 'grass',
+    kind: 'field',
+    tags: [],
+    notice: 4,
+    crouch: true,
+    still: false,
+  }
+  const senses = (row: object): boolean =>
+    safeParse(SensesSchema, { version: 1, cover: [row] }).success
+  expect(senses(cover)).toBe(false)
+  const field = {
+    ...cover,
+    worldField: { id: 'grass-density', channel: 0, min: 0.5 },
+  }
+  expect(senses(field)).toBe(true)
+  expect(senses({ ...field, kind: 'volume' })).toBe(false)
+  expect(
+    senses({ ...field, worldField: { id: 'g', channel: 4, min: 0.5 } }),
+  ).toBe(false)
+  const doc = { version: 1, cover: [field] } as Senses
+  expect(fieldCoverErrors(doc, [{ id: 'grass-density', channels: 1 }])).toEqual(
+    [],
+  )
+  expect(fieldCoverErrors(doc, [])).toEqual([
+    'cover grass: world field grass-density channel 0 is not declared in look.fields',
+  ])
+})

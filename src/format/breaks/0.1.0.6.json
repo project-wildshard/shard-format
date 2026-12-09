@@ -1052,6 +1052,14 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|35",
       "noFileChange": "HOST-AUDIT HA2 (S54): the four retired population hosts (population.mixed, population.poses, population.reactions, population.settle) go at zero users: engine main dropped its RETIRED_HOSTS guard (b3093e6a1) and installs none of them, no engine pin (test/pins shardfiles and staging, 2026-12-09), kept original in the corpus, sharddev or shard repo source names them; the native assembly's later variants only move up an index (journal host-audit-ha-format8)"
+    },
+    {
+      "path": "./senses#SensesSchema.cover[]",
+      "noFileChange": "HOST-AUDIT HA20: a field cover may read a declared look.fields world field (worldField), and then name no tags; the two new row checks only refuse a cover with neither tags nor a field, and a world field on a non-field cover, which every admitted cover (tags at least one, no worldField) already meets (journal host-audit-ha-format9)"
+    },
+    {
+      "path": "./senses#SensesSchema.cover[]",
+      "noFileChange": "HOST-AUDIT HA20: a field cover may read a declared look.fields world field (worldField), and then name no tags; the two new row checks only refuse a cover with neither tags nor a field, and a world field on a non-field cover, which every admitted cover (tags at least one, no worldField) already meets (journal host-audit-ha-format9)"
     }
   ]
 }

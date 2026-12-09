@@ -35,12 +35,30 @@ Section `actors/creatures`, `{ creatures: {...} }` (`population.ts`,
   `leash`, `seed`, `tags`.
 - `moves` (G15, the creature half): `walk`, `fly` (needs `flight`),
   `swim`, `burrow`, `breach`.
+- camp parts: `rank`, `scale` (or a `[min, max]` range), fixed
+  `points` (one body each, with its own `yaw`, `variant`, `scale`,
+  `seed`, `id`), a `brain` naming a `groups` controller whose
+  `members` roster names the points' bodies, and `shelter.models` (library rows that shelter as a `roof` or
+  `crown`) with `spread`.
+- `limbPoses`: the limb pose service for the species it names.
+- a decision row bound `{camp: id}` runs once per body of the camp;
+  one row per camp, and that camp has `brain: null`.
 
 Refusals: an undeclared species, variant, brain, strike, mover,
 volume, channel or flag; `night` beside `phase`; a weather band
 outside its channel's range; a `water` band with no water body; a
 camp without a `population`; rare chances over 1; camps whose least
-bodies with no `when` overflow the `slots`.
+bodies with no `when` overflow the `slots`; points that don't match
+the count, leave the area, sit in a volume camp or overflow the
+slots the earlier camps leave; a fixed body id taken twice; a camp's
+`group` word against its controller's kind; a camp without points
+joining a controller; two rows or a brain owning one camp; a limb
+pose row whose bake or clips the pose service can't read.
+
+An old roster moves onto camps without moving a body: each herd is a
+camp with `points` (the old rows' places, yaws, variants and ids) and
+a `brain` naming its herd controller, whose `members` keep the ids; an elite is a one-point camp
+with a `rank`, `when` and `leash`, its program bound `{camp: id}`.
 
 ## SDK example
 

@@ -2346,6 +2346,58 @@ how far they chase. Metres, seconds.
 - `moves`: `walk`, `fly` (needs a species with `flight`), `swim`,
   `burrow` and `breach` (G15: under ground and out of it as a
   movement mode, not an attack; the engine's E step reads them).
+- camp parts (`camp-parts.ts`, `@wildshard/format/campParts`, HA15's
+  roster gaps):
+  - `rank`: the spawn row's rank names (`veteran`, `elite`,
+    `champion`, `legendary`) and multipliers, on every body.
+  - `scale`: every body's scale, a number or a seeded `[min, max]`
+    (0.1 to 10).
+  - `points` (1 to 256): fixed places, body n at point n, each `at`
+    `[x, y, z]` with an optional `yaw`, `variant`, `scale`, `seed` and
+    `id` (else `<camp>.<n>`). With points `count.min` = `count.max` =
+    the number of points, every point sits inside the camp's disc or
+    ring (a camp with points has no `volume` area), and the area stays
+    the camp's home (wander and leash centre). The points fit the
+    population's `slots` left after every earlier camp at its
+    `count.max`, so the cap never drops a fixed body. A body still
+    makes the camp stream's draws in order (place, variant, yaw,
+    seed), a point's value replacing the drawn one; a scale range
+    draws from the body's own `seed`, never the camp's stream, so a
+    camp without points stands the bodies it stood.
+  - a camp with points may name a declared `groups` controller as its
+    `brain`: the controller's exact `members` roster names the camp's
+    bodies (point ids or `<camp>.<n>`) like spawn rows, so the roster
+    stays 1 to 128 bodies. A camp without points stands a drawn
+    number and joins no controller. The camp's `group` word, when
+    given, matches the controller (`pack` for pack and stalker, `herd`
+    for herd and grazer). A mixed roster is one camp per species
+    joining one controller, each with its own strike and points.
+  - a body a camp with points stands can be named by an encounter (as
+    a spawn row's id is), and the height check reads each camp's
+    largest scale (its range top or a point's own) under its rank.
+  - `shelter.models`: the placements of `models/library` rows whose
+    `shelter` is one of these `kinds` (`roof`, `crown`) at least
+    `share`, beside the `world/tags` points; `shelter.spread` is how
+    far apart its bodies stand there.
+  - a camp with points takes body ids (a point's `id` or `<camp>.<n>`
+    up to `count.max`) that no spawn row, counted spawn copy
+    (`<id>.<2..max>`) or other camp body takes. A camp without points
+    keeps the old rule.
+- `limbPoses` (up to 8, on the section): the native limb pose service
+  as its own row: `id`, the `species` it poses (each species in one
+  row), `limit` bodies at once, `near` metres from a player, the
+  `head` joint and the rig's `collision`, `blend` and `clips` (the
+  shapes a roster's `limbPose` carried). A row's collision bake reads
+  on its 60 Hz clock and its clip table holds every clip its blend
+  names.
+- a decision row's `binding: {camp: id}` (`decision-camp.ts`) runs once
+  per standing body of a declared camp, self that body, with
+  actor-scoped state only. One row binds a camp, and the camp then
+  has `brain: null` (the row is its bodies' one controller). Each body
+  the camp can stand (`count.max` under the population's `slots`)
+  counts against the 64 logical bindings, over `sim/scripts`, the
+  spawn scripts' rows and the v1 return scripts. An elite is a camp of one body with a `rank`, a point, a
+  `when` and a camp-bound row.
 
 A camp's species, variants, brain, strike, group, mover, volume,
 weather channels and flags must be declared; the camps' greatest
@@ -2484,6 +2536,11 @@ world's half. Metres and seconds.
   player who `crouch`es or keeps `still`, at least one of the two.
   Cover never hides a mounted or aboard player, and a row's `except`
   can also refuse `sprinting` or `striking`.
+  A `field` row may instead (or also) read a world field
+  (`worldField`: a `look.fields` `id`, a `channel` 0 to 3 it has, and
+  `min` 0 to 1): the player is in cover where that channel, sampled at
+  their feet, is at least `min` (a baked grass or scatter density).
+  Such a row may write `tags: []`; every other row names at least one.
 - `stance`: the crouch scale on being seen, and the sprint scale.
 - `noise`: sounds `from` a `shot`, `sprint`, `land`, `strike` or a
   named `event`, heard within `radius`, fading over `fade` seconds.

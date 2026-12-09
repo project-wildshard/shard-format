@@ -51,8 +51,11 @@ import {
   variant,
 } from 'valibot'
 
+import { CAMP_PART_ENTRIES, SHELTER_PART_ENTRIES } from './camp-parts.ts'
 import { PlaceTagListSchema } from './place-tags.ts'
 
+import type { CampPoint, CampScale, ShelterModels } from './camp-parts.ts'
+import type { CreatureRank } from './creature-ranks.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const NONE = 0
@@ -164,6 +167,8 @@ type Camp = {
     tags: string[]
     reach: number
     back?: number
+    models?: ShelterModels
+    spread?: number
   }
   brain: string | null
   strike: string | null
@@ -173,6 +178,9 @@ type Camp = {
   seed?: number
   moves?: CreatureMove[]
   tags?: string[]
+  rank?: CreatureRank
+  scale?: CampScale
+  points?: CampPoint[]
 }
 
 function bounded(least: number, most: number): GenericSchema<number, number> {
@@ -550,6 +558,7 @@ const CampSchema: GenericSchema<Camp, Camp> = pipe(
         // How far a body looks for a place, and how long the weather stays clear before it goes home
         reach: bounded(ONE, MAX_AWAY),
         back: exactOptional(shortSeconds),
+        ...SHELTER_PART_ENTRIES,
       }),
     ),
     brain: nullable(refSchema),
@@ -570,6 +579,7 @@ const CampSchema: GenericSchema<Camp, Camp> = pipe(
       ),
     ),
     tags: exactOptional(PlaceTagListSchema),
+    ...CAMP_PART_ENTRIES,
   }),
   check(
     (camp: Camp): boolean =>
@@ -597,6 +607,8 @@ interface PopulationContext {
   >
   readonly strikes: ReadonlySet<string>
   readonly brains: ReadonlySet<string>
+  /** HA15: the declared `groups` controller ids, which a camp's brain may name (its bodies join the controller). */
+  readonly groups?: ReadonlySet<string>
   /** Declared `world/tags` tags, or undefined when this check holds no sections. */
   readonly tags: ReadonlySet<string> | undefined
   /** Each declared quest's step count: its stages run 0 (not started) to that count (done). */
@@ -739,7 +751,10 @@ function campErrors(
   return [
     ...speciesErrors(where, camp, context),
     ...failing([
-      reference(where, camp.brain, { what: 'brain', ids: context.brains }),
+      reference(where, camp.brain, {
+        what: 'brain',
+        ids: new Set([...context.brains, ...(context.groups ?? [])]),
+      }),
       reference(where, camp.strike, { what: 'strike', ids: context.strikes }),
       reference(where, camp.mover, { what: 'mover', ids: context.movers }),
       [

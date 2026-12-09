@@ -36,4 +36,4 @@ function spawnCopyErrors(
     : []
 }
 
-export { spawnCopyErrors }
+export { copyIds, spawnCopyErrors }

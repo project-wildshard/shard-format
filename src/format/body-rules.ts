@@ -12,7 +12,7 @@ import { deckErrors, followErrors, followsOf } from './follow-rules.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { tagsOf } from './population-rules.ts'
 import { pageWord } from './scene-page-deprecations.ts'
-import { SensesSchema } from './senses.ts'
+import { SensesSchema, fieldCoverErrors } from './senses.ts'
 
 import type { Follows } from './follow-rules.ts'
 import type { CoverRow, SafeRow, Senses } from './senses.ts'
@@ -207,7 +207,7 @@ function contextOf(
 function shardBodyRules(
   shard: Readonly<
     Pick<Shardfile, 'rows' | 'items' | 'movers' | 'creatures'> &
-      Partial<Pick<Shardfile, 'runtime'>>
+      Partial<Pick<Shardfile, 'runtime' | 'look'>>
   >,
   sections: ReadonlyMap<string, unknown> | undefined,
 ): string[] {
@@ -215,7 +215,12 @@ function shardBodyRules(
   const raw = sections?.get('actors/senses')
   const senses = raw === undefined ? undefined : safeParse(SensesSchema, raw)
   const sensed =
-    senses?.success === true ? sensesRules(senses.output, context) : []
+    senses?.success === true
+      ? [
+          ...sensesRules(senses.output, context),
+          ...fieldCoverErrors(senses.output, shard.look?.fields ?? []),
+        ]
+      : []
   return [
     ...(senses?.success === false ? ['actors/senses parses'] : sensed),
     ...shard.rows.species.flatMap((row: SpeciesRow): string[] =>
