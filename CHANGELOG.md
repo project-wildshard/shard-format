@@ -4,6 +4,12 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.89.0 (2026-12-08)
+
+- The one-way check now counts every one-user page kind, plus one-user sections, file families and format names with a zone noun.
+- Deleted the `world/field` section and the `actors/projection.json` and `actors/creature-install.json` file families.
+- No kept upload or pinned shard used them; an upload that names one is now refused.
+
 ## v0.88.3 (2026-12-07)
 
 - The Brasscap corpus export is rebuilt from r20 (ABI v2), so packages that read corpus/exports/brasscap-mesa pass on the v2-only format.
