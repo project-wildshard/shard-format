@@ -187,3 +187,22 @@ the new logic moved into new lint-clean files: `mover-follow.ts`
 body rules), `weather-names.ts`, `decision-happening.ts` and
 `spawn-copies.ts`. The old files only import them now. No schema
 output changed; the lock moved for `moverMotion` only by its imports.
+
+## Codex round 3 (the cap): NO, five findings
+
+Round 3 read 6d9431b3, before the module commit.
+
+- (1) a gated cell took every global state, but it goes only on a
+  state outside its gate (a cell gated on storm never turns clear as
+  it goes into clear: it stays). Fixed: the complement of the gate. A
+  hold that another hold always outranks still counts; that priority
+  is the engine's to resolve, and an unreachable trigger never fires.
+- (3) the counted-copy collision was fixed in 1d341b4a already.
+- (2) holding the last pose makes it observable after a restore that
+  rebinds the body. For E: on restore, a follow platform holds no pose
+  of its own until its body gives one in bounds, so restore should
+  re-pose from the body before the first frame, not keep the saved one.
+  Engine still falls through to `Missing track` for a follow mover.
+- (4) weatherShare operand validation stays with E, as in round 2.
+- (5) the continuation digest for weather handles stays with E, and
+  must land with weather event routing.

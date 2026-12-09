@@ -2642,9 +2642,9 @@ it refuses world conditions, fails and goals rather than skip them:
   `weather` row (the one with a `climate`, which raises the weather
   events) turns to `state`, or, with a climate `cell`, on
   the players inside that cell when the cell turns to it: to its own
-  state as it appears or a hold forces one, or to the global state as
-  a cell gated on `states` goes (the states it can turn to are the
-  ones a trigger may name). A
+  state as it appears or a hold forces one, or, for a cell gated on
+  `states`, to the global state it goes on, one outside its gate (the
+  states it can turn to are the ones a trigger may name). A
   `weather.strike` trigger raises it on the players a climate `strike`
   lands on. Each names its row's own state, cell or strike.
 - `happenings`: scheduled world events. Each stands on a disc (`at`,

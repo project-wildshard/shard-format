@@ -4,7 +4,11 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { deprecationsUsed } from './deprecations.ts'
-import { collectablesOf, happeningBindingErrors } from './quest-table-rules.ts'
+import {
+  collectablesOf,
+  happeningBindingErrors,
+  weatherNamesOf,
+} from './quest-table-rules.ts'
 import { questTableShardRules } from './quest-table.ts'
 import {
   QuestDataSchema,
@@ -663,4 +667,30 @@ test('HA19: a happening binding names a declared happening', (): void => {
     'a decision row bound to a happening names a declared quests/quests happening',
   ])
   expect(happeningBindingErrors(shard, new Map())).toEqual([])
+})
+
+/** Rows named by these ids. */
+function named(ids: readonly string[]): { id: string }[] {
+  return ids.map((id: string): { id: string } => ({ id }))
+}
+
+// Codex HA9 r2 and r3: a cell turns to its own state, a hold's on it, and the global state it goes on (outside its gate)
+test('HA9: a climate cell turns to its own state, its holds’ and the states outside its gate', (): void => {
+  const row = {
+    id: 'sky',
+    states: named(['clear', 'storm', 'fog']),
+    climate: {
+      cells: [
+        { id: 'ridge', state: 'storm' },
+        { id: 'gate', state: 'storm', states: ['clear', 'storm'] },
+      ],
+      holds: [{ id: 'hush', cell: 'ridge', state: 'clear' }],
+    },
+  }
+  const names = weatherNamesOf([row] as unknown as Parameters<
+    typeof weatherNamesOf
+  >[0])
+  const cells = names.get('sky')?.cells
+  expect([...(cells?.get('ridge') ?? [])]).toEqual(['storm', 'clear'])
+  expect([...(cells?.get('gate') ?? [])]).toEqual(['storm', 'fog'])
 })

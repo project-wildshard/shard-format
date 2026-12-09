@@ -75,8 +75,9 @@ type WeatherRow = Extract<
   { states: unknown }
 >
 
-/** Codex HA9 r2: the states each climate cell can turn to: its own as it appears, a hold's that forces it, and (for a
- *  cell gated on global `states`) the global state as it goes. */
+/** Codex HA9 r2 and r3: the states each climate cell can turn to: its own as it appears, a hold's that forces it, and
+ *  (for a cell gated on global `states`) the global state it goes on, one outside its gate (engine climate.ts). A hold
+ *  another always outranks still counts: priority among holds is the engine's to resolve. */
 function cellStatesOf(
   row: Readonly<WeatherRow>,
 ): ReadonlyMap<string, ReadonlySet<string>> {
@@ -98,7 +99,10 @@ function cellStatesOf(
                 ? [hold.state]
                 : [],
           ),
-          ...(cell.states === undefined ? [] : all),
+          ...all.filter(
+            (state: string): boolean =>
+              cell.states !== undefined && !cell.states.includes(state),
+          ),
         ]),
       ],
     ),
@@ -237,4 +241,5 @@ export {
   collectablesOf,
   happeningBindingErrors,
   shardQuestTableRules,
+  weatherNamesOf,
 }
