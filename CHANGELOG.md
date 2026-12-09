@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.90.0 (2026-12-09)
+
+- Placed things (movers, props, scene pieces, creatures) can carry tags; `world/tags` declares the tags and named points.
+- One day clock and one sky: `world/days` gains a mode, a rate, a sun and moon path, named times and a `sky`.
+- The sky is renderer-neutral: a dome, keyed looks, weather/area/mood keys, exposure, sky objects and cloud shadow.
+- Clocks in `look/keyed-sky`, `look/toon` and `look/painted` are copied into `world/days` and deprecated, not removed.
+
 ## v0.89.0 (2026-12-08)
 
 - The one-way check now counts every one-user page kind, plus one-user sections, file families and format names with a zone noun.
