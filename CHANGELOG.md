@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.96.0 (2026-12-09)
+
+- Boss fights: encounters gain arena kinds, a reset leash, resume after a wipe, kept wounds, hazards, phase moves and modifiers.
+- The ha18-arena-reset repair fills an encounter's reset from its bounds; the old boss words are deprecated.
+- Quests gain world conditions, counted goals, fails, sense triggers, happenings, boards, chapters and collections.
+- ABI 2 decision rows can hear senses.noticed, seen and lost, and read world light, water level, weather and night.
+- The format lock now walks schemas inside pipes, so more fields are locked rows.
+
 ## v0.95.0 (2026-12-09)
 
 - Species senses gain alert and lose timers, sight behind, a height gap and light.
