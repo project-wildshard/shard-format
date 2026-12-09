@@ -544,6 +544,38 @@
     {
       "path": "./quests#QuestDataSchema.achievements[].icon",
       "noFileChange": "HOST-AUDIT HA28 (S81): the item, find and quest icon list widens from a fixed picklist to that list or an atlas cell (<atlas>:<cell>), now that engine main's icon types take one (engine 77922cb38); every name the old list admitted still admits as it was"
+    },
+    {
+      "path": "./modelLibrary#ModelLibrarySchema",
+      "noFileChange": "HOST-AUDIT HA11 (Codex r3): the section's shape moved whole to ModelLibraryShapeSchema behind a raw check (plain JSON, no constructor/prototype/__proto__ key, variant maps as objects), so a hidden key or a list is refused instead of dropped. models/library first shipped in v0.93.0 and no shard carries it yet"
+    },
+    {
+      "path": "./modelLibrary#ModelLibrarySchema.models",
+      "noFileChange": "HOST-AUDIT HA11 (Codex r3): the section's shape moved whole to ModelLibraryShapeSchema behind a raw check (plain JSON, no constructor/prototype/__proto__ key, variant maps as objects), so a hidden key or a list is refused instead of dropped. models/library first shipped in v0.93.0 and no shard carries it yet"
+    },
+    {
+      "path": "./modelLibrary#ModelRowSchema.variants[].palette{k}",
+      "noFileChange": "HOST-AUDIT HA11 (Codex r3): a variant slot is never min, max, x0, x1, z0 or z1, which cell bounds read as a box or a rectangle, nor a hidden key. models/library first shipped in v0.93.0, no shard carries it yet, and the ha11 repair writes no variants"
+    },
+    {
+      "path": "./modelLibrary#ModelRowSchema.variants[].parts{k}",
+      "noFileChange": "HOST-AUDIT HA11 (Codex r3): a variant slot is never min, max, x0, x1, z0 or z1, which cell bounds read as a box or a rectangle, nor a hidden key. models/library first shipped in v0.93.0, no shard carries it yet, and the ha11 repair writes no variants"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema.channels[].id",
+      "noFileChange": "HOST-AUDIT HA9 (Codex r3): a channel id is never x0, x1, z0 or z1, which cell bounds read as a rectangle in a value map. The climate first shipped in v0.93.0, no shard carries one yet, and the ha9 repair already skips a field it cannot name as a channel"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema.holds[].values{k}",
+      "noFileChange": "HOST-AUDIT HA9 (Codex r3): a channel id is never x0, x1, z0 or z1, which cell bounds read as a rectangle in a value map. The climate first shipped in v0.93.0, no shard carries one yet, and the ha9 repair already skips a field it cannot name as a channel"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema.strikes[].flash",
+      "noFileChange": "HOST-AUDIT HA9 (Codex r3): a channel id is never x0, x1, z0 or z1, which cell bounds read as a rectangle in a value map. The climate first shipped in v0.93.0, no shard carries one yet, and the ha9 repair already skips a field it cannot name as a channel"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema.values{v}{k}",
+      "noFileChange": "HOST-AUDIT HA9 (Codex r3): a channel id is never x0, x1, z0 or z1, which cell bounds read as a rectangle in a value map. The climate first shipped in v0.93.0, no shard carries one yet, and the ha9 repair already skips a field it cannot name as a channel"
     }
   ]
 }

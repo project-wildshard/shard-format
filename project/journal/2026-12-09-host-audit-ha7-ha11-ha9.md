@@ -194,3 +194,14 @@ locks and the goldens, and this checkout has no hunk staging.
     program rows move to the new rows.
   - Rerun the migrations.
 - D: delete the deprecated words once usage is zero.
+
+## Release
+
+v0.93.0 was cut from 87c6b5ec, so it carries HA7, HA11, HA9 through
+round 3 and the queued fixes. Two fixes landed after the cut:
+- HA11 r3: variant maps are checked raw
+- HA9: the x0, x1, z0 and z1 channel ids are refused
+
+After the merge-back the gate reads against v0.93.0, so both fixes
+have `noFileChange` entries. No shard carries either section yet. They
+ship in the next release.
