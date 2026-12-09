@@ -1,5 +1,6 @@
 import { SCRIPT_REFERENCE_KINDS, type DecisionScriptRow, type ScriptReferenceKind } from './decisionScripts.ts';
 import type { Shardfile } from './shardSchema.ts';
+import { weatherNames } from './weather-names.ts';
 import type { ActorMove } from './actorMoves.ts';
 import type { WorldTargets } from './worldTargets.ts';
 import type { CreatureStrikes } from './creatures.ts';
@@ -54,16 +55,6 @@ function appended(base: ReadonlyMap<string, number>, names: readonly string[]): 
     all.set(name, base.size + index);
   }
   return all;
-}
-/** HOST-AUDIT HA9: the weather names after the rows: each plain row's states, climate cells and climate strikes, once
- *  each. A name a row already has keeps the row's handle, and one name is one handle whatever it names. */
-function weatherNames(rows: Shardfile['rows']['weather']): string[] {
-  const own = new Set(rows.map(row => row.id)), names = new Set<string>();
-  for (const row of rows) {
-    if (!('states' in row)) continue;
-    for (const name of [...row.states, ...row.climate?.cells ?? [], ...row.climate?.strikes ?? []].map(part => part.id)) names.add(name);
-  }
-  return [...names].filter(name => !own.has(name));
 }
 /** Declared group membership, shared by compilation, native reads and scenario fixtures. */
 export function decisionSpawnGroups(source: Pick<Shardfile, 'creatures'>, scripts: readonly DecisionScriptRow[] = []): ReadonlyMap<string, readonly string[]> {

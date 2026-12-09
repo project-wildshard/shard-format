@@ -110,7 +110,10 @@ it('takes world reads and senses events only on an ABI 2 row', (): void => {
 
 // HOST-AUDIT HA9: the climate's events, ids 24 and 25, so a shard's WASM hears the weather
 it('takes the weather events only on an ABI 2 row', (): void => {
-  expect([SCRIPT_EVENTS['weather:state'], SCRIPT_EVENTS['weather:strike']]).toEqual([24, 25])
+  expect([
+    SCRIPT_EVENTS['weather:state'],
+    SCRIPT_EVENTS['weather:strike'],
+  ]).toEqual([24, 25])
   const weather = { ...ROW, on: ['weather:state', 'weather:strike'] }
   expect(parses(weather)).toBe(true)
   expect(parses({ ...weather, abi: '1.0' })).toBe(false)
@@ -118,20 +121,42 @@ it('takes the weather events only on an ABI 2 row', (): void => {
 
 // HOST-AUDIT HA19: a row bound to a quests/quests happening, active while it runs
 it('binds a row to a declared happening', (): void => {
-  const scripts = parseDecisionScripts([{ ...ROW, binding: { happening: 'raid' } }])
+  const scripts = parseDecisionScripts([
+    { ...ROW, binding: { happening: 'raid' } },
+  ])
   expect(scripts[0]?.binding).toEqual({ happening: 'raid' })
   const known = references(2)
   const bound = 'script binding resolves in its platform section'
   expect(decisionScriptRules(scripts, known)).toContain(bound)
   expect(
-    decisionScriptRules(scripts, { ...known, bindings: { ...known.bindings, happenings: new Set(['raid']) } }),
+    decisionScriptRules(scripts, {
+      ...known,
+      bindings: { ...known.bindings, happenings: new Set(['raid']) },
+    }),
   ).toEqual([])
-  expect(parses({ ...ROW, binding: { happening: 'raid', quest: 'x' } })).toBe(false)
-  // Codex HA19 r2: the quest table's id grammar, and no actor or player state without a self
+  expect(parses({ ...ROW, binding: { happening: 'raid', quest: 'x' } })).toBe(
+    false,
+  )
+})
+
+// Codex HA19 r2: the quest table's id grammar, and no actor or player state without a self
+it('binds a happening by the quest table id grammar, with binding-scoped state only', (): void => {
   expect(parses({ ...ROW, binding: { happening: '1 raid' } })).toBe(true)
   const slot = { name: 'seen', type: 'bool', default: false }
-  expect(parses({ ...ROW, binding: { happening: 'raid' }, state: [{ ...slot, scope: 'binding' }] })).toBe(true)
-  expect(parses({ ...ROW, binding: { happening: 'raid' }, state: [{ ...slot, scope: 'player' }] })).toBe(false)
+  expect(
+    parses({
+      ...ROW,
+      binding: { happening: 'raid' },
+      state: [{ ...slot, scope: 'binding' }],
+    }),
+  ).toBe(true)
+  expect(
+    parses({
+      ...ROW,
+      binding: { happening: 'raid' },
+      state: [{ ...slot, scope: 'player' }],
+    }),
+  ).toBe(false)
 })
 
 it('takes 30 Hz only on an ABI 2 row with its written reason', (): void => {

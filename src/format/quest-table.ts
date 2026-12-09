@@ -1000,9 +1000,11 @@ function weatherTriggerErrors(
       (row: Readonly<Named>): boolean =>
         row.kind === 'weather' || row.kind === 'weather.strike',
     )
-    .every(named)
+    .every((row: Readonly<Named>): boolean => named(row))
     ? []
-    : ['a weather trigger names a weather row with a climate and its own state, cell or strike']
+    : [
+        'a weather trigger names a weather row with a climate and its own state, cell or strike',
+      ]
 }
 
 /** HA19's cross-section rules: world conditions read what the file declares; happenings stand on declared tags and

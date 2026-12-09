@@ -1,4 +1,8 @@
-import { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts'
+import {
+  SENSE_EVENTS,
+  WEATHER_EVENTS,
+  WORLD_READS,
+} from './script-abi-world.ts'
 
 /** ONE-FORMAT CC32: `lockable` [target own actor, 0|1]; `heal` [own actor, hp]; `pull` [player, metres, own actor];
  *  `root` [player, seconds]. Additive: a guest that never names them is unchanged. */

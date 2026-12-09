@@ -168,11 +168,22 @@ Kept, with the reason:
   (27 tars scanned for a `deck`), no kept original in the corpus and
   no shard source declares a deck, and the engine never read one, so
   nothing that ran stops running (HD6: our shards are rebuilt).
-- (2) a counted spawn's expansion id can collide with an explicit
-  spawn id (`herd` max 2 beside `herd.2`), and engine throws at boot.
-  That is an older creatures gap, not the follow driver's; left for a
-  creatures pass.
 - (6) a weather edit moves the handles after it, and engine's decision
   continuation does not digest the weather catalogue, so a restored
   queue could reread an event. For E: add `weather` to the
   continuation's catalogue check.
+
+Later, (2) fixed after all: it was one Set. A counted row's copies take
+`<id>.<2..max>` (engine `declaredSpawnCount.ts`), and a spawn whose id
+is one of them is now `unique spawn ids` (`spawn-copies.ts`).
+
+## The ratchet, and five small modules
+
+`lint:format` holds src/format to a per-file baseline, and the HA9,
+HA17 and HA19 edits had pushed the old wide files over it (magic
+numbers, return types, complexity). Rather than raise the baseline,
+the new logic moved into new lint-clean files: `mover-follow.ts`
+(the driver's schema pieces and lowering), `follow-rules.ts` (deck and
+body rules), `weather-names.ts`, `decision-happening.ts` and
+`spawn-copies.ts`. The old files only import them now. No schema
+output changed; the lock moved for `moverMotion` only by its imports.

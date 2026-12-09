@@ -70,7 +70,10 @@ function collectablesOf(
   ])
 }
 
-type WeatherRow = Extract<Shardfile['rows']['weather'][number], { states: unknown }>
+type WeatherRow = Extract<
+  Shardfile['rows']['weather'][number],
+  { states: unknown }
+>
 
 /** Codex HA9 r2: the states each climate cell can turn to: its own as it appears, a hold's that forces it, and (for a
  *  cell gated on global `states`) the global state as it goes. */
@@ -78,15 +81,22 @@ function cellStatesOf(
   row: Readonly<WeatherRow>,
 ): ReadonlyMap<string, ReadonlySet<string>> {
   const holds = row.climate?.holds ?? []
-  const all = row.states.map((state: Readonly<{ id: string }>): string => state.id)
+  const all = row.states.map(
+    (state: Readonly<{ id: string }>): string => state.id,
+  )
   return new Map(
     (row.climate?.cells ?? []).map(
-      (cell: Readonly<{ id: string; state: string; states?: string[] }>): [string, ReadonlySet<string>] => [
+      (
+        cell: Readonly<{ id: string; state: string; states?: string[] }>,
+      ): [string, ReadonlySet<string>] => [
         cell.id,
         new Set([
           cell.state,
-          ...holds.flatMap((hold: Readonly<{ cell?: string; state?: string }>): string[] =>
-            hold.cell === cell.id && hold.state !== undefined ? [hold.state] : [],
+          ...holds.flatMap(
+            (hold: Readonly<{ cell?: string; state?: string }>): string[] =>
+              hold.cell === cell.id && hold.state !== undefined
+                ? [hold.state]
+                : [],
           ),
           ...(cell.states === undefined ? [] : all),
         ]),
@@ -106,7 +116,7 @@ function weatherNamesOf(
       names.set(row.id, {
         states: idsOf(row.states),
         cells: cellStatesOf(row),
-        strikes: idsOf(row.climate?.strikes ?? []),
+        strikes: idsOf(row.climate.strikes ?? []),
       })
     }
   }
@@ -139,7 +149,9 @@ function happeningBindingErrors(
       const happening = happeningOf(row)
       return happening !== undefined && !declared.has(happening)
     })
-    ? ['a decision row bound to a happening names a declared quests/quests happening']
+    ? [
+        'a decision row bound to a happening names a declared quests/quests happening',
+      ]
     : []
 }
 
@@ -151,19 +163,19 @@ function shardQuestTableRules(
   return [
     ...happeningBindingErrors(shard, sections),
     ...questTableShardRules(shard.quests, {
-    channels: channelsOf(shard.rows.weather),
-    days: shard.rows.days.length > NONE,
-    water: shard.water.length > NONE,
-    layers: layersOf(sections),
-    top: topOf(sections),
-    tags: tagsOf(sections),
-    volumeTags: volumeTagsOf(sections),
-    placedTags: placedTagsOf(sections),
-    species: idsOf(shard.rows.species),
-    items: collectablesOf(shard.items),
-    interactions: idsOf(shard.targets.interactions),
-    movers: idsOf(shard.movers),
-    weather: weatherNamesOf(shard.rows.weather),
+      channels: channelsOf(shard.rows.weather),
+      days: shard.rows.days.length > NONE,
+      water: shard.water.length > NONE,
+      layers: layersOf(sections),
+      top: topOf(sections),
+      tags: tagsOf(sections),
+      volumeTags: volumeTagsOf(sections),
+      placedTags: placedTagsOf(sections),
+      species: idsOf(shard.rows.species),
+      items: collectablesOf(shard.items),
+      interactions: idsOf(shard.targets.interactions),
+      movers: idsOf(shard.movers),
+      weather: weatherNamesOf(shard.rows.weather),
     }),
   ]
 }
@@ -220,4 +232,9 @@ const QUEST_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
 ]
 
-export { QUEST_DEPRECATIONS, collectablesOf, happeningBindingErrors, shardQuestTableRules }
+export {
+  QUEST_DEPRECATIONS,
+  collectablesOf,
+  happeningBindingErrors,
+  shardQuestTableRules,
+}

@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { decisionContract } from './decision-frame-v2.ts';
+import { happeningBindingRules, happeningId, happeningReferenceErrors } from './decision-happening.ts';
 import { isJsonData } from './json.ts';
 import { SCRIPT_COMMANDS, SCRIPT_EVENTS, SCRIPT_LISTS, SCRIPT_READS } from './script-abi-ids.ts';
 import { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts';
@@ -9,8 +10,6 @@ import { SCRIPT_SIDES, VIEW_WRITES_GAMEPLAY, isViewCommand } from './script-side
 function keys<T extends Readonly<Record<string, number>>>(table: T): (keyof T & string)[] { return Object.keys(table); }
 const id = v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9.:-]*$/u), v.maxLength(128));
 const local = v.pipe(v.string(), v.regex(/^[A-Za-z_][A-Za-z0-9_.-]*$/u), v.maxLength(64));
-/** Codex HA19 r2: a happening is named in the quest table's own id grammar, so any declared one can be bound. */
-const happeningId = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const finite = v.pipe(v.number(), v.finite());
 const positive = v.pipe(finite, v.integer(), v.minValue(1), v.maxValue(0x7fffffff));
 const HIT_TAG_LENGTH = 64;
@@ -96,8 +95,6 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
   if ((script.tick !== null) !== script.on.includes('tick')) errors.push('tick subscription has a declared 1/2/5/10/30 Hz rate');
   if ((script.tick === SIM_RATE.fast) !== (script.tickReason !== undefined)) { errors.push('a 30 Hz row, and only one, gives its written reason (W9)'); }
   if ((script.tick === SIM_RATE.fast || script.inputs === true) && (script.abi !== '2.0' || script.side !== 'sim')) { errors.push('30 Hz and input edges are ABI 2 sim rows'); }
-  // Codex HA19 r2: a happening binding has no self (0), so its state is the binding's own
-  if ('happening' in script.binding && script.state.some(slot => slot.scope !== 'binding')) { errors.push('a happening binding keeps binding-scoped state'); }
   if ('brain' in script.binding && (!Object.values(script.actors).includes(script.binding.brain)
     || script.commands.some((name): boolean => name === 'move' || name === 'strike' || name === 'stop'))) {
     errors.push('a brain hook names its creature and leaves move, strike and stop to the brain');
@@ -105,6 +102,7 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
   // Codex HA20 r2: the world reads and senses events are ABI 2 operations; HA9's weather events too
   if (script.abi !== '2.0' && (script.on.some((name): boolean => name in SENSE_EVENTS || name in WEATHER_EVENTS) || script.reads.some((name): boolean => name in WORLD_READS))) { errors.push('world reads and senses events are ABI 2 rows'); }
   if (script.tags !== undefined && !validNames(Object.keys(script.tags))) { errors.push('unique nonreserved generated binding names'); }
+  errors.push(...happeningBindingRules(script));
   if (script.on.some(name => SCRIPT_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');
   if (script.side === 'view' && !script.commands.every(isViewCommand)) { errors.push(VIEW_WRITES_GAMEPLAY); }
   for (const names of [...SCRIPT_REFERENCE_KINDS.map(kind => Object.keys(script[kind] ?? {})), script.timers, script.state.map(slot => slot.name), Object.keys(script.params)]) {
@@ -210,8 +208,8 @@ export function decisionScriptRules(scripts: readonly DecisionScriptRow[], refer
     const binding = script.binding;
     if (('encounter' in binding && !references.bindings.encounters.has(binding.encounter))
       || ('quest' in binding && !references.bindings.quests.has(binding.quest))
-      || ('zone' in binding && !references.bindings.zones.has(binding.zone))
-      || ('happening' in binding && references.bindings.happenings?.has(binding.happening) !== true)) errors.push('script binding resolves in its platform section');
+      || ('zone' in binding && !references.bindings.zones.has(binding.zone))) errors.push('script binding resolves in its platform section');
+    errors.push(...happeningReferenceErrors(binding, references.bindings.happenings));
     const migrations = references.migrations.filter(value => value.scope === `script:${script.id}`);
     if (!unique(migrations.map(value => value.from)) || migrations.some(value => !Number.isSafeInteger(value.from) || value.from < 1 || value.to !== value.from + 1 || value.to > script.stateVersion)) errors.push('unambiguous consecutive script migrations');
     const chain = [...migrations].sort((a, b) => a.from - b.from);

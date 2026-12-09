@@ -1,4 +1,5 @@
 /* oxlint-disable import/max-dependencies -- HA8 (G12): a spawn row's tags come from world/tags' one list schema */
+import { spawnCopyErrors } from './spawn-copies.ts';
 import { CreaturePerchBodiesSchema, creaturePerchRules } from './creature-perch.ts';
 import type { CreaturePerchBodyInput, CreaturePerchBody } from './creature-perch.ts';
 import { StrikeDebrisSchema } from './strike-debris.ts';
@@ -114,11 +115,12 @@ v.check((c) => creatureRules(c).length === 0 && patrolsAdmitted(c.patrols ?? [],
 /** Validated brain parameters and spawn layout, with no rig or runtime closure. */
 
 /** Unique ids and brain references; species and strikes are resolved against the loader's declared catalogues. */
-export function creatureRules(content: { brains: readonly { id: string; kind?: string; pattern?: string }[]; groups?: readonly { id: string; members: readonly string[] }[]; perchBodies?: readonly { id: string; policy: { kind: string; strike: string }; projectile: { pool: { count: number } } }[]; spawns: readonly { id: string; species?: string; strike?: string | null; brain: string | null; home?: unknown; phaseOffset?: unknown; perchBody?: string; respawn?: number | undefined; respawnWhen?: unknown }[] }): string[] {
+export function creatureRules(content: { brains: readonly { id: string; kind?: string; pattern?: string }[]; groups?: readonly { id: string; members: readonly string[] }[]; perchBodies?: readonly { id: string; policy: { kind: string; strike: string }; projectile: { pool: { count: number } } }[]; spawns: readonly { id: string; count?: { max: number }; species?: string; strike?: string | null; brain: string | null; home?: unknown; phaseOffset?: unknown; perchBody?: string; respawn?: number | undefined; respawnWhen?: unknown }[] }): string[] {
   const errors: string[] = [], brains = new Set(content.brains.map((b) => b.id));
   if (brains.size !== content.brains.length) errors.push('unique brain ids');
   for (const group of content.groups ?? []) { if (brains.has(group.id)) errors.push('unique controller ids'); brains.add(group.id); }
   if (new Set(content.spawns.map((s) => s.id)).size !== content.spawns.length) errors.push('unique spawn ids');
+  errors.push(...spawnCopyErrors(content.spawns));
   if (content.spawns.some((s) => s.brain !== null && !brains.has(s.brain))) errors.push('declared spawn brain');
   for (const body of content.spawns) {
     if (body.respawnWhen !== undefined && body.respawn === undefined) { errors.push('a respawn condition needs its respawn'); }

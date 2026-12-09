@@ -3,7 +3,9 @@ import { expect, test } from 'vitest'
 import { buildDecisionRegistries } from './decisionBindings.ts'
 
 /** A file with these weather rows, nothing else. */
-function weather(rows: readonly object[]): ReadonlyMap<string, number> | undefined {
+function weather(
+  rows: readonly object[],
+): ReadonlyMap<string, number> | undefined {
   const source = {
     creatures: { spawns: [], groups: [] },
     rows: { strikes: [], weather: rows },
@@ -63,10 +65,15 @@ test('HA19: quest events follow the movers’ ends in the signals catalogue, whi
   )
 })
 
+/** Rows named by these ids. */
+function states(ids: readonly string[]): object[] {
+  return ids.map((id: string): object => ({ id }))
+}
+
 test('HA9: a weather row’s states, cells and strikes follow the rows in the weather catalogue', (): void => {
-  const states = (ids: readonly string[]): object[] =>
-    ids.map((id: string): object => ({ id }))
-  expect([...(weather([{ id: 'sky' }, { id: 'old', program: 'x' }]) ?? [])]).toEqual([
+  expect([
+    ...(weather([{ id: 'sky' }, { id: 'old', program: 'x' }]) ?? []),
+  ]).toEqual([
     ['old', 1],
     ['sky', 2],
   ])
@@ -79,7 +86,7 @@ test('HA9: a weather row’s states, cells and strikes follow the rows in the we
     { id: 'old', program: 'x' },
     { id: 'mist', states: states(['clear', 'sky']) },
   ]
-  // the rows keep their handles; a name two rows share (clear) or a row's own (sky) is one handle
+  // The rows keep their handles; a name two rows share (clear) or a row's own (sky) is one handle
   expect([...(weather(rows) ?? [])]).toEqual([
     ['mist', 1],
     ['old', 2],

@@ -593,16 +593,37 @@ test('Codex r1: a collect goal counts item rows, catalogue families and kept ite
 // HOST-AUDIT HA9: the weather events as quest triggers, as HA20's senses events are
 test('HA9: a weather trigger names a weather row with a climate and its own state, cell or strike', (): void => {
   const base = TABLE['triggers'] as Json[]
-  const weather = { id: 'storm-up', kind: 'weather', weather: 'sky', state: 'storm', flag: 'saw-storm' }
-  const strike = { id: 'struck', kind: 'weather.strike', weather: 'sky', strike: 'bolt', flag: 'saw-storm' }
+  const weather = {
+    id: 'storm-up',
+    kind: 'weather',
+    weather: 'sky',
+    state: 'storm',
+    flag: 'saw-storm',
+  }
+  const strike = {
+    id: 'struck',
+    kind: 'weather.strike',
+    weather: 'sky',
+    strike: 'bolt',
+    flag: 'saw-storm',
+  }
   const table = patched({
     flags: [...(TABLE['flags'] as string[]), 'saw-storm'],
-    triggers: [...base, weather, { ...weather, id: 'ridge-storm', cell: 'ridge' }, strike],
+    triggers: [
+      ...base,
+      weather,
+      { ...weather, id: 'ridge-storm', cell: 'ridge' },
+      strike,
+    ],
   })
   expect(admits(table)).toBe(true)
   expect(questTableShardRules(table, CONTEXT)).toEqual([])
-  expect(admits(patched({ triggers: [...base, { ...strike, state: 'storm' }] }))).toBe(false)
-  expect(admits(patched({ triggers: [...base, { ...weather, state: undefined }] }))).toBe(false)
+  expect(
+    admits(patched({ triggers: [...base, { ...strike, state: 'storm' }] })),
+  ).toBe(false)
+  expect(
+    admits(patched({ triggers: [...base, { ...weather, state: undefined }] })),
+  ).toBe(false)
   for (const stray of [
     { ...weather, weather: 'fog' },
     { ...weather, state: 'snow' },
@@ -620,15 +641,26 @@ test('HA9: a weather trigger names a weather row with a climate and its own stat
 })
 
 // HOST-AUDIT HA19: a decision row bound to a happening names one the table declares
+/** A `sim/scripts` section with a quest-bound row and a row bound to `happening`. */
+function boundScripts(happening: string): Map<string, unknown> {
+  return new Map([
+    [
+      'sim/scripts',
+      [
+        { id: 'a', binding: { quest: 'q' } },
+        { id: 'b', binding: { happening } },
+      ],
+    ],
+  ])
+}
+
 test('HA19: a happening binding names a declared happening', (): void => {
   const shard = {
     quests: { happenings: [{ id: 'raid' }] },
   } as unknown as Parameters<typeof happeningBindingErrors>[0]
-  const scripts = (happening: string): Map<string, unknown> =>
-    new Map([['sim/scripts', [{ id: 'a', binding: { quest: 'q' } }, { id: 'b', binding: { happening } }]]])
-  expect(happeningBindingErrors(shard, scripts('raid'))).toEqual([])
-  expect(happeningBindingErrors(shard, scripts('fair'))).toEqual([
+  expect(happeningBindingErrors(shard, boundScripts('raid'))).toEqual([])
+  expect(happeningBindingErrors(shard, boundScripts('fair'))).toEqual([
     'a decision row bound to a happening names a declared quests/quests happening',
   ])
-  expect(happeningBindingErrors(shard, undefined)).toEqual([])
+  expect(happeningBindingErrors(shard, new Map())).toEqual([])
 })

@@ -1,3 +1,4 @@
+// oxlint-disable eslint/max-lines -- the senses and mount rows' cases share one shard fixture
 // oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-non-null-assertion, typescript/no-unsafe-type-assertion -- a test: fixtures and copies
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
@@ -83,7 +84,13 @@ const SHARD = {
     {
       id: 'whale-deck',
       execution: 'native',
-      driver: { kind: 'follow', body: 'old-whale', offset: [0, 4, 0], carry: true, clearance: 3 },
+      driver: {
+        kind: 'follow',
+        body: 'old-whale',
+        offset: [0, 4, 0],
+        carry: true,
+        clearance: 3,
+      },
     },
     { id: 'raft' },
   ],
@@ -242,36 +249,59 @@ test('ha-engine questions: no tame.calm or safe weather (no meaning), ambush.cri
 })
 
 // HOST-AUDIT HA17: the deck rides a follow mover on one body of its own species, with the deck's carry and clearance
-test('HA17: a deck rides a follow mover on its own species, and a follow names one declared body', (): void => {
-  const sections = sectionsWith({})
-  expect(shardBodyRules(SHARD, sections)).toEqual([])
-  const deckMover = (driver: Json): Parameters<typeof shardBodyRules>[0] =>
-    ({
-      ...SHARD,
-      movers: [{ id: 'whale-deck', execution: 'native', driver }, { id: 'raft' }],
-      creatures: {
-        spawns: [
-          { id: 'old-whale', species: 'whale' },
-          { id: 'pod', species: 'whale', count: { per: 2, max: 4 } },
-          { id: 'mare', species: 'horse' },
-        ],
-      },
-      runtime: { spawns: { actors: [{ id: 'keeper' }] } },
-    }) as unknown as Parameters<typeof shardBodyRules>[0]
-  const follow = { kind: 'follow', body: 'old-whale', offset: [0, 4, 0], carry: true, clearance: 3 }
-  const deck = 'species whale mount: deck mover whale-deck follows one whale spawn with the deck\'s carry and clearance'
-  expect(shardBodyRules(deckMover(follow), sections)).toEqual([])
-  expect(shardBodyRules(deckMover({ ...follow, carry: false }), sections)).toEqual([deck])
-  expect(shardBodyRules(deckMover({ ...follow, clearance: 2 }), sections)).toEqual([deck])
-  expect(shardBodyRules(deckMover({ ...follow, body: 'mare' }), sections)).toEqual([deck])
-  expect(shardBodyRules(deckMover({ ...follow, body: 'keeper' }), sections)).toEqual([deck])
-  expect(shardBodyRules(deckMover({ kind: 'static' }), sections)).toEqual([deck])
-  // a spawn with a count is many bodies; an undeclared body is none
-  expect(shardBodyRules(deckMover({ ...follow, body: 'pod' }), sections)).toEqual([
-    deck,
+type BodyShard = Parameters<typeof shardBodyRules>[0]
+const FOLLOW = {
+  kind: 'follow',
+  body: 'old-whale',
+  offset: [0, 4, 0],
+  carry: true,
+  clearance: 3,
+}
+const DECK =
+  "species whale mount: deck mover whale-deck follows one whale spawn with the deck's carry and clearance"
+
+/** SHARD with the whale deck's mover on `driver`, beside a counted pod, a horse and a runtime actor. */
+function deckMover(driver: Json): BodyShard {
+  return {
+    ...SHARD,
+    movers: [{ id: 'whale-deck', execution: 'native', driver }, { id: 'raft' }],
+    creatures: {
+      spawns: [
+        { id: 'old-whale', species: 'whale' },
+        { id: 'pod', species: 'whale', count: { per: 2, max: 4 } },
+        { id: 'mare', species: 'horse' },
+      ],
+    },
+    runtime: { spawns: { actors: [{ id: 'keeper' }] } },
+  } as unknown as BodyShard
+}
+
+/** The body rules' errors for the whale deck on `driver`. */
+function deckErrors(driver: Json): string[] {
+  return shardBodyRules(deckMover(driver), sectionsWith({}))
+}
+
+test('HA17: a deck rides a follow mover on one spawn of its species, with its carry and clearance', (): void => {
+  expect(shardBodyRules(SHARD, sectionsWith({}))).toEqual([])
+  expect(deckErrors(FOLLOW)).toEqual([])
+  for (const stray of [
+    { ...FOLLOW, carry: false },
+    { ...FOLLOW, clearance: 2 },
+    { ...FOLLOW, body: 'mare' },
+    { ...FOLLOW, body: 'keeper' },
+    { kind: 'static' },
+  ]) {
+    expect(deckErrors(stray)).toEqual([DECK])
+  }
+})
+
+test('HA17: a follow driver names one declared body', (): void => {
+  // A spawn with a count is many bodies; an undeclared body is none
+  expect(deckErrors({ ...FOLLOW, body: 'pod' })).toEqual([
+    DECK,
     'mover whale-deck: follow body pod is not a declared single body',
   ])
-  expect(shardBodyRules(deckMover({ ...follow, body: 'ghost' }), sections)).toContain(
+  expect(deckErrors({ ...FOLLOW, body: 'ghost' })).toContain(
     'mover whale-deck: follow body ghost is not a declared single body',
   )
 })
