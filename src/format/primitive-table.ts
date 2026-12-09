@@ -98,7 +98,7 @@ const TABLE: readonly Primitive[] = [
       },
       { section: 'actors/spawns', path: ['runtime', 'spawns', 'bosses'] },
     ],
-    hosts: ['boss.ground', 'boss.spawned', 'boss.held'],
+    hosts: ['boss.ground'],
   },
   {
     name: 'boss.arena',

@@ -19,6 +19,7 @@ import {
   MANIFEST_MOVED_DEPRECATIONS,
   MAP_IMAGE_DEPRECATION,
 } from './manifest-deprecations.ts'
+import { PLATFORM_SERVICE_DEPRECATIONS } from './platform-service-deprecations.ts'
 import { PROGRESS_DEPRECATIONS } from './player-level-rules.ts'
 import { QUEST_DEPRECATIONS } from './quest-table-rules.ts'
 import { SAVE_REVISION_DEPRECATION } from './save-revision.ts'
@@ -138,6 +139,7 @@ const RULES: readonly DeprecationRule[] = [
   ...BODY_DEPRECATIONS,
   ...BOSS_DEPRECATIONS,
   ...QUEST_DEPRECATIONS,
+  ...PLATFORM_SERVICE_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',

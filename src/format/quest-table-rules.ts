@@ -57,6 +57,17 @@ function placedTagsOf(
   )
 }
 
+/** What a `collect` goal may count: item rows, catalogue families and kept items. */
+function collectablesOf(
+  items: Readonly<Pick<Shardfile['items'], 'rows' | 'catalogue' | 'kept'>>,
+): ReadonlySet<string> {
+  return new Set([
+    ...idsOf(items.rows),
+    ...idsOf(items.catalogue ?? []),
+    ...idsOf(items.kept ?? []),
+  ])
+}
+
 /** HA19's rules over a whole file. */
 function shardQuestTableRules(
   shard: Readonly<Shardfile>,
@@ -72,6 +83,9 @@ function shardQuestTableRules(
     volumeTags: volumeTagsOf(sections),
     placedTags: placedTagsOf(sections),
     species: idsOf(shard.rows.species),
+    items: collectablesOf(shard.items),
+    interactions: idsOf(shard.targets.interactions),
+    movers: idsOf(shard.movers),
   })
 }
 
@@ -127,4 +141,4 @@ const QUEST_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
 ]
 
-export { QUEST_DEPRECATIONS, shardQuestTableRules }
+export { QUEST_DEPRECATIONS, collectablesOf, shardQuestTableRules }

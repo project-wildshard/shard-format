@@ -586,9 +586,9 @@
   },
   "src/format/clientNative.ts": {
    "eslint(id-length)": 4,
-   "eslint(no-magic-numbers)": 21,
-   "import(exports-last)": 14,
-   "import(group-exports)": 21,
+   "eslint(no-magic-numbers)": 19,
+   "import(exports-last)": 11,
+   "import(group-exports)": 12,
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "typescript(no-generated-empty-object-type)": 1,
@@ -604,8 +604,8 @@
    "eslint(no-magic-numbers)": 2,
    "eslint(prefer-destructuring)": 1,
    "eslint(sort-vars)": 2,
-   "typescript(explicit-function-return-type)": 13,
-   "typescript(prefer-readonly-parameter-types)": 12,
+   "typescript(explicit-function-return-type)": 11,
+   "typescript(prefer-readonly-parameter-types)": 10,
    "typescript(strict-boolean-expressions)": 2,
    "unicorn(filename-case)": 1,
    "unicorn(prefer-spread)": 1
@@ -3174,7 +3174,7 @@
   "src/format/questRuntime.ts": {
    "eslint(id-length)": 15,
    "eslint(no-magic-numbers)": 43,
-   "import(consistent-type-specifier-style)": 3,
+   "import(consistent-type-specifier-style)": 2,
    "import(exports-last)": 10,
    "import(group-exports)": 14,
    "import(no-namespace)": 1,

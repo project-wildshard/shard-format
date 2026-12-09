@@ -195,10 +195,12 @@ shard starts to use also leaves the count.
 HA2's dead names (S49–S51) have no user, so no counter here holds them
 and no ceiling moves as they go. The format has deleted the `world/field`
 section and the `actors/projection` and `actors/creature-install`
-families. `boss.held`, `boss.spawned`, `held.claims.enter` and the four
-retired `population.*` hosts go in the same commit that moves engine to
-the new format, since engine's installers name them (its push gate
-typechecks engine against format). `combat.targets` and
+families, then (once engine main no longer installed them) the page
+kinds `boss.held`, `boss.spawned` and `held.claims.enter` and the
+`waterField` module. The four retired `population.*` hosts wait: engine
+main's `prepareAssemblyFeature` guard (`RETIRED_HOSTS`) still names
+them and narrows to nothing without them, so they go in the commit
+after engine drops that guard. `combat.targets` and
 `population.wildlife` stay: no shard writes them, but engine stands both
 rows itself (`withDeclaredWildlife`, OF38c's listless targets), so they
 leave with HA3 and HA15.

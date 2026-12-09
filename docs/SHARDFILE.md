@@ -2548,6 +2548,13 @@ and seconds.
   `speed` and `windup`; a wind-up is never shortened). `pick` of the
   `rows` are chosen per `key`: the platform's `daily` or `weekly`
   reset key, or each `run`.
+- `scripted: true`: the fight waits dormant until its own decision row
+  (a `sim/scripts` row bound to this encounter that names its actor;
+  checked wherever the section is in hand) begins it, never on a
+  player entering or striking. A timed fight (a night raid, a storm's
+  rider) keeps its clock in that row's WASM. A scripted fight is not
+  `resident`. Format only so far: the engine's begin verb is HA18's E
+  step.
 
 What a fight does with the world (a ward while the tide is in, a cloak
 out of the light, a forced storm) is the zone's WASM on the
@@ -2558,14 +2565,17 @@ windows and finishers are the strike and species `rules` HA14 reserved
 Deprecated: `encounters.arena-bounds` (mended), and, with no
 migration, `boss.arena-hosts` (`boss.arena`, `boss.open-arena`,
 `arena-room.entry`), `boss.ground` (with the wake-boss and roaming
-files), `boss.timed` (`timed.encounters`) and `boss.elite-entries`
+files), `boss.timed` (`timed.encounters`, now a `scripted` row) and
+`boss.elite-entries`
 (`elite.construct`, `elite.entry`).
 
 ### The quest table (`quests/quests`, HOST-AUDIT HA19, G11)
 
 `quests/quests` is the one home of steps, givers and rewards. HA19
 adds these optional parts (`quest-table.ts`,
-`@wildshard/format/questTable`):
+`@wildshard/format/questTable`). The format admits and checks them;
+the engine's quest reader reads them at HA19's E step, and until then
+it refuses world conditions, fails and goals rather than skip them:
 
 - `world` on every condition: `night` or day `phase`s, `weather`
   bands, water depth (`water`), `indoor` and `height` (as a spawn reads
@@ -2578,8 +2588,17 @@ adds these optional parts (`quest-table.ts`,
   the step begins. It raises its `sets` flag, which `done` must
   require (in `all`, or as the only `any`). A `kill` counts a declared
   species; `where` and a `reach` name tags a placed point or volume
-  carries; the other kinds' matches resolve when the engine reader
-  lands.
+  carries; a `collect` names an item row, catalogue family or kept
+  item; an `interact` a `targets` interaction; a `talk` a `dialogue`
+  row; an `event` a declared quest event.
+- a quest's `giver`: the `dialogue` row that hands it out. Until the
+  engine reads `giver`, a quest with no `startWhen` starts at once, so
+  pair it with a `startWhen` flag the dialogue raises.
+- `events`: the quest events (decision reference ids, each once) a
+  WASM row signals with its `signal` command and an `event` goal
+  counts. They take the decision `signals` handles after the movers'
+  ends, which keep theirs, and an event id is apart from every mover
+  id.
 - a step's `fail`: a condition (`when`), a time limit (`after`), or
   both; the flags a failure `sets`; and whether the step is tried again
   (`retry`) or the quest is given up.
@@ -2610,13 +2629,30 @@ band sits inside its channel's range. A happening id is apart from
 every quest id. Its logic runs on a zone- or shard-bound decision row
 that reads its `active` flag and raises the flags its `won` and `lost`
 read; a binding to the happening itself is a later step. A legacy
-presentation chapter stays flag-only: world conditions, fails and
-goals are `quests/quests` rows. The quest logic (a photo, a scan, a sabotage, a fallback) is the zone's
+presentation chapter is its own flag-only schema (no world condition,
+fail, goal or giver, and its JSON Schema lists none): those are
+`quests/quests` rows. The quest logic (a photo, a scan, a sabotage, a fallback) is the zone's
 WASM on a quest-bound decision row, which raises the flags these rows
 read. Deprecated with no migration: `quests.zone-kinds` (the
 `server/quest` hosts and the chapter, continuation, reference, world,
 composition, spawns and finds kinds) and `quests.zone-files` (the
 one-zone named quest files).
+
+### Platform services, not zone content (HOST-AUDIT HA21)
+
+Three one-offs of the silly list, each settled without a new row:
+
+- A zone's own save list (`state.adventure` and its
+  `quests/persistence.json`, S45) is the platform's save: `state/state`
+  fields, and a fight's record in its encounter's `persist`.
+  Deprecated with no migration (`saves.zone-lists`).
+- A debug handle (`debug.expose`, S52) is the engine's dev tools, not
+  shard data. Deprecated with no migration (`debug.handle`).
+- The decision-module cap (`SCRIPT_LIMITS.instances`, nine, S48) is
+  one budget for every shard.
+
+`portal.ride` (S47) stays: trigger, fade, veil and landings, the
+travel primitive (J367 (4)), with no zone in its fields.
 
 ### Portal entry links (SF8c, G224)
 

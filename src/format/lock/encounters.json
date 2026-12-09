@@ -1,6 +1,6 @@
 {
   "./encounters#EncountersSchema": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64},{"kind":"validation","type":"check","expects":null,"requirement":"fn:a4503905a11ab87d"}]},
-  "./encounters#EncountersSchema[]": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:1b0d5b7b6974021b"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:1243481fc4af005e"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:040ba34191342714"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:5ec14a013547d59b"}]},
+  "./encounters#EncountersSchema[]": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:1b0d5b7b6974021b"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:1243481fc4af005e"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:1a5164da6ba32b82"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:040ba34191342714"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:5ec14a013547d59b"}]},
   "./encounters#EncountersSchema[].arena": {"type":"strict_object","expects":"Object"},
   "./encounters#EncountersSchema[].arena.at": {"type":"tuple","expects":"Array"},
   "./encounters#EncountersSchema[].arena.at[0]": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=-250","requirement":-250},{"kind":"validation","type":"max_value","expects":"<=250","requirement":250}]},
@@ -122,6 +122,8 @@
   "./encounters#EncountersSchema[].resume?.mode": {"type":"picklist","expects":"(\"full\" | \"phase\" | \"keep\")"},
   "./encounters#EncountersSchema[].resume?.mode|": ["full","phase","keep"],
   "./encounters#EncountersSchema[].retry": {"ref":"./encounters#EncountersSchema[].name"},
+  "./encounters#EncountersSchema[].scripted": {"type":"exact_optional","expects":"true"},
+  "./encounters#EncountersSchema[].scripted?": {"type":"literal","expects":"true","literal":true},
   "./encounters#EncountersSchema[].start": {"type":"exact_optional","expects":"(\"placed\" | \"spawned\" | \"resident\")"},
   "./encounters#EncountersSchema[].start?": {"type":"picklist","expects":"(\"placed\" | \"spawned\" | \"resident\")"},
   "./encounters#EncountersSchema[].start?|": ["placed","spawned","resident"],

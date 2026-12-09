@@ -554,7 +554,7 @@
   "./sceneSources#SceneModelSourceSchema>2.scenes?[].effects": {"type":"exact_optional","expects":"Array"},
   "./sceneSources#SceneModelSourceSchema>2.scenes?[].effects?": {"type":"array","expects":"Array"},
   "./sceneSources#SceneModelSourceSchema>2.scenes?[].effects?[]": {"type":"strict_object","expects":"Object"},
-  "./sceneSources#SceneModelSourceSchema>2.scenes?[].effects?[].draws": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].draws"},
+  "./sceneSources#SceneModelSourceSchema>2.scenes?[].effects?[].draws": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].draws"},
   "./sceneSources#SceneModelSourceSchema>2.scenes?[].effects?[].part": {"ref":"./sceneSources#SceneBakeSourceSchema>2.attributes?{k}"},
   "./sceneSources#SceneModelSourceSchema>2.scenes?[].materialLibrary": {"type":"exact_optional","expects":"string"},
   "./sceneSources#SceneModelSourceSchema>2.scenes?[].materialLibrary?": {"ref":"./sceneSources#SceneBakeSourceSchema>2.attributes?{k}"},

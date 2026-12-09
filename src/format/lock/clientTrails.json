@@ -1,4 +1,4 @@
 {
-  "./clientTrails#ClientTrailsSchema": {"ref":"./clientPlan#ClientFeatureSchema|50"},
+  "./clientTrails#ClientTrailsSchema": {"ref":"./clientPlan#ClientFeatureSchema|49"},
   "./clientTrails#ProjectedTrailSchema": {"ref":"./bowVariantRows#BowVariantSchema>2.trail"}
 }

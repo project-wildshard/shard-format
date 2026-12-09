@@ -668,6 +668,126 @@
     {
       "path": "./materialGraph#GRAPH_OPS",
       "noFileChange": "HOST-AUDIT HA7: sceneMask and worldField move from GRAPH_STYLE_OPS into GRAPH_OPS with the same specs; validateGraph admitted both before, so no graph changes meaning (engine lowers both, glsl.ts spreads both tables)"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].intro.markers[].hideWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].startWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].steps[].done.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].steps[].fail",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].steps[].goal",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestContentDocumentSchema.chapters[].steps[].markers[].hideWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].intro.markers[].hideWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].startWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].steps[].done.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].steps[].fail",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].steps[].goal",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.content.chapters[].steps[].markers[].hideWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.intro.markers[].hideWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.startWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.steps[].done.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.steps[].fail",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.steps[].goal",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./quests#QuestPresentationChapterSchema.steps[].markers[].hideWhen.world",
+      "noFileChange": "HOST-AUDIT HA19 leftover (Codex r2): the legacy presentation chapter becomes its own flag-only schema; 0.96.0 already refused world conditions, step fails and goals in it by check, so no admitted file carries them and only the JSON Schema stops listing them"
+    },
+    {
+      "path": "./deprecations#boss.timed",
+      "noFileChange": "HOST-AUDIT HA18 follow-up: only the replacement text changes, to name the new scripted encounter field; the deprecation's id, path and uses are the same"
+    },
+    {
+      "path": "./clientNative#ClientBossFightSchema",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientNative#ClientHeldBossSchema",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientNative#ClientSpawnedBossSchema",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=boss_held",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=boss_spawned",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=held_claims_enter",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=boss_held",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=boss_spawned",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=held_claims_enter",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|0.host|",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
+    },
+    {
+      "path": "./waterField#WaterFieldSchema",
+      "noFileChange": "HOST-AUDIT HA2 (S49, S51): the page kinds boss.held, boss.spawned and held.claims.enter and the waterField module go at zero users: a scan of the 110 kept originals and 27 engine pins (2026-12-08, journal host-audit-ha2-dead-names) found none, engine main refuses the kinds (RETIRED_KINDS) and installs none of them, and no shard repo source names them"
     }
   ]
 }

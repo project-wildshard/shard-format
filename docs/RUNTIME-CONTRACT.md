@@ -215,8 +215,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `audio.cues` | view | — | `installClientCues` | `world/scenes` |
 | `audio.scene` | view | — | `enterClientAudioScene`, `installClientAudioScene` | — |
 | `bag.finds` | view | — | `installClientFinds` | — |
-| `boss.held` | both | `heldBoss` | `installClientBossFight` | `sim/runtime-plan` |
-| `boss.spawned` | view | — | `installClientBossFight` | `sim/runtime-plan` |
 | `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` |
 | `combat.targets` | both | `heldArms` | `installCombatTargets` | — |
 | `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` |
@@ -224,7 +222,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `elite.construct` | both | `windElite` | `installClientEliteConstruction` | — |
 | `elite.entry` | both | `windElite` | `installClientEliteEntry` | — |
 | `fx.trail` | view | — | `installClientTrails` | `world/scenes` |
-| `held.claims.enter` | both | `grapple` | `entryOwner` | `held/arms` |
 | `held.claims.install` | both | `heldArms` | `installHeldClaimsEntry` | — |
 | `held.claims.prepare` | both | `heldArms` | `prepareHeldClaimsEntry` | `held/arms` |
 | `held.cosmetics` | view | — | `installClientCosmeticFinishes` | `held/finishes` |

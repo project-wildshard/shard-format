@@ -1,14 +1,16 @@
 import { CatalogueIconSchema } from './items.ts';
 import * as v from 'valibot';
-import { QUEST_CONDITION_ENTRIES, conditionReads, questTableEntries, questTableRules, SENSES, StepGoalSchema, stepFailOf, flagOnly } from './quest-table.ts';
+import { QUEST_CONDITION_ENTRIES, conditionReads, questReferenceRules, questTableEntries, questTableRules, SENSES, StepGoalSchema, stepFailOf } from './quest-table.ts';
 import type { QuestTable, QuestWorld, SenseTrigger, StepFail, StepGoal } from './quest-table.ts';
+import type { QuestPresentationChapterRows } from './quest-chapter-rows.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const text = v.pipe(v.string(), v.minLength(1), v.maxLength(512));
 const finite = v.pipe(v.number(), v.finite());
 const names = v.pipe(v.array(id), v.maxLength(128));
 // HOST-AUDIT HA19 (G11): a condition reads the world as well as flags (quest-table.ts)
-const condition = v.strictObject({ all: v.exactOptional(names), any: v.exactOptional(names), none: v.exactOptional(names), ...QUEST_CONDITION_ENTRIES });
+const flagCondition = v.strictObject({ all: v.exactOptional(names), any: v.exactOptional(names), none: v.exactOptional(names) });
+const condition = v.strictObject({ ...flagCondition.entries, ...QUEST_CONDITION_ENTRIES });
 const worldAt = v.strictObject({ poi: v.literal('world'), x: finite, z: finite, y: v.exactOptional(finite) });
 const marker = v.strictObject({ id, label: text, short: v.exactOptional(v.pipe(text, v.maxLength(18))), at: worldAt, hideWhen: v.exactOptional(condition) });
 const markers = v.pipe(v.array(marker), v.maxLength(32));
@@ -34,9 +36,22 @@ interface QuestFeedbackRows { at: Record<'x' | 'z', number> & Partial<Record<'y'
 /** MZ31: a quest's payoff as it completes. */
 interface QuestPayoffRows extends QuestFeedbackRows { music?: 'dawn' | 'none'; next?: string }
 const step = v.strictObject({ id, objective: text, chip: v.exactOptional(v.pipe(text, v.maxLength(18))), hint: v.exactOptional(text), done, count: v.exactOptional(names), markers: v.exactOptional(markers), feedback: v.exactOptional(feedback), fail: v.exactOptional(stepFailOf(condition)), goal: v.exactOptional(StepGoalSchema) });
-const quest = v.strictObject({ id, title: text, track: v.exactOptional(v.boolean()), completeFlag: id, startWhen: v.exactOptional(condition), intro: v.exactOptional(v.strictObject({ objective: text, chip: v.exactOptional(v.pipe(text, v.maxLength(18))), hint: v.exactOptional(text), markers: v.exactOptional(markers) })), steps: v.pipe(v.array(step), v.minLength(1), v.maxLength(64)), onComplete: v.exactOptional(v.strictObject({ fact: v.exactOptional(id), scene: v.exactOptional(id), coins: v.exactOptional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100))), payoff: optionalPayoff })) });
+// HOST-AUDIT HA19: `giver` names the `dialogue` row that hands the quest out
+const quest = v.strictObject({ id, title: text, track: v.exactOptional(v.boolean()), giver: v.exactOptional(id), completeFlag: id, startWhen: v.exactOptional(condition), intro: v.exactOptional(v.strictObject({ objective: text, chip: v.exactOptional(v.pipe(text, v.maxLength(18))), hint: v.exactOptional(text), markers: v.exactOptional(markers) })), steps: v.pipe(v.array(step), v.minLength(1), v.maxLength(64)), onComplete: v.exactOptional(v.strictObject({ fact: v.exactOptional(id), scene: v.exactOptional(id), coins: v.exactOptional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100))), payoff: optionalPayoff })) });
+/** Codex HA19 r2 and its leftover: the legacy presentation chapter's reader reads flags only, so the chapter is its own
+ *  flag-only clone of a quest (no world condition, step fail or goal, no giver), and its JSON Schema lists only that. */
+const flagMarker = v.strictObject({ ...marker.entries, hideWhen: v.exactOptional(flagCondition) });
+const [, markersMax] = markers.pipe;
+const flagMarkers = v.pipe(v.array(flagMarker), markersMax);
+const [, doneReads] = done.pipe;
+const flagDone = v.pipe(flagCondition, doneReads);
+const flagStep = v.strictObject({ ...v.omit(step, ['fail', 'goal']).entries, done: flagDone, markers: v.exactOptional(flagMarkers) });
+const flagIntro = v.strictObject({ ...quest.entries.intro.wrapped.entries, markers: v.exactOptional(flagMarkers) });
+const [, stepsMin, stepsMax] = quest.entries.steps.pipe;
+const flagSteps = v.pipe(v.array(flagStep), stepsMin, stepsMax);
+const flagQuest = v.strictObject({ ...v.omit(quest, ['onComplete', 'giver']).entries, startWhen: v.exactOptional(flagCondition), intro: v.exactOptional(flagIntro), steps: flagSteps });
 /** Complete presentation chapter after its native completion owner is omitted. */
-export const QuestPresentationChapterSchema:v.GenericSchema<Omit<QuestDataInput['quests'][number],'onComplete'>,Omit<QuestData['quests'][number],'onComplete'>>=v.pipe(v.omit(quest,['onComplete']),v.check<Omit<QuestData['quests'][number],'onComplete'>,string>(flagOnly,'a presentation chapter reads flags only: world conditions, fails and goals are quests/quests rows (Codex HA19 r2)'));
+export const QuestPresentationChapterSchema:v.GenericSchema<QuestPresentationChapterRows,QuestPresentationChapterRows>=flagQuest;
 const trigger = v.variant('kind', [
   v.strictObject({ id, kind: v.literal('region'), flag: id, x: finite, z: finite, radius: v.pipe(finite, v.minValue(0.01), v.maxValue(500)), when: v.exactOptional(condition) }),
   v.strictObject({ id, kind: v.literal('death'), flag: id, tag: id, when: v.exactOptional(condition) }),
@@ -128,7 +143,7 @@ export function questDataRules(data: QuestData): string[] {
     checkFlags(raceFlags(run)); errors.push(...checkpointRules(run), ...rivalRules(run));
   }
   unique(raceIds);
-  errors.push(...questTableRules(data));
+  errors.push(...questTableRules(data), ...questReferenceRules(data));
   for (const d of data.dialogue) {
     unique(d.nodes.map((n) => n.id)); const nodes = new Map(d.nodes.map((n) => [n.id, n])), visited = new Set<string>(), active = new Set<string>();
     const visit = (name: string): void => {
@@ -165,6 +180,7 @@ interface QuestDataInputFields extends QuestTable {
         id: string;
         title: string;
         track?: boolean;
+        giver?: string;
         completeFlag: string;
         startWhen?: {
             all?: (string)[];
@@ -331,6 +347,7 @@ interface QuestDataFields extends QuestTable {
         id: string;
         title: string;
         track?: boolean;
+        giver?: string;
         completeFlag: string;
         startWhen?: {
             all?: (string)[];

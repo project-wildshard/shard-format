@@ -19,6 +19,8 @@
  * - **boards**: `pick` quests or happenings offered each period of the platform's `daily` or `weekly` reset key.
  * - **chapters**: ordered quests a chapter view shows, one after another (S22).
  * - **collections**: finds (flags) and what a count of them pays.
+ * - **events**: the quest events a WASM row signals (its `signal` command, in the `signals` catalogue after the
+ *   movers' ends) and an `event` goal counts.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -37,6 +39,7 @@ import {
   number,
   picklist,
   pipe,
+  regex,
   strictObject,
   string,
   tuple,
@@ -136,6 +139,7 @@ type Collection = {
 }
 /** HA19: the lists the table gains. */
 type QuestTable = {
+  events?: string[]
   happenings?: Happening[]
   boards?: Board[]
   chapters?: Chapter[]
@@ -187,6 +191,18 @@ const idList = (most: number): GenericSchema<string[]> =>
       'each id once',
     ),
   )
+
+/** Codex r1: a quest event id is a decision reference (`decisionScripts.ts`), so a row's `signals` alias can name it. */
+const EVENT_ID = /^[A-Za-z][A-Za-z0-9.:-]*$/u
+const eventList: GenericSchema<string[]> = pipe(
+  array(pipe(string(), regex(EVENT_ID), maxLength(MAX_ID))),
+  minLength(ONE),
+  maxLength(MAX_ROWS),
+  check(
+    (ids: string[]): boolean => new Set(ids).size === ids.length,
+    'each id once',
+  ),
+)
 
 /** A band between `least` and `most`, naming min or max, min at or below max. */
 const bandOf = (
@@ -443,6 +459,7 @@ function questTableEntries(
   condition: GenericSchema<QuestCondition>,
 ): QuestTableEntries {
   return {
+    events: exactOptional(eventList),
     happenings: exactOptional(rowsOf(happeningOf(condition), MAX_ROWS)),
     boards: exactOptional(rowsOf(BoardSchema, MAX_ROWS)),
     chapters: exactOptional(rowsOf(ChapterSchema, MAX_ROWS)),
@@ -698,6 +715,54 @@ function questTableRules(data: QuestTableData): string[] {
   return failing(checks)
 }
 
+/** What the reference rules read of `quests/quests`: its dialogue, quest events, and each quest's giver and goals. */
+type QuestReferenceData = Readonly<{
+  dialogue: readonly Readonly<{ id: string }>[]
+  events?: readonly string[]
+  quests: readonly Readonly<{
+    id: string
+    giver?: string
+    steps: readonly TableStep[]
+  }>[]
+}>
+
+/** HA19 follow-up: a quest's giver and a talk goal name a declared dialogue, an event goal a declared quest event. */
+function questReferenceRules(data: QuestReferenceData): string[] {
+  const dialogues = new Set(
+    data.dialogue.map((row: Readonly<{ id: string }>): string => row.id),
+  )
+  const events = new Set(data.events)
+  return data.quests.flatMap(
+    (quest: QuestReferenceData['quests'][number]): string[] => {
+      const goals = quest.steps.flatMap((step: TableStep): StepGoal[] =>
+        step.goal === undefined ? [] : [step.goal],
+      )
+      const unmatched = (
+        kind: StepGoal['kind'],
+        declared: ReadonlySet<string>,
+      ): boolean =>
+        goals.some(
+          (goal: Readonly<StepGoal>): boolean =>
+            goal.kind === kind && !declared.has(goal.match),
+        )
+      return failing([
+        [
+          quest.giver === undefined || dialogues.has(quest.giver),
+          `quest ${quest.id} giver is a declared dialogue`,
+        ],
+        [
+          !unmatched('talk', dialogues),
+          `quest ${quest.id} talk goal names a declared dialogue`,
+        ],
+        [
+          !unmatched('event', events),
+          `quest ${quest.id} event goal names a declared quest event`,
+        ],
+      ])
+    },
+  )
+}
+
 /** Every world condition in `quests/quests`, wherever it stands. */
 function worldConditions(value: unknown): QuestWorld[] {
   if (Array.isArray(value)) {
@@ -752,6 +817,12 @@ interface QuestTableContext {
   readonly placedTags: ReadonlySet<string> | undefined
   /** `actors/species` ids. */
   readonly species: ReadonlySet<string>
+  /** The ids a `collect` goal may count: item rows, catalogue families and kept items. */
+  readonly items: ReadonlySet<string>
+  /** `targets` interaction ids (an `interact` goal's). */
+  readonly interactions: ReadonlySet<string>
+  /** Mover ids: a quest event shares the decision `signals` catalogue with the movers' ends. */
+  readonly movers: ReadonlySet<string>
 }
 
 /** Codex HA19 r1: a weather band sits inside its channel's own range. */
@@ -807,13 +878,28 @@ function worldErrors(
     .map(([, message]: readonly [boolean, string]): string => message)
 }
 
-/** Codex HA19 r2: a goal's places are declared tags; a kill counts a declared species and a reach a declared tag. The
- *  other kinds' matches (items, givers, targets, named events) resolve when the engine reader lands (HA19 E). */
+/** The id set a goal kind's `match` resolves in across sections, or undefined when it resolves elsewhere: a kill
+ *  counts a declared species, a collect an item, an interact a target. A reach's tag is checked with the places; a
+ *  talk's dialogue and an event's quest event resolve inside `quests/quests` (`quests.ts`). */
+function matchSet(
+  kind: StepGoal['kind'],
+  context: QuestTableContext,
+): ReadonlySet<string> | undefined {
+  const sets: Partial<Record<StepGoal['kind'], ReadonlySet<string>>> = {
+    kill: context.species,
+    collect: context.items,
+    interact: context.interactions,
+  }
+  return sets[kind]
+}
+
+/** Codex HA19 r2: a goal's places are declared tags; a kill counts a declared species, a collect an item, an interact
+ *  a target and a reach a placed tag. */
 function goalErrors(
   quests: readonly Readonly<{ steps: readonly TableStep[] }>[],
   context: QuestTableContext,
 ): string[] {
-  const { placedTags, species } = context
+  const { placedTags } = context
   const goals = quests
     .flatMap(
       (
@@ -823,20 +909,36 @@ function goalErrors(
     .flatMap((step: TableStep): StepGoal[] =>
       step.goal === undefined ? [] : [step.goal],
     )
-  const holds = goals.every((goal: Readonly<StepGoal>): boolean => {
-    const placed =
+  const placed = goals.every(
+    (goal: Readonly<StepGoal>): boolean =>
       placedTags === undefined ||
       [
         ...(goal.where ?? []),
         ...(goal.kind === 'reach' ? [goal.match] : []),
-      ].every((tag: string): boolean => placedTags.has(tag))
-    return placed && (goal.kind !== 'kill' || species.has(goal.match))
-  })
-  return holds
+      ].every((tag: string): boolean => placedTags.has(tag)),
+  )
+  const matched = goals.every(
+    (goal: Readonly<StepGoal>): boolean =>
+      matchSet(goal.kind, context)?.has(goal.match) ?? true,
+  )
+  return [
+    ...(placed ? [] : ['a step goal’s tags are on a placed point or volume']),
+    ...(matched
+      ? []
+      : [
+          'a step goal names a declared species, item or interaction target for its kind',
+        ]),
+  ]
+}
+
+/** A quest event shares the decision `signals` catalogue with the movers' ends, so its id is apart from every mover's. */
+function eventErrors(
+  events: readonly string[],
+  movers: ReadonlySet<string>,
+): string[] {
+  return events.every((id: string): boolean => !movers.has(id))
     ? []
-    : [
-        'a step goal names declared species and tags a placed point or volume carries',
-      ]
+    : ['a quest event id apart from every mover id (one signals catalogue)']
 }
 
 /** HA19's cross-section rules: world conditions read what the file declares; happenings stand on declared tags and
@@ -880,6 +982,7 @@ function questTableShardRules(
       ? []
       : ['a happening scope names declared page layers']),
     ...goalErrors(table.quests ?? [], context),
+    ...eventErrors(table.events ?? [], context.movers),
     ...((table.triggers ?? []).every(
       (row: Readonly<{ kind: string; species?: string }>): boolean =>
         row.species === undefined || context.species.has(row.species),
@@ -896,6 +999,7 @@ export {
   SENSES,
   conditionReads,
   flagOnly,
+  questReferenceRules,
   questTableEntries,
   questTableRules,
   questTableShardRules,

@@ -46,6 +46,15 @@ function catalogue(names: readonly string[]): ReadonlyMap<string, number> {
   if (new Set(names).size !== names.length || names.length >= DECISION_PLAYER_HANDLE) throw new Error('Duplicate decision catalogue identity');
   return new Map([...names].sort().map((name, index) => [name, index + 1]));
 }
+/** `names` numbered after `base`'s handles, sorted among themselves, so adding them never moves a handle in `base`. */
+function appended(base: ReadonlyMap<string, number>, names: readonly string[]): ReadonlyMap<string, number> {
+  const all = new Map(base);
+  for (const [name, index] of catalogue(names)) {
+    if (all.has(name) || base.size + index >= DECISION_PLAYER_HANDLE) { throw new Error('Duplicate decision catalogue identity'); }
+    all.set(name, base.size + index);
+  }
+  return all;
+}
 /** Declared group membership, shared by compilation, native reads and scenario fixtures. */
 export function decisionSpawnGroups(source: Pick<Shardfile, 'creatures'>, scripts: readonly DecisionScriptRow[] = []): ReadonlyMap<string, readonly string[]> {
   const groups = new Map<string, readonly string[]>(source.creatures.groups.map(group => [group.id, group.members]));
@@ -74,7 +83,8 @@ export function buildDecisionRegistries(source: Pick<Shardfile, 'creatures' | 'r
     targets: catalogue(source.targets.interactions.map(row => row.id)), spawns: catalogue([...actors, ...decisionSpawnGroups(source, scripts).keys()]),
     spots: catalogue(worldTargets?.spots.map(row => row.id) ?? []),
     facts: catalogue(source.ledger.map(row => row.fact)), rewards: catalogue(source.ledger.map(row => row.fact)),
-    signals: catalogue(source.movers.filter(row => row.atEnd !== undefined).map(row => row.id)),
+    // HOST-AUDIT HA19: the quest events a row signals for an `event` goal follow the movers' ends, which keep their handles
+    signals: appended(catalogue(source.movers.filter(row => row.atEnd !== undefined).map(row => row.id)), source.quests.events ?? []),
     weather: catalogue(source.rows.weather.map(row => row.id)),
   };
 }

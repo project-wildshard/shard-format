@@ -2,5 +2,13 @@
   "./questTable#BOARD_KEYS": ["daily","weekly"],
   "./questTable#GOAL_KINDS": ["kill","collect","talk","reach","interact","event"],
   "./questTable#SENSES": ["noticed","seen","lost"],
-  "./questTable#StepGoalSchema": {"ref":"./questRuntime#QuestContentDocumentSchema.chapters[].steps[].goal?"}
+  "./questTable#StepGoalSchema": {"type":"strict_object","expects":"Object"},
+  "./questTable#StepGoalSchema.kind": {"type":"picklist","expects":"(\"kill\" | \"collect\" | \"talk\" | \"reach\" | \"interact\" | \"event\")"},
+  "./questTable#StepGoalSchema.kind|": ["kill","collect","talk","reach","interact","event"],
+  "./questTable#StepGoalSchema.match": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
+  "./questTable#StepGoalSchema.need": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=9999","requirement":9999}]},
+  "./questTable#StepGoalSchema.sets": {"ref":"./questTable#StepGoalSchema.match"},
+  "./questTable#StepGoalSchema.where": {"type":"exact_optional","expects":"Array"},
+  "./questTable#StepGoalSchema.where?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=16","requirement":16},{"kind":"validation","type":"check","expects":null,"requirement":"fn:7e2f112b583a6dc0"}]},
+  "./questTable#StepGoalSchema.where?[]": {"ref":"./questTable#StepGoalSchema.match"}
 }

@@ -65,6 +65,12 @@ function bossOnly(
     (row.start === undefined && row.capExempt === undefined)
   )
 }
+/** HOST-AUDIT HA18 follow-up: a resident fight begins at the first blow, a scripted one when its decision row says. */
+function scriptedHolds(
+  row: Readonly<{ scripted?: true; start?: (typeof BOSS_STARTS)[number] }>,
+): boolean {
+  return row.scripted !== true || row.start !== 'resident'
+}
 const encounter = v.pipe(
   v.strictObject({
     id,
@@ -96,6 +102,10 @@ const encounter = v.pipe(
   v.check<ShardEncounters[number], string>(
     bossOnly,
     'Only a boss has a start or capExempt',
+  ),
+  v.check<ShardEncounters[number], string>(
+    scriptedHolds,
+    'a scripted fight is not resident',
   ),
   v.check<ShardEncounters[number], string>(
     encounterArenaHolds,

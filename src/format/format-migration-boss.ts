@@ -173,7 +173,7 @@ const BOSS_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
     files: ['combat/timed-encounters.json'],
     hosts: [],
     replacement:
-      'combat/encounters rows; a scripted start (a timed fight begun by a decision row) waits on the next format and engine step (HA18 E), its timing rules in WASM',
+      'combat/encounters rows with scripted: true (the fight begins when its bound decision row says), the timing rules in that row’s WASM',
   }),
   bossWord('boss.elite-entries', {
     kinds: ['elite.construct', 'elite.entry'],

@@ -19,6 +19,9 @@
  * - **phases** name the strikes the boss uses from then on (`moves`) and the hazards they start.
  * - **modifiers**: rules a fight can carry (more health, more damage, faster), `pick` of them chosen per `key`: the
  *   platform's `daily` or `weekly` reset key, or each `run`. A modifier never shortens a wind-up.
+ * - **scripted**: the fight waits dormant until its own decision row (bound to the encounter, naming its actor)
+ *   begins it, never on a player entering the arena or striking. A timed fight (a raid at night, a storm's rider)
+ *   keeps its clock in that row's WASM. The engine's begin verb is HA18's E step.
  *
  * What the fight does with the world (a ward while the tide is in, a cloak out of the light, a forced storm) is the
  * zone's WASM on the encounter's decision row, which reads `worldLight`, `waterLevel`, `weatherShare` and `night`
@@ -32,6 +35,7 @@ import {
   exactOptional,
   finite,
   integer,
+  literal,
   maxLength,
   maxValue,
   minLength,
@@ -95,6 +99,7 @@ type Modifiers = {
 }
 /** HA18: what an encounter row gains. */
 type EncounterFight = {
+  scripted?: true
   resume?: Resume
   persist?: (typeof PERSISTED)[number][]
   grace?: number
@@ -289,6 +294,7 @@ const ModifiersSchema: GenericSchema<Modifiers> = pipe(
 
 /** HA18: the fight fields, spread into an encounter row. */
 const ENCOUNTER_FIGHT_ENTRIES: EncounterFightEntries = {
+  scripted: exactOptional(literal(true)),
   resume: exactOptional(ResumeSchema),
   persist: exactOptional(PersistSchema),
   grace: exactOptional(seconds(MAX_GRACE)),
@@ -380,10 +386,14 @@ interface EncounterFightContext {
   readonly tags: ReadonlySet<string> | undefined
   /** The population's least wind-up (HD40), when it declares one. */
   readonly windup: number | undefined
+  /** The actor ids the `sim/scripts` decision rows bound to each encounter name, or undefined when the section is
+   *  not in hand. */
+  readonly bound: ReadonlyMap<string, ReadonlySet<string>> | undefined
 }
 
 type FightRow = Readonly<{
   id: string
+  entity: string
   arena: Readonly<ArenaPlace>
   phases: readonly Readonly<PhaseFight>[]
 }> &
@@ -483,10 +493,20 @@ function fightErrors(row: FightRow, context: EncounterFightContext): string[] {
       context.strikes,
     ),
   ]
+  // Codex r1: the bound row owns the encounter's body, as the engine's decision setup requires
+  const unbound =
+    row.scripted === true &&
+    context.bound !== undefined &&
+    context.bound.get(row.id)?.has(row.entity) !== true
   return [
     ...errors,
     ...placeErrors(row, context),
     ...windupErrors(row, context),
+    ...(unbound
+      ? [
+          `${where} is scripted: a sim/scripts decision row binds it and names its actor`,
+        ]
+      : []),
   ]
 }
 

@@ -1,5 +1,5 @@
 {
- "chainId": "17964277648065cdd48a6fb011d8536a4aa29bc077a2f2f1471e47a009918e0f",
+ "chainId": "01b9033fdcdb571583154c29b51e4e03b406bc9903d5ddf1962f442138a4d546",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -540,6 +540,7 @@
   "./questTable#QUEST_CONDITION_ENTRIES": "not plain data: a class instance or a record holding functions",
   "./questTable#conditionReads": "function: behaviour, not a shape (its schema inputs are locked)",
   "./questTable#flagOnly": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./questTable#questReferenceRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./questTable#questTableEntries": "function: behaviour, not a shape (its schema inputs are locked)",
   "./questTable#questTableRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./questTable#questTableShardRules": "function: behaviour, not a shape (its schema inputs are locked)",

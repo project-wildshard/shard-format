@@ -1,6 +1,5 @@
 import { QuestRuntimeFileSchema } from './questRuntime.ts';
 import { EliteEntryPageRowsSchema } from './eliteEntryRows.ts';
-import { GrappleHooksSchema, GrappleProfileSchema } from './grapple.ts';
 import { DeclaredPortalRideSchema } from './portalRide.ts';
 import { CatalogueEconomySchema } from './catalogueEconomy.ts';
 import { PagePathRampSchema } from './pagePreparation.ts';
@@ -17,7 +16,7 @@ import { isJsonData } from './json.ts';
 import { LightEmittersSchema } from './lightEmitters.ts';
 import { EasedFieldsSchema } from './easedFields.ts';
 import { SceneMotionSchema } from './sceneMotion.ts';
-import { ClientHeldMeleeSchema, ClientQuestPageSchema, ClientHeldBossSchema, ClientSpawnedBossSchema, ClientPlayerEnterSchema, ClientBossTelegraphSchema } from './clientNative.ts';
+import { ClientHeldMeleeSchema, ClientQuestPageSchema, ClientPlayerEnterSchema, ClientBossTelegraphSchema } from './clientNative.ts';
 
 const finite=v.pipe(v.number(),v.finite()),rgb=v.tuple([finite,finite,finite]);
 const label=v.pipe(v.string(),v.minLength(1),v.maxLength(512));
@@ -99,8 +98,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
     title: label, blurb: label, icon: v.pipe(v.string(), v.minLength(1), v.maxLength(4096)), art: label, file: label }),
   v.strictObject({ kind: v.literal('held.claims.prepare'), id, source: v.exactOptional(v.strictObject({ slots: label, library: label })) }),
   v.strictObject({ kind: v.literal('held.claims.install'), claims: id, preparation: v.exactOptional(v.picklist(['kit','world'])) }),
-  v.strictObject({ kind: v.literal('held.claims.enter'), claims: id,
-    grapple: v.strictObject({ item: id, profile: GrappleProfileSchema, hooks: GrappleHooksSchema, presentation: label }) }),
   v.strictObject({ kind: v.literal('portal.ride'), rows: DeclaredPortalRideSchema }),
   v.strictObject({ kind: v.literal('held.cosmetics') }),
   v.strictObject({ kind: v.literal('held.ranged-feel') }),
@@ -132,7 +129,7 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('world.baked'), rows: v.pipe(v.array(BakedTilesSchema), v.minLength(1), v.maxLength(4), v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique baked tile ids')) }),
   v.strictObject({ kind: v.literal('motion.channels'), rows: SceneMotionSchema }),
   ClientHeldMeleeSchema, ClientQuestPageSchema, ClientTrailsSchema, ClientCuesSchema,
-  ClientHeldBossSchema, ClientSpawnedBossSchema, ClientPlayerEnterSchema, ClientBossTelegraphSchema,
+  ClientPlayerEnterSchema, ClientBossTelegraphSchema,
   v.strictObject({ kind: v.literal('light.emitters'), rows: LightEmittersSchema }),
   v.strictObject({ kind: v.literal('weather.fields'), rows: EasedFieldsSchema, quest: id }),
   v.pipe(v.strictObject({ kind: v.literal('debug.expose'), name: id, objects: v.exactOptional(v.pipe(v.array(id), v.minLength(1), v.maxLength(16), v.check(keys => new Set(keys).size === keys.length, 'Unique debug object keys'))),
@@ -174,8 +171,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   storm: 'rider' | 'captain'; }; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;
   blurb: string; icon: string; art: string; file: string; } | { kind: 'held.claims.prepare'; id: string;
   source?: { slots: string; library: string; }; } | { kind: 'held.claims.install'; claims: string; preparation?: 'kit' | 'world'; } |
-  { kind: 'held.claims.enter'; claims: string; grapple: { item: string; profile: v.InferInput<typeof GrappleProfileSchema>; hooks: v.InferOutput<typeof GrappleHooksSchema>; presentation: string; };
-  } | { kind: 'portal.ride'; rows: v.InferInput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
+  { kind: 'portal.ride'; rows: v.InferInput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
   kind: 'bag.finds'; id: string; quest: string; file: string; } | { kind: 'look.painterly'; shadeTint: [number,
   number, number]; rimColor: [number, number, number]; wind: { x: number; z: number; strength: number; }; } | {
   kind: 'audio.scene'; } | { kind: 'world.forest-page'; file: string; cave?: { file: string; cap: { shard: ({
@@ -202,8 +198,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   | { kind: 'world.scenes'; } | { kind: 'world.baked'; rows: (v.InferInput<typeof BakedTilesSchema>)[]; } | {
   kind: 'motion.channels'; rows: v.InferInput<typeof SceneMotionSchema>; } | v.InferInput<typeof
   ClientHeldMeleeSchema> | v.InferInput<typeof ClientQuestPageSchema> | v.InferInput<typeof ClientTrailsSchema>
-  | v.InferInput<typeof ClientCuesSchema> | v.InferInput<typeof ClientHeldBossSchema> | v.InferInput<typeof
-  ClientSpawnedBossSchema> | v.InferInput<typeof ClientPlayerEnterSchema> | v.InferInput<typeof
+  | v.InferInput<typeof ClientCuesSchema> | v.InferInput<typeof ClientPlayerEnterSchema> | v.InferInput<typeof
   ClientBossTelegraphSchema> | { kind: 'light.emitters'; rows: v.InferInput<typeof LightEmittersSchema>; } | {
   kind: 'weather.fields'; rows: v.InferInput<typeof EasedFieldsSchema>; quest: string; } | { kind:
   'debug.expose'; name: string; objects?: (string)[]; source?: { kind: 'runtime-object'; id: string; } | { kind:
@@ -236,8 +231,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   storm: 'rider' | 'captain'; }; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;
   blurb: string; icon: string; art: string; file: string; } | { kind: 'held.claims.prepare'; id: string;
   source?: { slots: string; library: string; }; } | { kind: 'held.claims.install'; claims: string; preparation?: 'kit' | 'world'; } |
-  { kind: 'held.claims.enter'; claims: string; grapple: { item: string; profile: v.InferOutput<typeof GrappleProfileSchema>; hooks: v.InferOutput<typeof GrappleHooksSchema>; presentation: string; };
-  } | { kind: 'portal.ride'; rows: v.InferOutput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
+  { kind: 'portal.ride'; rows: v.InferOutput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
   kind: 'bag.finds'; id: string; quest: string; file: string; } | { kind: 'look.painterly'; shadeTint: [number,
   number, number]; rimColor: [number, number, number]; wind: { x: number; z: number; strength: number; }; } | {
   kind: 'audio.scene'; } | { kind: 'world.forest-page'; file: string; cave?: { file: string; cap: { shard: ({
@@ -265,7 +259,6 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   BakedTilesSchema>)[]; } | { kind: 'motion.channels'; rows: v.InferOutput<typeof SceneMotionSchema>; } |
   v.InferOutput<typeof ClientHeldMeleeSchema> | v.InferOutput<typeof ClientQuestPageSchema> |
   v.InferOutput<typeof ClientTrailsSchema> | v.InferOutput<typeof ClientCuesSchema> | v.InferOutput<typeof
-  ClientHeldBossSchema> | v.InferOutput<typeof ClientSpawnedBossSchema> | v.InferOutput<typeof
   ClientPlayerEnterSchema> | v.InferOutput<typeof ClientBossTelegraphSchema> | { kind: 'light.emitters'; rows:
   v.InferOutput<typeof LightEmittersSchema>; } | { kind: 'weather.fields'; rows: v.InferOutput<typeof
   EasedFieldsSchema>; quest: string; } | { kind: 'debug.expose'; name: string; objects?: (string)[]; source?: {

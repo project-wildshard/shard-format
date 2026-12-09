@@ -201,7 +201,7 @@
   "./questPageComposition#QuestPageCompositionSchema>2.kit": {"type":"exact_optional","expects":"Object"},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?": {"type":"strict_object","expects":"Object"},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.file": {"type":"exact_optional","expects":"\"quests/runtime.json\""},
-  "./questPageComposition#QuestPageCompositionSchema>2.kit?.file?": {"ref":"./clientPlan#ClientFeatureSchema|43.source"},
+  "./questPageComposition#QuestPageCompositionSchema>2.kit?.file?": {"ref":"./clientPlan#ClientFeatureSchema|42.source"},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.platforms": {"type":"exact_optional","expects":"boolean"},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.platforms?": {"type":"boolean","expects":"boolean"},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.registryReach": {"type":"exact_optional","expects":"number"},

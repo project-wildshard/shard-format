@@ -304,14 +304,6 @@
       "page": ["installClientFinds"],
       "reads": []
     },
-    "boss.held": {
-      "page": ["installClientBossFight"],
-      "reads": ["sim/runtime-plan"]
-    },
-    "boss.spawned": {
-      "page": ["installClientBossFight"],
-      "reads": ["sim/runtime-plan"]
-    },
     "boss.telegraph": {
       "page": ["installClientBossTelegraph"],
       "reads": ["sim/runtime-plan", "actors/strikes"]
@@ -339,10 +331,6 @@
     "fx.trail": {
       "page": ["installClientTrails"],
       "reads": ["world/scenes"]
-    },
-    "held.claims.enter": {
-      "page": ["entryOwner"],
-      "reads": ["held/arms"]
     },
     "held.claims.install": {
       "page": ["installHeldClaimsEntry"],

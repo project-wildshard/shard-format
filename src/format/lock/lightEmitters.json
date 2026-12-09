@@ -1,12 +1,12 @@
 {
-  "./lightEmitters#LightEmittersSchema": {"ref":"./clientPlan#ClientFeatureSchema|56.rows"},
+  "./lightEmitters#LightEmittersSchema": {"ref":"./clientPlan#ClientFeatureSchema|53.rows"},
   "./lightEmitters#LightPoolRowSchema": {"type":"strict_object","expects":"Object"},
-  "./lightEmitters#LightPoolRowSchema.at": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].light?.waves?[]"},
-  "./lightEmitters#LightPoolRowSchema.colour": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].light?.waves?[]"},
-  "./lightEmitters#LightPoolRowSchema.cut": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].light?.distance"},
-  "./lightEmitters#LightPoolRowSchema.gain": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].emissive?.gain"},
+  "./lightEmitters#LightPoolRowSchema.at": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].light?.waves?[]"},
+  "./lightEmitters#LightPoolRowSchema.colour": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].light?.waves?[]"},
+  "./lightEmitters#LightPoolRowSchema.cut": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].light?.distance"},
+  "./lightEmitters#LightPoolRowSchema.gain": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].emissive?.gain"},
   "./lightEmitters#LightPoolRowSchema.id": {"ref":"./buildings#BuildingCloudPoseSchema>2.at|1>2|0.part"},
   "./lightEmitters#LightPoolRowSchema.initially": {"type":"optional","expects":"(boolean | undefined)","default":true},
   "./lightEmitters#LightPoolRowSchema.initially?": {"type":"boolean","expects":"boolean"},
-  "./lightEmitters#LightPoolRowSchema.radius": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].light?.distance"}
+  "./lightEmitters#LightPoolRowSchema.radius": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].light?.distance"}
 }

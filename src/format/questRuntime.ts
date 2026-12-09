@@ -4,7 +4,8 @@ import { ReturnProgramWireDocumentSchema, type ReturnProgramDocumentInput } from
 import { QuestStepRowsSchema, QuestSpawnPageSchema, QuestLeadPageSchema } from './questSteps.ts';
 import { NpcDialogueRowSchema } from './npcs.ts';
 import { ContractOfferSchema, type ContractCatalogue } from './contracts.ts';
-import { QuestPresentationChapterSchema, type QuestData } from './quests.ts';
+import { QuestPresentationChapterSchema } from './quests.ts';
+import type { QuestPresentationChapterRows } from './quest-chapter-rows.ts';
 
 const finite=v.pipe(v.number(),v.finite()),text=v.pipe(v.string(),v.maxLength(2048));
 /** The complete quest runtime has one admitted named-file address. */
@@ -88,7 +89,7 @@ const trade:v.GenericSchema<unknown,QuestTradeRow>=v.strictObject({id:item,label
   once:v.exactOptional(v.boolean()),
 });
 export interface QuestContentDocumentRows {
-  id:string;chapters:Omit<QuestData['quests'][number],'onComplete'>[];
+  id:string;chapters:QuestPresentationChapterRows[];
   board:{id:string;rows:ContractCatalogue['rows']};trader:{id:string;rows:QuestTradeRow[]};
   npcs:v.InferOutput<typeof NpcDialogueRowSchema>[];
 }

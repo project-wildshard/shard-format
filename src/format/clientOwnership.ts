@@ -36,19 +36,16 @@ export function clientOwnershipRules(source: Shardfile, sections: ReadonlyMap<st
   const rawPlan = sections.get('sim/runtime-plan');
   if (rawPlan !== undefined) {
     const plan = parseNativeRuntimePlan(rawPlan), owner = plan.recipe.population.owner;
-    const bosses = features.filter(row => row.kind === 'boss.held' || row.kind === 'boss.spawned');
     const keeper = nativeRuntimeActorIds(plan);
-    // OF19c0b: a plan with no owner row has no keeper boss for a page boss feature to draw (its boss is declared). OF20c: nor
-    // does an owner row naming a declared spawn with a declared boss encounter; that encounter takes the row's flag, fact,
-    // purse and save, and the page draws it from the encounter's declared `ui` panel.
+    // OF20c: an owner row names a declared spawn with a declared boss encounter; that encounter takes the row's flag, fact,
+    // purse and save, and the page draws it from the encounter's declared `ui` panel. HOST-AUDIT HA2: the page's own boss
+    // kinds are gone, so a keeper boss (an owner no declared encounter fights) has nothing to draw it and is refused.
     let fought = false;
     let spawned = false;
     for (const spawn of source.creatures.spawns) { spawned ||= spawn.id === owner?.actor; }
     for (const row of source.encounters) { fought ||= row.kind === 'boss' && row.entity === owner?.actor; }
     const declaredOwner = owner !== undefined && !keeper.includes(owner.actor) && spawned && fought;
-    const expected = owner === undefined || declaredOwner ? [] : [owner];
-    if (bosses.length !== expected.length || bosses.some(row => row.actor !== owner?.actor || (row.kind === 'boss.held') !== (owner.profile.pattern === 'held')))
-      errors.push('Data page requires its actual native encounter pattern');
+    if (owner !== undefined && !declaredOwner) errors.push('Data page requires its actual native encounter pattern');
     // A declared spawn is a body the quest may name too
     const actors = new Set(keeper);
     for (const spawn of source.creatures.spawns) { actors.add(spawn.id); }

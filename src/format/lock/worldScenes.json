@@ -341,7 +341,7 @@
   "./worldScenes#WorldScenesSchema>2.steps[].cube?": {"type":"picklist","expects":"(\"standalone\" | \"cell\")"},
   "./worldScenes#WorldScenesSchema>2.steps[].cube?|": ["standalone","cell"],
   "./worldScenes#WorldScenesSchema>2.steps[].draws": {"type":"exact_optional","expects":"Array"},
-  "./worldScenes#WorldScenesSchema>2.steps[].draws?": {"ref":"./clientPlan#ClientFeatureSchema|56.rows>2.rows[].draws"},
+  "./worldScenes#WorldScenesSchema>2.steps[].draws?": {"ref":"./clientPlan#ClientFeatureSchema|53.rows>2.rows[].draws"},
   "./worldScenes#WorldScenesSchema>2.steps[].geometry": {"type":"optional","expects":"(Object | undefined)","default":{}},
   "./worldScenes#WorldScenesSchema>2.steps[].geometry?": {"type":"record","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:19e101405ca54cb7"}]},
   "./worldScenes#WorldScenesSchema>2.steps[].geometry?{k}": {"ref":"./graphArmsRows#GraphArmsSchema.pendants.geometry[].files[].channels?[].name>0"},

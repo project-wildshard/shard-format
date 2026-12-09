@@ -59,6 +59,69 @@ function strikesOf(
   ])
 }
 
+/** A raw record's field, or undefined. */
+function fieldOf(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null
+    ? Reflect.get(value, key)
+    : undefined
+}
+
+/** The actor ids a raw decision row names. */
+function actorsOf(row: unknown): string[] {
+  const actors = fieldOf(row, 'actors')
+  return typeof actors === 'object' && actors !== null
+    ? Object.values(actors).filter(
+        (actor: unknown): actor is string => typeof actor === 'string',
+      )
+    : []
+}
+
+/** Codex HA18 r3: engine refuses any row bound to an encounter that does not own its actor, so each row must. */
+function ownedBy(
+  before: ReadonlySet<string> | undefined,
+  named: readonly string[],
+): Set<string> {
+  return new Set(
+    before === undefined
+      ? named
+      : named.filter((actor: string): boolean => before.has(actor)),
+  )
+}
+
+/** The actor ids every `sim/scripts` decision row bound to each encounter name names, or undefined when the section is not in
+ *  hand (a worker, or an SDK project before its scripts compile). Read raw: the rows' own schema runs in their check. */
+function boundOf(
+  sections: ReadonlyMap<string, unknown> | undefined,
+): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+  const rows: unknown = sections?.get('sim/scripts')
+  if (!Array.isArray(rows)) {
+    return undefined
+  }
+  const bound = new Map<string, Set<string>>()
+  for (const row of rows) {
+    const encounter = fieldOf(fieldOf(row, 'binding'), 'encounter')
+    if (typeof encounter === 'string') {
+      bound.set(encounter, ownedBy(bound.get(encounter), actorsOf(row)))
+    }
+  }
+  return bound
+}
+
+/** Codex HA18 r2: a whole product holds every section it ships, so one with no `sim/scripts` binds no fight. */
+function wholeProductScriptRules(
+  shard: Readonly<Pick<Shardfile, 'encounters'>>,
+  sections: ReadonlyMap<string, unknown>,
+): string[] {
+  return sections.has('sim/scripts')
+    ? []
+    : shard.encounters
+        .filter((row): boolean => row.scripted ?? false)
+        .map(
+          (row): string =>
+            `encounter ${row.id} is scripted: a sim/scripts decision row binds it and names its actor`,
+        )
+}
+
 /** HA18's rules over a whole file. */
 function shardEncounterFightRules(
   shard: Readonly<Shardfile>,
@@ -78,7 +141,8 @@ function shardEncounterFightRules(
     pages: pagesOf(sections),
     tags: tagsOf(sections),
     windup: shard.creatures.population?.windup.min,
+    bound: boundOf(sections),
   })
 }
 
-export { shardEncounterFightRules }
+export { boundOf, shardEncounterFightRules, wholeProductScriptRules }

@@ -24,6 +24,7 @@ import { IndexFormatVersionSchema, LegacyIndexVersionSchema } from './index-form
 import type { IndexFormatVersion, LegacyIndexVersion } from './version.ts';
 import { isJsonData, isJsonDataWithFileSchemas } from './json.ts';
 import { clientOwnershipRules } from './clientOwnership.ts';
+import { wholeProductScriptRules } from './boss-arena-rules.ts';
 import { PLATFORM_DATA_SECTIONS } from './platformDataSections.ts';
 import { sectionSchemaIssue } from './section-versions.ts';
 import { SHARDFILE_ADMISSION_LIMITS as limits } from './admissionLimits.ts';
@@ -237,7 +238,7 @@ export function assembleOutputShardfile(input: unknown, sections: ReadonlyMap<st
   const index = parseOutputIndex(input);
   checkNoMovedWords(index.formatVersion, sections.get('ui/level'));
   const source = parseShardfile(assembleOutputFields(index, sections), sections);
-  const errors = clientOwnershipRules(source, sections); if (errors.length > 0) throw new Error(errors.join('; '));
+  const errors = [...clientOwnershipRules(source, sections), ...wholeProductScriptRules(source, sections)]; if (errors.length > 0) throw new Error(errors.join('; '));
   return source;
 }
 

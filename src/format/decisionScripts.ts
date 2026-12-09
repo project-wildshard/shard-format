@@ -130,7 +130,7 @@ function safeInput(value: unknown): boolean {
 export const DecisionScriptsSchema: v.GenericSchema<unknown, DecisionScripts> & { readonly pipe: readonly [unknown, unknown, v.ArraySchema<typeof row, undefined>, unknown, unknown, unknown, unknown, unknown] } = v.pipe(v.unknown(), v.check(safeInput, 'plain JSON without unsafe property names'), v.array(v.pipe(row, v.check(value => decisionScriptRowRules(value).length === 0, 'script row semantic rules'))),
   v.maxLength(64), v.check(rows => unique(rows.map(value => value.id)), 'unique script ids'),
   v.check(rows => rows.reduce((count, value) => count + ('spawnGroup' in value.binding ? Object.keys(value.actors).length : 1), 0) <= 64, 'at most 64 logical decision bindings'),
-  // G20a / G769: the host's instance cap (nine), so Pine's contract guest ships as a named module beside its eight others.
+  // HOST-AUDIT HA21 (S48): the host's instance cap, one budget for every shard (SCRIPT_LIMITS.instances).
   v.check(rows => new Set(rows.map(value => value.module)).size <= SCRIPT_LIMITS.instances, 'at most nine decision modules'),
   v.transform(rows => rows.map(omitEmptyBodyMaps)));
 

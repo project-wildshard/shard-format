@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
+import { boundOf, wholeProductScriptRules } from './boss-arena-rules.ts'
 import { encounterFightRules } from './boss-arena.ts'
 import { DecisionScriptsSchema } from './decisionScripts.ts'
 import { deprecationsUsed } from './deprecations.ts'
@@ -119,6 +120,7 @@ const CONTEXT: EncounterFightContext = {
   points: new Set(['gate', 'ridge']),
   volumeTags: new Set(['pit']),
   windup: 0.45,
+  bound: new Map([['warden', new Set(['warden-body'])]]),
 }
 
 function parses(row: Json): boolean {
@@ -377,7 +379,7 @@ test('HA18 deprecations: bounds is mended; the one-zone boss hosts and kinds are
     used({ 'server/boss': { version: 1, hosts: [{ host: 'boss.ground' }] } }),
   ).toEqual(['boss.ground'])
   expect(
-    used({ 'server/boss': { version: 1, hosts: [{ host: 'boss.spawned' }] } }),
+    used({ 'server/boss': { version: 1, hosts: [{ host: 'boss.other' }] } }),
   ).toEqual([])
   expect(
     used({
@@ -419,4 +421,65 @@ test('HA20 and HA18 ids: senses events and world reads, subscribed and read by a
     params: {},
   }
   expect(safeParse(DecisionScriptsSchema, [row]).success).toBe(true)
+})
+
+const SCRIPTED = { ...FIGHT, scripted: true }
+const UNBOUND = [
+  'encounter warden is scripted: a sim/scripts decision row binds it and names its actor',
+]
+const OWNERLESS = new Map([['warden', new Set<string>()]])
+
+/** A raw `sim/scripts` row: its binding and its actors. */
+function scriptRow(binding: Json, actors: Json): Json {
+  return { binding, actors }
+}
+
+test('HA18 follow-up: a scripted fight waits for its own decision row, and is never resident', (): void => {
+  expect(parses(SCRIPTED)).toBe(true)
+  expect(encounterFightRules([SCRIPTED] as never, CONTEXT)).toEqual([])
+  expect(
+    encounterFightRules([SCRIPTED] as never, { ...CONTEXT, bound: new Map() }),
+  ).toEqual(UNBOUND)
+  // Codex r1: the bound row must own the encounter's body
+  expect(
+    encounterFightRules([SCRIPTED] as never, { ...CONTEXT, bound: OWNERLESS }),
+  ).toEqual(UNBOUND)
+  // A worker, or a project before its scripts compile, cannot see the rows
+  const { bound: _bound, ...unseen } = CONTEXT
+  expect(encounterFightRules([SCRIPTED] as never, unseen as never)).toEqual([])
+})
+
+test('HA18 follow-up: only a fight that is scripted needs a bound row, and it is never resident', (): void => {
+  expect(parses({ ...SCRIPTED, start: 'resident' })).toBe(false)
+  expect(parses({ ...SCRIPTED, start: 'spawned' })).toBe(true)
+  expect(parses({ ...FIGHT, scripted: false })).toBe(false)
+  expect(
+    encounterFightRules([FIGHT] as never, { ...CONTEXT, bound: new Map() }),
+  ).toEqual([])
+})
+
+test('HA18 follow-up: the bound actors are read from the sim/scripts rows in hand', (): void => {
+  expect(boundOf(new Map())).toBeUndefined()
+  const rows = [
+    scriptRow({ encounter: 'warden' }, { body: 'warden-body' }),
+    scriptRow({ encounter: 'warden' }, { body: 'warden-body', extra: 'add-1' }),
+    scriptRow({ encounter: 'split' }, { body: 'split-body' }),
+    scriptRow({ encounter: 'split' }, {}),
+    scriptRow({ encounter: 'empty' }, {}),
+    scriptRow({ zone: 'warden' }, { body: 'other' }),
+  ]
+  const bound = boundOf(new Map([['sim/scripts', rows]]))
+  // Every row bound to an encounter names the actor, as engine's setup requires of each
+  expect(bound?.get('warden')).toEqual(new Set(['warden-body']))
+  expect(bound?.get('split')).toEqual(new Set())
+  expect(bound?.get('empty')).toEqual(new Set())
+  expect(bound?.size).toBe(3)
+})
+
+test('Codex HA18 r2: a whole product with no sim/scripts binds no scripted fight', (): void => {
+  const shard = { encounters: [SCRIPTED, { ...FIGHT, id: 'plain' }] }
+  expect(wholeProductScriptRules(shard as never, new Map())).toEqual(UNBOUND)
+  expect(
+    wholeProductScriptRules(shard as never, new Map([['sim/scripts', []]])),
+  ).toEqual([])
 })

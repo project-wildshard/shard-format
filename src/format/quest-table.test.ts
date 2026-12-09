@@ -1,8 +1,10 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-unsafe-type-assertion, typescript/non-nullable-type-assertion-style, eslint/max-lines, eslint/max-lines-per-function -- a test: fixtures and copies, read as one table per row
+import { toJsonSchema } from '@valibot/to-json-schema'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { deprecationsUsed } from './deprecations.ts'
+import { collectablesOf } from './quest-table-rules.ts'
 import { questTableShardRules } from './quest-table.ts'
 import {
   QuestDataSchema,
@@ -130,6 +132,9 @@ const CONTEXT: QuestTableContext = {
   volumeTags: new Set(['camp']),
   placedTags: new Set(['camp']),
   species: new Set(['wolf']),
+  items: new Set(['shell']),
+  interactions: new Set(['lever']),
+  movers: new Set(['ferry']),
 }
 
 function patched(patch: Json): Json {
@@ -335,6 +340,9 @@ test('HA19: world conditions and happenings read what the file declares', (): vo
     volumeTags: new Set(),
     placedTags: new Set(),
     species: new Set(),
+    items: new Set(),
+    interactions: new Set(),
+    movers: new Set(),
   }
   const table = patched({
     happenings: [
@@ -365,7 +373,8 @@ test('HA19: world conditions and happenings read what the file declares', (): vo
     'a happening stands on declared tags',
     'a happening stands on tags a declared volume carries',
     'a happening scope names declared page layers',
-    'a step goal names declared species and tags a placed point or volume carries',
+    'a step goal’s tags are on a placed point or volume',
+    'a step goal names a declared species, item or interaction target for its kind',
     'a sense trigger names a declared species',
   ])
   // Codex HA19 r1: a band past its channel's range
@@ -392,14 +401,12 @@ test('HA19: world conditions and happenings read what the file declares', (): vo
     ],
   })
   expect(questTableShardRules(stray, CONTEXT)).toEqual([
-    'a step goal names declared species and tags a placed point or volume carries',
+    'a step goal’s tags are on a placed point or volume',
   ])
   // Codex HA19 r3: a declared tag no place carries is refused too
   expect(
     questTableShardRules(TABLE, { ...CONTEXT, placedTags: new Set() }),
-  ).toEqual([
-    'a step goal names declared species and tags a placed point or volume carries',
-  ])
+  ).toEqual(['a step goal’s tags are on a placed point or volume'])
   // A worker with no sections checks no tags or layers
   expect(
     questTableShardRules(TABLE, {
@@ -444,4 +451,130 @@ test('HA19: a presentation chapter stays flag-only', (): void => {
   const goal = { ...chapter, steps: [{ ...steps[0], goal: STEP['goal'] }] }
   expect(safeParse(QuestPresentationChapterSchema, night).success).toBe(false)
   expect(safeParse(QuestPresentationChapterSchema, goal).success).toBe(false)
+})
+
+/** TABLE with one step goal in place of the ford's. */
+function goalTable(goal: Json, patch: Json = {}): Json {
+  const { where: _where, ...base } = STEP['goal'] as Json
+  return patched({
+    quests: [
+      {
+        ...(TABLE['quests'] as Json[])[0],
+        steps: [{ ...STEP, goal: { ...base, ...goal } }],
+      },
+      (TABLE['quests'] as Json[])[1],
+    ],
+    ...patch,
+  })
+}
+
+const GREETER: Json = {
+  id: 'ferryman',
+  name: 'Ferryman',
+  start: 'hello',
+  nodes: [{ id: 'hello', lines: ['Cross?'], choices: [] }],
+}
+
+test('HA19 follow-up: a giver and a talk goal name a declared dialogue, an event goal a declared quest event', (): void => {
+  const given = patched({
+    dialogue: [GREETER],
+    quests: [
+      { ...(TABLE['quests'] as Json[])[0], giver: 'ferryman' },
+      (TABLE['quests'] as Json[])[1],
+    ],
+  })
+  expect(admits(given)).toBe(true)
+  // Codex r1: only the giver differs, so only it refuses
+  expect(
+    questDataRules({
+      ...given,
+      quests: [
+        { ...(TABLE['quests'] as Json[])[0], giver: 'nobody' },
+        (TABLE['quests'] as Json[])[1],
+      ],
+    } as unknown as QuestData),
+  ).toEqual(['quest ford giver is a declared dialogue'])
+  expect(
+    questDataRules(
+      goalTable({ kind: 'talk', match: 'ferryman' }) as unknown as QuestData,
+    ),
+  ).toEqual(['quest ford talk goal names a declared dialogue'])
+  expect(
+    admits(
+      goalTable({ kind: 'talk', match: 'ferryman' }, { dialogue: [GREETER] }),
+    ),
+  ).toBe(true)
+  expect(
+    questDataRules(
+      goalTable({ kind: 'event', match: 'bell' }) as unknown as QuestData,
+    ),
+  ).toEqual(['quest ford event goal names a declared quest event'])
+  expect(
+    admits(goalTable({ kind: 'event', match: 'bell' }, { events: ['bell'] })),
+  ).toBe(true)
+  // The registry lists each event once, each a decision reference a row's signals alias can name
+  expect(admits(patched({ events: ['bell', 'bell'] }))).toBe(false)
+  expect(admits(patched({ events: ['quest event'] }))).toBe(false)
+  expect(admits(patched({ events: ['harbour.bell:2'] }))).toBe(true)
+})
+
+test('HA19 follow-up: collect and interact goals name declared items and targets; quest events stay apart from movers', (): void => {
+  const kinds: readonly (readonly [string, string, boolean])[] = [
+    ['collect', 'shell', true],
+    ['collect', 'pearl', false],
+    ['interact', 'lever', true],
+    ['interact', 'wheel', false],
+    ['kill', 'bear', false],
+    ['reach', 'camp', true],
+  ]
+  for (const [kind, match, holds] of kinds) {
+    expect(
+      questTableShardRules(goalTable({ kind, match }), CONTEXT),
+      `${kind} ${match}`,
+    ).toEqual(
+      holds
+        ? []
+        : [
+            'a step goal names a declared species, item or interaction target for its kind',
+          ],
+    )
+  }
+  expect(questTableShardRules(patched({ events: ['ferry'] }), CONTEXT)).toEqual(
+    ['a quest event id apart from every mover id (one signals catalogue)'],
+  )
+  expect(questTableShardRules(patched({ events: ['bell'] }), CONTEXT)).toEqual(
+    [],
+  )
+})
+
+test('HA19 leftover: the presentation chapter is its own flag-only schema', (): void => {
+  const chapter = (TABLE['quests'] as Json[])[1] as Json
+  const fail = {
+    ...chapter,
+    steps: [{ ...(chapter['steps'] as Json[])[0], fail: STEP['fail'] }],
+  }
+  expect(safeParse(QuestPresentationChapterSchema, fail).success).toBe(false)
+  expect(
+    safeParse(QuestPresentationChapterSchema, { ...chapter, giver: 'ferryman' })
+      .success,
+  ).toBe(false)
+  const schema = JSON.stringify(
+    toJsonSchema(QuestPresentationChapterSchema, { errorMode: 'ignore' }),
+  )
+  for (const field of ['"world":', '"fail":', '"goal":', '"giver":']) {
+    expect(schema, field).not.toContain(field)
+  }
+  expect(schema).toContain('"hideWhen"')
+})
+
+test('Codex r1: a collect goal counts item rows, catalogue families and kept items', (): void => {
+  const items = {
+    rows: [{ id: 'weapon.sword' }],
+    catalogue: [{ id: 'berry' }],
+    kept: [{ id: 'charm' }],
+  }
+  expect(collectablesOf(items as never)).toEqual(
+    new Set(['weapon.sword', 'berry', 'charm']),
+  )
+  expect(collectablesOf({ rows: [] })).toEqual(new Set())
 })

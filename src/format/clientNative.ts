@@ -31,12 +31,6 @@ export const ClientQuestPageSchema: v.StrictObjectSchema<{ readonly kind: v.Gene
   endpoints: v.optional(v.pipe(v.array(v.strictObject({ mover: id, stage: id, toast: v.exactOptional(v.pipe(v.string(), v.maxLength(4096))) })), v.maxLength(64)), []),
   capture: v.optional(v.pipe(v.record(id, v.pipe(v.array(capture), v.maxLength(64))), v.maxEntries(64)), {}),
 });
-/** Browser presentation borrows the actual encounter definition, profile,
- * director and victory policy already admitted by sim/runtime-plan. */
-const bossFight = { actor: id,
-  armed: v.union([v.boolean(), v.strictObject({ flag: id })]),
-  again: v.exactOptional(v.pipe(v.string(), v.maxLength(512))), rewardLabel: v.exactOptional(v.pipe(v.string(), v.maxLength(512))),
-};
 /** Existing marked arena views and lane-sheet tells share the actual encounter
  * owner. Numeric dimensions/paint remain authored client presentation. */
 export const ClientBossTelegraphSchema: v.StrictObjectSchema<{ readonly kind: v.GenericSchema<ClientBossTelegraphRowsInput['kind'], ClientBossTelegraphRows['kind']>; readonly actor: v.GenericSchema<ClientBossTelegraphRowsInput['actor'], ClientBossTelegraphRows['actor']>; readonly view: v.GenericSchema<ClientBossTelegraphRowsInput['view'], ClientBossTelegraphRows['view']>; }, undefined> = v.strictObject({ kind: v.literal('boss.telegraph'), actor: id,
@@ -46,9 +40,6 @@ export const ClientBossTelegraphSchema: v.StrictObjectSchema<{ readonly kind: v.
       y: finite, ahead: finite, opacity: v.tuple([finite, finite]), color: v.pipe(finite, v.integer(), v.minValue(0), v.maxValue(0xffffff)),
     })]),
 });
-export const ClientHeldBossSchema: v.StrictObjectSchema<{ readonly kind: v.GenericSchema<ClientHeldBossRowsInput['kind'], ClientHeldBossRows['kind']>; readonly actor: v.GenericSchema<ClientHeldBossRowsInput['actor'], ClientHeldBossRows['actor']>; readonly armed: v.GenericSchema<ClientHeldBossRowsInput['armed'], ClientHeldBossRows['armed']>; readonly again: v.ExactOptionalSchema<v.GenericSchema<Exclude<ClientHeldBossRowsInput['again'], undefined>, Exclude<ClientHeldBossRows['again'], undefined>>, undefined>; readonly rewardLabel: v.ExactOptionalSchema<v.GenericSchema<Exclude<ClientHeldBossRowsInput['rewardLabel'], undefined>, Exclude<ClientHeldBossRows['rewardLabel'], undefined>>, undefined>; }, undefined> = v.strictObject({ kind: v.literal('boss.held'), ...bossFight });
-export const ClientSpawnedBossSchema: v.StrictObjectSchema<{ readonly kind: v.GenericSchema<ClientSpawnedBossRowsInput['kind'], ClientSpawnedBossRows['kind']>; readonly actor: v.GenericSchema<ClientSpawnedBossRowsInput['actor'], ClientSpawnedBossRows['actor']>; readonly armed: v.GenericSchema<ClientSpawnedBossRowsInput['armed'], ClientSpawnedBossRows['armed']>; readonly again: v.ExactOptionalSchema<v.GenericSchema<Exclude<ClientSpawnedBossRowsInput['again'], undefined>, Exclude<ClientSpawnedBossRows['again'], undefined>>, undefined>; readonly rewardLabel: v.ExactOptionalSchema<v.GenericSchema<Exclude<ClientSpawnedBossRowsInput['rewardLabel'], undefined>, Exclude<ClientSpawnedBossRows['rewardLabel'], undefined>>, undefined>; }, undefined> = v.strictObject({ kind: v.literal('boss.spawned'), ...bossFight });
-export const ClientBossFightSchema: v.GenericSchema<ClientBossFightRowsInput, ClientBossFightRows> = v.variant('kind', [ClientHeldBossSchema, ClientSpawnedBossSchema]);
 
 /** Admitted data contracts, independent of validator implementation metadata. */
 export type ClientPlayerEnterRowsInput = ClientPlayerEnterRows;
@@ -189,41 +180,3 @@ interface ClientBossTelegraphRowsFields {
     });
 }
 export type ClientBossTelegraphRows = { [Key in keyof ClientBossTelegraphRowsFields]: ClientBossTelegraphRowsFields[Key] };
-export type ClientHeldBossRowsInput = ClientHeldBossRows;
-export type ClientHeldBossRows = Omit<{
-    kind: 'boss.held';
-}, keyof ({
-    actor: string;
-    armed: (boolean) | ({
-        flag: string;
-    });
-    again?: string;
-    rewardLabel?: string;
-})> & {
-    actor: string;
-    armed: (boolean) | ({
-        flag: string;
-    });
-    again?: string;
-    rewardLabel?: string;
-};
-export type ClientSpawnedBossRowsInput = ClientSpawnedBossRows;
-export type ClientSpawnedBossRows = Omit<{
-    kind: 'boss.spawned';
-}, keyof ({
-    actor: string;
-    armed: (boolean) | ({
-        flag: string;
-    });
-    again?: string;
-    rewardLabel?: string;
-})> & {
-    actor: string;
-    armed: (boolean) | ({
-        flag: string;
-    });
-    again?: string;
-    rewardLabel?: string;
-};
-export type ClientBossFightRowsInput = (ClientHeldBossRowsInput) | (ClientSpawnedBossRowsInput);
-export type ClientBossFightRows = (ClientHeldBossRows) | (ClientSpawnedBossRows);
