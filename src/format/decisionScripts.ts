@@ -9,6 +9,8 @@ import { SCRIPT_SIDES, VIEW_WRITES_GAMEPLAY, isViewCommand } from './script-side
 function keys<T extends Readonly<Record<string, number>>>(table: T): (keyof T & string)[] { return Object.keys(table); }
 const id = v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9.:-]*$/u), v.maxLength(128));
 const local = v.pipe(v.string(), v.regex(/^[A-Za-z_][A-Za-z0-9_.-]*$/u), v.maxLength(64));
+/** Codex HA19 r2: a happening is named in the quest table's own id grammar, so any declared one can be bound. */
+const happeningId = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const finite = v.pipe(v.number(), v.finite());
 const positive = v.pipe(finite, v.integer(), v.minValue(1), v.maxValue(0x7fffffff));
 const HIT_TAG_LENGTH = 64;
@@ -44,7 +46,7 @@ const rowEntries = {
   sourceHash: v.exactOptional(v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u))),
   // CC59: `brain` hooks a script onto a brain-owned creature; the brain keeps its body (no move, strike or stop).
   // HOST-AUDIT HA19: `happening` binds a row to a quests/quests happening: active while one runs (its `active` flag)
-  binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id }), v.strictObject({ happening: id })]),
+  binding: v.union([v.strictObject({ encounter: id }), v.strictObject({ quest: id }), v.strictObject({ zone: id }), v.strictObject({ shard: v.literal(true) }), v.strictObject({ spawnGroup: id }), v.strictObject({ brain: id }), v.strictObject({ happening: happeningId })]),
   pages: v.optional(v.pipe(positive, v.maxValue(4)), 1), onFail: v.picklist(['hold', 'reset', 'skip']),
   on: v.pipe(v.array(v.picklist(keys(SCRIPT_EVENTS))), v.minLength(1), v.maxLength(28), v.check(values => unique(values), 'unique subscribed events')),
   // WASM-HOST H8 (W9): 10 Hz is the sim lane's rate; 30 Hz needs an ABI 2 row and its written reason.
@@ -94,6 +96,8 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
   if ((script.tick !== null) !== script.on.includes('tick')) errors.push('tick subscription has a declared 1/2/5/10/30 Hz rate');
   if ((script.tick === SIM_RATE.fast) !== (script.tickReason !== undefined)) { errors.push('a 30 Hz row, and only one, gives its written reason (W9)'); }
   if ((script.tick === SIM_RATE.fast || script.inputs === true) && (script.abi !== '2.0' || script.side !== 'sim')) { errors.push('30 Hz and input edges are ABI 2 sim rows'); }
+  // Codex HA19 r2: a happening binding has no self (0), so its state is the binding's own
+  if ('happening' in script.binding && script.state.some(slot => slot.scope !== 'binding')) { errors.push('a happening binding keeps binding-scoped state'); }
   if ('brain' in script.binding && (!Object.values(script.actors).includes(script.binding.brain)
     || script.commands.some((name): boolean => name === 'move' || name === 'strike' || name === 'stop'))) {
     errors.push('a brain hook names its creature and leaves move, strike and stop to the brain');

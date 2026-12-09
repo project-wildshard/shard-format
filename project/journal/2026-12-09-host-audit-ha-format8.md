@@ -136,3 +136,43 @@ a9844b3cc.
 A cell names up to three slugs, else "n of 27" and the first three:
 a section all 27 ship would otherwise be a wall of slugs. HOST-BAR's
 rule line is meta's, not this repo's: left for the coordinator.
+
+## Codex round 2 (HA9, HA17, HA19 together): NO, nine findings
+
+Fixed in the format:
+
+- (7) a cell trigger checked its cell and its state apart, so
+  "ridge turns clear" passed when ridge only ever holds storm. Each
+  cell now carries the states it can turn to: its own as it appears,
+  a hold's that forces it, and the global ones as a gated cell goes.
+- (8) a happening-bound row took actor- or player-scoped state, which
+  needs a self the binding does not have (self 0): refused now.
+- (9) `binding.happening` used the decision id grammar, stricter than
+  the quest table's (`1 raid` was declarable and unbindable): it takes
+  the table's grammar now.
+
+Answered in the docs:
+
+- (3) a follow driver's body is not in its lowered input, so a save
+  could restore under another body. The platform keeps no state of its
+  own; a restore re-poses it from its body at the next tick.
+- (4) body plus offset can leave the ±250 m mover bounds: the platform
+  holds where it last stood, as it does while its body is gone.
+- (5) `weatherShare` takes any `weather` handle, but only a state can
+  ever read 1. The docs say so; E should refuse a non-state operand.
+
+Kept, with the reason:
+
+- (1) the deck rule refuses a deck on a non-follow mover, which 0.98.0
+  admitted, with no repair (none could infer the body). No engine pin
+  (27 tars scanned for a `deck`), no kept original in the corpus and
+  no shard source declares a deck, and the engine never read one, so
+  nothing that ran stops running (HD6: our shards are rebuilt).
+- (2) a counted spawn's expansion id can collide with an explicit
+  spawn id (`herd` max 2 beside `herd.2`), and engine throws at boot.
+  That is an older creatures gap, not the follow driver's; left for a
+  creatures pass.
+- (6) a weather edit moves the handles after it, and engine's decision
+  continuation does not digest the weather catalogue, so a restored
+  queue could reread an event. For E: add `weather` to the
+  continuation's catalogue check.

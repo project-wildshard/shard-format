@@ -102,7 +102,8 @@ type SenseTrigger = {
   species?: string
   when?: QuestCondition
 }
-/** HA9: a flag raised when a weather row (or one of its climate cells) turns to `state` (its `weather:state` event). */
+/** HA9: a flag raised when a weather row (or one of its climate cells) turns to `state` (its `weather:state` event). A
+ *  cell turns to its own state as it appears or a hold forces one, and to the global state as a gated cell goes. */
 type WeatherTrigger = {
   id: string
   kind: 'weather'
@@ -124,7 +125,9 @@ type StrikeTrigger = {
 /** HA9: what a weather trigger may name: each plain row's states, climate cells and climate strikes. */
 type WeatherNames = {
   states: ReadonlySet<string>
-  cells: ReadonlySet<string>
+  /** Codex HA9 r2: each cell with the states it can turn to (its own, a hold's on it, and the global ones as a gated
+   *  cell goes). */
+  cells: ReadonlyMap<string, ReadonlySet<string>>
   strikes: ReadonlySet<string>
 }
 type Outcome = { sets?: string[]; clears?: string[] }
@@ -988,7 +991,8 @@ function weatherTriggerErrors(
     }
     return row.kind === 'weather'
       ? names.states.has(row.state ?? '') &&
-          (row.cell === undefined || names.cells.has(row.cell))
+          (row.cell === undefined ||
+            names.cells.get(row.cell)?.has(row.state ?? '') === true)
       : names.strikes.has(row.strike ?? '')
   }
   return (triggers as readonly Readonly<Named>[])

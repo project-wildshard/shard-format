@@ -140,7 +140,7 @@ const CONTEXT: QuestTableContext = {
       'sky',
       {
         states: new Set(['clear', 'storm']),
-        cells: new Set(['ridge']),
+        cells: new Map([['ridge', new Set(['storm'])]]),
         strikes: new Set(['bolt']),
       },
     ],
@@ -608,6 +608,8 @@ test('HA9: a weather trigger names a weather row with a climate and its own stat
     { ...weather, state: 'snow' },
     { ...weather, cell: 'valley' },
     { ...strike, strike: 'hail' },
+    // Codex HA9 r2: a cell that only ever holds storm never turns clear
+    { ...weather, cell: 'ridge', state: 'clear' },
   ]) {
     expect(
       questTableShardRules(patched({ triggers: [...base, stray] }), CONTEXT),

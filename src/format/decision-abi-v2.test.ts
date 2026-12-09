@@ -127,6 +127,11 @@ it('binds a row to a declared happening', (): void => {
     decisionScriptRules(scripts, { ...known, bindings: { ...known.bindings, happenings: new Set(['raid']) } }),
   ).toEqual([])
   expect(parses({ ...ROW, binding: { happening: 'raid', quest: 'x' } })).toBe(false)
+  // Codex HA19 r2: the quest table's id grammar, and no actor or player state without a self
+  expect(parses({ ...ROW, binding: { happening: '1 raid' } })).toBe(true)
+  const slot = { name: 'seen', type: 'bool', default: false }
+  expect(parses({ ...ROW, binding: { happening: 'raid' }, state: [{ ...slot, scope: 'binding' }] })).toBe(true)
+  expect(parses({ ...ROW, binding: { happening: 'raid' }, state: [{ ...slot, scope: 'player' }] })).toBe(false)
 })
 
 it('takes 30 Hz only on an ABI 2 row with its written reason', (): void => {

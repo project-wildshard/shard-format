@@ -1569,8 +1569,10 @@ keep its momentum when they leave it and `clearance` is the headroom
 kept over its deck (0.5 to 20 m). Its trigger is `always`, with no
 clip, `carry`, `atEnd` or `restoreFrom`. It lowers to
 `MOVER_DRIVER_MODULES.follow` (native only, no guest module) with
-input `[x, y, z, yaw, carry 0/1, clearance]`. A body that is gone
-leaves the platform where it last stood. A huge mount's deck is one.
+input `[x, y, z, yaw, carry 0/1, clearance]`. It keeps no state of its own:
+a restore re-poses it from its body at the next tick. While the body
+is gone, or the pose it gives falls outside the ±250 m mover bounds,
+the platform holds where it last stood. A huge mount's deck is one.
 
 ### Vehicles (`world/vehicles`, MIRROR-SALT-ZONE MSZ1)
 
@@ -2268,7 +2270,11 @@ on a change and `weather:strike` (`row`, `strike`, `at`)
 `weather` catalogue: the weather rows keep theirs, then each plain
 row's states, cells and strikes follow, sorted, one handle per name.
 So a row's `weather` aliases name a state, a cell or a strike, and
-`weatherShare` reads a state. A `quests/quests` `weather` or
+`weatherShare` reads a state: 1 while the sky stands in it (a row,
+cell or strike handle is not a state, and a state only another row
+has never holds). Adding a state, cell or strike moves the handles
+sorted after it, so a save's queued weather events belong to the
+product that queued them. A `quests/quests` `weather` or
 `weather.strike` trigger raises a flag on them too. Migration
 `ha9-weather-climate` (same-version repair at 0.1.0.6) moves a client
 plan's `weather.fields` feature onto the first plain row's climate:
@@ -2635,7 +2641,10 @@ it refuses world conditions, fails and goals rather than skip them:
 - a `weather` trigger (HA9): raises its flag on every player when the
   `weather` row (the one with a `climate`, which raises the weather
   events) turns to `state`, or, with a climate `cell`, on
-  the players inside that cell when the cell turns to it. A
+  the players inside that cell when the cell turns to it: to its own
+  state as it appears or a hold forces one, or to the global state as
+  a cell gated on `states` goes (the states it can turn to are the
+  ones a trigger may name). A
   `weather.strike` trigger raises it on the players a climate `strike`
   lands on. Each names its row's own state, cell or strike.
 - `happenings`: scheduled world events. Each stands on a disc (`at`,
@@ -2663,7 +2672,7 @@ band sits inside its channel's range. A happening id is apart from
 every quest id. Its logic runs on a decision row bound to it
 (`binding: {happening: id}`, HA19), active while it runs, which raises
 the flags its `won` and `lost` read; such a row names a declared
-happening. A zone- or shard-bound row reading its `active` flag works
+happening and keeps binding-scoped state only (it has no self). A zone- or shard-bound row reading its `active` flag works
 too. A legacy
 presentation chapter is its own flag-only schema (no world condition,
 fail, goal or giver, and its JSON Schema lists none): those are

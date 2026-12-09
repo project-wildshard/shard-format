@@ -70,6 +70,31 @@ function collectablesOf(
   ])
 }
 
+type WeatherRow = Extract<Shardfile['rows']['weather'][number], { states: unknown }>
+
+/** Codex HA9 r2: the states each climate cell can turn to: its own as it appears, a hold's that forces it, and (for a
+ *  cell gated on global `states`) the global state as it goes. */
+function cellStatesOf(
+  row: Readonly<WeatherRow>,
+): ReadonlyMap<string, ReadonlySet<string>> {
+  const holds = row.climate?.holds ?? []
+  const all = row.states.map((state: Readonly<{ id: string }>): string => state.id)
+  return new Map(
+    (row.climate?.cells ?? []).map(
+      (cell: Readonly<{ id: string; state: string; states?: string[] }>): [string, ReadonlySet<string>] => [
+        cell.id,
+        new Set([
+          cell.state,
+          ...holds.flatMap((hold: Readonly<{ cell?: string; state?: string }>): string[] =>
+            hold.cell === cell.id && hold.state !== undefined ? [hold.state] : [],
+          ),
+          ...(cell.states === undefined ? [] : all),
+        ]),
+      ],
+    ),
+  )
+}
+
 /** HA9: the climate row's states, cells and strikes, by row id. Only a row with a climate raises the weather events
  *  (Codex HA9 r1), so a trigger on a plain row without one could never fire. */
 function weatherNamesOf(
@@ -80,7 +105,7 @@ function weatherNamesOf(
     if ('states' in row && row.climate !== undefined) {
       names.set(row.id, {
         states: idsOf(row.states),
-        cells: idsOf(row.climate?.cells ?? []),
+        cells: cellStatesOf(row),
         strikes: idsOf(row.climate?.strikes ?? []),
       })
     }
