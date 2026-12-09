@@ -591,7 +591,7 @@ test('Codex r1: a collect goal counts item rows, catalogue families and kept ite
 })
 
 // HOST-AUDIT HA9: the weather events as quest triggers, as HA20's senses events are
-test('HA9: a weather trigger names a plain weather row and its own state, cell or strike', (): void => {
+test('HA9: a weather trigger names a weather row with a climate and its own state, cell or strike', (): void => {
   const base = TABLE['triggers'] as Json[]
   const weather = { id: 'storm-up', kind: 'weather', weather: 'sky', state: 'storm', flag: 'saw-storm' }
   const strike = { id: 'struck', kind: 'weather.strike', weather: 'sky', strike: 'bolt', flag: 'saw-storm' }
@@ -612,7 +612,7 @@ test('HA9: a weather trigger names a plain weather row and its own state, cell o
     expect(
       questTableShardRules(patched({ triggers: [...base, stray] }), CONTEXT),
     ).toEqual([
-      'a weather trigger names a plain weather row and its own state, cell or strike',
+      'a weather trigger names a weather row with a climate and its own state, cell or strike',
     ])
   }
 })

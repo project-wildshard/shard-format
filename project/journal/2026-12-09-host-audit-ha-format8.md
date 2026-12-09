@@ -86,3 +86,16 @@ sharddev, which build them, keep typechecking.
 
 For E: read the binding (its lifetime is the happening's run), until
 then engine refuses it by name, which is the safe side.
+
+## Codex on HA9, first look
+
+A first Codex round was cut short (two runs wrote one file; I stopped
+both). What it had confirmed before then: a weather trigger was
+admitted on a plain row with no climate, which never raises the
+events, so it could never fire. Fixed: a trigger names the row with a
+climate. It also showed that adding a state renumbers the states after
+it in the appended block (the rows keep theirs). That is how every
+catalogue here works: handles are compiled into the module from the
+same product, and no save holds one. And that sharddev's generator
+throws on the new events (its handler map has no entry), which is the
+S pin bump's job.

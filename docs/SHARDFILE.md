@@ -2633,7 +2633,8 @@ it refuses world conditions, fails and goals rather than skip them:
 - a `sense` trigger: raises its flag when a foe (of `species`, if
   named) has `noticed`, `seen` or `lost` the player.
 - a `weather` trigger (HA9): raises its flag on every player when the
-  plain `weather` row turns to `state`, or, with a climate `cell`, on
+  `weather` row (the one with a `climate`, which raises the weather
+  events) turns to `state`, or, with a climate `cell`, on
   the players inside that cell when the cell turns to it. A
   `weather.strike` trigger raises it on the players a climate `strike`
   lands on. Each names its row's own state, cell or strike.

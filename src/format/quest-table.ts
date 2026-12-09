@@ -848,7 +848,7 @@ interface QuestTableContext {
   readonly interactions: ReadonlySet<string>
   /** Mover ids: a quest event shares the decision `signals` catalogue with the movers' ends. */
   readonly movers: ReadonlySet<string>
-  /** HA9: the plain `world/weather` rows by id, with the states, cells and strikes a weather trigger may name. */
+  /** HA9: the `world/weather` rows with a climate by id, with the states, cells and strikes a trigger may name. */
   readonly weather: ReadonlyMap<string, WeatherNames>
 }
 
@@ -968,7 +968,8 @@ function eventErrors(
     : ['a quest event id apart from every mover id (one signals catalogue)']
 }
 
-/** HA9: a weather trigger names a plain weather row and that row's own state, cell or strike. */
+/** HA9: a weather trigger names the climate row (the one that raises the weather events) and its own state, cell or
+ *  strike. */
 function weatherTriggerErrors(
   triggers: readonly Readonly<{ kind: string }>[],
   weather: ReadonlyMap<string, WeatherNames>,
@@ -997,7 +998,7 @@ function weatherTriggerErrors(
     )
     .every(named)
     ? []
-    : ['a weather trigger names a plain weather row and its own state, cell or strike']
+    : ['a weather trigger names a weather row with a climate and its own state, cell or strike']
 }
 
 /** HA19's cross-section rules: world conditions read what the file declares; happenings stand on declared tags and

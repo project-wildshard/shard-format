@@ -70,13 +70,14 @@ function collectablesOf(
   ])
 }
 
-/** HA9: each plain weather row's states, climate cells and climate strikes, by row id. */
+/** HA9: the climate row's states, cells and strikes, by row id. Only a row with a climate raises the weather events
+ *  (Codex HA9 r1), so a trigger on a plain row without one could never fire. */
 function weatherNamesOf(
   rows: Readonly<Shardfile['rows']['weather']>,
 ): ReadonlyMap<string, WeatherNames> {
   const names = new Map<string, WeatherNames>()
   for (const row of rows) {
-    if ('states' in row) {
+    if ('states' in row && row.climate !== undefined) {
       names.set(row.id, {
         states: idsOf(row.states),
         cells: idsOf(row.climate?.cells ?? []),
