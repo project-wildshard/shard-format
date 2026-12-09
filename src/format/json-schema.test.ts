@@ -45,6 +45,7 @@ const UNPROJECTED: readonly string[] = [
   'section view/modules',
   'section world/physics',
   'section world/scenes',
+  'section world/tags',
   'section world/targets',
   'section world/vehicles',
 ]
