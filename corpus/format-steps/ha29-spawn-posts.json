@@ -1,0 +1,129 @@
+{
+ "before": {
+  "index": {
+   "sections": [
+    {
+     "name": "world/spawn",
+     "path": "sections/world/spawn.json",
+     "schema": "wildshard:world/spawn@1",
+     "hash": "",
+     "bytes": 0
+    },
+    {
+     "name": "combat/encounters",
+     "path": "sections/combat/encounters.json",
+     "schema": "wildshard:combat/encounters@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "world/spawn": {
+    "spawn": {
+     "x": -1.6,
+     "y": 0.995,
+     "z": 2.6,
+     "yaw": 0
+    }
+   },
+   "combat/encounters": {
+    "encounters": [
+     {
+      "id": "sample.boss",
+      "kind": "boss",
+      "respawn": {
+       "at": [
+        2,
+        0,
+        -80
+       ],
+       "yaw": 0
+      }
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {
+   "sections": [
+    {
+     "name": "world/spawn",
+     "path": "sections/world/spawn.json",
+     "schema": "wildshard:world/spawn@1",
+     "hash": "",
+     "bytes": 0
+    },
+    {
+     "name": "combat/encounters",
+     "path": "sections/combat/encounters.json",
+     "schema": "wildshard:combat/encounters@1",
+     "hash": "",
+     "bytes": 0
+    },
+    {
+     "name": "world/waypoints",
+     "path": "sections/world/waypoints.json",
+     "schema": "wildshard:world/waypoints@1",
+     "hash": "",
+     "bytes": 0
+    }
+   ]
+  },
+  "sections": {
+   "world/spawn": {
+    "spawn": {
+     "x": -1.6,
+     "y": 0.995,
+     "z": 2.6,
+     "yaw": 0
+    }
+   },
+   "combat/encounters": {
+    "encounters": [
+     {
+      "id": "sample.boss",
+      "kind": "boss",
+      "respawn": {
+       "at": [
+        2,
+        0,
+        -80
+       ],
+       "yaw": 0
+      }
+     }
+    ]
+   },
+   "world/waypoints": {
+    "posts": [
+     {
+      "id": "start",
+      "kind": "respawn",
+      "at": [
+       -1.6,
+       0.995,
+       2.6
+      ],
+      "yaw": 0,
+      "start": true
+     },
+     {
+      "id": "sample.boss.respawn",
+      "kind": "respawn",
+      "at": [
+       2,
+       0,
+       -80
+      ],
+      "yaw": 0,
+      "encounter": "sample.boss"
+     }
+    ]
+   }
+  },
+  "mounts": {}
+ }
+}

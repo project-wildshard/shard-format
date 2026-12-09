@@ -1745,6 +1745,118 @@ A clock kept in a named world file (Nalati's
 `world/forest-weather.json` `sky.clock`) is out of the chain's reach:
 that shard writes its `world/days` row when it rebuilds.
 
+### One water (`world/water`, HOST-AUDIT HA10, G4)
+
+`world/water` holds the shard's bodies (`water`: pools, the sea,
+streams) and, new, its falls (`falls`). What a body may say about how
+it moves is `water-motion.ts`'s (`@wildshard/format/waterMotion`), and
+so is the one reading of it every reader shares.
+
+- `swell` (pool or sea): 1 to 8 Gerstner waves, each a unit
+  `direction`, an `amplitude`, a `wavelength`, a `speed` and a
+  `steepness` (0 to 1), plus `shoreDepth` (the depth under which the
+  swell flattens, default 1.5 m) and `shoreFloor` (its share at the
+  waterline, default 0.35). `swellTerms` derives the Gerstner terms in
+  the engine's arithmetic, and `swellDisplace` and `swellHeight` over
+  them are the one swell function (bit for bit the engine's today): the
+  drawn surface feeds the same terms, a boat or a swimmer rides
+  `swellHeight`, `shoreDamp` flattens it by depth, `swellCrest` bounds
+  it. Absent: flat water.
+- `driver` (pool or sea): what moves the level. `tide`: between `low`
+  and `high` once a `period`, `per` seconds or days of the one day
+  clock, from `phase` (0 is low water); read with `tideLevel`.
+  `states`: named levels (2 to 16) a script or puzzle moves the body
+  between, from `start`, over `ease` seconds, fast then slow
+  (`1 - (1 - progress) ^ exponent`); read with `statesLevel`. A
+  reversal runs the same move backward (its progress falls), so the
+  level retraces its curve, as the old lowered surface did.
+  Absent: the level stands. Entry clearance reads the highest a
+  driver lifts the level (`highestLevel`) plus the crest.
+- `falls`: water bodies of `kind: 'fall'`, kept beside `water` so the
+  swim and draw readers of pools, seas and streams stay as they are: a
+  falling sheet from a lip (`from`) to a foot (`to`, lower), its
+  `width` and `speed`, and the body it `feeds` (which must be
+  declared). Its id is unique among the bodies. It draws and sounds;
+  it is not swum.
+- Depth: `waterDepth(surface, ground)` is how deep the water stands
+  over a ground height. `surface` is the water's height sampled at the
+  point, its driven level plus the swell; absent where no body covers
+  the point (outside every body, or in a dry entry), which reads 0, as
+  does a surface below the ground.
+
+A stream's live `levels` and its points' `under` stay as they are: the
+states driver is the same idea for a whole body.
+
+Migration `ha10-sea-swell` (same-version repair at 0.1.0.6) writes the
+lagoon swell (the format's `WAVES` table, as data) on a sea that says
+`waves: true` and has no `swell`. It never moves: `waves` stays until
+the D step, deprecated as `water.sea-waves`. A drawn surface's
+`transition` (a client plan or `world/water.json` row: full and lowered
+levels mixed with look params) is left for the shard's rebuild on
+`driver: states` (levels and timing move to the driver, film, bank
+and reveal stay in the look); no kept shard section carries one, and
+Pine's page blob has no declared pool to drive, so it is a rebuild
+case. `waves: false` is the calm default and goes with the field.
+
+### Respawn, checkpoints, travel and the saved place (`world/waypoints`, HOST-AUDIT HA29, G26 and G21)
+
+`world/waypoints` (`waypoints.ts`, `@wildshard/format/waypoints`)
+declares the places a save may name and the engine may put a player.
+
+- `posts` (at most 512): each an `id`, a `kind` and where it stands,
+  either `at` (x, y, z) with `yaw` (radians, as `world/spawn` reads),
+  or `place`, a `world/tags` point, exactly one.
+  - `respawn`: where a fallen player stands up. Exactly one respawn
+    post is the `start` (when there are posts at all), and it is
+    open. A respawn post with an `encounter` serves only that
+    encounter's retry.
+  - `checkpoint`: reached within its `radius`, it becomes that
+    player's respawn (checkpoints are per player, like the save).
+  - `travel`: a post a player may travel between, free, within its
+    `network` (only travel posts have one; absent, one shared
+    network), once it is open to them.
+  - `unlock`: `reach` (walk within the `radius`; the default for
+    checkpoints and travel posts, so they need one), `flag` (a `bool`
+    field of `state/state` turns true; `flag` names it and `scope`
+    says whether it is the player's or the shared world's) or `open`
+    (always; the default for respawn posts).
+  - `label`: a `ui/strings` key the travel and map UI shows.
+- `save.place`: `post` keeps the player's respawn post; `position`
+  keeps where they stood too (settled on open ground on reload).
+
+A save of a player's place is `SavedPlaceSchema`: a `version`, the
+respawn `post`, the `at`, `yaw` and world `stamp` when kept, and the
+posts `reached`, all by id. A `state/migrations` step may rename saved
+post ids (`places`: `from` and `to`, each from once).
+`restoreSavedPlace` reads an old save against the shard (its state
+version, steps, posts and world stamp): a save newer than the shard
+is refused; ids go through each later step's renames in order
+(`placeRenamesSince`) and come back at the shard's version, so a
+second read changes nothing; ids no post carries are dropped; the
+respawn stays while it is still a respawn or checkpoint post, else the
+last checkpoint reached, else the start; the position stays only
+against the same world stamp, and progress always stays.
+
+Admission checks that a `place` is a declared `world/tags` point and a
+flag a declared `bool` in its scope. Falling out of the world (the
+shard's kill height) respawns the player at their respawn post. Open
+ground checks, the settle after a teleport, Unstuck and the world
+stamp are the engine's one placement path (the E step) reading these
+rows; physics and saves are never shard code.
+
+Migration `ha29-spawn-posts` (same-version repair at 0.1.0.6) writes
+`world/waypoints` when a file has none: `world/spawn` as the start
+post, and each `combat/encounters` row's `respawn` as a respawn post
+for that encounter (`<encounter>.respawn`; one whose id would run
+too long stays behind), each yaw folded into one turn. It never
+moves: the old places stay until the D step. The encounter respawn is deprecated
+(`combat.encounter-respawn`); `world/spawn` is not yet, since every
+product carries it until the SDK writes the start post. Boss profiles'
+and arena rooms' respawn poses live in named files the chain does not
+reach (a roaming or marked boss's is relative to the ground), and the
+per-zone save lists of `state.adventure` (SILLY-LIST S45) go at the D
+step; those shards write their posts when they rebuild.
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

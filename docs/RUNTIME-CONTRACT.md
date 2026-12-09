@@ -137,7 +137,8 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/traversal` | `wildshard:world/traversal@1` | root `traversal` | `createPortalTraversal` (both) |
 | `world/trees` | `wildshard:world/trees@1` | plain value | `productTreeSet` (page), `placeForestPageModels` (page) |
 | `world/vehicles` | `wildshard:world/vehicles@1` | plain value | none: Read by the vehicle runtime (meta MIRROR-SALT-ZONE MSZ6 to MSZ9); until then the engine runs each dock as its steer carry (`vehicleCarryMovers`). |
-| `world/water` | `wildshard:world/water@1` | root `water` | `installClientWater` (page), `shardfileWater` (page) |
+| `world/water` | `wildshard:world/water@1` | root `water`, `falls` | `installClientWater` (page), `shardfileWater` (page) |
+| `world/waypoints` | `wildshard:world/waypoints@1` | plain value | none: HOST-AUDIT HA29 (G26, G21): read by the engine's one placement path (respawn, checkpoints, travel, the saved place) once its reader lands (the E step); until then admission checks the posts and nothing else reads them. |
 | `world/weather` | `wildshard:world/weather@1` | root `rows.weather` | `declaredWeather` (both) |
 <!-- /generated:sections -->
 

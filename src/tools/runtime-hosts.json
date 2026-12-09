@@ -260,6 +260,10 @@
       "hosts": [],
       "note": "HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them."
     },
+    "world/waypoints": {
+      "hosts": [],
+      "note": "HOST-AUDIT HA29 (G26, G21): read by the engine's one placement path (respawn, checkpoints, travel, the saved place) once its reader lands (the E step); until then admission checks the posts and nothing else reads them."
+    },
     "world/water": {
       "hosts": ["page installClientWater", "page shardfileWater"]
     },

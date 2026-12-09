@@ -4,6 +4,8 @@
  * mended by the chain; one without is deleted once no kept file uses it. */
 import { COOK_DEPRECATIONS } from './cook-deprecations.ts'
 import { DAY_SKY_DEPRECATIONS } from './format-migration-day.ts'
+import { PLACE_DEPRECATIONS } from './format-migration-places.ts'
+import { WATER_DEPRECATIONS } from './format-migration-water.ts'
 import {
   LEVEL_DEPRECATIONS,
   MANIFEST_MOVED_DEPRECATIONS,
@@ -112,6 +114,8 @@ const RULES: readonly DeprecationRule[] = [
   ...LEVEL_DEPRECATIONS,
   MAP_IMAGE_DEPRECATION,
   ...DAY_SKY_DEPRECATIONS,
+  ...WATER_DEPRECATIONS,
+  ...PLACE_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',

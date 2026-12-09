@@ -27,6 +27,9 @@ import { NearPlaceholderSchema, nearPlaceholderCost, nearPlaceholderRoots } from
 import { MeshCollisionSchema, meshCollisionRules } from './meshCollision.ts';
 import { NativeGroundSchema, nativeGroundRules } from './nativeGround.ts';
 import { WaterSchema } from './water.ts';
+import { fallRules, WaterFallsSchema } from './water-motion.ts';
+import { shardWaypointRules } from './waypoints.ts';
+import type { WaterFall } from './water-motion.ts';
 import { CreaturesSchema } from './creatures.ts';
 import type { ShardCreatures } from './creatures.ts';
 import { FlockSchema } from './crowds.ts';
@@ -118,6 +121,8 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   navigation: v.optional(v.nullable(NavigationSchema), null),
   nativeGround: v.optional(v.nullable(NativeGroundSchema), null),
   water: v.optional(v.pipe(WaterSchema, v.maxLength(limits.waterBodies)), []),
+  /** HOST-AUDIT HA10 (G4): falling sheets of water, each feeding a declared body. */
+  falls: v.exactOptional(WaterFallsSchema),
   creatures: v.optional(CreaturesSchema, { brains: [], groups: [], spawns: [] }),
   crowds: v.optional(v.pipe(v.array(FlockSchema), v.maxLength(64)), []),
   encounters: v.optional(EncountersSchema, []),
@@ -181,6 +186,7 @@ export interface Shardfile {
   navigation: v.InferOutput<typeof NavigationSchema> | null;
   nativeGround: v.InferOutput<typeof NativeGroundSchema> | null;
   water: v.InferOutput<typeof WaterSchema>;
+  falls?: WaterFall[];
   crowds: v.InferOutput<typeof FlockSchema>[];
   creatures: v.InferOutput<typeof CreaturesSchema>;
   encounters: v.InferOutput<typeof EncountersSchema>;
@@ -339,7 +345,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
   // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
-  errors.push(...shardPlaceTagRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');
@@ -541,6 +547,7 @@ interface ShardfileRowsInputFields {
     navigation?: (v.InferInput<typeof NavigationSchema>) | null | undefined;
     nativeGround?: (v.InferInput<typeof NativeGroundSchema>) | null | undefined;
     water?: v.InferInput<typeof WaterSchema> | undefined;
+    falls?: WaterFall[];
     creatures?: v.InferInput<typeof CreaturesSchema> | undefined;
     crowds?: (v.InferInput<typeof FlockSchema>)[] | undefined;
     encounters?: v.InferInput<typeof EncountersSchema> | undefined;
@@ -621,6 +628,7 @@ interface ShardfileRowsFields {
     navigation: (v.InferOutput<typeof NavigationSchema>) | null;
     nativeGround: (v.InferOutput<typeof NativeGroundSchema>) | null;
     water: v.InferOutput<typeof WaterSchema>;
+    falls?: WaterFall[];
     creatures: v.InferOutput<typeof CreaturesSchema>;
     crowds: (v.InferOutput<typeof FlockSchema>)[];
     encounters: v.InferOutput<typeof EncountersSchema>;

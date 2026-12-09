@@ -48,6 +48,7 @@ const UNPROJECTED: readonly string[] = [
   'section world/tags',
   'section world/targets',
   'section world/vehicles',
+  'section world/waypoints',
 ]
 
 const refusal = (label: string, schema: GenericSchema): string | undefined => {

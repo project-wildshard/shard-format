@@ -1201,7 +1201,7 @@
    "eslint(max-statements)": 1,
    "eslint(no-bitwise)": 3,
    "eslint(no-continue)": 4,
-   "eslint(no-magic-numbers)": 64,
+   "eslint(no-magic-numbers)": 63,
    "eslint(no-plusplus)": 2,
    "eslint(prefer-destructuring)": 6,
    "eslint(sort-vars)": 2,

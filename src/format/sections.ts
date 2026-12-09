@@ -19,6 +19,7 @@ import type { WorldScenesSection } from './worldScenes.ts';
 import type { TreeSetRows } from './treeSetRows.ts';
 import type { Vehicles } from './vehicles.ts';
 import type { PlaceTags } from './place-tags.ts';
+import type { Waypoints } from './waypoints.ts';
 import type { HeldArmsRows } from './heldArms.ts';
 import type { HeldGearRows } from './heldGear.ts';
 import type { HeldFinishesRows } from './heldFinishes.ts';
@@ -93,7 +94,7 @@ export interface PlatformSections {
   'world/collision': Pick<Shardfile, 'meshCollision'>;
   'world/navigation': Pick<Shardfile, 'navigation'>;
   'world/props': Pick<Shardfile, 'props'>;
-  'world/water': Pick<Shardfile, 'water'>;
+  'world/water': Pick<Shardfile, 'water' | 'falls'>;
   'world/movers': Pick<Shardfile, 'movers'>;
   'world/traversal': Pick<Shardfile, 'traversal'>;
   'world/spawn': Pick<Shardfile, 'spawn'>;
@@ -108,6 +109,7 @@ export interface PlatformSections {
   'world/vehicles': Vehicles;
   /** HOST-AUDIT HA8 (G12): declared tags, tagged points, a way graph and tagged volumes. */
   'world/tags': PlaceTags;
+  'world/waypoints': Waypoints;
   'world/days': { readonly rows: Pick<Rows, 'days'> };
   'world/weather': { readonly rows: Pick<Rows, 'weather'> };
   'look/look': Pick<Shardfile, 'look' | 'presentation'>;

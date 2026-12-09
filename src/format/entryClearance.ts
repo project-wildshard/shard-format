@@ -7,6 +7,21 @@ import { PropExtent, visitGlbTriangles } from './shardfile-assets.ts';
 import { glbPoint, glbTransform } from './glbTriangles.ts';
 import { WAVES } from './waterWaves.ts';
 
+import { highestLevel } from './water-motion.ts';
+
+const CALM = 0;
+/** A stream point's surface: the higher of its own level and the live level it stands under (HA10). */
+function streamSurface(point: Readonly<{ level: number; under?: string | undefined }>, levels: Readonly<Record<string, number>> | undefined): number {
+  const live = point.under === undefined || levels === undefined || !Object.hasOwn(levels, point.under) ? undefined : levels[point.under];
+  return live === undefined ? point.level : Math.max(point.level, live);
+}
+/** How high a body's swell can stand over its level: its own waves' amplitudes summed, and the lagoon swell's when
+ *  the deprecated `waves` still says so (an engine that reads the flag rides that one), the larger. */
+function crestOf(waves: boolean, own: readonly Readonly<{ amplitude: number }>[] | undefined): number {
+  const mine = (own ?? []).reduce((sum: number, wave: Readonly<{ amplitude: number }>): number => sum + wave.amplitude, CALM);
+  return Math.max(mine, waves ? WAVES.reduce((sum, wave) => sum + Math.abs(wave[2]), 0) : CALM);
+}
+
 type Box = Extract<ShardProps['colliders'][number]['shapes'][number], { kind: 'box' }>;
 function boxTriangles(box: Box, visit: (triangle: readonly EntryVertex[]) => void): void {
   const q = box.rot ?? { x: 0, y: Math.sin((box.yaw ?? 0) / 2), z: 0, w: Math.cos((box.yaw ?? 0) / 2) };
@@ -69,18 +84,20 @@ export function validateEntrywayClearance(source: { entryways: ShardEntryways; p
     const socket = entry.kind === 'socketOverWater' || entry.kind === 'socketLift' || entry.kind === 'portalLink';
     let wet = false;
     // Sum of absolute amplitudes bounds every swell phase; a below-road sea is safe only below that crest.
-    if (water.kind === 'sea') wet = socket || water.level + (water.waves ? WAVES.reduce((sum, wave) => sum + Math.abs(wave[2]), 0) : 0) >= 0;
-    else if (water.kind === 'pool' && (socket || water.level >= 0)) {
+    // HA10: a sea's own swell bounds its crest; the deprecated `waves` flag still means the lagoon swell.
+    if (water.kind === 'sea') wet = socket || highestLevel(water.level, water.driver) + crestOf(water.waves, water.swell?.waves) >= 0;
+    else if (water.kind === 'pool' && (socket || highestLevel(water.level, water.driver) + crestOf(false, water.swell?.waves) >= 0)) {
       const shape = water.shape;
       wet = shape.kind === 'circle' ? circleIntersects(shape.x, shape.z, shape.radius, rect)
         : clipEntryPolygon(shape.points.map(([x, z]) => ({ x, y: water.level, z })), rect).length > 0;
     } else if (water.kind === 'stream') {
       for (let i = 1; i < water.points.length; i++) {
-        const a = water.points[i - 1], b = water.points[i]; if (a === undefined || b === undefined || (!socket && Math.max(a.level, b.level) < 0)) continue;
+        const a = water.points[i - 1], b = water.points[i]; if (a === undefined || b === undefined || (!socket && Math.max(streamSurface(a, water.levels), streamSurface(b, water.levels)) < 0)) continue;
         if (socket) { wet ||= segmentIntersects({ x: a.x, y: 0, z: a.z }, { x: b.x, y: 0, z: b.z }, water.width / 2, rect); continue; }
-        const t = a.level === b.level ? 0 : Math.max(0, Math.min(1, -a.level / (b.level - a.level)));
+        const la = streamSurface(a, water.levels), lb = streamSurface(b, water.levels);
+        const t = la === lb ? 0 : Math.max(0, Math.min(1, -la / (lb - la)));
         const at = { x: a.x + (b.x - a.x) * t, y: 0, z: a.z + (b.z - a.z) * t };
-        const start = a.level < 0 ? at : { x: a.x, y: a.level, z: a.z }, end = b.level < 0 ? at : { x: b.x, y: b.level, z: b.z };
+        const start = la < 0 ? at : { x: a.x, y: la, z: a.z }, end = lb < 0 ? at : { x: b.x, y: lb, z: b.z };
         wet ||= segmentIntersects(start, end, water.width / 2, rect);
       }
     }

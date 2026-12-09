@@ -340,6 +340,30 @@
     {
       "path": "./meshCollision#MeshCollisionSchema",
       "noFileChange": "HOST-AUDIT HA8 (G12): the panel id checks only gain readonly parameter types for the lint ratchet; they compare the same ids, so every file that read before reads the same"
+    },
+    {
+      "path": "./outputFields#OUTPUT_SECTIONS",
+      "noFileChange": "HOST-AUDIT HA10 (G4): world/water gains the optional falls list beside its bodies; a file without falls writes and reads world/water exactly as before"
+    },
+    {
+      "path": "./water#WaterBodySchema|=stream",
+      "noFileChange": "HOST-AUDIT HA10: a stream point's under must name one of the stream's own levels (Object.hasOwn), not an inherited name such as constructor, which no authored file uses (an inherited name read NaN in the engine)"
+    },
+    {
+      "path": "./water#WaterSchema[]|=stream",
+      "noFileChange": "HOST-AUDIT HA10: a stream point's under must name one of the stream's own levels (Object.hasOwn), not an inherited name such as constructor, which no authored file uses (an inherited name read NaN in the engine)"
+    },
+    {
+      "path": "./water#StreamWaterSchema",
+      "noFileChange": "HOST-AUDIT HA10: a stream point's under must name one of the stream's own levels (Object.hasOwn), not an inherited name such as constructor, which no authored file uses (an inherited name read NaN in the engine)"
+    },
+    {
+      "path": "./populationEnvironment#PopulationEnvironmentSchema.stream",
+      "noFileChange": "HOST-AUDIT HA10: a stream point's under must name one of the stream's own levels (Object.hasOwn), not an inherited name such as constructor, which no authored file uses (an inherited name read NaN in the engine)"
+    },
+    {
+      "path": "./populationKeeper#PopulationKeeperRowsSchema.environment.stream",
+      "noFileChange": "HOST-AUDIT HA10: a stream point's under must name one of the stream's own levels (Object.hasOwn), not an inherited name such as constructor, which no authored file uses (an inherited name read NaN in the engine)"
     }
   ]
 }

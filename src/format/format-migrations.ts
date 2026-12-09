@@ -1,6 +1,6 @@
 import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
-// oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
+// oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- a step edits the shard it is handed, in place; the registry imports every step
 /** The migration chain's registry (SHARD-COMPAT CP1, J486). A migration is one pure, data-only step that rewrites an
  * older shard file's JSON to a newer format version. It is not a save migration (`migrations.ts`) and not a catalogue
  * schema change (api-server). The change's author adds its migration here in the same release (J486, Q49). */
@@ -19,11 +19,13 @@ import {
   levelLook,
   manifestMovedWords,
 } from './format-migration-manifest.ts'
+import { spawnPosts } from './format-migration-places.ts'
 import {
   dropRuntimeTrust,
   schemaSource,
   shardfilePointer,
 } from './format-migration-prune.ts'
+import { seaSwell } from './format-migration-water.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
 import {
   SHARDFILE_FLOOR,
@@ -78,6 +80,8 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   discoveryMovedWords,
   levelLook,
   daySky,
+  seaSwell,
+  spawnPosts,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */

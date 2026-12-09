@@ -1,5 +1,7 @@
 import { isJsonData } from './json.ts';
 import * as v from 'valibot';
+import { PlaceRenamesSchema } from './waypoints.ts';
+import type { PlaceRename } from './waypoints.ts';
 
 const positive = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(0x7fffffff));
 const name = v.pipe(v.string(), v.minLength(1), v.maxLength(256));
@@ -19,11 +21,13 @@ const operation = v.variant('op', [
   v.strictObject({ op: v.literal('map'), scope, id: positive, type: fieldType,
     values: v.pipe(v.array(v.strictObject({ from: scalar, to: scalar })), v.minLength(1), v.maxLength(256)), fallback: v.picklist(['keep', 'reject']) }),
 ]);
+/** HOST-AUDIT HA29: saved post ids a step renames. */
+const placeRenames = v.exactOptional(PlaceRenamesSchema);
 const equipmentSlot = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9.-]*$/u), v.maxLength(256));
 const slotRename = v.strictObject({ from: equipmentSlot, to: v.pipe(equipmentSlot, v.regex(/^declared\.weapon\.[a-z][a-zA-Z0-9.-]*$/u)) });
 /** Sequential state-version rows are pure data. asHook is reserved and must remain null until an admitted AS migration ABI exists. */
 export const MigrationsSchema: v.GenericSchema<DeclaredMigrationsInput, DeclaredMigrations> = v.pipe(v.unknown(), v.check(isJsonData, 'Migrations require plain JSON'), v.array(v.strictObject({ from: positive, to: positive,
-  fields: v.pipe(v.array(operation), v.maxLength(256)), equipmentSlots: v.exactOptional(v.pipe(v.array(slotRename), v.maxLength(64))), asHook: v.optional(v.null(), null) })), v.maxLength(64),
+  fields: v.pipe(v.array(operation), v.maxLength(256)), equipmentSlots: v.exactOptional(v.pipe(v.array(slotRename), v.maxLength(64))), places: placeRenames, asHook: v.optional(v.null(), null) })), v.maxLength(64),
   v.check((rows) => new Set(rows.map((row) => row.from)).size === rows.length && rows.every((row) => row.to === row.from + 1), 'Unique consecutive migration versions'),
   v.check((rows) => rows.every((row) => {
     const identity = (field: v.InferOutput<typeof operation>) => `${field.scope}/${field.op === 'default' ? field.field.id : field.id}`;
@@ -205,5 +209,7 @@ export type DeclaredMigrations = ({
         from: string;
         to: string;
     })[];
+    /** HOST-AUDIT HA29: saved post ids renamed by this step (`waypoints.ts` restoreSavedPlace). */
+    places?: PlaceRename[];
     asHook: null;
 })[];
