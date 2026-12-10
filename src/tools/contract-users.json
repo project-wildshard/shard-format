@@ -1372,7 +1372,10 @@
     "^combat\\/titan-fight\\.json$": ["nalati-grasslands"],
     "^combat\\/titan-geometry\\.json$": ["nalati-grasslands"],
     "^data\\/physics\\.generated\\.json$": ["pine-hollow"],
-    "^directors\\/main\\.json$": ["driftwood-isle", "pine-hollow"],
+    "^directors\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "driftwood-isle",
+      "pine-hollow"
+    ],
     "^geometry\\/fixed-kits\\.json$": ["nine-dragon-stack"],
     "^held\\/slots\\.json$": ["nalati-grasslands"],
     "^look\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\\.json$": [
