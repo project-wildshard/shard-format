@@ -354,7 +354,9 @@ test('settings, map layers, boss phases and bounds', (): void => {
 test('the generic actions are core input actions, the old names gone', (): void => {
   expect(safeParse(InputActionSchema, 'ammo.next').success).toBe(true)
   expect(safeParse(InputActionSchema, 'mode.toggle').success).toBe(true)
-  // a dotted name still parses as an author's namespaced action, never as a core one
+  // a dotted name still parses as an author's namespaced action: only a core one is owned under any namespace
+  expect(inputActionOwned('ammo.next', 'shard')).toBe(true)
+  expect(inputActionOwned('mode.toggle', 'shard')).toBe(true)
   expect(inputActionOwned('bolt.cycle', 'shard')).toBe(false)
   expect(safeParse(InputActionSchema, 'hover').success).toBe(false)
 })
