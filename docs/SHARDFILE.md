@@ -2889,6 +2889,22 @@ it refuses world conditions, fails and goals rather than skip them:
   one before. A quest is in one chapter at most.
 - `collections`: `finds` (flags) and the `rewards` at rising counts
   (flags set, coins).
+- `guides` (Wave 2): a quest's actor that leads each player along a
+  `path` of points while the quest's `step` is theirs and `when`
+  holds: a declared `species` (and `variant`), drawn on that player's
+  page only (no combat, aim or map target). It stands at the first
+  point once the player comes within `first` m, waits facing them until
+  they are within `near` m of it (or `past` m nearer the last point
+  than it is), trots `trot` seconds toward the next point (`motion`:
+  its trot speed and turn rates), is gone `gone` seconds and stands at
+  that point; past the last point it is done. It makes its `sound` as
+  it goes. Its `appear` (the first time it stands) and `done` each set
+  flags and show a `toast` to that player. It vanishes when the step or
+  `when` ends and starts over from the first point.
+- an `achievements` row's `compendium` (Wave 2): `id`, a `ui/compendium`
+  row, and `reached` (`seen` or `taken`). The row's `event` is counted
+  once (its `count` is 1) the moment every entry of that compendium has
+  reached the state; a taken entry has been seen.
 
 Every flag a row names is declared. A world condition reads a
 declared day clock, water body, weather channel and page layer, and a

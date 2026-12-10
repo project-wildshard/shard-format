@@ -216,6 +216,7 @@ function shardQuestTableRules(
       interactions: idsOf(shard.targets.interactions),
       movers: idsOf(shard.movers),
       weather: weatherNamesOf(shard.rows.weather),
+      compendiums: idsOf(shard.rows.compendiums),
     }),
   ]
 }

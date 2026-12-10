@@ -105,9 +105,19 @@ const raceList = v.exactOptional(raceRows);
 const choice = v.strictObject({ id, label: text, next: v.nullable(id), when: v.exactOptional(condition), sets: v.exactOptional(names), scene: v.exactOptional(id) });
 const node = v.strictObject({ id, lines: v.pipe(v.array(text), v.minLength(1), v.maxLength(32)), sets: v.exactOptional(names), choices: v.pipe(v.array(choice), v.maxLength(16)) });
 const dialogue = v.strictObject({ id, name: text, start: id, nodes: v.pipe(v.array(node), v.minLength(1), v.maxLength(128)) });
-/** Display metadata for the existing achievement registry and ledger; no new progress save. */
-const achievement = v.strictObject({ id, name: text, goal: text, count: v.pipe(finite, v.safeInteger(), v.minValue(1), v.maxValue(4096)),
-  kind: v.exactOptional(id), variant: v.exactOptional(id), event: v.exactOptional(id), title: text, icon: CatalogueIconSchema });
+/** Display metadata for the existing achievement registry and ledger; no new progress save. HOST-AUDIT HA19 (Wave 2): an
+ *  achievement may count a `ui/compendium` row filled: its `event` is counted once, the moment every entry of that
+ *  compendium has `reached` the state (`seen` holds for a taken entry too). */
+const ONCE = 1;
+const filled = v.strictObject({ id, reached: v.picklist(['seen', 'taken']) });
+/** A compendium achievement names the event it counts, once. */
+function countsOnce(row: { readonly compendium?: unknown; readonly event?: string; readonly count: number }): boolean {
+  return row.compendium === undefined || (row.event !== undefined && row.count === ONCE);
+}
+const achievementRow = v.strictObject({ id, name: text, goal: text, count: v.pipe(finite, v.safeInteger(), v.minValue(1), v.maxValue(4096)),
+  kind: v.exactOptional(id), variant: v.exactOptional(id), event: v.exactOptional(id), title: text, icon: CatalogueIconSchema,
+  compendium: v.exactOptional(filled) });
+const achievement = v.pipe(achievementRow, v.check((row): boolean => countsOnce(row), 'a compendium achievement counts its event once'));
 const raw: v.GenericSchema<{ [K in keyof QuestDataInput]: QuestDataInput[K] }, QuestData> = v.strictObject({ achievements: v.exactOptional(v.pipe(v.array(achievement), v.maxLength(256))), flags: names, quests: v.pipe(v.array(quest), v.maxLength(32)), triggers: v.pipe(v.array(trigger), v.maxLength(128)), races: raceList, dialogue: v.pipe(v.array(dialogue), v.maxLength(32)), ...questTableEntries(condition) });
 /** Plain quest graphs, declared flags/triggers and finite dialogue trees; hooks name platform-resolved script ports. */
 
@@ -180,6 +190,7 @@ interface QuestDataInputFields extends QuestTable {
         event?: string;
         title: string;
         icon: v.InferInput<typeof CatalogueIconSchema>;
+        compendium?: { id: string; reached: 'seen' | 'taken' };
     })[];
     flags: (string)[];
     quests: ({
@@ -350,6 +361,7 @@ interface QuestDataFields extends QuestTable {
         event?: string;
         title: string;
         icon: v.InferOutput<typeof CatalogueIconSchema>;
+        compendium?: { id: string; reached: 'seen' | 'taken' };
     })[];
     flags: (string)[];
     quests: ({
