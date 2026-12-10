@@ -2040,7 +2040,15 @@ no migration `held.one-shard-sections` (`held/equipment`, `held/gear`,
 `models/held-cards.json`, `client/ranged-page.json`) and
 `held.ranged-page` (the `client/plan` kind): those
 are named files and one-shard presentation the chain does not reach,
-written as template data when their shards rebuild.
+written as template data when their shards rebuild. Also with no
+migration, `held.ranged-feel`: the field-less `client/plan` kind of
+that name (S68; its `server/plan` copy too). Its data is already a
+row (a weapon row's `equipment.rangedFeel`), so the engine installs
+the feel from it, as it does the cosmetic finishes from `held/finishes`
+`cosmetics` (the `held.cosmetics` kind is HA30's
+`progress.cosmetics-kind`), and a shard drops the kind when it
+rebuilds; dropping it in the chain would strand an engine that still
+needs the kind.
 
 ### HUD widgets (`ui/ui` `widgets`, HOST-AUDIT HA28, G25)
 
