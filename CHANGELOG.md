@@ -4,6 +4,10 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.108.0 (2026-12-10)
+
+- A species' `harvestTime` takes `step`, the footstep surface its kneeling step sounds (litter, grass, rock...); absent, the ground's.
+
 ## v0.107.0 (2026-12-10)
 
 - A species' `harvestTime` (`seconds`, `tool`, `keep`) makes a harvest take time before the drops: weapon stowed, held tool shown.
