@@ -54,3 +54,29 @@ originals, so a pinned download that returned 503 left a fresh record
 with the rule judged and no users. A run with any blocking original
 now writes no record (the old one ages out of the gate's 24 hours).
 Three rounds done; nothing open.
+
+## View sounds (fifth session)
+
+The coordinator's call: a view program gets one generic sound output,
+so a shard's flock keeps its calls once its motion moves into its own
+view module. The lane already had a record for this: HA7's view command
+(kind 10, binding, op, target, request, six f64 operands), lane-level
+only. So the format change is small and additive, no migration:
+
+- `view.program` rows gain `sounds: { cues, capacity }`: the cue ids a
+  frame may play, each once, and how many one frame may play.
+- `view-sound.ts` (`@wildshard/format/viewSound`) holds the record: op
+  103 (the command table's `view.sound`, whose v1 record no host reads
+  since H13), target the cue's index, operands `x, y, z, gain, at, 0`.
+  `at` 1 is a world point, 0 unplaced. Gain 0 to 4.
+- The ambient-flock world-assembly stage's draw gains `tints` (per-copy
+  colours), so a draw a view module moves can still colour each copy
+  (a school of fish tinted one by one).
+
+Codex round 1: the opcode first was 100, which the shared table names
+`view.channel`; it is now `view.sound` itself. It also asked that the
+docs say every record is validated with the rest of the frame before
+anything lands (the engine reader does that in `validate`), how cue ids
+resolve (as every cue row's: the shard's audio, an unknown one silent),
+that the host zeroes the count and header word before each call, and
+that the IO layout counts 24 view kinds, not 22.

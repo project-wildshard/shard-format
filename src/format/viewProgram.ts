@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { VIEW_SOUND } from './view-sound.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128)), finite = v.pipe(v.number(), v.finite());
 const count = (min: number, max: number) => v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max));
@@ -18,6 +19,9 @@ export function viewTellShape(params: readonly string[]): ViewTellShape | null {
 }
 /** A target: an object its owner lends by id, or the actor bound to one slot of a pool. */
 const ref: v.GenericSchema<ViewTargetRefInput, ViewTargetRef> = v.union([id, v.strictObject({ pool: id, slot: count(0, 63), part: v.exactOptional(id) })]);
+const uniqueCues = (rows: readonly string[]): boolean => new Set(rows).size === rows.length;
+const cues = v.pipe(v.array(id), v.nonEmpty(), v.maxLength(VIEW_SOUND.cues), v.check<string[], string>(uniqueCues, 'Each view sound cue once'));
+const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOUND.capacity) });
 /**
  * G600 L7: a view module (SCRIPT-ABI v2, lane 3) and where its frame comes from and lands, as rows
  * (engine/script/viewProgram). `pools` name a native group's ordered actor slots (group, count, the named finite fields
@@ -38,8 +42,10 @@ const ref: v.GenericSchema<ViewTargetRefInput, ViewTargetRef> = v.union([id, v.s
  * (read whole once a frame, never written back: a field's cells, a grid's heights), `length` values each. `batches` are
  * instanced draws its owner lends by id that a frame writes in bulk: how many copies draw, then up to `capacity` changed
  * copies from a first index, each its matrix (inside `bounds`) and, with `attribute`, that many components of a named
- * per-instance attribute; a frame that writes none keeps the draw as it was. A program sampling a piece or a group its owner
- * lacks installs nothing. Client-only; nothing reaches the sim or a save.
+ * per-instance attribute; a frame that writes none keeps the draw as it was. `sounds` are the cues a frame may play (each
+ * a cue id its shard declares), at most `capacity` a frame, as view sound records (view-sound.ts): a one-shot voice at a world point or
+ * unplaced, with a gain. A program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
+ * reaches the sim or a save.
  */
 export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgramRows> = v.pipe(v.strictObject({
   /** it runs in its own update system (`system`, ordered `before` others), or inline where its owner calls the frame slot
@@ -76,6 +82,7 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   arrays: v.exactOptional(v.pipe(v.array(v.strictObject({ id, length: count(1, 8192) })), v.maxLength(8))),
   batches: v.exactOptional(v.pipe(v.array(v.strictObject({ draw: id, capacity: count(1, 4096),
     attribute: v.exactOptional(v.strictObject({ name: id, itemSize: count(1, 4) })) })), v.maxLength(8))),
+  sounds: v.exactOptional(sounds),
   /** a written matrix's translation length, column scale range and normalized column cross-dot stay inside these */
   bounds: v.strictObject({ translation: v.pipe(finite, v.minValue(0)), scale: v.tuple([v.pipe(finite, v.minValue(0)), v.pipe(finite, v.minValue(0))]), shear: v.pipe(finite, v.minValue(0), v.maxValue(1)) }),
 }), v.check(rows => (rows.system === undefined) !== (rows.slot === undefined) && (rows.slot === undefined || rows.before.length === 0),
@@ -203,6 +210,10 @@ interface ViewProgramRowsInputFields {
             itemSize: number;
         };
     })[];
+    sounds?: {
+        cues: (string)[];
+        capacity: number;
+    };
     bounds: {
         translation: number;
         scale: [
@@ -317,6 +328,10 @@ interface ViewProgramRowsFields {
             itemSize: number;
         };
     })[];
+    sounds?: {
+        cues: (string)[];
+        capacity: number;
+    };
     bounds: {
         translation: number;
         scale: [

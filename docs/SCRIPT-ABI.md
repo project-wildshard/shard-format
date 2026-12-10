@@ -814,7 +814,7 @@ as `env.memory`, with equal initial/maximum page counts. Sim/projection and view
 never share memory. A page is 65,536 bytes; admission permits the existing 1–4
 page range, preferring one page. The compiler reserves the entire IO range
 outside its static data and heap. The host computes its size before instantiation:
-`end = align16(io + 128 + 22*24)` followed by each aligned region's
+`end = align16(io + 128 + kinds*24)` (22 kinds; the view lane's directory has 24) followed by each aligned region's
 `stride*capacity`. Static data, IO, stack and declared scratch must fit. Refuse a
 layout that does not fit; never grow memory or silently drop rows. Scratch may
 use the remaining admitted memory but cannot become durable sim state.
@@ -994,6 +994,16 @@ with first and changed zero (a call that writes nothing keeps the draw); after i
 changed count above the batch's capacity, a changed range past the total, a nonzero pad, a written matrix outside the
 program's bounds or a non-finite attribute value refuses the whole frame. A landed batch draws `total` copies and
 writes the `changed` copies from `first` (their matrices and, with an attribute, its first `itemSize` components).
+`sounds` (HOST-AUDIT HA16) are the cues a frame may play: the rows name each cue id once and a `capacity`, and the
+host sizes kind 10 at that many records (64 bytes each; none without `sounds`). Before each call the host zeroes kind
+10's directory count and header offset 56; after it, both must be equal and at most the capacity. A sound is a command
+record with binding 0 (bindings and targets are zero-based), op `VIEW_SOUND.op` (103, the command table's
+`view.sound`; its v1 record has no reader since WASM-HOST H13), target the cue's index in `sounds.cues`, request zero
+and operands `x, y, z, gain, at, 0`, all finite: `at` 1 plays the cue once at the world point (x, y, z), `at` 0 plays
+it unplaced with x, y and z zero; `gain` is 0 to `VIEW_SOUND.gainMax` (4). The host validates every record with the
+rest of the frame, so one record outside these rules refuses the whole frame before anything lands; a landed frame
+plays its sounds in record order. A cue id resolves through the shard's audio cues as every cue row's does; one the
+client cannot play is silent.
 engine `src/shared/engine/script/viewProgram.ts` engine `src/client/game/shardfile/clientViewProgram.ts`
 
 ### Query operation and reply records

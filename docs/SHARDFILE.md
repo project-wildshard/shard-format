@@ -2862,7 +2862,9 @@ owners lend (`transforms`), and writing looks, visibility and cells
 from the values they lend. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
-table rows. A flock's calls (sound) have no view output yet.
+table rows. A flock's calls are view sounds: the rows declare the cues
+(`sounds`) and a frame plays one at a world point with a gain
+(SCRIPT-ABI, "Header and region directory").
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no

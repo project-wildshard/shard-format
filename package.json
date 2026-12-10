@@ -415,6 +415,7 @@
     "./vertexWear": "./src/format/vertexWear.ts",
     "./viewDraws": "./src/format/view-draws.ts",
     "./viewProgram": "./src/format/viewProgram.ts",
+    "./viewSound": "./src/format/view-sound.ts",
     "./voicePatches": "./src/format/voicePatches.ts",
     "./water": "./src/format/water.ts",
     "./waterWaves": "./src/format/waterWaves.ts",
