@@ -65,6 +65,16 @@ function bossOnly(
     (row.start === undefined && row.capExempt === undefined)
   )
 }
+/** HA18 (Codex r1): a won flag has one writer, so no other fight's body standing again clears it. */
+function wonFlagsApart(
+  rows: readonly Readonly<{ flags?: Readonly<{ won?: string }> }>[],
+): boolean {
+  const won = rows.flatMap(
+    (row: Readonly<{ flags?: Readonly<{ won?: string }> }>): string[] =>
+      row.flags?.won === undefined ? [] : [row.flags.won],
+  )
+  return new Set(won).size === won.length
+}
 /** HOST-AUDIT HA18 follow-up: a resident fight begins at the first blow, a scripted one when its decision row says. */
 function scriptedHolds(
   row: Readonly<{ scripted?: true; start?: (typeof BOSS_STARTS)[number] }>,
@@ -128,6 +138,10 @@ export const EncountersSchema: v.GenericSchema<
       new Set(rows.map(e => e.id)).size === rows.length &&
       new Set(rows.map(e => e.entity)).size === rows.length,
     'unique encounter ids and actors',
+  ),
+  v.check<ShardEncounters, string>(
+    wonFlagsApart,
+    'each encounter raises its own won flag',
   ),
 )
 /** Validated data-only encounter tables. */

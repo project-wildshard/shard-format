@@ -14,3 +14,8 @@ there is no round trip at all: the same step the cue used to run in. At least on
 Additive and optional; engine main never reads it, so the engine typecheck holds. No repair yet: a fight that declares
 `flags` switches the chapter wake's summon and death flag off (engine `plan/w2-driftwood`), and Driftwood is the only
 user; a `format-migration` that fills `flags` from a wake row can follow at the D step if an old upload needs it.
+
+Codex round 1 (read-only): three MUSTs. A won flag now has one writer across the encounters (a second fight's body
+standing again would clear the first's); the engine honours each flag apart (a wake-only row keeps the chapter's death
+flag) and a scripted fight's begin waits for its wake flag. The SHOULD (check `wake` against declared flags) waits:
+the only user's flags live in an old quest shape with no declared list.

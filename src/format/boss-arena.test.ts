@@ -473,6 +473,18 @@ test('HA18 flags: a fight names the flag that wakes it and the flag its win rais
   expect(encounterFightRules([wakes] as never, CONTEXT)).toEqual([])
 })
 
+test('Codex HA18 flags r1: one encounter writes a won flag', (): void => {
+  const won = { ...FIGHT, flags: { won: 'dead:warden' } }
+  const other = { ...won, id: 'other', entity: 'other-body' }
+  expect(safeParse(EncountersSchema, [won, other]).success).toBe(false)
+  expect(
+    safeParse(EncountersSchema, [
+      won,
+      { ...other, flags: { won: 'dead:other' } },
+    ]).success,
+  ).toBe(true)
+})
+
 test('HA18 follow-up: the bound actors are read from the sim/scripts rows in hand', (): void => {
   expect(boundOf(new Map())).toBeUndefined()
   const rows = [
