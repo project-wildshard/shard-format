@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.105.0 (2026-12-10)
+
+- Every `quests/quests` trigger kind takes `toast`: a line shown to the player whose flag it raises, as it rises.
+- A water `states` driver's state may name quest flags (`when`); the driver then moves itself (`statesHeading`).
+- A stream may drive its own live levels (`drivers`); entry clearance reads the highest a driver lifts them.
+- A `view.program` row may own posed draws (`draws`: a posed library, a capacity), lent to its own batches by id.
+- A view batch may write one or two named attributes (`attributes`); its lane values are their components in order.
+
 ## v0.104.0 (2026-12-10)
 
 - A `view.program` row can declare `sounds` (`cues`, `capacity`): its module plays a declared cue, at a point or unplaced, with a gain.
