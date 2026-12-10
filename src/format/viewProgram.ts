@@ -53,8 +53,9 @@ const drawRow = v.strictObject({ id, library: id, capacity: count(LEAST, DRAW_CA
  *  dome puff pool's own bound). */
 const VIEW_PUFF_POOLS = 8;
 const PUFF_COUNT = 16;
+const COLOUR_MIN = 0;
 const COLOUR_MAX = 16;
-const colour = v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(COLOUR_MAX));
+const colour = v.pipe(v.number(), v.finite(), v.minValue(COLOUR_MIN), v.maxValue(COLOUR_MAX));
 const puffRow = v.strictObject({ id, color: v.tuple([colour, colour, colour]), count: count(LEAST, PUFF_COUNT) });
 /** HA19: each puff pool's id once. */
 function puffsNamedOnce(rows: readonly Readonly<{ id: string }>[]): boolean { return new Set(rows.map((row: Readonly<{ id: string }>): string => row.id)).size === rows.length; }
