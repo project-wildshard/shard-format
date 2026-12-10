@@ -2237,7 +2237,8 @@ Colours are linear RGB, distances metres, times seconds.
   the engine lowers it), a v2 view lane command record from a
   `view.program` row with `worldFields`: its target the row's place
   in `look.fields` (0 first), operands `[channel, x, z, radius, value,
-  mode]`, the cells within `radius` (and the cell holding x, z) set
+  mode]`, the cells whose centres lie within `radius` (and always the
+  cell holding x, z, even at radius 0) set
   (`mode` 0), raised to at least (1) or lowered to at most (2) `value`
   (held to 0..1), then relaxing to `rest`.
 
@@ -2977,8 +2978,9 @@ step is never attached. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
 table rows. A flock's calls are view sounds: the rows declare the cues
-(`sounds`) and a frame proposes none up to `sounds.capacity` records
-(a pool it shares with `worldFields`, below), each sound playing its cue once, at a world point or unplaced,
+(`sounds`) and a frame proposes none up to `sounds.capacity` plus
+any `worldFields.capacity` records (one pool either id may spend, see
+below), each sound playing its cue once, at a world point or unplaced,
 with a gain
 (SCRIPT-ABI, "Header and region directory"). A batch may write two
 per-instance attributes (`attributes`, one or two, not beside

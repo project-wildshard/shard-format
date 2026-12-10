@@ -55,4 +55,13 @@ test('HA7: a program with no worldFields lends none, and its command records fit
   expect(safeParse(ViewProgramSchema, tight(8192, 64)).success).toBe(true)
   expect(safeParse(ViewProgramSchema, tight(5120, 64)).success).toBe(false)
   expect(safeParse(ViewProgramSchema, tight(4096, 48)).success).toBe(false)
+  // Sixty-four writes alone are 4,096 bytes: past a 2,048-byte IO, and filling a 4,096-byte one
+  const alone = (ioBytes: number): unknown => ({
+    ...bare(),
+    budget: { pages: 1, ioBytes, fuel: 100_000, targetMs: 0.5 },
+    worldFields: { capacity: 64 },
+  })
+  expect(safeParse(ViewProgramSchema, alone(2048)).success).toBe(false)
+  expect(safeParse(ViewProgramSchema, alone(4096)).success).toBe(false)
+  expect(safeParse(ViewProgramSchema, alone(4160)).success).toBe(true)
 })

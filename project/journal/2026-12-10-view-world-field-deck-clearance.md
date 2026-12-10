@@ -54,3 +54,14 @@ The engine lays out and sizes the whole IO itself. Format's check is a
 lower bound (the records alone must not fill the IO), and its comment
 now says so. Copying the engine's layout into format would duplicate
 the engine's own sums.
+
+Codex review, round 3 (the last). Three format findings fixed:
+
+- The sound paragraph now gives the summed pool.
+- The disc rule (cell centres, plus the cell holding the point) is in
+  SHARDFILE.
+- A worldFields-only IO refusal is tested past, at and over the budget.
+
+Two findings are engine tests, outside this branch. They are left for
+the engine's HA7 page wiring: lane freezes on bad command records, and
+the adapter's absent-field and radius-limit refusals.
