@@ -27,8 +27,8 @@ import {
   ItemsSchema,
 } from './items.ts'
 import { registeredJsonContract, REGISTERED_JSON } from './registeredJson.ts'
-import { IconRefSchema } from './ui-icons.ts'
 import { parseRows } from './rows.ts'
+import { IconRefSchema } from './ui-icons.ts'
 
 import type { MigratingShard } from './format-migrations.ts'
 

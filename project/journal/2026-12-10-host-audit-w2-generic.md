@@ -45,3 +45,7 @@ this lane's copy of it was dropped.
   Driftwood's repaired row passes. The painted rule wants the preset's
   params to be the whole light (bounce, bounceLift, rim, floor). The
   docs name `ui/ui` widgets as taking the kit glyphs too.
+- The push's src/format ratchet refused the two rules written inside
+  paintedLook.ts and toonLook.ts (curly, magic numbers, exports order).
+  They moved to look-day-rules.ts, written to the lint; the schema
+  files keep only the optional fields.

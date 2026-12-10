@@ -30,6 +30,9 @@ export const ToonDaySchema: v.GenericSchema<ToonDayDataInput, ToonDayData> = v.p
 type ReadonlyRow<T> = T extends object ? { readonly [K in keyof T]: ReadonlyRow<T[K]> } : T;
 export type ToonDayRow = ReadonlyRow<v.InferOutput<typeof ToonDaySchema>>;
 
+// HOST-AUDIT HA6 (0.110): the toon sky's day and its length may leave for the first world/days row
+const optionalCycle = v.exactOptional(positive), optionalDay = v.exactOptional(ToonDaySchema);
+
 /** Client-only toon presentation: two-band lighting, ramp fog, faceted terrain and a graph sky.
  * Source geometry, material graphs, puffs and numeric channel groups are product-owned ids/data. */
 export const ToonLookSchema: v.GenericSchema<ToonLookRowInput, ToonLookRow> = v.pipe(v.unknown(), v.check(isJsonData, 'Toon look requires plain JSON'), v.strictObject({
@@ -40,8 +43,8 @@ export const ToonLookSchema: v.GenericSchema<ToonLookRowInput, ToonLookRow> = v.
     phoneFar: v.exactOptional(v.pipe(v.number(), v.minValue(30), v.maxValue(200))) }),
   ground: v.strictObject({ materials: v.strictObject({ ground: id, slab: id }), files: v.strictObject({ ground: id, slab: id }), kit: v.record(id, id) }),
   // HOST-AUDIT HA6 (0.110): the day and its length may leave for the first world/days row (a toon sky with its curves);
-  // toonDayRules holds that the row is there
-  sky: v.strictObject({ day: v.exactOptional(ToonDaySchema), cycleSeconds: v.exactOptional(positive), name: id, channels: id,
+  // look-day-rules.ts holds that the row is there
+  sky: v.strictObject({ day: optionalDay, cycleSeconds: optionalCycle, name: id, channels: id,
     dome: v.strictObject({ look: id, radius: positive, segments: v.tuple([v.pipe(positive, v.integer()), v.pipe(positive, v.integer())]), order: n }),
     // the cumulus: one icosahedron of `detail` subdivisions instanced per puff row, shaped and lit by the `look` graph
     clouds: v.strictObject({ look: id, order: n, puffs: v.pipe(v.array(v.tuple([n, n, n, positive, n, n, n])), v.minLength(1), v.maxLength(8192)),
@@ -332,29 +335,3 @@ interface ToonLookRowFields {
     };
 }
 export type ToonLookRow = { [Key in keyof ToonLookRowFields]: ToonLookRowFields[Key] };
-
-/** HOST-AUDIT HA6 (G2): a toon look whose sky names no `day` or no `cycleSeconds` draws its day from the first
- *  `world/days` row, so that row carries a toon sky with its curves (night and fade, what the toon dome draws). */
-export function toonDayRules(sections: ReadonlyMap<string, unknown> | undefined, days: readonly unknown[]): string[] {
-  const toon = sections?.get('look/toon');
-  const sky = typeof toon === 'object' && toon !== null && 'sky' in toon ? (toon as { sky: unknown }).sky : undefined;
-  if (typeof sky !== 'object' || sky === null || ('day' in sky && 'cycleSeconds' in sky)) return [];
-  const row = days[0] as ToonDomeRow | undefined;
-  return row?.sky?.dome?.kind === 'toon' && row.sky.curves !== undefined && toonDomeDraws(row) ? []
-    : ['look/toon names no sky.day or sky.cycleSeconds, so the first world/days row carries a toon sky with its curves, a running phase clock with a sun and moon path, and one placed, lit mesh of seven-number rows (its cloud puffs)'];
-}
-
-/** What a `world/days` row is read as here: only the fields the toon dome draws from. */
-interface ToonDomeRow {
-  readonly units?: unknown; readonly rate?: unknown; readonly path?: { readonly moon?: unknown };
-  readonly sky?: { readonly dome?: { readonly kind?: unknown }; readonly curves?: unknown; readonly objects?: readonly ToonPuffs[] };
-}
-interface ToonPuffs { readonly kind?: unknown; readonly lit?: unknown; readonly placed?: readonly (readonly unknown[])[]; readonly drift?: unknown; readonly phases?: unknown; readonly cycle?: unknown; readonly rise?: unknown }
-/** The toon dome runs a phase clock (never frozen) with the row's sun and moon path, and draws one placed, lit mesh
- *  of seven-number rows (its cloud puffs) and nothing more. */
-function toonDomeDraws(row: ToonDomeRow): boolean {
-  const objects = row.sky?.objects ?? [], puffs = objects[0];
-  return row.units === 'phase' && row.rate !== 0 && row.path?.moon !== undefined && objects.length === 1 && puffs !== undefined
-    && puffs.kind === 'mesh' && puffs.lit === true && puffs.placed !== undefined && puffs.placed.every(place => place.length === 7)
-    && puffs.drift === undefined && puffs.phases === undefined && puffs.cycle === undefined && puffs.rise === undefined;
-}
