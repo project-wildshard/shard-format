@@ -655,7 +655,7 @@ test('HA28: the kit glyphs every shard draws need no atlas', (): void => {
     expect(safeParse(IconRefSchema, icon).success).toBe(true)
     expect(used(icon)).not.toContain('items.icon-names')
   }
-  // A zone's own picture still wants an atlas cell.
-  expect(used('seaglass')).toContain('items.icon-names')
-  expect(safeParse(IconRefSchema, 'seaglass').success).toBe(false)
+  // A name beyond the kit's glyphs still wants an atlas cell.
+  expect(used('rope')).toContain('items.icon-names')
+  expect(safeParse(IconRefSchema, 'rope').success).toBe(false)
 })

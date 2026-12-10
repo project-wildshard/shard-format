@@ -220,8 +220,9 @@ Admitted shardfile metadata carries the accent into the existing manifest.
 Declared UI (`@wildshard/shard-format/ui`, SF7f) is plain data the platform draws in
 the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 characters
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
-`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`, and the kit's
-generic item glyphs `sword`, `meat`, `hide`, `lever`, `glyph`, 0.110), never markup.
+`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup. The
+kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110)
+are engine names for an item's icon only, not for declared UI.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
 in the status column; `field` names a declared `i32`/`f64` state field, read every frame.

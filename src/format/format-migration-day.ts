@@ -286,7 +286,7 @@ function paintedRow(clock: Readonly<JsonRecord>, hold?: true): JsonRecord {
     ...clock,
     id: DAY_ROW,
     sun: { ...sun, azimuthOffset: halfTurn(sun['azimuthOffset']) },
-    mode: hold === true ? 'fixed' : undefined,
+    ...(hold === true ? { mode: 'fixed' } : {}),
   })
 }
 
@@ -438,7 +438,10 @@ const DAY_SKY_DEPRECATIONS: readonly DayClockDeprecation[] = [
     ): boolean => {
       const toon = shard.sections.get('look/toon')
       const sky = isRecord(toon) ? toon['sky'] : undefined
-      return isRecord(sky) && sky['day'] !== undefined
+      return (
+        isRecord(sky) &&
+        (sky['day'] !== undefined || sky['cycleSeconds'] !== undefined)
+      )
     },
   },
   {

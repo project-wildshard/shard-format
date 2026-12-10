@@ -170,6 +170,20 @@ test('HA6: a painted clock becomes the row as it is, its sun turn within a half 
     },
   ])
   expect(admitted(daysOf(held))).toBe(true)
+  // A clock's own mode stays when the look does not hold it.
+  const moded = shardOf({
+    'world/days': { rows: { days: [] } },
+    'look/painted': { look: { clock: { ...clock, mode: 'fixed' } } },
+  })
+  daySky.apply(moded)
+  expect(daysOf(moded)).toEqual([
+    {
+      ...clock,
+      id: 'day',
+      sun: { maxElevation: 20, azimuthOffset: -60 },
+      mode: 'fixed',
+    },
+  ])
 })
 
 test('HA6: a keyed key shows its photo, and a packed photo keeps its texels and horizon', (): void => {

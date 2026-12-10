@@ -27,3 +27,14 @@ this lane's copy of it was dropped.
   none. `ha6-day-sky` now writes a held painted clock (`hold: true`,
   Dunes) as `mode: 'fixed'`: the row was a running clock before, so a
   server reading it would have run a day the look never did.
+- Codex round 1 (read-only) found six problems. Fixed four: a clock's
+  own `mode` was dropped when the look did not hold it; the
+  `look.toon-day` detector missed a look naming only `cycleSeconds`;
+  the docs offered the kit glyphs to declared UI, which refuses them;
+  the test used a zone noun. The format gate's review entry for
+  `sky.day` is 80eb3111. Left as it is: a held painted clock repaired
+  at 0.109 stays a running row (the repair skips a filled
+  `world/days`), under the same chain id as the fixed one written now.
+  Today's products have an empty `world/days`, and a look keeping its
+  clock reads its own. A shard that drops its clock rebuilds and gets
+  the fixed row. Jake can decide whether that wants a new step id.
