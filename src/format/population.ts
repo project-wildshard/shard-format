@@ -102,6 +102,8 @@ const DAY_PHASES = ['dawn', 'day', 'golden', 'dusk', 'night'] as const
 const ATTACK_KINDS = ['melee', 'ranged', 'cast', 'adds', 'boss'] as const
 /** The movement modes a creature may use (G15's family, the creature half). */
 const CREATURE_MOVES = ['walk', 'fly', 'swim', 'burrow', 'breach'] as const
+/** HOST-AUDIT Wave 2: the streams a camp's bodies may draw from (`Camp.stream`). */
+const CAMP_STREAMS = ['shared', 'own'] as const
 
 type DayPhase = (typeof DAY_PHASES)[number]
 type AttackKind = (typeof ATTACK_KINDS)[number]
@@ -192,6 +194,10 @@ type Camp = {
    *  row (the order since 0.100). A port keeps its old creation order: Driftwood's camps stood after its Captain,
    *  Pine's before its rows. */
   standsAfter?: string
+  /** HOST-AUDIT Wave 2: the random stream the camp's bodies' brains draw from. Absent or `shared`, the world's one ai
+   *  stream, as before. `own`, a stream of the camp's own, seeded from the world's seed and the camp's id, so its brains'
+   *  draws never advance the shared ai stream. */
+  stream?: 'shared' | 'own'
 }
 
 function bounded(least: number, most: number): GenericSchema<number, number> {
@@ -602,6 +608,7 @@ const CampSchema: GenericSchema<Camp, Camp> = pipe(
     ),
     tags: exactOptional(PlaceTagListSchema),
     standsAfter: exactOptional(refSchema),
+    stream: exactOptional(picklist(CAMP_STREAMS)),
     ...CAMP_PART_ENTRIES,
   }),
   check(

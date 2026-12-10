@@ -718,3 +718,18 @@ test('HOST-AUDIT Wave 2: a camp stands after the spawn row it names, else before
     ),
   ).toEqual(['camp meadow-deer: standsAfter names no spawn row (king)'])
 })
+
+test('HOST-AUDIT Wave 2: a camp draws from the shared ai stream or its own', (): void => {
+  const { points, shelter, ...camp } = HERD
+  expect([points, shelter]).toHaveLength(2)
+  const absent = safeParse(CampSchema, camp)
+  expect(absent.success, 'absent: shared').toBe(true)
+  expect(absent.output, 'no default is written').not.toHaveProperty('stream')
+  const shared = safeParse(CampSchema, { ...camp, stream: 'shared' })
+  expect(shared.success).toBe(true)
+  expect(shared.output).toMatchObject({ stream: 'shared' })
+  const own = safeParse(CampSchema, { ...camp, stream: 'own' })
+  expect(own.success).toBe(true)
+  expect(own.output).toMatchObject({ stream: 'own' })
+  expect(safeParse(CampSchema, { ...camp, stream: 'ai' }).success).toBe(false)
+})

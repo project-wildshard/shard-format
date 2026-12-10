@@ -2490,6 +2490,13 @@ how far they chase. Metres, seconds.
     free place no player sees, at least `near` from every player and
     within `far` of that one. A body in view stays. `far` > `near`.
     The engine refuses it on a camp that rides a mover.
+  - `stream` (Wave 2, read by the engine that pins 0.110): the random
+    stream the camp's bodies' brains draw from as they adopt and every
+    tick after. Absent or `shared`, the world's one ai stream, routed
+    as before. `own`, a stream of the camp's own, seeded from the
+    world's seed and the camp's id and kept in the world's snapshot,
+    so the camp's brain draws never advance the shared ai stream.
+    Placement draws are the camp's own seed either way.
   - a camp with points may name a declared `groups` controller as its
     `brain`: the controller's exact `members` roster names the camp's
     bodies (point ids or `<camp>.<n>`) like spawn rows, so the roster
