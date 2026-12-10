@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { boundOf, wholeProductScriptRules } from './boss-arena-rules.ts'
+import {
+  boundOf,
+  wholeProductRespawnRules,
+  wholeProductScriptRules,
+} from './boss-arena-rules.ts'
 import { encounterFightRules } from './boss-arena.ts'
 import { DecisionScriptsSchema } from './decisionScripts.ts'
 import { deprecationsUsed } from './deprecations.ts'
@@ -458,6 +462,33 @@ test('HA18 follow-up: only a fight that is scripted needs a bound row, and it is
   ).toEqual([])
 })
 
+test('HA18 flags: a fight names the flag that wakes it and the flag its win raises', (): void => {
+  const wakes = { ...FIGHT, start: 'spawned', flags: { wake: 'used:altar' } }
+  expect(parses(wakes)).toBe(true)
+  expect(parses({ ...FIGHT, flags: { won: 'dead:warden' } })).toBe(true)
+  expect(
+    parses({ ...SCRIPTED, flags: { wake: 'used:altar', won: 'dead:warden' } }),
+  ).toBe(true)
+  // At least one flag, never one flag for both, no other key
+  expect(parses({ ...FIGHT, flags: {} })).toBe(false)
+  expect(parses({ ...FIGHT, flags: { wake: 'same', won: 'same' } })).toBe(false)
+  expect(parses({ ...FIGHT, flags: { wake: '' } })).toBe(false)
+  expect(parses({ ...FIGHT, flags: { lost: 'dead:player' } })).toBe(false)
+  expect(encounterFightRules([wakes] as never, CONTEXT)).toEqual([])
+})
+
+test('Codex HA18 flags r1: one encounter writes a won flag', (): void => {
+  const won = { ...FIGHT, flags: { won: 'dead:warden' } }
+  const other = { ...won, id: 'other', entity: 'other-body' }
+  expect(safeParse(EncountersSchema, [won, other]).success).toBe(false)
+  expect(
+    safeParse(EncountersSchema, [
+      won,
+      { ...other, flags: { won: 'dead:other' } },
+    ]).success,
+  ).toBe(true)
+})
+
 test('HA18 follow-up: the bound actors are read from the sim/scripts rows in hand', (): void => {
   expect(boundOf(new Map())).toBeUndefined()
   const rows = [
@@ -482,4 +513,96 @@ test('Codex HA18 r2: a whole product with no sim/scripts binds no scripted fight
   expect(
     wholeProductScriptRules(shard as never, new Map([['sim/scripts', []]])),
   ).toEqual([])
+})
+
+test('HOST-AUDIT HA29: an encounter may name no respawn, when a whole product posts one for it', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  expect(safeParse(EncountersSchema, [posted]).success).toBe(true)
+  const shard = { encounters: [posted, FIGHT] }
+  const post = {
+    id: 'retry',
+    kind: 'respawn',
+    at: [0, 2, 20],
+    yaw: 0,
+    encounter: FIGHT['id'],
+  }
+  expect(wholeProductRespawnRules(shard as never, new Map())).toEqual([
+    `encounter ${String(FIGHT['id'])} names no respawn: a world/waypoints respawn post names it`,
+  ])
+  expect(
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([['world/waypoints', { posts: [post] }]]),
+    ),
+  ).toEqual([])
+  expect(
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([
+        ['world/waypoints', { posts: [{ ...post, kind: 'checkpoint' }] }],
+      ]),
+    ),
+  ).toHaveLength(1)
+})
+
+test('HOST-AUDIT HA29: a post naming another encounter does not count', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  const shard = { encounters: [posted] }
+  const other = {
+    id: 'other',
+    kind: 'respawn',
+    at: [0, 2, 20],
+    yaw: 0,
+    encounter: 'den',
+  }
+  expect(
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([['world/waypoints', { posts: [other] }]]),
+    ),
+  ).toHaveLength(1)
+})
+
+test('HOST-AUDIT HA29 (Codex r2): one post per encounter, inside the respawn bounds', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  const shard = { encounters: [posted] }
+  const post = {
+    id: 'retry',
+    kind: 'respawn',
+    at: [0, 2, 20],
+    yaw: 0,
+    encounter: FIGHT['id'],
+  }
+  const rules = (rows: readonly unknown[]): string[] =>
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([['world/waypoints', { posts: rows }]]),
+    )
+  expect(rules([post, { ...post, id: 'again' }])).toEqual([
+    `encounter ${String(FIGHT['id'])}: 2 world/waypoints respawn posts name it, one may`,
+  ])
+  expect(rules([{ ...post, at: [251, 2, 20] }])).toEqual([
+    `encounter ${String(FIGHT['id'])}: its respawn post retry lies outside an encounter's respawn bounds`,
+  ])
+})
+
+test('HOST-AUDIT HA29 (Codex r3): a post with no yaw faces 0; a tag place resolves at run', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  const shard = { encounters: [posted] }
+  const rules = (post: Readonly<Record<string, unknown>>): string[] =>
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([
+        [
+          'world/waypoints',
+          {
+            posts: [
+              { id: 'retry', kind: 'respawn', encounter: FIGHT['id'], ...post },
+            ],
+          },
+        ],
+      ]),
+    )
+  expect(rules({ at: [0, 2, 20] })).toEqual([])
+  expect(rules({ place: 'arena.gate' })).toEqual([])
 })

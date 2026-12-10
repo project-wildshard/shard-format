@@ -1,4 +1,5 @@
 import { arenaReset } from './format-migration-boss.ts'
+import { heldDay } from './format-migration-day-held.ts'
 import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
 // oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- a step edits the shard it is handed, in place; the registry imports every step
@@ -65,6 +66,8 @@ interface FormatMigration {
   readonly saveMigration?: string
   readonly apply: (shard: MigratingShard) => void
   readonly repairs?: (shard: Readonly<MigratingShard>) => boolean
+  /** A repair that learned to mend more names its revision, so stored copies are queued again (the chain id hashes it). */
+  readonly revision?: number
 }
 
 const ZERO = 0
@@ -88,6 +91,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   discoveryMovedWords,
   levelLook,
   daySky,
+  heldDay,
   seaSwell,
   spawnPosts,
   itemTemplates,
@@ -161,6 +165,7 @@ function chainIdOf(
       to: step.to,
       touches: step.touches,
       affects: [...step.affects],
+      ...(step.revision === undefined ? {} : { revision: step.revision }),
     }),
   )
   return hash(

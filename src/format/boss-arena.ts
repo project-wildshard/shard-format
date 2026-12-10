@@ -22,6 +22,10 @@
  * - **scripted**: the fight waits dormant until its own decision row (bound to the encounter, naming its actor)
  *   begins it, never on a player entering the arena or striking. A timed fight (a raid at night, a storm's rider)
  *   keeps its clock in that row's WASM. The engine's begin verb is HA18's E step.
+ * - **flags**: the world flags the fight reads and writes. `wake`: the fight waits dormant (a spawned boss out of the
+ *   world) until the flag holds, then arms on that step, so the usual start (a player in the arena, or its row's begin)
+ *   follows; `won`: raised as the fight is won, cleared once its body stands again. They replace a chapter wake row's
+ *   wake cue and death flag.
  *
  * What the fight does with the world (a ward while the tide is in, a cloak out of the light, a forced storm) is the
  * zone's WASM on the encounter's decision row, which reads `worldLight`, `waterLevel`, `weatherShare` and `night`
@@ -97,9 +101,12 @@ type Modifiers = {
   pick: number
   key: (typeof MODIFIER_KEYS)[number]
 }
+/** HA18: an encounter's own world flags: the one that wakes it and the one its win raises. */
+type EncounterFlags = { wake?: string; won?: string }
 /** HA18: what an encounter row gains. */
 type EncounterFight = {
   scripted?: true
+  flags?: EncounterFlags
   resume?: Resume
   persist?: (typeof PERSISTED)[number][]
   grace?: number
@@ -292,9 +299,20 @@ const ModifiersSchema: GenericSchema<Modifiers> = pipe(
   ),
 )
 
+/** HA18: a fight's own flags, at least one, never the same flag for both. */
+const FlagsSchema: GenericSchema<EncounterFlags> = pipe(
+  strictObject({ wake: exactOptional(ref), won: exactOptional(ref) }),
+  check(
+    (row: Readonly<EncounterFlags>): boolean =>
+      (row.wake !== undefined || row.won !== undefined) && row.wake !== row.won,
+    'an encounter names a wake flag, a won flag or both, and not one flag for both',
+  ),
+)
+
 /** HA18: the fight fields, spread into an encounter row. */
 const ENCOUNTER_FIGHT_ENTRIES: EncounterFightEntries = {
   scripted: exactOptional(literal(true)),
+  flags: exactOptional(FlagsSchema),
   resume: exactOptional(ResumeSchema),
   persist: exactOptional(PersistSchema),
   grace: exactOptional(seconds(MAX_GRACE)),
@@ -541,6 +559,7 @@ export {
 export type {
   ArenaPlace,
   EncounterFight,
+  EncounterFlags,
   EncounterFightContext,
   Hazard,
   Modifier,

@@ -30,16 +30,22 @@ export const ToonDaySchema: v.GenericSchema<ToonDayDataInput, ToonDayData> = v.p
 type ReadonlyRow<T> = T extends object ? { readonly [K in keyof T]: ReadonlyRow<T[K]> } : T;
 export type ToonDayRow = ReadonlyRow<v.InferOutput<typeof ToonDaySchema>>;
 
+// HOST-AUDIT HA6 (0.110): the toon sky's day and its length may leave for the first world/days row
+const optionalCycle = v.exactOptional(positive), optionalDay = v.exactOptional(ToonDaySchema);
+
 /** Client-only toon presentation: two-band lighting, ramp fog, faceted terrain and a graph sky.
  * Source geometry, material graphs, puffs and numeric channel groups are product-owned ids/data. */
 export const ToonLookSchema: v.GenericSchema<ToonLookRowInput, ToonLookRow> = v.pipe(v.unknown(), v.check(isJsonData, 'Toon look requires plain JSON'), v.strictObject({
-  id, lighting: ToonLightingSchema,
+  // HOST-AUDIT HA7 (0.110): the light may leave for look/look style.lighting's toon preset (toonLightingRules)
+  id, lighting: v.exactOptional(ToonLightingSchema),
   fog: v.pipe(v.strictObject({ start: n, end: n, near: rgb, zenith: rgb, order: n }), v.check(row => row.start < row.end)),
   shadows: v.strictObject({ rig: v.picklist(['tier', 'phoneSplits']), filter: v.exactOptional(v.literal('tent')), fade: v.exactOptional(v.boolean()),
     normalBias: n, radius: n, texelBias: v.exactOptional(v.literal('phone')), depth16: v.exactOptional(v.literal('phone')),
     phoneFar: v.exactOptional(v.pipe(v.number(), v.minValue(30), v.maxValue(200))) }),
   ground: v.strictObject({ materials: v.strictObject({ ground: id, slab: id }), files: v.strictObject({ ground: id, slab: id }), kit: v.record(id, id) }),
-  sky: v.strictObject({ day: ToonDaySchema, cycleSeconds: positive, name: id, channels: id,
+  // HOST-AUDIT HA6 (0.110): the day and its length may leave for the first world/days row (a toon sky with its curves);
+  // look-day-rules.ts holds that the row is there
+  sky: v.strictObject({ day: optionalDay, cycleSeconds: optionalCycle, name: id, channels: id,
     dome: v.strictObject({ look: id, radius: positive, segments: v.tuple([v.pipe(positive, v.integer()), v.pipe(positive, v.integer())]), order: n }),
     // the cumulus: one icosahedron of `detail` subdivisions instanced per puff row, shaped and lit by the `look` graph
     clouds: v.strictObject({ look: id, order: n, puffs: v.pipe(v.array(v.tuple([n, n, n, positive, n, n, n])), v.minLength(1), v.maxLength(8192)),
@@ -235,7 +241,7 @@ export type ToonDayData = { [Key in keyof ToonDayDataFields]: ToonDayDataFields[
 export type ToonLookRowInput = unknown;
 interface ToonLookRowFields {
     id: string;
-    lighting: v.InferOutput<typeof ToonLightingSchema>;
+    lighting?: v.InferOutput<typeof ToonLightingSchema>;
     fog: {
         start: number;
         end: number;
@@ -273,8 +279,8 @@ interface ToonLookRowFields {
         kit: Record<string, string>;
     };
     sky: {
-        day: ToonDayData;
-        cycleSeconds: number;
+        day?: ToonDayData;
+        cycleSeconds?: number;
         name: string;
         channels: string;
         dome: {

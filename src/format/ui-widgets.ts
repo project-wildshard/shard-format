@@ -57,7 +57,11 @@ import { sketchReference } from './sketch.ts'
 import { atlasCellOf, IconRefSchema } from './ui-icons.ts'
 
 import type { TouchVerb } from './item-template.ts'
-import type { PanelDefinition, PanelDefinitionInput } from './panelTemplate.ts'
+import type {
+  PanelDefinition,
+  PanelDefinitionInput,
+  PanelTemplate,
+} from './panelTemplate.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const NONE = 0
@@ -400,16 +404,23 @@ const tab: GenericSchema<Tab> = strictObject({
   icon: exactOptional(IconRefSchema),
   order,
 })
-/** A panel template (`panelTemplate.ts`'s language), opened by a tab or a script. */
+/** The engine's values a declared panel may read (HA19, HA28): `quests` is the quest table's `collections` (each with
+ *  its finds found, its count and its rewards reached) and `chapters` (each with its quests done and active). */
+const PANEL_SOURCES = ['quests'] as const
+type PanelSource = (typeof PANEL_SOURCES)[number]
+/** A panel template (`panelTemplate.ts`'s language), opened by a tab or a script. With a `source`, the engine draws it
+ *  over that source's values, in the Bag when a tab opens it. */
 interface Panel {
   kind: 'panel'
   id: string
   panel: PanelDefinition
+  source?: PanelSource
 }
 interface PanelInput {
   kind: 'panel'
   id: string
   panel: PanelDefinitionInput
+  source?: PanelSource
 }
 /** Whether the panel parser takes `definition` too: its node and depth bounds and a transient's shown frame. */
 function panelParses(definition: PanelDefinition): boolean {
@@ -431,6 +442,7 @@ const panel: GenericSchema<PanelInput, Panel> = strictObject({
       'a panel the panel parser admits',
     ),
   ),
+  source: exactOptional(picklist(PANEL_SOURCES)),
 })
 /** A height band of the map (a floor, a cave level, a deck): what the map draws while the player stands in it. */
 interface MapLayer {
@@ -751,6 +763,31 @@ function bindingsOf(row: Readonly<UiWidget>): Bound[] {
   return [...valueBindingsOf(row), ...shown]
 }
 
+/** The names a panel icon's own data draws: its literal, a choice's two sides, a lookup's table and fallback. */
+function iconLiterals(
+  icon: Readonly<NonNullable<PanelTemplate['icon']>>,
+): string[] {
+  if (typeof icon === 'string') {
+    return [icon]
+  }
+  if ('choose' in icon) {
+    return [...iconLiterals(icon.yes), ...iconLiterals(icon.no)]
+  }
+  if ('lookup' in icon) {
+    return [...Object.values(icon.lookup), icon.fallback]
+  }
+  return []
+}
+
+/** Every icon name a panel template and its children name in their own data. */
+function templateIcons(node: Readonly<PanelTemplate>): string[] {
+  const own = node.icon === undefined ? [] : iconLiterals(node.icon)
+  const children = (node.children ?? []).flatMap(
+    (child: Readonly<PanelTemplate>): string[] => templateIcons(child),
+  )
+  return [...own, ...children]
+}
+
 /** Every icon ref a row names. */
 function iconsOf(row: Readonly<UiWidget>): string[] {
   const own = 'icon' in row && typeof row.icon === 'string' ? [row.icon] : []
@@ -760,7 +797,14 @@ function iconsOf(row: Readonly<UiWidget>): string[] {
           verb.icon === undefined ? [] : [verb.icon],
         )
       : []
-  return [...own, ...verbs]
+  // Codex HA28 r1: a panel's icon names name atlas cells too
+  const drawn =
+    row.kind === 'panel'
+      ? [row.panel.frame, ...(row.panel.body ?? [])].flatMap(
+          (node: Readonly<PanelTemplate>): string[] => templateIcons(node),
+        )
+      : []
+  return [...own, ...verbs, ...drawn]
 }
 
 /** Rows of which a shard has at most one: the theme, the badge, a plate per rank, a banner per moment. */
@@ -1087,6 +1131,7 @@ export {
   MARKER_PARTS,
   uiRowRules,
   ENGINE_PANELS,
+  PANEL_SOURCES,
   ENGINE_READS,
   HUD_SLOTS,
   MOVE_MODES,
@@ -1120,6 +1165,7 @@ export type {
   Binding,
   Chip,
   EnginePanel,
+  PanelSource,
   EngineRead,
   HudSlot,
   Icons,

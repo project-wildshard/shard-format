@@ -11,6 +11,7 @@
   "./uiWidgets#MapLayerSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|10"},
   "./uiWidgets#MeterSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|0"},
   "./uiWidgets#ModeVerbsSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|14"},
+  "./uiWidgets#PANEL_SOURCES": ["quests"],
   "./uiWidgets#PanelSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|9"},
   "./uiWidgets#PlateSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|6"},
   "./uiWidgets#PurseSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|4"},

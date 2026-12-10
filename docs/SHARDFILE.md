@@ -220,7 +220,10 @@ Admitted shardfile metadata carries the accent into the existing manifest.
 Declared UI (`@wildshard/shard-format/ui`, SF7f) is plain data the platform draws in
 the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 characters
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
-`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup.
+`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup. The
+kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110)
+are engine names for item icons and `ui/ui` widgets, not for the declared UI
+contract here.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
 in the status column; `field` names a declared `i32`/`f64` state field, read every frame.
@@ -1565,8 +1568,10 @@ the engine poses it each tick from the named `body` (a `creatures`
 spawn that places one body, with no `count`, or a runtime actor),
 `offset` metres (each axis up to 50) in the body's frame, turned with
 the body's yaw plus `yaw` (±π, default 0). `carry` says whether riders
-keep its momentum when they leave it and `clearance` is the headroom
-kept over its deck (0.5 to 20 m). Its trigger is `always`, with no
+keep its momentum when they leave it, and `clearance` (0.5 to 20 m)
+is how far above the deck a jumping rider still rides with it: a jump
+on a walking mount lands where it left, as on a ship's deck. A rider
+who rises past it, or walks off, leaves the deck. Its trigger is `always`, with no
 clip, `carry`, `atEnd` or `restoreFrom`. It lowers to
 `MOVER_DRIVER_MODULES.follow` (native only, no guest module) with
 input `[x, y, z, yaw, carry 0/1, clearance]`. It keeps no state of its own:
@@ -1710,6 +1715,10 @@ without them runs as before.
   in; a phase clock's is its hour (its day share mapped to 6 to 18,
   the rest to 18 to 6) read as dawn 4.5 to 7, day 7 to 16.5, golden
   16.5 to 18, dusk 18 to 19.75, else night (the engine's `dayClock`).
+- A forest-weather painted sky (`sky`) may leave out its `clock`
+  (HA6): the engine then runs that sky on this row's clock, so the
+  page and the world keep one day (`pauseOnPin` here keeps a pinned
+  light preset paused, as the page clock's did).
 - `mode`: `running` (the default), `fixed` (held at `start`) or
   `scripted` (moves only when a script sets or eases it). `rate` scales
   the schedule (0 freezes), `ease` is the seconds a forced time takes
@@ -1765,11 +1774,26 @@ Migration `ha6-day-sky` (same-version repair at 0.1.0.6) fills an empty
 `cycleMinutes` sets `rate`), `look/toon`'s `sky.day` (toon dome and
 its clouds as a placed object; `cycleSeconds` sets `rate`) or
 `look/painted`'s `look.clock` (the same hour clock, its sun turn
-within a half turn). Each preset maps to a key's look. It writes only
+within a half turn; a held clock, the look's `hold`, is `fixed`
+from 0.110). Each preset maps to a key's look. It writes only
 a row the format admits, and it never moves: the look section stays
 until the D step, so an engine that still reads it draws the same
-sky. All three are deprecated (`look.keyed-sky`, `look.toon-day`,
-`look.painted-clock`). HA7 owns look style.
+sky. Migration `ha6-held-day` (same-version repair at 0.1.0.6, right
+after it, 0.110) fixes a file `ha6-day-sky` repaired before 0.110:
+when the old step's clock is a held painted one and `world/days`
+holds only the `day` row it wrote, unchanged since (its mode the
+clock's own, never `fixed`), that row becomes `fixed`. An author's own lone row written
+byte for byte the same is fixed too. Its own step id moves the chain,
+so the API migrates its stored copies again.
+All three are deprecated (`look.keyed-sky`, `look.toon-day`,
+`look.painted-clock`). HA7 owns look style. From 0.110 a shard may
+drop them: `look/toon`'s `sky.day` and `sky.cycleSeconds` are optional
+when the first `world/days` row carries a toon sky the toon dome draws
+(its curves, a running phase clock with a sun and moon path, one
+placed lit mesh of seven-number cloud puffs),
+and `look/painted`'s `look.clock` when `world/days` has a row (the
+engine then reads the row's clock); admission refuses the look
+otherwise.
 
 Migration `ha6-sky-leftovers` (same-version repair at 0.1.0.6, after
 `ha6-day-sky`) fills the first row's new fields from the look its dome
@@ -1900,8 +1924,8 @@ rows; physics and saves are never shard code.
 
 Migration `ha29-spawn-posts` (same-version repair at 0.1.0.6) writes
 `world/waypoints` when a file has none: `world/spawn` as the start
-post, and each `combat/encounters` row's `respawn` as a respawn post
-for that encounter (`<encounter>.respawn`; one whose id would run
+post, and each `combat/encounters` row that carries a `respawn` as a
+respawn post for that encounter (`<encounter>.respawn`; one whose id would run
 too long stays behind), each yaw folded into one turn. It never
 moves: the old places stay until the D step. The encounter respawn is deprecated
 (`combat.encounter-respawn`); `world/spawn` is not yet, since every
@@ -2040,7 +2064,15 @@ no migration `held.one-shard-sections` (`held/equipment`, `held/gear`,
 `models/held-cards.json`, `client/ranged-page.json`) and
 `held.ranged-page` (the `client/plan` kind): those
 are named files and one-shard presentation the chain does not reach,
-written as template data when their shards rebuild.
+written as template data when their shards rebuild. Also with no
+migration, `held.ranged-feel`: the field-less `client/plan` kind of
+that name (S68; its `server/plan` copy too). Its data is already a
+row (a weapon row's `equipment.rangedFeel`), so the engine installs
+the feel from it, as it does the cosmetic finishes from `held/finishes`
+`cosmetics` (the `held.cosmetics` kind is HA30's
+`progress.cosmetics-kind`), and a shard drops the kind when it
+rebuilds; dropping it in the chain would strand an engine that still
+needs the kind.
 
 ### HUD widgets (`ui/ui` `widgets`, HOST-AUDIT HA28, G25)
 
@@ -2091,7 +2123,17 @@ target, boss, banner, toast, prompt, bar, cast, caption, feed, fps):
 Screens: `tab` (a menu tab opening an engine panel, `ENGINE_PANELS`,
 or a declared `panel`, with its title, icon and order; one tab per
 panel), `panel` (a panel template, the language `quests/panels.json`
-used under a quest name, admitted as that file's parser admits it), `mapLayer` (a height band `from` below `to`
+used under a quest name, admitted as that file's parser admits it;
+HA19/HA28: a panel may name `source: 'quests'`, and the engine draws
+it over the quest book, its values `collections` (each `id`, `title`,
+`found`, `of`, `full`, `finds` as `{id, found}`, `rewards` as
+`{count, reached}`) and `chapters` (each `id`, `title`, `done`,
+`active`, `quests` as `{id, done}`), in the Bag beside the finds or
+on the tab that opens it; a template node may carry an `icon`
+expression the engine draws as its content: an icon name, an
+`<atlas>:<cell>` of a declared atlas, or empty, and the names its own
+data holds (a literal, a choice's sides, a lookup's table and
+fallback) are checked against the atlases like any icon field), `mapLayer` (a height band `from` below `to`
 with a label, `fog` and order), `setting` (a settings choice in a
 `group` whose 2 to 16 `options` are rows; the chosen id is written to
 a declared string field). A setting may also write back (HA28,
@@ -2149,7 +2191,9 @@ section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge
 migration `ui.quest-panels` (`quests/panels.json`,
 its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
-nouns, cells of a shard atlas now).
+nouns, cells of a shard atlas now; since 0.110 the kit's generic
+`sword`, `meat`, `hide`, `lever` and `glyph` are engine glyphs, drawn
+for every shard as before, and no longer deprecated).
 
 ### One look style (`look/look` `look.style`, `look.fields`, HOST-AUDIT HA7, G5; G27 and G30 designed)
 
@@ -2232,10 +2276,13 @@ Colours are linear RGB, distances metres, times seconds.
   length (`world field files: ...`) until the D step refuses it.
 - a `script` field is written by the view command `view.worldField`
   (ABI id 106, in `WORLD_FIELD_COMMANDS` beside `SCRIPT_COMMANDS` until
-  the engine lowers it): operands `[field, channel, x, z, radius,
-  value, mode]`, `field` the row's place in `look.fields` (0 first),
-  the cells within `radius` set (`mode` 0), raised to at least (1) or
-  lowered to at most (2) `value`, then relaxing to `rest`.
+  the engine lowers it), a v2 view lane command record from a
+  `view.program` row with `worldFields`: its target the row's place
+  in `look.fields` (0 first), operands `[channel, x, z, radius, value,
+  mode]`, the cells whose centres lie within `radius` (and always the
+  cell holding x, z, even at radius 0) set
+  (`mode` 0), raised to at least (1) or lowered to at most (2) `value`
+  (held to 0..1), then relaxing to `rest`.
 
 Graph budgets: the 16-step loop cap and the sky graph's zero samplers
 stand. The re-audit's over-cap cases (24-tap sun shafts, a 14-plus-5
@@ -2253,12 +2300,33 @@ or a client plan's `look.painterly` feature (`painterly`, with `shade`
 and `rim`). An old colour with extra numbers keeps its first three, as
 the old sections read it. It never moves and writes only a style the
 format admits.
+From 0.110 `look/painted`'s `look.light` is optional when
+`look/look` `style.lighting` is the `painted` preset with the light's
+params (`bounce`, `bounceLift`, `rim`, `floor`): the engine draws
+the preset's params under GLSL names of its own (`painter`, opted out
+by `WS_NO_PAINTER`), and admission refuses the look otherwise.
 Deprecated: `look.toon-lighting`, `look.painted-light`,
 `look.painterly-page` (each mended), and with no migration
 `look.post-graph-file` (`look/post.json`: its passes become
 `look.post` graphs in `style.chain`, its curve `style.tone`, its event
 overrides `style.screen`) and `look.colour-functions` (graph materials
 or a lighting grade).
+From 0.110 a toon shard may drop its lighting row: `look/toon`'s
+`lighting` is optional when `look/look` `style.lighting` is the `toon`
+preset. The engine admits the preset under an id of its own, one per
+shard, and starts its sea level at -10000 (no sea until a water
+surface writes one) and its cloud clock at 0, whatever an old row
+said. The `held/arms` look's `lighting` and a `streamed-cover` stage's
+`lighting` are optional when there is a look light to follow
+(`look/toon`'s own or the preset); they then follow it, and once
+`look/toon` names none they follow the preset even if they name a row.
+Admission refuses each by name otherwise (`toon-lighting-rules.ts`;
+the headless worker's projection, which carries the plans without the
+look, is not judged again).
+The preset's `lift` and `rim` are three numbers and its `cloudShadow`
+and `night` one each. Lighting ids under `look.style.` are the
+engine's (it admits each shard's preset as `look.style.toon:<slug>`):
+no `look/toon`, `held/arms` or cover row may name one.
 
 ### One model library (`models/library`, HOST-AUDIT HA11, G6)
 
@@ -2490,6 +2558,13 @@ how far they chase. Metres, seconds.
     free place no player sees, at least `near` from every player and
     within `far` of that one. A body in view stays. `far` > `near`.
     The engine refuses it on a camp that rides a mover.
+  - `stream` (Wave 2, read by the engine that pins 0.110): the random
+    stream the camp's bodies' brains draw from as they adopt and every
+    tick after. Absent or `shared`, the world's one ai stream, routed
+    as before. `own`, a stream of the camp's own, seeded from the
+    world's seed and the camp's id and kept in the world's snapshot,
+    so the camp's brain draws never advance the shared ai stream.
+    Placement draws are the camp's own seed either way.
   - a camp with points may name a declared `groups` controller as its
     `brain`: the controller's exact `members` roster names the camp's
     bodies (point ids or `<camp>.<n>`) like spawn rows, so the roster
@@ -2751,12 +2826,33 @@ optional fields:
 - `deck`: a huge mount others stand on rides a native `movers` row
   (G16) with a `follow` driver on one spawn of this species. The deck
   says whether riders on it keep its momentum (`carry`) and its
-  `clearance` (headroom, 0.5 to 20 m), and its mover's driver says the
+  `clearance` (0.5 to 20 m: how far above the deck a jumping rider
+  still rides with it), and its mover's driver says the
   same;
 - `saddles`: the items that fit it, each adding `speed` (a share of
-  each gait, up to 2).
+  each gait, up to 2);
+- `stride`: the body speeds (m/s at scale 1) its stride turns to a
+  `trot` and a `gallop`. A body keeps its stride (up to 64 bodies
+  across the striding species; one past that has none) and the reins
+  score a spur against it;
+- `roads`: a `world/tags` tag. The links carrying it, in declared
+  order, are the road lines the reins keep to (a link from the last
+  one's end extends it);
+- `thrown`: the `damage` and death `label` a rider takes when a
+  charging body (a herd's stampede, its stallion's charge) strikes the
+  mount hard at a gallop;
+- `dismount`: metres to the mount's right a rider stands down (`side`,
+  and `thrown` when thrown), the left when the right is past the
+  cell's edge;
+- `spook`: the creature `signals` that spook it. Within `near` metres
+  it bolts `long` seconds, within `far` `short`; a `bite` signal bolts
+  only the mount of the player nearest it, for its `seconds` (a bite
+  signal is not also one of `signals`).
 
-A taming item and a saddle are declared items, rows or catalogue.
+A taming item and a saddle are declared items, rows or catalogue. A
+`roads` tag's links lie between world points (not riding a mover or
+piece) and one of its lines runs at least 8 m across the ground, the
+shortest road the reins can steer on.
 The deck's mover is declared and native, and follows one spawn of the
 species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:
@@ -2888,10 +2984,28 @@ it refuses world conditions, fails and goals rather than skip them:
 - `chapters`: ordered quests a chapter view shows, each `after` the
   one before. A quest is in one chapter at most.
 - `collections`: `finds` (flags) and the `rewards` at rising counts
-  (flags set, coins).
+  (flags set, coins). `rewards` is required and may be `[]` (HA19: a
+  book of finds a panel draws, paying nothing); at most 32.
+- `guides` (Wave 2): a quest's actor that leads each player along a
+  `path` of points while the quest's `step` is theirs and `when`
+  holds: a declared `species` (and `variant`), drawn on that player's
+  page only (no combat, aim or map target). It stands at the first
+  point once the player comes within `first` m, waits facing them until
+  they are within `near` m of it (or `past` m nearer the last point
+  than it is), trots `trot` seconds toward the next point (`motion`:
+  its trot speed and turn rates), is gone `gone` seconds and stands at
+  that point; past the last point it is done. It makes its `sound` as
+  it goes. Its `appear` (the first time it stands) and `done` each set
+  flags and show a `toast` to that player. It vanishes when the step or
+  `when` ends and starts over from the first point.
+- an `achievements` row's `compendium` (Wave 2): `id`, a `ui/compendium`
+  row, and `reached` (`seen` or `taken`). The row's `event` is counted
+  once (its `count` is 1) the moment every entry of that compendium has
+  reached the state; a taken entry has been seen.
 
 Every flag a row names is declared. A world condition reads a
-declared day clock, water body, weather channel and page layer, and a
+declared day clock (except a guide's `night`, which reads its
+player's page's sky), water body, weather channel and page layer, and a
 level band starts at or below `player/levels`' top, and a weather
 band sits inside its channel's range. A happening id is apart from
 every quest id. Its logic runs on a decision row bound to it
@@ -2948,14 +3062,23 @@ step is never attached. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
 table rows. A flock's calls are view sounds: the rows declare the cues
-(`sounds`) and a frame proposes none up to `sounds.capacity` sound
-records, each playing its cue once, at a world point or unplaced,
+(`sounds`) and a frame proposes none up to `sounds.capacity` plus
+any `worldFields.capacity` records (one pool either id may spend, see
+below), each sound playing its cue once, at a world point or unplaced,
 with a gain
 (SCRIPT-ABI, "Header and region directory"). A batch may write two
 per-instance attributes (`attributes`, one or two, not beside
 `attribute`), so a posed draw's two pose attributes move in one batch. A
 program lands up to 512 channels (HA16; 256 before), so a module can
-write two visual fields of every slot of four 32-slot pools.
+write two visual fields of every slot of four 32-slot pools. A
+program with `worldFields` `{capacity}` (HA7, Wave 2: 1 to 64) may
+write the shard's `script` world fields (`look.fields`) with
+`view.worldField` (106) command records, each setting, raising or
+lowering one channel's cells in a disc, which then relax back to rest.
+`sounds` and `worldFields` share one record pool: their capacities
+summed, records of either id, all fitting in `budget.ioBytes`
+(SCRIPT-ABI, "Header and region directory"). The engine page's wiring
+of `worldFields` is still to come.
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no

@@ -21,7 +21,10 @@ channels `overcast`, `rain`, `wet`, `wind`, `fog`), `initial`, `soak`,
 (`weather-climate.ts`, `@wildshard/format/weatherClimate`):
 
 - `channels` (up to 24): `id`, `rest`, `range`, `ease`, and `sky`, a
-  `world/days` named key whose weight the channel writes.
+  `world/days` named key whose weight the channel writes. `ease` is an
+  exponential rate, or units a second with `easing: 'linear'`; `field`
+  names a declared host `f64` shared state field the channel writes,
+  which light emitters, painted looks and graphs that follow it read.
 - `values` per state and channel; `odds`, weighted next states.
 - `cells` (up to 32): local weather on a circle or box, with a soft
   `edge`, `drift` and a `curtain`.
@@ -111,4 +114,6 @@ world.weather({
 Every pinned shard declares `world/weather` (engine pins);
 Brasscap's corpus export carries it with no rows. No shard uses
 `climate` yet: the `ha9-weather-climate` migration writes one from an
-old `weather.fields` feature when a shard re-migrates.
+old `weather.fields` feature when a shard re-migrates (a file with no
+weather row gets one calm row to carry it; a dotted field id becomes a
+dashed channel id that writes the old field, easing linearly).

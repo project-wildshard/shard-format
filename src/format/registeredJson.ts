@@ -68,6 +68,7 @@ import { PopulationShelterSchema,parsePopulationShelter } from './herdShelter.ts
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { heldClassOf } from './item-template.ts';
 import type { HeldClass } from './item-template.ts';
+import { isDirectorFile } from './director-file.ts';
 /** The registered name whose contract checks a held class's documents (HOST-AUDIT HA14): the class's one-shard file. */
 const HELD_CLASS_CONTRACTS:Readonly<Record<HeldClass,string>>={bow:'weapons/bow-page.json',firearm:'weapons/rifle-page.json',blade:'weapons/sabre.json',polearm:'weapons/spear.json',grapple:'weapons/jian-row.json'};
 /** The contract name an `items/held/<class>/<id>.json` document is checked by, or `undefined` for any other name. */
@@ -353,16 +354,25 @@ export interface RegisteredWorldSceneContract {
 export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
 const scenePageContract:RegisteredScenePageContract={schema:WorldScenePageSchema,source:'@wildshard/format/worldScenePages#WorldScenePageSchema'};
 const worldSceneContract:RegisteredWorldSceneContract={schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'};
+const directorContract:RegisteredJsonContracts['directors/main.json']={schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
 const fieldContract:RegisteredFieldContract={schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
 const placementContract:RegisteredPlacementContract={schema:WorldScenePlacementSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema'};
 const placementPageContract:RegisteredPlacementPageContract={schema:WorldScenePlacementPageSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema'};
 const placementPrefixes=['world/placements/','scenes/placements/','world/foliage/','world/piers/'];
 /** Shared families use the existing defining parser, not an inferred schema.
  * Binary members keep their original independent admission. */
+/** HOST-AUDIT HA22: a scene (`scenes/<id>.json`, not a placement) and a director (`directors/<id>.json`) under any
+ *  bounded id, as `world/scenes/` already is (an exact name first); the exact names stay until the D step deletes them. */
+function namedContract(name:string):RegisteredJsonContract|undefined{
+  if(isRegisteredJsonName(name)){return REGISTERED_JSON[name];}
+  if(!name.startsWith('scenes/placements/')&&/^scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name)){return worldSceneContract;}
+  return isDirectorFile(name)?directorContract:undefined;
+}
 export function registeredJsonContract(name:RegisteredSchemaJsonName):RegisteredJsonContract;
 export function registeredJsonContract(name:string):RegisteredJsonContract|undefined;
 export function registeredJsonContract(name:string):RegisteredJsonContract|undefined{
-  if(isRegisteredJsonName(name))return REGISTERED_JSON[name];
+  const named=namedContract(name);
+  if(named!==undefined){return named;}
   if(name.endsWith('.json')&&name.startsWith('world/scene-pages/')){
     if(!/^world\/scene-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
       throw new Error('Scene page JSON requires one bounded platform id');
@@ -531,6 +541,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
         v.parse(WorldScenePageSchema,value);return;
       }
       if(registeredJsonContract(name)===worldSceneContract){parseWorldScene(value);break;}
+      if(registeredJsonContract(name)===directorContract){v.parse(DirectorDocumentSchema,value);break;}
       if(registeredJsonContract(name)===fieldContract){parseSceneBuffers(value);break;}
       if(registeredJsonContract(name)===placementPageContract){parseWorldScenePlacementPage(value);break;}
       if(registeredJsonContract(name)===placementContract){parseWorldScenePlacement(value);break;}

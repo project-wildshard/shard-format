@@ -149,6 +149,7 @@ const CONTEXT: QuestTableContext = {
       },
     ],
   ]),
+  compendiums: new Set(['field-notes']),
 }
 
 function patched(patch: Json): Json {
@@ -166,6 +167,38 @@ test('HA19: the quest table takes world conditions, fails, sense triggers, happe
   expect(admits({ flags: [], quests: [], triggers: [], dialogue: [] })).toBe(
     true,
   )
+  // A collection may pay nothing: a book of finds a panel draws
+  const book = patched({
+    collections: [
+      { id: 'shells', title: 'Shells', finds: ['shell-1'], rewards: [] },
+    ],
+  })
+  expect(admits(book)).toBe(true)
+  expect(questTableShardRules(book, CONTEXT)).toEqual([])
+})
+
+test('HA19: a collection pays nothing or at most 32 times, its finds declared', (): void => {
+  const shells = Array.from(
+    { length: 33 },
+    (_unused: unknown, index: number): string => `shell-${String(index + 1)}`,
+  )
+  const pays = (row: Json): Json => ({
+    flags: shells,
+    quests: [],
+    triggers: [],
+    dialogue: [],
+    collections: [{ id: 'shells', title: 'Shells', ...row }],
+  })
+  const many = shells.map((_unused: string, index: number): Json => ({
+    count: index + 1,
+    coins: 1,
+  }))
+  const ceiling = many.slice(0, 32)
+  // Codex HA19 r1: `rewards` is still required, and a find is a declared flag
+  expect(admits(pays({ finds: shells }))).toBe(false)
+  expect(admits(pays({ finds: ['shell-99'], rewards: [] }))).toBe(false)
+  expect(admits(pays({ finds: shells, rewards: ceiling }))).toBe(true)
+  expect(admits(pays({ finds: shells, rewards: many }))).toBe(false)
 })
 
 test('HA19: rows hold together inside the section', (): void => {
@@ -358,6 +391,7 @@ test('HA19: world conditions and happenings read what the file declares', (): vo
     interactions: new Set(),
     movers: new Set(),
     weather: new Map(),
+    compendiums: new Set(),
   }
   const table = patched({
     happenings: [
@@ -693,4 +727,105 @@ test('HA9: a climate cell turns to its own state, its holds’ and the states ou
   const cells = names.get('sky')?.cells
   expect([...(cells?.get('ridge') ?? [])]).toEqual(['storm', 'clear'])
   expect([...(cells?.get('gate') ?? [])]).toEqual(['storm', 'fog'])
+})
+
+/** A guide that leads the ford's step at night, raising flags as it appears and at the end. */
+const GUIDE: Json = {
+  id: 'stag',
+  quest: 'ford',
+  step: 'reach',
+  when: { world: { night: true } },
+  species: 'wolf',
+  variant: 'pale',
+  path: [
+    [30, -2],
+    [58, 12],
+    [86, 16],
+  ],
+  first: 70,
+  near: 16,
+  past: 4,
+  trot: 1.3,
+  gone: 1.1,
+  motion: { trotSpeed: 4.5, trotTurn: 4, faceTurn: 3, stopTurn: 1 },
+  sound: 'call',
+  appear: { toast: 'Something pale stands on the road' },
+  done: { sets: ['scar'], toast: 'It is gone' },
+}
+
+/** A display achievement counted once when the compendium is filled. */
+const FILLED: Json = {
+  id: 'notes',
+  name: 'Field Notes',
+  goal: 'Fill every page',
+  count: 1,
+  event: 'notes',
+  title: 'Naturalist',
+  icon: 'laurel',
+  compendium: { id: 'field-notes', reached: 'seen' },
+}
+
+test('HA19 Wave 2: a guide leads a declared quest step; an achievement counts a filled compendium', (): void => {
+  const table = patched({ guides: [GUIDE], achievements: [FILLED] })
+  const { event: _event, ...withoutEvent } = FILLED
+  expect(admits(table)).toBe(true)
+  expect(questTableShardRules(table, CONTEXT)).toEqual([])
+  const refused: Json[] = [
+    // A step the quest does not have, an undeclared quest
+    patched({ guides: [{ ...GUIDE, step: 'swim' }] }),
+    patched({ guides: [{ ...GUIDE, quest: 'moor' }] }),
+    // An undeclared flag in its condition or its moments; a moment that does nothing
+    patched({ guides: [{ ...GUIDE, when: { all: ['moon'] } }] }),
+    patched({ guides: [{ ...GUIDE, done: { sets: ['moon'] } }] }),
+    patched({ guides: [{ ...GUIDE, appear: {} }] }),
+    // A goal's flag is its own: a guide never raises it
+    patched({ guides: [{ ...GUIDE, done: { sets: ['at-ford'] } }] }),
+    // No path, a path off the cell, a condition that reads nothing, two guides of one id
+    patched({ guides: [{ ...GUIDE, path: [] }] }),
+    patched({ guides: [{ ...GUIDE, path: [[300, 0]] }] }),
+    patched({ guides: [{ ...GUIDE, when: {} }] }),
+    patched({ guides: [GUIDE, GUIDE] }),
+    // A world part a page cannot read for its guide (it reads only the night)
+    patched({
+      guides: [{ ...GUIDE, when: { world: { night: true, fighting: false } } }],
+    }),
+    patched({ guides: [{ ...GUIDE, when: { world: { tide: { min: 0 } } } }] }),
+    // A compendium achievement with no event, or counting more than once
+    patched({ achievements: [withoutEvent] }),
+    patched({ achievements: [{ ...FILLED, count: 2 }] }),
+    patched({
+      achievements: [
+        { ...FILLED, compendium: { id: 'field-notes', reached: 'found' } },
+      ],
+    }),
+  ]
+  for (const row of refused) {
+    expect(admits(row)).toBe(false)
+  }
+  // Across sections: a declared species, a declared compendium
+  expect(
+    questTableShardRules(table, {
+      ...CONTEXT,
+      species: new Set(),
+      compendiums: new Set(),
+    }),
+  ).toEqual([
+    'a step goal names a declared species, item or interaction target for its kind',
+    'a sense trigger names a declared species',
+    'a guide is a declared species',
+    'an achievement counts a declared compendium',
+  ])
+})
+
+test("HA19 Wave 2: a guide reads its page's night with no day clock", (): void => {
+  const night = { world: { night: true } }
+  const dayless = { ...CONTEXT, days: false }
+  // A table whose only night is the guide's asks no day clock; a step's night still does
+  expect(questTableShardRules({ guides: [GUIDE] }, dayless)).toEqual([])
+  expect(
+    questTableShardRules(
+      { guides: [GUIDE], quests: [{ steps: [{ done: night }] }] },
+      dayless,
+    ),
+  ).toEqual(['a quest condition reads night or phases of a declared day clock'])
 })

@@ -4,11 +4,13 @@
  * and the one-zone words they replace. Cover and safe volumes name declared `world/tags` tags (a volume kind, a tag
  * some declared volume carries) and safe volumes `world/pages` layers. A mount's taming item and saddles are declared
  * items (rows or the catalogue), and a huge mount's deck rides a declared native mover: a `follow` mover on one body
- * of its species, with the deck's carry and clearance. A follow driver names one declared body.
+ * of its species, with the deck's carry and clearance. A follow driver names one declared body. A mount's roads tag is
+ * carried by some declared `world/tags` link that runs across the ground.
  */
 import { safeParse } from 'valibot'
 
 import { deckErrors, followErrors, followsOf } from './follow-rules.ts'
+import { roadTagsOf } from './mount-roads.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { tagsOf } from './population-rules.ts'
 import { pageWord } from './scene-page-deprecations.ts'
@@ -29,6 +31,8 @@ interface BodyContext {
   readonly follows: Follows
   readonly tags: ReadonlySet<string> | undefined
   readonly volumeTags: ReadonlySet<string> | undefined
+  /** HA17: the tags whose declared `world/tags` links make a road (`roadTagsOf`). */
+  readonly linkTags: ReadonlySet<string> | undefined
   readonly layers: ReadonlySet<string> | undefined
 }
 
@@ -123,6 +127,13 @@ function mountErrors(
     ...(mount.deck === undefined
       ? []
       : deckErrors(row.id, mount.deck, context)),
+    ...(mount.roads === undefined ||
+    context.linkTags === undefined ||
+    context.linkTags.has(mount.roads)
+      ? []
+      : [
+          `species ${row.id} mount: road tag ${mount.roads} lays no road (8 m of world/tags links between world points)`,
+        ]),
   ]
 }
 
@@ -165,10 +176,10 @@ function volumeTagsOf(
     return undefined
   }
   const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))
-  const volumes = parsed.success ? (parsed.output.volumes ?? []) : []
+  const rows = parsed.success ? (parsed.output.volumes ?? []) : []
   return new Set(
-    volumes.flatMap(
-      (volume: Readonly<{ tags: string[] }>): string[] => volume.tags,
+    rows.flatMap(
+      (row: Readonly<{ tags?: string[] }>): string[] => row.tags ?? [],
     ),
   )
 }
@@ -199,6 +210,7 @@ function contextOf(
     follows: followsOf(shard),
     tags: tagsOf(sections),
     volumeTags: volumeTagsOf(sections),
+    linkTags: roadTagsOf(sections),
     layers: layersOf(sections),
   }
 }

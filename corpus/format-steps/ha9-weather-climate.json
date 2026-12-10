@@ -45,6 +45,18 @@
      }
     ]
    },
+   "state/state": {
+    "state": {
+     "player": [],
+     "shared": [
+      {
+       "name": "dust",
+       "privacy": "host",
+       "type": "f64"
+      }
+     ]
+    }
+   },
    "world/weather": {
     "rows": {
      "weather": [
@@ -145,6 +157,18 @@
      }
     ]
    },
+   "state/state": {
+    "state": {
+     "player": [],
+     "shared": [
+      {
+       "name": "dust",
+       "privacy": "host",
+       "type": "f64"
+      }
+     ]
+    }
+   },
    "world/weather": {
     "rows": {
      "weather": [
@@ -201,7 +225,9 @@
            0,
            2
           ],
-          "ease": 0.5
+          "ease": 0.5,
+          "easing": "linear",
+          "field": "dust"
          }
         ],
         "holds": [

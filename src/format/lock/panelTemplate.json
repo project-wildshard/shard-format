@@ -2,7 +2,7 @@
   "./panelTemplate#PanelDefinitionSchema": {"type":"strict_object","expects":"Object"},
   "./panelTemplate#PanelDefinitionSchema.body": {"type":"exact_optional","expects":"Array"},
   "./panelTemplate#PanelDefinitionSchema.body?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=256","requirement":256}]},
-  "./panelTemplate#PanelDefinitionSchema.body?[]": {"type":"lazy","expects":"unknown","getter":"fn:2bb3d8b4f3dc8307"},
+  "./panelTemplate#PanelDefinitionSchema.body?[]": {"type":"lazy","expects":"unknown","getter":"fn:ce103c81527e3a63"},
   "./panelTemplate#PanelDefinitionSchema.closeKeys": {"type":"exact_optional","expects":"Array"},
   "./panelTemplate#PanelDefinitionSchema.closeKeys?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
   "./panelTemplate#PanelDefinitionSchema.closeKeys?[]": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"max_length","expects":"<=4096","requirement":4096}]},

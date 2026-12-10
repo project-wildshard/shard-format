@@ -3,6 +3,7 @@ import { campBodyRows, campSizeRows } from './camp-parts.ts';
 import type { StrikeDebrisPolicy } from './strike-debris.ts';
 import { strikeDebrisCatalogueRules } from './strike-debris.ts';
 import { harvestSpeciesRules } from './harvest-rows.ts';
+import { toonLightingRules } from './toon-lighting-rules.ts';
 import { AdmissionLateSchema, lateLibraryRootsValid } from './admissionLate.ts';
 import { ManifestMetadataSchema } from './minimap.ts';
 import { hasDeclaredClientPage } from './runtimeBinds.ts';
@@ -31,11 +32,12 @@ import { NativeGroundSchema, nativeGroundRules } from './nativeGround.ts';
 import { WaterSchema } from './water.ts';
 import { fallRules, WaterFallsSchema } from './water-motion.ts';
 import { shardWaypointRules } from './waypoints.ts';
+import { paintedLookRules, toonDayRules } from './look-day-rules.ts';
 import { modelLibraryRules } from './model-library.ts';
 import { shardScenePagesRules } from './scene-page-rules.ts';
 import { goodIcons, shardPlayerLevelRules } from './player-level-rules.ts';
 import { shardBodyRules } from './body-rules.ts';
-import { shardEncounterFightRules } from './boss-arena-rules.ts';
+import { shardEncounterFightRules, wholeProductRespawnRules } from './boss-arena-rules.ts';
 import { shardQuestTableRules } from './quest-table-rules.ts';
 import { shardWeatherClimateRules } from './weather-climate.ts';
 import { shardPopulationRules } from './population-rules.ts';
@@ -359,6 +361,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
       if (moves.passes !== undefined) { debrisStrikes.push(moves.passes.left, moves.passes.right); }
     }
   }
+  // HOST-AUDIT HA7 (G5): a toon look, held arms or streamed cover naming no lighting has a light to follow.
+  errors.push(...toonLightingRules(sections, s.look.style?.lighting));
   // MIRROR-SALT-ZONE MSZ1: a vehicle kind's panel and sounds resolve, and no dock takes a mover's id.
   const vehicles = sections?.get('world/vehicles');
   if (vehicles !== undefined) {
@@ -366,7 +370,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
   // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
-  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...shardEncounterFightRules(s, sections), ...shardQuestTableRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...toonDayRules(sections, s.rows.days), ...paintedLookRules(sections, s.rows.days, s.look.style?.lighting), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...shardEncounterFightRules(s, sections), ...(sections?.has('world/waypoints') === true ? wholeProductRespawnRules(s, sections) : []), ...shardQuestTableRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');

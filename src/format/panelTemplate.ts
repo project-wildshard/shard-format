@@ -4,6 +4,9 @@ import * as v from 'valibot';
 export type PanelValue = string | number | boolean | { read: string } | { concat: PanelValue[] }
   | { choose: PanelCondition; yes: PanelValue; no: PanelValue }
   | { lookup: Record<string, string | number>; key: PanelValue; fallback: string | number };
+/** HA28: a node icon's expression: a name, a read, a choice or a lookup of names (no `concat`, Codex r2/r3). */
+type PanelIcon = string | { read: string } | { choose: PanelCondition; yes: PanelIcon; no: PanelIcon }
+  | { lookup: Record<string, string>; key: PanelValue; fallback: string };
 /** Comparisons do not mutate gameplay state. */
 export interface PanelCondition { left: PanelValue; op: 'eq' | 'lt' | 'gte'; right: PanelValue }
 /** A button delivers a named existing owner action, optionally reading a text field before closing. */
@@ -16,6 +19,9 @@ export interface PanelTemplate {
   input?: { type?: string; maxLength?: number; value?: PanelValue; autocomplete?: 'off'; spellcheck?: boolean };
   when?: PanelCondition; repeat?: { source: string; as: string; index?: string };
   action?: PanelAction; children?: PanelTemplate[];
+  /** HOST-AUDIT HA28: an icon the engine draws as the element's content (its own icon names, or `<atlas>:<cell>`), as
+   *  the engine's own panels draw theirs; `text` wins over it */
+  icon?: PanelIcon;
 }
 const text = v.pipe(v.string(), v.maxLength(4096));
 const path = v.pipe(v.string(), v.regex(/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/u), v.maxLength(128),
@@ -30,6 +36,15 @@ const value: v.GenericSchema<unknown, PanelValue> = v.lazy(() => v.union([scalar
 function conditionSchema(): v.GenericSchema<unknown, PanelCondition> {
   return v.strictObject({ left: value, op: v.picklist(['eq', 'lt', 'gte']), right: value });
 }
+/** Codex HA28 r1: what a panel `icon` may name: an icon name (the engine's glyphs, or the content glyphs a game library
+ *  adds), a declared atlas cell (`<atlas>:<cell>`, which `ui/ui` checks against its `icons` rows), or empty (no
+ *  picture). Never markup, never a scalar: the engine draws the name, it never writes it. A `read` is only known at draw
+ *  time (the engine draws an unknown name empty); no `concat`, whose parts could spell an undeclared cell (Codex r2). */
+const iconName = v.pipe(v.string(), v.regex(/^(?:|[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9.-]{0,63})?)$/u));
+const iconValue: v.GenericSchema<unknown, PanelIcon> = v.lazy((): v.GenericSchema<unknown, PanelIcon> => v.union([iconName,
+  v.strictObject({ read: path }), v.strictObject({ choose: conditionSchema(), yes: iconValue, no: iconValue }),
+  v.strictObject({ lookup: v.record(text, iconName), key: value, fallback: iconName }),
+]));
 const action: v.GenericSchema<unknown, PanelAction> = v.strictObject({ id: path, arg: v.exactOptional(value), input: v.exactOptional(path), close: v.exactOptional(v.boolean()) });
 const template: v.GenericSchema<unknown, PanelTemplate> = v.lazy(() => v.strictObject({
   tag: v.exactOptional(v.picklist(['div', 'span', 'b', 'i', 'small', 'p', 'strong', 'em', 'button', 'input', 'meter'])),
@@ -40,6 +55,7 @@ const template: v.GenericSchema<unknown, PanelTemplate> = v.lazy(() => v.strictO
     value: v.exactOptional(value), autocomplete: v.exactOptional(v.literal('off')), spellcheck: v.exactOptional(v.boolean()) })),
   when: v.exactOptional(conditionSchema()), repeat: v.exactOptional(v.strictObject({ source: path, as: path, index: v.exactOptional(path) })),
   action: v.exactOptional(action), children: v.exactOptional(v.pipe(v.array(template), v.maxLength(256))),
+  icon: v.exactOptional(iconValue),
 }));
 export const PanelDefinitionSchema: v.GenericSchema<PanelDefinitionInput, PanelDefinition> = v.strictObject({ frame: template, body: v.exactOptional(v.pipe(v.array(template), v.maxLength(256))),
   lifetime: v.picklist(['persistent', 'open']), showClass: v.exactOptional(text), closeRef: v.exactOptional(text),

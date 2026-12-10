@@ -43,7 +43,9 @@ commands are in
 Refusals: an arena carrying another kind's field, a hazard strike or
 phase move that is not declared, a wind-up below the population's,
 `bounds` and `reset` that disagree, a scripted fight that is
-`resident` or has no decision row naming its actor.
+`resident` or has no decision row naming its actor, an encounter that
+names no `respawn` and not exactly one `world/waypoints` respawn post
+(inside the respawn bounds) names it.
 
 ## SDK example
 

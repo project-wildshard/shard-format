@@ -440,7 +440,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` | driftwood-isle, pine-hollow |
 | `^quests\/(?:trader\|mill-door\|lanterns)\.json$` | `@wildshard/format/questInteractions#QuestPageInteractionsSchema` | driftwood-isle, pine-hollow |
 | `^quests\/services\.json$` | `@wildshard/format/questSteps#QuestServiceActionsSchema` | driftwood-isle, pine-hollow |
-| `^directors\/main\.json$` | `@wildshard/format/directorDocument#DirectorDocumentSchema` | driftwood-isle, pine-hollow |
+| `^directors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/directorDocument#DirectorDocumentSchema` | driftwood-isle, pine-hollow |
 | `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` | nalati-grasslands, pine-hollow |
 | `^world\/forest-weather\.json$` | `@wildshard/format/forestWeather#ForestWeatherSchema` | nalati-grasslands, pine-hollow |
 | `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` | nalati-grasslands, pine-hollow |

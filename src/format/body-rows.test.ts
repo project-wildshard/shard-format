@@ -173,6 +173,105 @@ test('HA17: a species mount gains riders, stamina, taming, release, a deck and s
   expect(mount({ saddles: [{ item: 'a' }, { item: 'a' }] })).toBe(false)
 })
 
+/** HA17: the body rules over a horse whose roads name `tag`, with one road link tagged `road`. */
+function roadRules(tag: string): string[] {
+  return shardBodyRules(
+    {
+      ...SHARD,
+      rows: { species: [{ id: 'horse', mount: { ...MOUNT, roads: tag } }] },
+    } as unknown as Parameters<typeof shardBodyRules>[0],
+    sectionsWith({
+      'world/tags': {
+        tags: [
+          { id: 'road', meaning: 'a road the reins keep to' },
+          { id: 'stop', meaning: 'a place only points carry' },
+          { id: 'shaft', meaning: 'a link straight up' },
+          { id: 'deck', meaning: 'a link to a point riding a piece' },
+          { id: 'stub', meaning: 'a road too short to steer on' },
+        ],
+        points: [
+          { id: 'road.a', at: [0, 0, 0], tags: ['road', 'stop'] },
+          { id: 'road.b', at: [0, 0, 40], tags: ['road'] },
+          { id: 'road.c', at: [0, 6, 40], tags: ['shaft'] },
+          { id: 'road.d', at: [3, 0, 0], tags: ['stub'] },
+          { id: 'road.e', at: [3, 0, 4], tags: ['stub'] },
+          { id: 'deck', at: [15, 0, 0], on: { piece: 'raft' }, tags: ['deck'] },
+        ],
+        links: [
+          { from: 'road.a', to: 'road.b', tags: ['road'] },
+          { from: 'road.b', to: 'road.c', tags: ['shaft'] },
+          { from: 'road.a', to: 'deck', tags: ['deck'] },
+          { from: 'road.a', to: 'road.d', tags: ['stub'] },
+          { from: 'road.e', to: 'road.d', tags: ['stub'] },
+        ],
+      },
+    }),
+  )
+}
+
+test('HA17: a mount names its stride, its roads tag and the thrown hit', (): void => {
+  const reins = {
+    stride: { trot: 3, gallop: 6.4 },
+    roads: 'road',
+    thrown: { damage: 10, label: 'Thrown from the saddle' },
+  }
+  expect(mount(reins)).toBe(true)
+  expect(mount({ stride: { trot: 6.4, gallop: 3 } })).toBe(false)
+  expect(mount({ stride: { trot: 3 } })).toBe(false)
+  expect(mount({ roads: 'Road Way' })).toBe(false)
+  expect(mount({ thrown: { damage: -1, label: 'x' } })).toBe(false)
+  expect(mount({ thrown: { damage: 1, label: '' } })).toBe(false)
+  expect(
+    mount({ thrown: { damage: 1, label: ' \n' } }),
+    'a blank death line',
+  ).toBe(false)
+})
+
+test('HA17: a roads tag lays 8 m of road on world points', (): void => {
+  expect(roadRules('road')).toEqual([])
+  for (const tag of ['lane', 'stop', 'shaft', 'deck', 'stub']) {
+    expect(roadRules(tag)).toEqual([
+      `species horse mount: road tag ${tag} lays no road (8 m of world/tags links between world points)`,
+    ])
+  }
+})
+
+test('HA17: a mount names where its rider stands down and what spooks it', (): void => {
+  const spook = {
+    signals: ['scare', 'lightning'],
+    near: 12,
+    far: 35,
+    long: 2.2,
+    short: 1.5,
+    bite: { signal: 'rider-bitten', seconds: 0.9 },
+  }
+  expect(mount({ dismount: { side: 1.15, thrown: 2.2 }, spook })).toBe(true)
+  expect(mount({ dismount: { side: -1 } })).toBe(false)
+  expect(mount({ spook: { ...spook, near: 40 } })).toBe(false)
+  expect(mount({ spook: { ...spook, signals: [] } })).toBe(false)
+  expect(mount({ spook: { ...spook, signals: ['scare', 'scare'] } })).toBe(
+    false,
+  )
+  expect(mount({ spook: { ...spook, long: 31 } })).toBe(false)
+})
+
+test('HA17: a spook names creature events, a bite its own', (): void => {
+  const spook = { signals: ['scare'], near: 12, far: 35, long: 2.2, short: 1.5 }
+  // A creature event name is up to 128 long (the group step's `event`)
+  expect(mount({ spook: { ...spook, signals: ['e'.repeat(128)] } })).toBe(true)
+  expect(mount({ spook: { ...spook, signals: ['e'.repeat(129)] } })).toBe(false)
+  expect(
+    mount({
+      spook: {
+        ...spook,
+        signals: ['scare', 'rider-bitten'],
+        bite: { signal: 'rider-bitten', seconds: 0.9 },
+      },
+    }),
+    'a bite is its own signal',
+  ).toBe(false)
+})
+
 test('HA20 and HA17: rows name only what the file declares', (): void => {
   expect(
     shardBodyRules(SHARD, sectionsWith({ 'actors/senses': SENSES })),

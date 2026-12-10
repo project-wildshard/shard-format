@@ -13,7 +13,7 @@ import { ktx2DeviceCosts } from './ktx2Cost.ts';
 import { isTerrainTileData } from './terrainTileBytes.ts';
 import { parseImageAsset } from './stillImage.ts';
 import { parseWorldTargets, worldTargetRules } from './worldTargets.ts';
-import { checkItemFolder } from './item-template.ts';
+import { checkItemFolder } from './item-template.ts'; import { checkNamedDirectors, checkServerFileDirectors } from './director-file.ts';
 import { parseShardfile, type Shardfile } from './shardSchema.ts';
 import { assetCost, offlineMemoryAdmission, performanceTargetIssues } from './shardfile-assets.ts';
 import { preflightDeclaredCosts, validateShardfileAssets } from './assetAdmission.ts';
@@ -155,8 +155,9 @@ export function admitShardfileFolder(input: unknown, assets: ReadonlyMap<string,
   return recordVerdict(coded('asset-admission', (): Shardfile => validateShardfileAssets(source, assets, hash, offlineMemoryAdmission(policy, judged, armed), undefined, scripts, sections)), verdict);
 }
 
-/** Refuse world target rows that name items or quests the shardfile does not declare. */
-export function checkWorldTargets(source: Shardfile, input: unknown): void {
+/** Refuse world target rows that name items or quests the shardfile does not declare, and (given the product) rows naming a director file it does not carry (`director-file`, HA22). */
+export function checkWorldTargets(source: Shardfile, input: unknown, product?: Readonly<{ payloads: ReadonlyMap<string, unknown>; files: readonly Readonly<{ name?: string }>[] }>): void {
+  checkNamedDirectors(product?.payloads ?? new Map(), product?.files ?? []);
   if (input === undefined) return;
   const errors = coded('world-targets', (): string[] => worldTargetRules(parseWorldTargets(input), source));
   if (errors.length > 0) throw issueError('world-targets', errors.join('; '));
@@ -203,7 +204,7 @@ function checkServerAndKtx2(index: OutputIndex, read: ReadListed, assets: Readon
     const bytes = read(entry);
     coded('server-file-invalid', (): void => {
       if (entry.kind === 'json') {
-        if (validatePlatformFile(entry.name, entry.schema, readCanonicalJson(bytes)) === undefined) throw new Error(`Unregistered named JSON: ${entry.name}`);
+        const value = readCanonicalJson(bytes); if (validatePlatformFile(entry.name, entry.schema, value) === undefined) throw new Error(`Unregistered named JSON: ${entry.name}`); checkServerFileDirectors(entry.name, value, index.files);
       } else if (outputBlobKind('binary', bytes) !== entry.kind) throw new Error('Output blob bytes differ from their declared kind');
     });
   }
@@ -292,7 +293,7 @@ export function validateShardfileFolder(files: ShardfileFiles, ports: ShardfileV
   for (const path of files.paths()) if (!listed.has(path)) throw issueError('unlisted-file', `Unlisted output file: ${path}`);
   coded('carried-ktx2', (): void => { refuseCarriedKtx2(index, files.paths(), ports.judged); });
   const shard = admitShardfileFolder(coded('shard-schema', (): unknown => assembleOutputShardfile(index, payloads)), assets, ports.hash, 'warn', scripts, { sections: payloads, mountedImages, index, rawImages, judged: ports.judged ?? 'upload', armed: ports.armed });
-  checkWorldTargets(shard, payloads.get('world/targets'));
+  checkWorldTargets(shard, payloads.get('world/targets'), { payloads, files: index.files });
   checkItemFolder(shard.items, index.files, payloads);
   if (!declaredSourceMatches(shard, index, ports.hash)) throw issueError('source-hash', 'Output sections differ from the declared source hash');
   return { index, shard, assets, sections: payloads, scripts, ...deprecationReport({ index, sections: payloads, cook }, [...warnings, ...phoneCopyWarnings(cook?.mounts ?? []), ...modelLibraryWarnings(payloads.get('models/library'), index.files, assets), ...worldFieldWarnings(shard.look.fields ?? [], assets)]), policy: admittedVerdict(shard), audio: shardfileRecordings({ cook, read: files.read, shard, assets }) };

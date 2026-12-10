@@ -221,7 +221,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questInteractions#QuestPageInteractionsSchema', reader: 'src/game/quest/pageComposition.ts' },
   { pattern: /^quests\/services\.json$/u, schema: QuestServiceActionsSchema,
     source: '@wildshard/format/questSteps#QuestServiceActionsSchema', reader: 'src/game/quest/effects.ts' },
-  { pattern: /^directors\/main\.json$/u, schema: DirectorDocumentSchema,
+  { pattern: /^directors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: DirectorDocumentSchema,
     source: '@wildshard/format/directorDocument#DirectorDocumentSchema', reader: 'src/game/plugin/director.ts' },
   { pattern: /^quests\/panels\.json$/u, schema: QuestPanelCatalogueSchema,
     source: '@wildshard/format/panelTemplate#QuestPanelCatalogueSchema', reader: 'src/game/ui/dataPanels.ts' },
