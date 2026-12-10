@@ -1264,6 +1264,54 @@
     {
       "path": "./weatherClimate#WeatherClimateShapeSchema",
       "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./panelTemplate#PanelDefinitionSchema.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./panelTemplate#PanelDefinitionSchema.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./panelTemplate#QuestPanelCatalogueSchema{v}.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./panelTemplate#QuestPanelCatalogueSchema{v}.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./riding#ClientRidingSessionSchema>2.naming.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./riding#ClientRidingSessionSchema>2.naming.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.widgets[]|=panel.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.widgets[]|=panel.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#PanelSchema.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#PanelSchema.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#WidgetsSchema[]|=panel.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#WidgetsSchema[]|=panel.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
     }
   ]
 }

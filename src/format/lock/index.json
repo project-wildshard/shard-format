@@ -486,6 +486,7 @@
   "./overdraw#projectedLayerCoverage": "function: behaviour, not a shape (its schema inputs are locked)",
   "./pageLife#parsePageLife": "function: behaviour, not a shape (its schema inputs are locked)",
   "./paintedLook#parsePaintedLook": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./panelTemplate#panelIcons": "function: behaviour, not a shape (its schema inputs are locked)",
   "./panelTemplate#parsePanelDefinition": "function: behaviour, not a shape (its schema inputs are locked)",
   "./panelTemplate#parseQuestPanelCatalogue": "function: behaviour, not a shape (its schema inputs are locked)",
   "./placeTags#linksTagged": "function: behaviour, not a shape (its schema inputs are locked)",

@@ -45,7 +45,11 @@ import {
 
 import { inputActionOwned } from './inputDeclarations.ts'
 import { TouchVerbsSchema } from './item-template.ts'
-import { PanelDefinitionSchema, parsePanelDefinition } from './panelTemplate.ts'
+import {
+  PanelDefinitionSchema,
+  panelIcons,
+  parsePanelDefinition,
+} from './panelTemplate.ts'
 import {
   SETTING_OPTION_ENTRIES,
   SETTING_WRITE_ENTRIES,
@@ -768,7 +772,9 @@ function iconsOf(row: Readonly<UiWidget>): string[] {
           verb.icon === undefined ? [] : [verb.icon],
         )
       : []
-  return [...own, ...verbs]
+  // Codex HA28 r1: a panel's icon names name atlas cells too
+  const panel = row.kind === 'panel' ? panelIcons(row.panel) : []
+  return [...own, ...verbs, ...panel]
 }
 
 /** Rows of which a shard has at most one: the theme, the badge, a plate per rank, a banner per moment. */

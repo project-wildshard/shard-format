@@ -2099,7 +2099,17 @@ target, boss, banner, toast, prompt, bar, cast, caption, feed, fps):
 Screens: `tab` (a menu tab opening an engine panel, `ENGINE_PANELS`,
 or a declared `panel`, with its title, icon and order; one tab per
 panel), `panel` (a panel template, the language `quests/panels.json`
-used under a quest name, admitted as that file's parser admits it), `mapLayer` (a height band `from` below `to`
+used under a quest name, admitted as that file's parser admits it;
+HA19/HA28: a panel may name `source: 'quests'`, and the engine draws
+it over the quest book, its values `collections` (each `id`, `title`,
+`found`, `of`, `full`, `finds` as `{id, found}`, `rewards` as
+`{count, reached}`) and `chapters` (each `id`, `title`, `done`,
+`active`, `quests` as `{id, done}`), in the Bag beside the finds or
+on the tab that opens it; a template node may carry an `icon`
+expression the engine draws as its content: an icon name, an
+`<atlas>:<cell>` of a declared atlas, or empty, and the names its own
+data holds (a literal, a choice's sides, a lookup's table and
+fallback) are checked against the atlases like any icon field), `mapLayer` (a height band `from` below `to`
 with a label, `fog` and order), `setting` (a settings choice in a
 `group` whose 2 to 16 `options` are rows; the chosen id is written to
 a declared string field). A setting may also write back (HA28,
@@ -2916,7 +2926,8 @@ it refuses world conditions, fails and goals rather than skip them:
 - `chapters`: ordered quests a chapter view shows, each `after` the
   one before. A quest is in one chapter at most.
 - `collections`: `finds` (flags) and the `rewards` at rising counts
-  (flags set, coins).
+  (flags set, coins). `rewards` is required and may be `[]` (HA19: a
+  book of finds a panel draws, paying nothing); at most 32.
 
 Every flag a row names is declared. A world condition reads a
 declared day clock, water body, weather channel and page layer, and a

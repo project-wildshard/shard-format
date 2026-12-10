@@ -174,6 +174,29 @@ test('HA19: the quest table takes world conditions, fails, sense triggers, happe
   })
   expect(admits(book)).toBe(true)
   expect(questTableShardRules(book, CONTEXT)).toEqual([])
+  // Codex HA19 r1: `rewards` is still required, a find is a declared flag,
+  // and a collection pays at most 32 times
+  const shells = Array.from(
+    { length: 33 },
+    (_: unknown, n: number): string => `shell-${String(n + 1)}`,
+  )
+  const pays = (row: Json): Json => ({
+    flags: shells,
+    quests: [],
+    triggers: [],
+    dialogue: [],
+    collections: [{ id: 'shells', title: 'Shells', ...row }],
+  })
+  const many = shells.map((_: string, n: number): Json => ({
+    count: n + 1,
+    coins: 1,
+  }))
+  expect(admits(pays({ finds: shells }))).toBe(false)
+  expect(admits(pays({ finds: ['shell-99'], rewards: [] }))).toBe(false)
+  expect(admits(pays({ finds: shells, rewards: many.slice(0, 32) }))).toBe(
+    true,
+  )
+  expect(admits(pays({ finds: shells, rewards: many }))).toBe(false)
 })
 
 test('HA19: rows hold together inside the section', (): void => {

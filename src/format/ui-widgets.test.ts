@@ -848,4 +848,39 @@ test('a panel may read the quest book and draw icons', (): void => {
   }
   expect(admits([book])).toBe(true)
   expect(admits([{ ...book, source: 'weather' }])).toBe(false)
+  // Codex HA28 r1: an icon names an icon (a glyph, a content glyph, an atlas
+  // cell, or none), never markup or a scalar
+  const drawing = (icon: unknown): Json => ({
+    ...book,
+    panel: { frame: { tag: 'i', icon }, lifetime: 'persistent' },
+  })
+  const either = (yes: unknown, no: unknown): Json => ({
+    choose: { left: 1, op: 'eq', right: 1 },
+    yes,
+    no,
+  })
+  for (const icon of ['pin', 'wolf', 'kit:flame', '', { read: 'c.id' }]) {
+    expect(admits([drawing(icon)])).toBe(true)
+  }
+  for (const icon of [true, 42, '<svg/>', 'Wolf', either('pin', '<b>')]) {
+    expect(admits([drawing(icon)])).toBe(false)
+  }
+  expect(
+    admits([drawing({ lookup: { a: '<svg/>' }, key: 'a', fallback: '' })]),
+  ).toBe(false)
+  // and an atlas cell it names is one the shard declares, in a lookup or a
+  // choice as in a literal
+  const rows = everyRow()
+  for (const icon of [
+    'kit:missing',
+    { lookup: { a: 'kit:flame' }, key: 'a', fallback: 'kit:missing' },
+    either('other:flame', ''),
+  ]) {
+    expect(errorsOf([...rows, drawing(icon)])).toContain(
+      'ui finds icon names a declared atlas cell',
+    )
+  }
+  expect(errorsOf([...rows, drawing('kit:flame')])).not.toContain(
+    'ui finds icon names a declared atlas cell',
+  )
 })

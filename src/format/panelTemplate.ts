@@ -30,6 +30,29 @@ const value: v.GenericSchema<unknown, PanelValue> = v.lazy(() => v.union([scalar
   v.strictObject({ choose: conditionSchema(), yes: value, no: value }),
   v.strictObject({ lookup: v.record(text, v.union([text, v.number()])), key: value, fallback: v.union([text, v.number()]) }),
 ]));
+/** Codex HA28 r1: what a panel `icon` may name: an icon name (the engine's glyphs, or the content glyphs a game library
+ *  adds), a declared atlas cell (`<atlas>:<cell>`, which `ui/ui` checks against its `icons` rows), or empty (no
+ *  picture). Never markup, never a scalar: the engine draws the name, it never writes it. A `read` or a `concat` is only
+ *  known at draw time, and the engine draws an unknown name empty. */
+const iconName = v.pipe(v.string(), v.regex(/^(?:|[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9.-]{0,63})?)$/u));
+const iconValue: v.GenericSchema<unknown, PanelValue> = v.lazy(() => v.union([iconName,
+  v.strictObject({ read: path }), v.strictObject({ concat: v.pipe(v.array(value), v.maxLength(32)) }),
+  v.strictObject({ choose: conditionSchema(), yes: iconValue, no: iconValue }),
+  v.strictObject({ lookup: v.record(text, iconName), key: value, fallback: iconName }),
+]));
+/** The names a panel icon expression's own data draws: its literal, a choice's two sides, a lookup's table and fallback. */
+function iconLiterals(icon: PanelValue): string[] {
+  if (typeof icon === 'string') return [icon];
+  if (typeof icon !== 'object') return [];
+  if ('choose' in icon) return [...iconLiterals(icon.yes), ...iconLiterals(icon.no)];
+  if ('lookup' in icon) return [...Object.values(icon.lookup), icon.fallback].filter((name): name is string => typeof name === 'string');
+  return [];
+}
+/** Every icon name a panel's templates name in their own data, for the `ui/ui` atlas check. */
+export function panelIcons(panel: Readonly<PanelDefinition>): string[] {
+  const walk = (node: Readonly<PanelTemplate>): string[] => [...(node.icon === undefined ? [] : iconLiterals(node.icon)), ...(node.children ?? []).flatMap(walk)];
+  return [panel.frame, ...(panel.body ?? [])].flatMap(walk);
+}
 function conditionSchema(): v.GenericSchema<unknown, PanelCondition> {
   return v.strictObject({ left: value, op: v.picklist(['eq', 'lt', 'gte']), right: value });
 }
@@ -43,7 +66,7 @@ const template: v.GenericSchema<unknown, PanelTemplate> = v.lazy(() => v.strictO
     value: v.exactOptional(value), autocomplete: v.exactOptional(v.literal('off')), spellcheck: v.exactOptional(v.boolean()) })),
   when: v.exactOptional(conditionSchema()), repeat: v.exactOptional(v.strictObject({ source: path, as: path, index: v.exactOptional(path) })),
   action: v.exactOptional(action), children: v.exactOptional(v.pipe(v.array(template), v.maxLength(256))),
-  icon: v.exactOptional(value),
+  icon: v.exactOptional(iconValue),
 }));
 export const PanelDefinitionSchema: v.GenericSchema<PanelDefinitionInput, PanelDefinition> = v.strictObject({ frame: template, body: v.exactOptional(v.pipe(v.array(template), v.maxLength(256))),
   lifetime: v.picklist(['persistent', 'open']), showClass: v.exactOptional(text), closeRef: v.exactOptional(text),

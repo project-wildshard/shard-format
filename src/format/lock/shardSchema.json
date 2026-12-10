@@ -706,5 +706,8 @@
   "./shardSchema#ShardfileSchema>2.widgets?[]|9.panel.showClass": {"ref":"./panelTemplate#PanelDefinitionSchema.showClass"},
   "./shardSchema#ShardfileSchema>2.widgets?[]|9.panel.stopEvents": {"ref":"./panelTemplate#PanelDefinitionSchema.stopEvents"},
   "./shardSchema#ShardfileSchema>2.widgets?[]|9.panel.stopTyping": {"ref":"./panelTemplate#PanelDefinitionSchema.stopTyping"},
-  "./shardSchema#ShardfileSchema>2.widgets?[]|9.panel.transient": {"ref":"./panelTemplate#PanelDefinitionSchema.transient"}
+  "./shardSchema#ShardfileSchema>2.widgets?[]|9.panel.transient": {"ref":"./panelTemplate#PanelDefinitionSchema.transient"},
+  "./shardSchema#ShardfileSchema>2.widgets?[]|9.source": {"type":"exact_optional","expects":"\"quests\""},
+  "./shardSchema#ShardfileSchema>2.widgets?[]|9.source?": {"type":"picklist","expects":"\"quests\""},
+  "./shardSchema#ShardfileSchema>2.widgets?[]|9.source?|": ["quests"]
 }

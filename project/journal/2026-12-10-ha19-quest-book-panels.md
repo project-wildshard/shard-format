@@ -7,3 +7,11 @@ table's collections and chapters to it), an `icon` on a template node (the engin
 theirs; a template had no way to put an SVG in), and a collection that pays nothing (Nalati's finds pay no reward, and
 inventing one would change play). The engine draws a `quests` panel in the Bag: on its own tab when a tab row opens it,
 else on the Finds tab, where a shard's finds were.
+
+Codex round 1 found five things, four fixed here. The lock was stale and the gate wanted a reason for the template's
+lazy getter moving (a node gained `icon`; every old template reads the same), now named. An `icon` took any value, so
+`true` or `<svg/>` passed and an undeclared atlas cell slipped the `ui/ui` check: it now takes an icon name, a cell or
+empty, and the names a panel's own data holds join the atlas check. Game glyphs (Nalati's wolf, eagle) stay names, as
+the old finds file had them. The docs now say what a `quests` panel reads, and that `rewards: []` is allowed but still
+required. The fifth, a deep expression overflowing a direct `safeParse`, is as old as `text` and `cls`: the section
+reader's depth limit stops it first, so it is left.
