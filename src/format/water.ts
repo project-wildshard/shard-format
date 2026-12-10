@@ -29,9 +29,14 @@ const polygon = v.pipe(v.strictObject({ kind: v.literal('polygon'), points: v.pi
 // `under` names a live level (the stream's `levels`, its rest value) that floods the point: its surface is the higher of the two
 const streamPoint = v.strictObject({ x: coord, z: coord, level: coord, under: v.optional(id) });
 const levels = v.optional(v.pipe(v.record(id, coord), v.check((rows) => Object.keys(rows).length <= 8, 'at most 8 live levels')));
+/** HOST-AUDIT HA16: what moves a live level (a pond along the creek): its driver, from its own start; the `levels`
+ *  value stays the rest value a point reads before any driver or live write. */
+const MAX_DRIVEN = 8;
+const fewDriven = (rows: Readonly<Record<string, unknown>>): boolean => Object.keys(rows).length <= MAX_DRIVEN;
+const drivers = v.exactOptional(v.pipe(v.record(id, WaterDriverSchema), v.check<Record<string, WaterDriver>, string>(fewDriven, 'at most 8 driven live levels')));
 const dryEntries = v.optional(v.pipe(v.array(v.picklist(['north', 'east', 'south', 'west'])), v.maxLength(4), v.check((rows) => new Set(rows).size === rows.length, 'unique dry entryways')));
 /** A declared stream: a sloping rest surface along its points, banks `width / 2` either side (a habitat's water too). */
-export const StreamWaterSchema: v.SchemaWithPipe<readonly [v.StrictObjectSchema<{ readonly id: v.GenericSchema<StreamWaterRowsInput['id'], StreamWaterRows['id']>; readonly kind: v.GenericSchema<StreamWaterRowsInput['kind'], StreamWaterRows['kind']>; readonly width: v.GenericSchema<StreamWaterRowsInput['width'], StreamWaterRows['width']>; readonly points: v.GenericSchema<StreamWaterRowsInput['points'], StreamWaterRows['points']>; readonly levels: v.OptionalSchema<v.GenericSchema<Exclude<StreamWaterRowsInput['levels'], undefined>, Exclude<StreamWaterRows['levels'], undefined>>, undefined>; readonly dryEntries: v.OptionalSchema<v.GenericSchema<Exclude<StreamWaterRowsInput['dryEntries'], undefined>, Exclude<StreamWaterRows['dryEntries'], undefined>>, undefined>; }, undefined>, v.CheckAction<{ [K in keyof StreamWaterRows]: StreamWaterRows[K] }, 'stream fits cell, has nonzero segments and declares its live levels'>]> = v.pipe(v.strictObject({ id, kind: v.literal('stream'), width: v.pipe(coord, v.minValue(0.01), v.maxValue(100)), points: v.pipe(v.array(streamPoint), v.minLength(2), v.maxLength(128)), levels, dryEntries }), v.check((s) => s.points.every((p, i) => {
+export const StreamWaterSchema: v.SchemaWithPipe<readonly [v.StrictObjectSchema<{ readonly id: v.GenericSchema<StreamWaterRowsInput['id'], StreamWaterRows['id']>; readonly kind: v.GenericSchema<StreamWaterRowsInput['kind'], StreamWaterRows['kind']>; readonly width: v.GenericSchema<StreamWaterRowsInput['width'], StreamWaterRows['width']>; readonly points: v.GenericSchema<StreamWaterRowsInput['points'], StreamWaterRows['points']>; readonly levels: v.OptionalSchema<v.GenericSchema<Exclude<StreamWaterRowsInput['levels'], undefined>, Exclude<StreamWaterRows['levels'], undefined>>, undefined>; readonly drivers: v.ExactOptionalSchema<v.GenericSchema<Exclude<StreamWaterRowsInput['drivers'], undefined>, Exclude<StreamWaterRows['drivers'], undefined>>, undefined>; readonly dryEntries: v.OptionalSchema<v.GenericSchema<Exclude<StreamWaterRowsInput['dryEntries'], undefined>, Exclude<StreamWaterRows['dryEntries'], undefined>>, undefined>; }, undefined>, v.CheckAction<{ [K in keyof StreamWaterRows]: StreamWaterRows[K] }, 'stream fits cell, has nonzero segments and declares its live levels'>]> = v.pipe(v.strictObject({ id, kind: v.literal('stream'), width: v.pipe(coord, v.minValue(0.01), v.maxValue(100)), points: v.pipe(v.array(streamPoint), v.minLength(2), v.maxLength(128)), levels, drivers, dryEntries }), v.check((s) => Object.keys(s.drivers ?? {}).every((name): boolean => s.levels !== undefined && Object.hasOwn(s.levels, name)) && s.points.every((p, i) => {
   const prev = s.points[i - 1]; return (p.under === undefined || (s.levels !== undefined && Object.hasOwn(s.levels, p.under))) && Math.abs(p.x) + s.width / 2 <= 250 && Math.abs(p.z) + s.width / 2 <= 250 && (prev === undefined || p.x !== prev.x || p.z !== prev.z);
 }), 'stream fits cell, has nonzero segments and declares its live levels'));
 const poolSurface = v.exactOptional(PoolSurfaceSchema);
@@ -97,6 +102,7 @@ interface StreamWaterRowsInputFields {
         under?: WaterBodyIdInput | undefined;
     })[];
     levels?: Record<string, number> | undefined;
+    drivers?: Record<string, WaterDriver>;
     dryEntries?: ('north' | 'east' | 'south' | 'west')[] | undefined;
 }
 export type StreamWaterRowsInput = { [Key in keyof StreamWaterRowsInputFields]: StreamWaterRowsInputFields[Key] };
@@ -111,6 +117,7 @@ interface StreamWaterRowsFields {
         under?: WaterBodyId | undefined;
     })[];
     levels?: Record<string, number> | undefined;
+    drivers?: Record<string, WaterDriver>;
     dryEntries?: ('north' | 'east' | 'south' | 'west')[] | undefined;
 }
 export type StreamWaterRows = { [Key in keyof StreamWaterRowsFields]: StreamWaterRowsFields[Key] };

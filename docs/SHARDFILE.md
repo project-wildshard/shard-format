@@ -1785,6 +1785,12 @@ so is the one reading of it every reader shares.
   (`1 - (1 - progress) ^ exponent`); read with `statesLevel`. A
   reversal runs the same move backward (its progress falls), so the
   level retraces its curve, as the old lowered surface did.
+  A state may name the quest flags it stands on (`when`: `all`, `any`,
+  `none`, each a declared quest flag; HA16): the driver then moves
+  itself, to the last listed state whose flags hold, else back to
+  `start` (`statesHeading`). The page reads its own player's flags and
+  the world's, the server the world's only, so a level one player's
+  flag moves is that player's page view of it.
   Absent: the level stands. Entry clearance reads the highest a
   driver lifts the level (`highestLevel`) plus the crest.
 - `falls`: water bodies of `kind: 'fall'`, kept beside `water` so the
@@ -1800,7 +1806,11 @@ so is the one reading of it every reader shares.
   does a surface below the ground.
 
 A stream's live `levels` and its points' `under` stay as they are: the
-states driver is the same idea for a whole body.
+states driver is the same idea for a whole body. A stream may drive
+its own live levels (`drivers`, HA16: at most 8, each a key of its
+`levels`, a `tide` or `states` driver as above): the level then moves
+from the driver's start, a pond along a creek its flags lower, and
+entry clearance reads the highest the driver lifts it.
 
 Migration `ha10-sea-swell` (same-version repair at 0.1.0.6) writes the
 lagoon swell (the format's `WAVES` table, as data) on a sea that says

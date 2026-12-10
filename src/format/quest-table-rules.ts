@@ -18,6 +18,7 @@ import { readScenePages } from './scene-pages.ts'
 import type { WeatherNames } from './quest-table.ts'
 import type { SceneLayer } from './scene-pages.ts'
 import type { Shardfile } from './shardSchema.ts'
+import type { WaterDriver, WaterStates } from './water-motion.ts'
 
 const NONE = 0
 
@@ -159,6 +160,40 @@ function happeningBindingErrors(
     : []
 }
 
+/** HOST-AUDIT HA16: the flags a water state stands on, on every body's driver and every stream's driven levels. */
+function waterStateFlags(shard: Readonly<Shardfile>): string[] {
+  const drivers = shard.water.flatMap(
+    (body: Readonly<Shardfile['water'][number]>): readonly WaterDriver[] => {
+      if (body.kind === 'stream') {
+        return Object.values(body.drivers ?? {})
+      }
+      return body.driver === undefined ? [] : [body.driver]
+    },
+  )
+  return drivers.flatMap((driver: Readonly<WaterDriver>): string[] =>
+    driver.kind === 'states'
+      ? driver.states.flatMap(
+          (state: Readonly<WaterStates['states'][number]>): string[] => [
+            ...(state.when?.all ?? []),
+            ...(state.when?.any ?? []),
+            ...(state.when?.none ?? []),
+          ],
+        )
+      : [],
+  )
+}
+
+/** HA16: a water state stands on declared quest flags. */
+function waterFlagErrors(shard: Readonly<Shardfile>): string[] {
+  const declared = new Set(shard.quests.flags)
+  return [...new Set(waterStateFlags(shard))]
+    .filter((flag: string): boolean => !declared.has(flag))
+    .map(
+      (flag: string): string =>
+        `water state flag ${flag} is not a declared quest flag`,
+    )
+}
+
 /** HA19's rules over a whole file. */
 function shardQuestTableRules(
   shard: Readonly<Shardfile>,
@@ -166,6 +201,7 @@ function shardQuestTableRules(
 ): string[] {
   return [
     ...happeningBindingErrors(shard, sections),
+    ...waterFlagErrors(shard),
     ...questTableShardRules(shard.quests, {
       channels: channelsOf(shard.rows.weather),
       days: shard.rows.days.length > NONE,
@@ -241,5 +277,6 @@ export {
   collectablesOf,
   happeningBindingErrors,
   shardQuestTableRules,
+  waterFlagErrors,
   weatherNamesOf,
 }

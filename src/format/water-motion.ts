@@ -8,7 +8,8 @@
  *   function: a renderer feeds the same terms to its surface, a boat rides `swellHeight`.
  * - **driver**: what moves the body's level. A `tide` rises and falls between two levels over a period (seconds, or
  *   days of the one day clock); `states` are named levels a script or puzzle moves between, easing over seconds.
- *   Absent: the level stands where it is declared.
+ *   A state may name the quest flags it stands on (`when`, HA16): the driver then moves itself, to the last listed
+ *   state whose flags hold, else back to `start` (`statesHeading`). Absent: the level stands where it is declared.
  * - **falls** (`waterFalls`): a falling sheet of water from a lip to a foot, its width and speed, and the body it feeds.
  *   It draws and sounds; it is not swum.
  * - **depth**: `waterDepth` is how deep the water stands over a ground height at a point, with the level and swell.
@@ -99,10 +100,17 @@ interface WaterTide {
   /** Where in the period it starts, 0 to 1 (0: low water). */
   phase?: number
 }
+/** HOST-AUDIT HA16: the quest flags a state stands on (all, any, none), as a quest condition's flag part. */
+interface WaterStateWhen {
+  all?: string[]
+  any?: string[]
+  none?: string[]
+}
 /** Named levels a script or puzzle moves the body between. */
 interface WaterStates {
   kind: 'states'
-  states: { id: string; level: number }[]
+  /** A state with `when` is one the driver moves itself to while its flags hold (`statesHeading`). */
+  states: { id: string; level: number; when?: WaterStateWhen }[]
   /** The state it stands in until moved. */
   start: string
   /** Seconds a move takes. */
@@ -156,11 +164,21 @@ const period = bounded(MIN_EXTENT, MAX_PERIOD)
 const ease = bounded(NONE, MAX_EASE)
 const exponent = bounded(MIN_EXTENT, MAX_EXPONENT)
 const width = bounded(MIN_EXTENT, MAX_WIDTH)
-const stateRows = pipe(
-  array(strictObject({ id, level })),
-  minLength(TWO),
-  maxLength(MAX_STATES),
+const MAX_FLAGS = 128
+const flag = pipe(string(), minLength(ONE), maxLength(MAX_ID))
+const flagList = exactOptional(pipe(array(flag), maxLength(MAX_FLAGS)))
+/** Whether a state's flags name any flag. */
+function whenReads(row: WaterStateWhen): boolean {
+  return [row.all, row.any, row.none].some(
+    (list: string[] | undefined): boolean => (list?.length ?? NONE) > NONE,
+  )
+}
+const stateWhen: GenericSchema<WaterStateWhen, WaterStateWhen> = pipe(
+  strictObject({ all: flagList, any: flagList, none: flagList }),
+  check(whenReads, 'a water state’s flags name a flag'),
 )
+const stateRow = strictObject({ id, level, when: exactOptional(stateWhen) })
+const stateRows = pipe(array(stateRow), minLength(TWO), maxLength(MAX_STATES))
 const wave: GenericSchema<SwellWave, SwellWave> = pipe(
   strictObject({
     direction: strictTuple([axis, axis]),
@@ -401,12 +419,49 @@ function waterDepth(surface: number | undefined, ground: number): number {
   return surface === undefined ? NONE : Math.max(NONE, surface - ground)
 }
 
+/** HOST-AUDIT HA16: whether a states driver moves itself (a state names its flags). */
+function statesSelfMoving(row: Readonly<WaterStates>): boolean {
+  return row.states.some(
+    (state: { when?: WaterStateWhen }): boolean => state.when !== undefined,
+  )
+}
+
+/** Whether a state's flags hold over `has`: every `all`, one `any` when it lists some, no `none`. */
+function stateHolds(
+  when: Readonly<WaterStateWhen>,
+  has: (flag: string) => boolean,
+): boolean {
+  const any = when.any ?? []
+  return (
+    (when.all ?? []).every((name: string): boolean => has(name)) &&
+    (any.length === NONE || any.some((name: string): boolean => has(name))) &&
+    !(when.none ?? []).some((name: string): boolean => has(name))
+  )
+}
+
+/** HOST-AUDIT HA16: the state a self-moving driver heads for over the flags its reader holds (the page its player's and
+ *  the world's, the server the world's): the last listed state whose `when` holds, else `start`. */
+function statesHeading(
+  row: Readonly<WaterStates>,
+  has: (flag: string) => boolean,
+): string {
+  let heading = row.start
+  for (const state of row.states) {
+    if (state.when !== undefined && stateHolds(state.when, has)) {
+      heading = state.id
+    }
+  }
+  return heading
+}
+
 export {
   fallRules,
   highestLevel,
   LAGOON_SWELL,
   shoreDamp,
+  statesHeading,
   statesLevel,
+  statesSelfMoving,
   swellCrest,
   swellDisplace,
   swellHeight,
@@ -424,6 +479,7 @@ export type {
   WaterDriver,
   WaterFall,
   WaterStates,
+  WaterStateWhen,
   WaterSwell,
   WaterTide,
 }

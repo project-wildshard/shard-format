@@ -276,8 +276,8 @@ function creek(rest: number): ShardWater {
   ]
 }
 
-/** Clearance of the four ground entries against a creek flooded to `rest`. */
-function clear(rest: number): void {
+/** Clearance of the four ground entries against a creek flooded to `rest` (or the given water). */
+function clear(rest: number, water: ShardWater = creek(rest)): void {
   const entryways = (['north', 'east', 'south', 'west'] as const).map(
     (edge: 'north' | 'east' | 'south' | 'west'): ShardEntryways[number] => ({
       edge,
@@ -288,7 +288,7 @@ function clear(rest: number): void {
   )
   validateEntrywayClearance(
     // oxlint-disable-next-line unicorn/no-null -- the clearance reads `props: null` for a shard without props
-    { entryways, props: null, water: creek(rest) },
+    { entryways, props: null, water },
     new Map(),
   )
 }
@@ -312,4 +312,35 @@ test('HA10: a stream its live level floods above road height is wet at a ground 
   }
   expect(safeParse(WaterSchema, creek(0)).success).toBe(true)
   expect(safeParse(WaterSchema, inherited).success).toBe(false)
+})
+
+/** The creek with its flood level driven: low at -2, `high` while `opened` holds. */
+function driven(high: number): ShardWater {
+  const water = creek(-2)
+  for (const row of water) {
+    if (row.kind === 'stream') {
+      row.drivers = {
+        flood: {
+          kind: 'states',
+          states: [
+            { id: 'low', level: -2 },
+            { id: 'high', level: high, when: { all: ['opened'] } },
+          ],
+          start: 'low',
+          ease: 4,
+        },
+      }
+    }
+  }
+  return water
+}
+
+test("HA16: a stream's driven live level floods a ground entry as high as its driver lifts it", (): void => {
+  expect(safeParse(WaterSchema, driven(2)).success).toBe(true)
+  expect((): void => {
+    clear(-2, driven(-1))
+  }).not.toThrow()
+  expect((): void => {
+    clear(-2, driven(2))
+  }).toThrow('must be dry')
 })

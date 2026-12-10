@@ -91,10 +91,14 @@ export function validateEntrywayClearance(source: { entryways: ShardEntryways; p
       wet = shape.kind === 'circle' ? circleIntersects(shape.x, shape.z, shape.radius, rect)
         : clipEntryPolygon(shape.points.map(([x, z]) => ({ x, y: water.level, z })), rect).length > 0;
     } else if (water.kind === 'stream') {
+      // HOST-AUDIT HA16: a driven live level floods its points as high as its driver lifts it
+      const lifted = water.levels === undefined ? undefined : Object.fromEntries(Object.entries(water.levels).map((pair: readonly [string, number]): [string, number] => {
+        const [name, rest] = pair; return [name, highestLevel(rest, water.drivers?.[name])];
+      }));
       for (let i = 1; i < water.points.length; i++) {
-        const a = water.points[i - 1], b = water.points[i]; if (a === undefined || b === undefined || (!socket && Math.max(streamSurface(a, water.levels), streamSurface(b, water.levels)) < 0)) continue;
+        const a = water.points[i - 1], b = water.points[i]; if (a === undefined || b === undefined || (!socket && Math.max(streamSurface(a, lifted), streamSurface(b, lifted)) < 0)) continue;
         if (socket) { wet ||= segmentIntersects({ x: a.x, y: 0, z: a.z }, { x: b.x, y: 0, z: b.z }, water.width / 2, rect); continue; }
-        const la = streamSurface(a, water.levels), lb = streamSurface(b, water.levels);
+        const la = streamSurface(a, lifted), lb = streamSurface(b, lifted);
         const t = la === lb ? 0 : Math.max(0, Math.min(1, -la / (lb - la)));
         const at = { x: a.x + (b.x - a.x) * t, y: 0, z: a.z + (b.z - a.z) * t };
         const start = la < 0 ? at : { x: a.x, y: la, z: a.z }, end = lb < 0 ? at : { x: b.x, y: lb, z: b.z };
