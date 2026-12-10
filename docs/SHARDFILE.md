@@ -2494,7 +2494,9 @@ how far they chase. Metres, seconds.
   the surface, 0 to 500, needs a `world/water` body); `indoor` (under
   roof cover); `height` (a band on the ground's height); `flags`
   (declared quest flags `set` and `clear`, never one in both). The
-  old `time` (day or night) is gone (HOST-AUDIT Wave 3).
+  old `time` (day or night) is gone (HOST-AUDIT Wave 3); `night` and
+  `phase` need a `world/days` clock row, even where a native host
+  stands the clock, so a file moving off `time` declares its day.
 - `population` (one per file): `seed` (the population's random seed),
   `slots` (most live bodies, inside the entity budget), `windup.min`
   (HD40, required: the fixed least wind-up, over 0 and at most 3 s,

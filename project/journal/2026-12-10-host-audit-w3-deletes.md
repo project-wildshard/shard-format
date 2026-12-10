@@ -41,3 +41,16 @@ shard or engine source imports `RESET_OF`.
 
 The engine's own `EncounterBounds` (`ai/phases.ts`) stays for now: the native boss hosts still feed it. It goes with
 HA18's host delete once Nalati's room and open arenas are encounter rows.
+
+## Codex round 1
+
+- MUST, engine: HA15's reader delete is only safe on a format that refuses `when.time`. On format 0.110 a
+  `time`-only spawn would stand at every hour. So `plan/w3-engine` lands only with the 0.111 pin, in the same window
+  (W3-DELETES.md says so).
+- MUST, engine: `encounter-starts.test.ts` still built its arenas with `bounds`. It now uses `reset: 'left'` and
+  `'drawn'`.
+- SHOULD: `populationRules` still checked `time` against `night` and `phase`. No admitted row can reach that now, so
+  it goes. The doc now says a file moving off `time` needs a `world/days` row even where a native host keeps the
+  clock: the format admits `night` only with one.
+- NIT: the core-action test now checks that `ammo.next` and `mode.toggle` are owned under any namespace, so it can't
+  pass through the dotted-name fallback.

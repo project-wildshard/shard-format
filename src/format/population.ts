@@ -832,11 +832,10 @@ function campErrors(
 /** A spawn row as the population rules read it. */
 interface PopulationSpawn {
   readonly id: string
-  readonly when?: Readonly<CampCondition> & { readonly time?: 'day' | 'night' }
+  readonly when?: Readonly<CampCondition>
 }
 
-/** HA15: what the camps and every spawn row's conditions name that the file does not hold, and a spawn row whose old
- *  `time` and new `night` disagree. */
+/** HA15: what the camps and every spawn row's conditions name that the file does not hold. */
 function populationRules(
   content: Readonly<{
     camps?: readonly Camp[]
@@ -847,18 +846,7 @@ function populationRules(
   const spawnErrors = content.spawns.flatMap(
     (spawn: PopulationSpawn): string[] => {
       const where = `creature spawn ${spawn.id}`
-      const { when } = spawn
-      const clash =
-        when?.time !== undefined &&
-        when.night !== undefined &&
-        when.night !== (when.time === 'night')
-          ? [`${where}: time and night disagree`]
-          : []
-      const both =
-        when?.time !== undefined && when.phase !== undefined
-          ? [`${where}: a condition names time or phases, not both`]
-          : []
-      return [...clash, ...both, ...conditionErrors(where, when, context)]
+      return conditionErrors(where, spawn.when, context)
     },
   )
   return [

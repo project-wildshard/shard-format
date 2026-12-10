@@ -255,16 +255,14 @@ test('a camp and a condition name only what the file declares', (): void => {
         { ...PACK, id: 'den-wolves', area: { kind: 'volume', volume: 'cave' } },
       ],
       spawns: [
-        { id: 'owl', when: { time: 'night', night: false } },
-        { id: 'lark', when: { time: 'day', phase: ['day'] } },
+        { id: 'owl', when: { night: false } },
+        { id: 'lark', when: { phase: ['day'] } },
       ],
     },
     { ...CONTEXT, days: false, water: false },
   )
   expect(errors).toEqual([
-    'creature spawn owl: time and night disagree',
     'creature spawn owl: a night or phase condition needs a world/days clock',
-    'creature spawn lark: a condition names time or phases, not both',
     'creature spawn lark: a night or phase condition needs a world/days clock',
     'camp boss: wyrm has no variant grey',
     'camp boss: a flying camp needs a species with flight',
@@ -300,7 +298,6 @@ test('HA15 deprecations: the population files and the wildlife kind', (): void =
       ],
     ]),
   }).map((row: Readonly<{ id: string }>): string => row.id)
-  expect(used).not.toContain('creatures.spawn-time')
   expect(used).toContain('population.files')
   expect(used).toContain('population.wildlife')
 })
