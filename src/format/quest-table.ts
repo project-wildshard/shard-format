@@ -18,7 +18,7 @@
  *   outcome sets or clears.
  * - **boards**: `pick` quests or happenings offered each period of the platform's `daily` or `weekly` reset key.
  * - **chapters**: ordered quests a chapter view shows, one after another (S22).
- * - **collections**: finds (flags) and what a count of them pays.
+ * - **collections**: finds (flags) and what a count of them pays, if anything (a book of finds a panel draws).
  * - **events**: the quest events a WASM row signals (its `signal` command, in the `signals` catalogue after the
  *   movers' ends) and an `event` goal counts.
  *
@@ -461,7 +461,7 @@ const CollectionSchema: GenericSchema<Collection> = pipe(
           coins: exactOptional(whole(ONE, MAX_COINS)),
         }),
       ),
-      minLength(ONE),
+      // a collection may pay nothing: a book of finds a panel draws (HA19, HA28)
       maxLength(MAX_REWARDS),
     ),
   }),

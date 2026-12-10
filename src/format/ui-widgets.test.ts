@@ -826,3 +826,26 @@ test('the bag fill keeps an empty pack out, adds beside an authored tab, and lan
     admits([{ kind: 'slotbar', id: 'quick', slots: ['a'.repeat(100)] }]),
   ).toBe(true)
 })
+
+test('a panel may read the quest book and draw icons', (): void => {
+  const book = {
+    kind: 'panel',
+    id: 'finds',
+    source: 'quests',
+    panel: {
+      frame: {
+        tag: 'div',
+        children: [
+          {
+            repeat: { source: 'collections', as: 'c' },
+            tag: 'i',
+            icon: { lookup: { a: 'pin' }, key: { read: 'c.id' }, fallback: 'book' },
+          },
+        ],
+      },
+      lifetime: 'persistent',
+    },
+  }
+  expect(admits([book])).toBe(true)
+  expect(admits([{ ...book, source: 'weather' }])).toBe(false)
+})

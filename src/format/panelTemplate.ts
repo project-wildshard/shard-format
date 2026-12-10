@@ -16,6 +16,9 @@ export interface PanelTemplate {
   input?: { type?: string; maxLength?: number; value?: PanelValue; autocomplete?: 'off'; spellcheck?: boolean };
   when?: PanelCondition; repeat?: { source: string; as: string; index?: string };
   action?: PanelAction; children?: PanelTemplate[];
+  /** HOST-AUDIT HA28: an icon the engine draws as the element's content (its own icon names, or `<atlas>:<cell>`), as
+   *  the engine's own panels draw theirs; `text` wins over it */
+  icon?: PanelValue;
 }
 const text = v.pipe(v.string(), v.maxLength(4096));
 const path = v.pipe(v.string(), v.regex(/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/u), v.maxLength(128),
@@ -40,6 +43,7 @@ const template: v.GenericSchema<unknown, PanelTemplate> = v.lazy(() => v.strictO
     value: v.exactOptional(value), autocomplete: v.exactOptional(v.literal('off')), spellcheck: v.exactOptional(v.boolean()) })),
   when: v.exactOptional(conditionSchema()), repeat: v.exactOptional(v.strictObject({ source: path, as: path, index: v.exactOptional(path) })),
   action: v.exactOptional(action), children: v.exactOptional(v.pipe(v.array(template), v.maxLength(256))),
+  icon: v.exactOptional(value),
 }));
 export const PanelDefinitionSchema: v.GenericSchema<PanelDefinitionInput, PanelDefinition> = v.strictObject({ frame: template, body: v.exactOptional(v.pipe(v.array(template), v.maxLength(256))),
   lifetime: v.picklist(['persistent', 'open']), showClass: v.exactOptional(text), closeRef: v.exactOptional(text),

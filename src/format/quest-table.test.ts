@@ -166,6 +166,14 @@ test('HA19: the quest table takes world conditions, fails, sense triggers, happe
   expect(admits({ flags: [], quests: [], triggers: [], dialogue: [] })).toBe(
     true,
   )
+  // a collection may pay nothing: a book of finds a panel draws
+  const book = patched({
+    collections: [
+      { id: 'shells', title: 'Shells', finds: ['shell-1'], rewards: [] },
+    ],
+  })
+  expect(admits(book)).toBe(true)
+  expect(questTableShardRules(book, CONTEXT)).toEqual([])
 })
 
 test('HA19: rows hold together inside the section', (): void => {
