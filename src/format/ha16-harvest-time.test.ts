@@ -161,4 +161,9 @@ test('an output whose actors/species carries a timed harvest with a tool assembl
   expect((): unknown =>
     assembleOutputShardfile(index, timedSections({ seconds: 0 })),
   ).toThrow()
+  const stepped = { ...TIMED, step: 'litter' }
+  expect(
+    assembleOutputShardfile(index, timedSections(stepped)).rows.species[0]
+      ?.harvestTime,
+  ).toEqual(stepped)
 })

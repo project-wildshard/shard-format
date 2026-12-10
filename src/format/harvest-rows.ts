@@ -20,6 +20,10 @@ import {
 
 import type { GenericSchema } from 'valibot'
 
+import { FOOTSTEP_SURFACES } from './footstep-surfaces.ts'
+
+import type { FootstepSurface } from './footstep-surfaces.ts'
+
 /** Ordered deterministic drops; an omitted selector matches every admitted variant. */
 interface HarvestDrop {
   item: string
@@ -80,22 +84,7 @@ interface HarvestTime {
   keep?: boolean
   step?: StepSurface
 }
-/** The footstep surfaces a step can sound (the audio scene's own vocabulary). */
-const STEP_SURFACES = [
-  'rock',
-  'planks',
-  'metal',
-  'grass',
-  'gravel',
-  'sand',
-  'wetSand',
-  'stone',
-  'water',
-  'litter',
-  'mud',
-  'wet',
-] as const
-type StepSurface = (typeof STEP_SURFACES)[number]
+type StepSurface = FootstepSurface
 const MOST_HOLD_SECONDS = 60
 const NO_SECONDS = 0
 const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject(
@@ -108,7 +97,7 @@ const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject(
     ),
     tool: exactOptional(boolean()),
     keep: exactOptional(boolean()),
-    step: exactOptional(picklist(STEP_SURFACES)),
+    step: exactOptional(picklist(FOOTSTEP_SURFACES)),
   },
 )
 

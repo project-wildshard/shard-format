@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { AudioMixExpressionSchema as expr } from './audioProfiles.ts';
 import { ScalarChannelSchema } from './scalarChannel.ts';
+import { FOOTSTEP_SURFACES } from './footstep-surfaces.ts';
 import { parseWorldScenePlacement, parseWorldScenePlacementPage, type WorldScenePlacementRow } from './worldScenePlacement.ts';
 
 const n=v.pipe(v.number(),v.finite()),id=v.pipe(v.string(),v.minLength(1),v.maxLength(128));
@@ -44,7 +45,7 @@ export const AudioSceneSchema: v.GenericSchema<AudioSceneInput, AudioScene>=v.st
  * (standalone or a grid cell). */
 export const SampledAudioSceneSchema: v.GenericSchema<SampledAudioSceneInput, SampledAudioScene>=v.strictObject({
  system:id,tick:id,debug:id,points:v.strictObject({standalone:audioPointSource,cell:audioPointSource}),loopTap:id,countLabel:id,eye:n,
- surfaces:v.record(id,v.picklist(['rock','planks','metal','grass','gravel','sand','wetSand','stone','water','litter','mud','wet'])),fallback:v.picklist(['rock','planks','metal','grass','gravel','sand','wetSand','stone','water','litter','mud','wet']),
+ surfaces:v.record(id,v.picklist(FOOTSTEP_SURFACES)),fallback:v.picklist(FOOTSTEP_SURFACES),
  step:v.strictObject({id,voices:v.record(id,id),fallback:id,count:v.pipe(n,v.integer(),v.minValue(1),v.maxValue(16)),walkGain:n,runGain:n}),
  voices:v.pipe(v.record(id,v.strictObject({family:id,tap:id,handled:v.optional(v.boolean(),true),sequence:v.optional(v.boolean(),false),pan:v.exactOptional(n)})),v.check(rows=>Object.keys(rows).length<=128)),
  score:v.pipe(v.array(v.strictObject({key:id,value:id})),v.maxLength(16))
