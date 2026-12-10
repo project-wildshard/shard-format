@@ -6,7 +6,13 @@ import { channelsOf } from './population-rules.ts'
 
 test('a weather program row declares the built-in five', (): void => {
   const channels = channelsOf([{ id: 'sky', program: 'world/weather.json' }])
-  expect([...channels.keys()]).toEqual(['overcast', 'rain', 'wet', 'wind', 'fog'])
+  expect([...channels.keys()]).toEqual([
+    'overcast',
+    'rain',
+    'wet',
+    'wind',
+    'fog',
+  ])
   expect(channels.get('rain')).toEqual([0, 1])
 })
 

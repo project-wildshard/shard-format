@@ -110,12 +110,10 @@ function channelsOf(
       ? WEATHER_CHANNELS.map((name: string): string => `${LOOK_PREFIX}${name}`)
       : inputs
   return new Map(
-    names.map(
-      (input: string): [string, readonly [number, number]] => {
-        const id = input.slice(LOOK_PREFIX.length)
-        return [id, ranges.get(id) ?? [NONE, ONE]]
-      },
-    ),
+    names.map((input: string): [string, readonly [number, number]] => {
+      const id = input.slice(LOOK_PREFIX.length)
+      return [id, ranges.get(id) ?? [NONE, ONE]]
+    }),
   )
 }
 
