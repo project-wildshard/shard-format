@@ -220,7 +220,8 @@ Admitted shardfile metadata carries the accent into the existing manifest.
 Declared UI (`@wildshard/shard-format/ui`, SF7f) is plain data the platform draws in
 the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 characters
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
-`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup.
+`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`, and the kit's
+generic item glyphs `sword`, `meat`, `hide`, `lever`, `glyph`, 0.110), never markup.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
 in the status column; `field` names a declared `i32`/`f64` state field, read every frame.
@@ -2149,7 +2150,9 @@ section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge
 migration `ui.quest-panels` (`quests/panels.json`,
 its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
-nouns, cells of a shard atlas now).
+nouns, cells of a shard atlas now; since 0.110 the kit's generic
+`sword`, `meat`, `hide`, `lever` and `glyph` are engine glyphs, drawn
+for every shard as before, and no longer deprecated).
 
 ### One look style (`look/look` `look.style`, `look.fields`, HOST-AUDIT HA7, G5; G27 and G30 designed)
 

@@ -10,7 +10,9 @@ import { maxLength, picklist, pipe, regex, string, union } from 'valibot'
 import type { GenericSchema } from 'valibot'
 
 const MAX_REF = 129
-/** The engine's base glyphs (its `IconId`): the ones every shard may name with no atlas. */
+/** The engine's base glyphs (its `IconId`): the ones every shard may name with no atlas. The last five are the kit's
+ *  generic item glyphs the engine draws for every shard (no zone's noun: the sdk's starter weapon, a hunt's drops, a
+ *  lever-action, a rune), kept so a shard needs no atlas for them (HOST-AUDIT HA28, Wave 2). */
 const ENGINE_GLYPHS = [
   'lock',
   'check',
@@ -23,6 +25,11 @@ const ENGINE_GLYPHS = [
   'heart',
   'pin',
   'laurel',
+  'sword',
+  'meat',
+  'hide',
+  'lever',
+  'glyph',
 ] as const
 type EngineGlyph = (typeof ENGINE_GLYPHS)[number]
 /** A cell of a declared atlas, `<atlas id>:<cell id>`, or an engine glyph. */

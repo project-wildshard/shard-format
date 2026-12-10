@@ -27,6 +27,7 @@ import {
   ItemsSchema,
 } from './items.ts'
 import { registeredJsonContract, REGISTERED_JSON } from './registeredJson.ts'
+import { IconRefSchema } from './ui-icons.ts'
 import { parseRows } from './rows.ts'
 
 import type { MigratingShard } from './format-migrations.ts'
@@ -641,4 +642,20 @@ test('S81: an item, find or quest icon may be an atlas cell, and an atlas cell i
     }).map((row: Readonly<{ id: string }>): string => row.id)
   expect(used('wilds:tusk')).not.toContain('items.icon-names')
   expect(used('tusk')).toContain('items.icon-names')
+})
+
+test('HA28: the kit glyphs every shard draws need no atlas', (): void => {
+  const used = (icon: string): string[] =>
+    deprecationsUsed({
+      index: {},
+      sections: new Map([['combat/items', { rows: [{ ui: { icon } }] }]]),
+    }).map((row: Readonly<{ id: string }>): string => row.id)
+  for (const icon of ['sword', 'meat', 'hide', 'lever', 'glyph']) {
+    expect(safeParse(CatalogueIconSchema, icon).success).toBe(true)
+    expect(safeParse(IconRefSchema, icon).success).toBe(true)
+    expect(used(icon)).not.toContain('items.icon-names')
+  }
+  // A zone's own picture still wants an atlas cell.
+  expect(used('seaglass')).toContain('items.icon-names')
+  expect(safeParse(IconRefSchema, 'seaglass').success).toBe(false)
 })
