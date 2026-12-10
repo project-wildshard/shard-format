@@ -28,3 +28,13 @@ row. `ha6-day-sky` never runs on it again, because `world/days` is filled.
 - Codex round 2 (the last): v0.109's step copied the clock's own `mode` (`running`, for one) into the row, so "no
   mode" missed a held clock whose mode was `running`. Now any mode but `fixed` on the byte-equal row. Nothing else
   serious.
+
+## The cut (lane w2-cut)
+
+- v0.110.0 was tagged at 1a1cd08c from the squash cd87b320 (tree equal to `plan/w2-format-all` 3474395e). It's on
+  npm, and the merge-back is bb1336f4. Rode: pine d33710b0, nalati 41c93a74, driftwood e7773619, driftwood-2
+  3f6f471c, generic d4ba87ee, weather ae63d266. The format gate names 43 breaking or review changes.
+- The API moved to 0.110.0 (api-server v0.42.1), and the catalogue writes chain `9f17f619` copies beside 0.109's
+  `60a64779`. Engine v0.1.138 and sdk v0.10.8 pin 0.110.0.
+- Left for the next format release: anything pushed to a `plan/w2-format-*` branch after the heads above, and Wave 3's
+  deletes.
