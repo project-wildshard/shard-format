@@ -21,3 +21,17 @@ new kind.
   The engine still lends no posed or flock draw to a view program
   (only the arena fire lends draws today); that lend is engine's E
   step, before either shard can move its flocks in its own module.
+
+## Codex round 1
+
+- A warm corpus cache hid both new ids: a verdict was keyed by the
+  package version, which a deprecation commit leaves alone, so the
+  delete gate could read zero users. A cached verdict now also carries
+  the deprecation registry it was judged against (the ids, in order)
+  and a different registry judges it again. Old cache entries have none
+  and are judged once more.
+- The replacement text named only the view program. It now says what
+  is not a view: creatures that are targets, a harvest and sightings
+  go to G8 rows (HA15), a quest's actors, achievement and water level
+  to the quest table (HA19); and that a flock's calls have no view
+  output yet.

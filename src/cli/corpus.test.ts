@@ -111,3 +111,23 @@ describe('shard-format corpus', (): void => {
     )
   })
 })
+
+describe('shard-format corpus cache', (): void => {
+  it('judges a cached verdict again when the deprecation registry changed', async (): Promise<void> => {
+    const run = {
+      ...(await options([])),
+      cache: path.join(scratch, 'registry'),
+    }
+    await runCorpus({ ...run, registry: 'a' })
+    const same = await runCorpus({ ...run, registry: 'a' })
+    assert.equal(
+      same.every((found): boolean => found.cached),
+      true,
+    )
+    const added = await runCorpus({ ...run, registry: 'a,b' })
+    assert.equal(
+      added.some((found): boolean => found.cached),
+      false,
+    )
+  })
+})

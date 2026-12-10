@@ -17,7 +17,7 @@ import {
 } from 'valibot'
 
 import { candidateField, onlyNamed } from './corpus-candidate.ts'
-import { storedDeprecations } from './corpus-deprecations.ts'
+import { REGISTRY, storedDeprecations } from './corpus-deprecations.ts'
 import { withPins } from './corpus-pins.ts'
 import { firstBytes, isPlainTar } from './corpus-tar.ts'
 
@@ -46,6 +46,7 @@ const ListSchema = object({ shardfiles: array(RecordSchema) })
 const IDS = array(string())
 const CachedSchema = object({
   validator: string(),
+  registry: optional(string()),
   verdict: string(),
   reason: optional(string()),
   deprecations: optional(IDS),
@@ -84,6 +85,8 @@ interface CorpusOptions {
   readonly api: string
   readonly cache: string
   readonly validator: string
+  /** The deprecation ids a verdict was judged against (default: this build's); another registry judges it again. */
+  readonly registry?: string
   readonly fetch?: typeof fetch
   /** FE13: engine's shard-file pins, judged with the kept originals. */
   readonly pins?: readonly Pin[]
@@ -199,10 +202,12 @@ async function cachedVerdict(
     const cached = parse(CachedSchema, raw)
     // FE3b: a candidate run judges every original again.
     // A valid verdict cached before FE7 has no deprecation list: judge it again.
+    const registry = options.registry ?? REGISTRY
     const stale =
       cached.verdict === 'valid' && cached.deprecations === undefined
     const fresh = cached.validator === options.validator && !stale
-    return fresh && options.candidate === undefined ? cached : undefined
+    const same = fresh && cached.registry === registry
+    return same && options.candidate === undefined ? cached : undefined
   } catch {
     return undefined
   }
@@ -234,7 +239,7 @@ async function row(
   if (!transient) {
     await writeFile(
       path.join(options.cache, `${stored.hash}.json`),
-      `${JSON.stringify({ validator: options.validator, ...judged })}\n`,
+      `${JSON.stringify({ validator: options.validator, registry: options.registry ?? REGISTRY, ...judged })}\n`,
     )
   }
   return {

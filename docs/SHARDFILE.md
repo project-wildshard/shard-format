@@ -2853,15 +2853,20 @@ travel primitive (J367 (4)), with no zone in its fields.
 
 Ambient life (`page.life`, `world.ambient-life` and their
 `actors/page-life.json`, S19 and S38) and a quest page's per-frame
-views (`quest.views`, S20) were one page's motion in engine code. Both
-are view programs now: a `view.program` client row and the shard's own
-view module (SCRIPT-ABI v2, lane 3), moving the copies of a draw its
-owner lends (`batches`) or the objects its owners lend (`transforms`),
-and writing looks, visibility and cells from the values they lend.
+views (`quest.views`, S20) were one page's life in engine code. Their
+presentation is a view program: a `view.program` client row and the
+shard's own view module (SCRIPT-ABI v2, lane 3), moving the copies of a
+draw its owner lends (`batches`: an owner's lent draw, or an ambient
+flock's posed draw by its world-assembly stage id) or the objects its
+owners lend (`transforms`), and writing looks, visibility and cells
+from the values they lend. The rest is not a view: creatures that are
+combat targets, a timed harvest and first sightings are G8 population
+rows, and a quest's actors, achievement and live water level are quest
+table rows. A flock's calls (sound) have no view output yet.
 Deprecated with no migration (`views.ambient-life`,
-`views.quest-views`): a shard writes its view module when it rebuilds,
-and the kinds, the file family and their readers go once no kept upload
-names them.
+`views.quest-views`): a shard writes its rows and module when it
+rebuilds, and the kinds, the file family and their readers go once no
+kept upload names them.
 
 ### Portal entry links (SF8c, G224)
 

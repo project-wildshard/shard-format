@@ -1,6 +1,7 @@
 /** The corpus's deprecation count (SHARD-COMPAT FE7): how many kept originals use each deprecated path, and which. */
 import { createReadStream } from 'node:fs'
 
+import { DEPRECATIONS } from '../format/deprecations.ts'
 import { nodeStreamPorts } from '../format/shardfile-stream-node.ts'
 import { validateShardfileStream } from '../format/shardfile-stream.ts'
 import { migratedVerdict } from './corpus-migrated.ts'
@@ -54,4 +55,9 @@ function deprecationLines(
   )
 }
 
-export { type StoredVerdict, deprecationLines, storedDeprecations }
+/** This build's deprecation ids, in order: the registry a cached corpus verdict must match. */
+const REGISTRY = DEPRECATIONS.map(
+  (deprecation: Readonly<{ id: string }>): string => deprecation.id,
+).join(',')
+
+export { REGISTRY, type StoredVerdict, deprecationLines, storedDeprecations }
