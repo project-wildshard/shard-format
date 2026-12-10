@@ -2849,6 +2849,20 @@ Three one-offs of the silly list, each settled without a new row:
 `portal.ride` (S47) stays: trigger, fade, veil and landings, the
 travel primitive (J367 (4)), with no zone in its fields.
 
+### Views are view programs (HOST-AUDIT HA16)
+
+Ambient life (`page.life`, `world.ambient-life` and their
+`actors/page-life.json`, S19 and S38) and a quest page's per-frame
+views (`quest.views`, S20) were one page's motion in engine code. Both
+are view programs now: a `view.program` client row and the shard's own
+view module (SCRIPT-ABI v2, lane 3), moving the copies of a draw its
+owner lends (`batches`) or the objects its owners lend (`transforms`),
+and writing looks, visibility and cells from the values they lend.
+Deprecated with no migration (`views.ambient-life`,
+`views.quest-views`): a shard writes its view module when it rebuilds,
+and the kinds, the file family and their readers go once no kept upload
+names them.
+
 ### Portal entry links (SF8c, G224)
 
 An entry may declare `kind: "portalLink"` and `portal: {road, destination, exit, links, route}`. Each endpoint is `{id, at: [x,y,z], floor, yaw?}`; yaw defaults to zero and is bounded to ±π. The road endpoint sits at y=0 on the centreline of its canonical 8×15 m deck. Exactly two directed links are admitted: `road.id -> destination.id` and `exit.id -> road.id`. Unknown, missing, duplicate or conflicting bindings refuse. The 2–32-point cell-local route starts at the arrival and ends at the exit; this route is walked, not teleported. `@wildshard/sdk/portalLink` supplies the strict schema and parser.

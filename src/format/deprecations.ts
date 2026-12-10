@@ -25,6 +25,7 @@ import { QUEST_DEPRECATIONS } from './quest-table-rules.ts'
 import { SAVE_REVISION_DEPRECATION } from './save-revision.ts'
 import { PAGE_DEPRECATIONS } from './scene-page-deprecations.ts'
 import { SCHEMA_SOURCE_DEPRECATION } from './schema-source.ts'
+import { VIEW_HOST_DEPRECATIONS } from './view-host-deprecations.ts'
 
 import type { OutputIndex } from './outputIndex.ts'
 
@@ -140,6 +141,7 @@ const RULES: readonly DeprecationRule[] = [
   ...BOSS_DEPRECATIONS,
   ...QUEST_DEPRECATIONS,
   ...PLATFORM_SERVICE_DEPRECATIONS,
+  ...VIEW_HOST_DEPRECATIONS,
   {
     id: 'runtime.trust',
     path: 'shard.json runtime.trust',
