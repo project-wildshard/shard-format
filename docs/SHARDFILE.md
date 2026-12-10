@@ -2977,8 +2977,8 @@ step is never attached. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
 table rows. A flock's calls are view sounds: the rows declare the cues
-(`sounds`) and a frame proposes none up to `sounds.capacity` sound
-records, each playing its cue once, at a world point or unplaced,
+(`sounds`) and a frame proposes none up to `sounds.capacity` records
+(a pool it shares with `worldFields`, below), each sound playing its cue once, at a world point or unplaced,
 with a gain
 (SCRIPT-ABI, "Header and region directory"). A batch may write two
 per-instance attributes (`attributes`, one or two, not beside

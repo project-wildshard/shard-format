@@ -16,8 +16,10 @@
  *
  * **The script write.** A `script` field is written by a shard's view script through the view command
  * `view.worldField` (id 106, `WORLD_FIELD_COMMANDS`): target the field, its row's place in `look.fields` (0 first;
- * only a `script` row takes writes), operands `[channel, x, z, radius, value, mode]` (view-world-field.ts), the cells within `radius` metres of (x, z) set (`mode` 0), raised
- * to at least (1) or lowered to at most (2) `value` (0 to 1), each relaxing back to `rest` over the row's `relax`. It is
+ * only a `script` row takes writes), operands `[channel, x, z, radius, value, mode]` (view-world-field.ts): the
+ * cells whose centres lie within `radius` metres of (x, z), and always the cell holding (x, z) even at radius 0, set
+ * (`mode` 0), raised to at least (1) or lowered to at most (2) `value`, which the engine clamps to 0..1, each relaxing
+ * back to `rest` over the row's `relax`. It is
  * a view id (100 up), so a sim row refuses it. The id sits in its own table until the engine lowers it, as the style
  * graph ops did, so `SCRIPT_COMMANDS` stays as engine lowers it today.
  */

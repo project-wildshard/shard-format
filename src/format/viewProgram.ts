@@ -27,8 +27,9 @@ const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOU
 const COMMAND_BYTES = 64;
 /** A row that lends no records. */
 const NO_COMMANDS = 0;
-/** Codex HA7 r1: the lane's command records (`sounds` and `worldFields` share one capacity) leave room in `ioBytes` for
- *  the header and the other regions: the records alone must be smaller than the IO. */
+/** Codex HA7 r1/r2: the lane's command records (`sounds` and `worldFields` share one capacity) leave room in `ioBytes`
+ *  for the header and the other regions: the records alone must be smaller than the IO. A lower bound only: the engine
+ *  lays out the whole IO (header, directory, bindings, samples and every region) and sizes it itself. */
 function commandsFitIo(rows: Readonly<{ budget: Readonly<{ ioBytes: number }>; sounds?: Readonly<{ capacity: number }>; worldFields?: Readonly<{ capacity: number }> }>): boolean {
   return ((rows.sounds?.capacity ?? NO_COMMANDS) + (rows.worldFields?.capacity ?? NO_COMMANDS)) * COMMAND_BYTES < rows.budget.ioBytes;
 }
@@ -138,9 +139,10 @@ const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferO
  * owns (HA16): each a posed library's instanced draw of up to `capacity` copies, added to the scene and lent to its own
  * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `puffs` are dome puff pools the program owns (HA19), lent to its own
  * channels and transforms as objects `<id>.<n>`. `sounds` are the cues a frame may play (each
- * a cue id its shard declares), at most `capacity` a frame, as view sound records (view-sound.ts): a one-shot voice at a world point or
- * unplaced, with a gain. `worldFields` lets a frame write the shard's `script` world fields, at most `capacity`
- * `view.worldField` records a frame (view-world-field.ts, which says how command records sit on the view lane). A
+ * a cue id its shard declares), as view sound records (view-sound.ts): a one-shot voice at a world point or
+ * unplaced, with a gain. `worldFields` lets a frame write the shard's `script` world fields as
+ * `view.worldField` records (view-world-field.ts, which says how command records sit on the view lane). The two
+ * `capacity` values sum to one pool of records a frame that either may spend. A
  * program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
  * reaches the sim or a save.
  */
@@ -188,8 +190,8 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
    *  `uTime` uniforms each frame, as a quest view host drew its puffs */
   puffs: v.exactOptional(puffs),
   sounds: v.exactOptional(sounds),
-  /** HOST-AUDIT HA7 (Wave 2): the shard's `script` world fields a frame may write, as up to `capacity` `view.worldField`
-   *  (106) command records (view-world-field.ts) */
+  /** HOST-AUDIT HA7 (Wave 2): the shard's `script` world fields a frame may write, as `view.worldField` (106) command
+   *  records (view-world-field.ts); `capacity` joins `sounds.capacity` in one shared pool */
   worldFields: v.exactOptional(worldFields),
   /** a written matrix's translation length, column scale range and normalized column cross-dot stay inside these */
   bounds: v.strictObject({ translation: v.pipe(finite, v.minValue(0)), scale: v.tuple([v.pipe(finite, v.minValue(0)), v.pipe(finite, v.minValue(0))]), shear: v.pipe(finite, v.minValue(0), v.maxValue(1)) }),

@@ -459,7 +459,7 @@ a *row* is an entity row of the animal, script, state or flag class.
 | pull 25, root 26 | player motion; `effect.root` status | net-status-effects |
 | ability 27 | animal row, strike tell view | net-ability-tell |
 | view.* 100 to 105 | page side only: a sim row refuses them | none |
-| view.worldField 106 | `script` field, via `worldFields` | world-fields-view |
+| view.worldField 106 | `script` field; page wiring next | world-fields-view |
 
 | Other output | Reaches the page as | Proof (engine test) |
 |---|---|---|
@@ -771,7 +771,9 @@ These are findings, not promises:
 - **Refused commands.** `impulse` and `weather` refuse at install; view
   ids 100–105 have no adapter after Z9 (weather field tables supply eased
   presentation state with no script). On the v2 view lane, 103
-  (`sounds`) and 106 (`worldFields`) land as command records.
+  (`sounds`) lands as a command record; 106 (`worldFields`) has its
+  lane records and its field write (`world-fields-view` tests the
+  adapter directly), and the page's wiring is still to come.
 - **Saves.** Format admission checks migration chains, but decision
   restore needs the exact `stateVersion` and runs no migration.
 - **Bounds.** 16 events bound one call, not the queue. `hold` does not

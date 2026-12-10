@@ -40,3 +40,17 @@ Codex review, round 1. Six findings, all taken:
 - The engine's two quiet rules are written down: the value is held to
   0..1, and the cell holding (x, z) is always written.
 - A test now checks that an explicit `undefined` is refused.
+
+Codex review, round 2. Three findings taken:
+
+- The shared pool is now said everywhere, including the sounds doc and
+  the schema comments.
+- The ABI's page table and notes say the 106 page wiring is next.
+- The byte-format comment has the centre-distance and containing-cell
+  rules and the clamp.
+
+One finding declined: checking the full aligned IO layout in format.
+The engine lays out and sizes the whole IO itself. Format's check is a
+lower bound (the records alone must not fill the IO), and its comment
+now says so. Copying the engine's layout into format would duplicate
+the engine's own sums.
