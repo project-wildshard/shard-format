@@ -1,0 +1,29 @@
+# View programs write world fields; deck clearance said plainly (2026-12-10)
+
+Two small Wave 2 format items the coordinator asked for, done on plan/w2-format-pine
+because it is the view-work branch.
+
+**HA7: `view.worldField` (106) on view rows.** The engine's view lane
+(16adba2e1) already lends kind-10 command records when its rows give a
+capacity and the ids they may carry, and the page's world fields take
+106 writes. Format had no way for a `view.program` row to ask for that.
+It now has `worldFields: {capacity}` (1 to 64), next to `sounds`. The
+two share one lane capacity (the sum), and each brings its own id: 103
+for `sounds` and 106 for `worldFields`.
+
+The rules for command records on the view lane are written once, in
+`view-world-field.ts` and SCRIPT-ABI. The record is the sim lanes' 64
+bytes, validated with the frame and landed in order. A bad write (a
+non-`script` row, a missing channel, a bad mode) writes nothing rather
+than refusing the frame, which is what the engine does.
+
+`view.worldField` stays in its own table (`WORLD_FIELD_COMMANDS`) rather
+than `SCRIPT_COMMANDS`, so v1 view rows still emit only timer, cue and
+channel. Only the v2 view lane carries 106. The engine page wiring
+(mapping `worldFields` to the lane's `commands`) follows.
+
+**HA17: deck `clearance`.** The docs had "the headroom kept over its
+deck", which reads like a ceiling. The engine (5cbc5ab5b) took it as how
+far above the deck a jumping rider still rides with it, so a jump on a
+walking mount lands where it left. Docs and the source comment now say
+that. There is no schema change.

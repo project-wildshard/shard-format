@@ -459,6 +459,7 @@ a *row* is an entity row of the animal, script, state or flag class.
 | pull 25, root 26 | player motion; `effect.root` status | net-status-effects |
 | ability 27 | animal row, strike tell view | net-ability-tell |
 | view.* 100 to 105 | page side only: a sim row refuses them | none |
+| view.worldField 106 | `script` field, via `worldFields` | world-fields-view |
 
 | Other output | Reaches the page as | Proof (engine test) |
 |---|---|---|
@@ -769,7 +770,8 @@ These are findings, not promises:
   lifetime changes, not network joins. `strike.target` has no producer.
 - **Refused commands.** `impulse` and `weather` refuse at install; view
   ids 100–105 have no adapter after Z9 (weather field tables supply eased
-  presentation state with no script).
+  presentation state with no script). On the v2 view lane, 103
+  (`sounds`) and 106 (`worldFields`) land as command records.
 - **Saves.** Format admission checks migration chains, but decision
   restore needs the exact `stateVersion` and runs no migration.
 - **Bounds.** 16 events bound one call, not the queue. `hold` does not
@@ -1013,6 +1015,15 @@ it unplaced with x, y and z zero; `gain` is 0 to `VIEW_SOUND.gainMax` (4). The h
 rest of the frame, so one record outside these rules refuses the whole frame before anything lands; a landed frame
 plays its sounds in record order. A cue id resolves through the shard's audio cues as every cue row's does; one the
 client cannot play is silent.
+`worldFields` (HOST-AUDIT HA7, Wave 2, `view-world-field.ts`) let a frame write the shard's `script` world fields: the
+rows give a `capacity` (1 to `VIEW_WORLD_FIELD.capacity`, 64) and the host lends kind 10 the sum of `sounds.capacity`
+and `worldFields.capacity`, carrying the ids those rows name (103 with `sounds`, 106 with `worldFields`); a record
+naming any other id refuses the frame. A write is a command record from a binding the lane holds, op 106
+(`view.worldField`), target the field's place in `look.fields` (0 first), request zero and operands `channel, x, z,
+radius, value, mode`, all finite: the cells of that channel within `radius` metres (at most 256) of (x, z) are set to
+`value` (mode 0), raised to at least it (1) or lowered to at most it (2), `value` 0 to 1, each relaxing back to the
+row's `rest` over its `relax`. Records land in order after the frame validates, a frozen binding's skipped. One that
+names a row that is not `script`, a channel the row lacks, another mode or a radius out of range writes nothing.
 engine `src/shared/engine/script/viewProgram.ts` engine `src/client/game/shardfile/clientViewProgram.ts`
 
 ### Query operation and reply records

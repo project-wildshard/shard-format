@@ -1,8 +1,9 @@
 /**
  * HOST-AUDIT HA17 (G9, G16): the `follow` mover driver. A native platform the engine poses each tick from a named
  * `body` (a creature spawn placing one body, or a runtime actor): `offset` metres in the body's frame, turned with its
- * yaw plus `yaw`. `carry`: whether riders keep its momentum when they leave it; `clearance`: the headroom kept over its
- * deck. A huge mount's deck is one. It keeps no state of its own. Plain data, no three.js.
+ * yaw plus `yaw`. `carry`: whether riders keep its momentum when they leave it; `clearance`: how far above the deck a
+ * jumping rider still rides with it (a jump on a walking mount lands where it left). A huge mount's deck is one. It
+ * keeps no state of its own. Plain data, no three.js.
  */
 import {
   finite,

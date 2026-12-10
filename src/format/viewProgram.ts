@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { VIEW_SOUND } from './view-sound.ts';
+import { VIEW_WORLD_FIELD } from './view-world-field.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128)), finite = v.pipe(v.number(), v.finite());
 const count = (min: number, max: number) => v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max));
@@ -22,6 +23,8 @@ const ref: v.GenericSchema<ViewTargetRefInput, ViewTargetRef> = v.union([id, v.s
 const uniqueCues = (rows: readonly string[]): boolean => new Set(rows).size === rows.length;
 const cues = v.pipe(v.array(id), v.nonEmpty(), v.maxLength(VIEW_SOUND.cues), v.check<string[], string>(uniqueCues, 'Each view sound cue once'));
 const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOUND.capacity) });
+/** HOST-AUDIT HA7 (Wave 2): the `view.worldField` (106) records a frame may write. */
+const worldFields = v.strictObject({ capacity: count(VIEW_WORLD_FIELD.least, VIEW_WORLD_FIELD.capacity) });
 /** A per-instance attribute a batch writes: its name and how many components of each copy's (1 to 4). */
 const attribute = v.strictObject({ name: id, itemSize: count(1, 4) });
 const BATCH_ATTRIBUTES = 2;
@@ -127,7 +130,9 @@ const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferO
  * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `puffs` are dome puff pools the program owns (HA19), lent to its own
  * channels and transforms as objects `<id>.<n>`. `sounds` are the cues a frame may play (each
  * a cue id its shard declares), at most `capacity` a frame, as view sound records (view-sound.ts): a one-shot voice at a world point or
- * unplaced, with a gain. A program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
+ * unplaced, with a gain. `worldFields` lets a frame write the shard's `script` world fields, at most `capacity`
+ * `view.worldField` records a frame (view-world-field.ts, which says how command records sit on the view lane). A
+ * program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
  * reaches the sim or a save.
  */
 export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgramRows> = v.pipe(v.strictObject({
@@ -174,6 +179,9 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
    *  `uTime` uniforms each frame, as a quest view host drew its puffs */
   puffs: v.exactOptional(puffs),
   sounds: v.exactOptional(sounds),
+  /** HOST-AUDIT HA7 (Wave 2): the shard's `script` world fields a frame may write, as up to `capacity` `view.worldField`
+   *  (106) command records (view-world-field.ts) */
+  worldFields: v.exactOptional(worldFields),
   /** a written matrix's translation length, column scale range and normalized column cross-dot stay inside these */
   bounds: v.strictObject({ translation: v.pipe(finite, v.minValue(0)), scale: v.tuple([v.pipe(finite, v.minValue(0)), v.pipe(finite, v.minValue(0))]), shear: v.pipe(finite, v.minValue(0), v.maxValue(1)) }),
 }), v.check(rows => (rows.system === undefined) !== (rows.slot === undefined) && (rows.slot === undefined || rows.before.length === 0),
@@ -324,6 +332,9 @@ interface ViewProgramRowsInputFields {
         cues: (string)[];
         capacity: number;
     };
+    worldFields?: {
+        capacity: number;
+    };
     bounds: {
         translation: number;
         scale: [
@@ -458,6 +469,9 @@ interface ViewProgramRowsFields {
     })[];
     sounds?: {
         cues: (string)[];
+        capacity: number;
+    };
+    worldFields?: {
         capacity: number;
     };
     bounds: {

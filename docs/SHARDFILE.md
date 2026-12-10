@@ -1565,8 +1565,10 @@ the engine poses it each tick from the named `body` (a `creatures`
 spawn that places one body, with no `count`, or a runtime actor),
 `offset` metres (each axis up to 50) in the body's frame, turned with
 the body's yaw plus `yaw` (±π, default 0). `carry` says whether riders
-keep its momentum when they leave it and `clearance` is the headroom
-kept over its deck (0.5 to 20 m). Its trigger is `always`, with no
+keep its momentum when they leave it, and `clearance` (0.5 to 20 m)
+is how far above the deck a jumping rider still rides with it: a jump
+on a walking mount lands where it left, as on a ship's deck. A rider
+who rises past it, or walks off, leaves the deck. Its trigger is `always`, with no
 clip, `carry`, `atEnd` or `restoreFrom`. It lowers to
 `MOVER_DRIVER_MODULES.follow` (native only, no guest module) with
 input `[x, y, z, yaw, carry 0/1, clearance]`. It keeps no state of its own:
@@ -2758,7 +2760,8 @@ optional fields:
 - `deck`: a huge mount others stand on rides a native `movers` row
   (G16) with a `follow` driver on one spawn of this species. The deck
   says whether riders on it keep its momentum (`carry`) and its
-  `clearance` (headroom, 0.5 to 20 m), and its mover's driver says the
+  `clearance` (0.5 to 20 m: how far above the deck a jumping rider
+  still rides with it), and its mover's driver says the
   same;
 - `saddles`: the items that fit it, each adding `speed` (a share of
   each gait, up to 2).
@@ -2979,7 +2982,12 @@ with a gain
 per-instance attributes (`attributes`, one or two, not beside
 `attribute`), so a posed draw's two pose attributes move in one batch. A
 program lands up to 512 channels (HA16; 256 before), so a module can
-write two visual fields of every slot of four 32-slot pools.
+write two visual fields of every slot of four 32-slot pools. A
+program with `worldFields` `{capacity}` (HA7, Wave 2: 1 to 64) may
+write the shard's `script` world fields (`look.fields`), up to that
+many `view.worldField` (106) command records a frame, each setting,
+raising or lowering one channel's cells in a disc, which then relax
+back to rest (SCRIPT-ABI, "Header and region directory").
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no
