@@ -84,3 +84,12 @@ this lane's copy of it was dropped.
 - Proof (engine, format linked): both director users run with the
   director moved to `directors/finale.json` and named by the row,
   the default name refused; 1800 ticks equal every tick.
+- Codex round 1 (read-only): a `server/quest` row could name a director
+  the folder does not carry; folder admission now refuses it
+  (`director-file`, beside `item-templates`, which is folder-only too).
+  The fresh-name tests now admit a whole scene and director, not only
+  refuse `{}`. Left as it is: a director document's own fit to the
+  engine's loader (a named `module.file`, empty inline bytes, hashes
+  that agree) is not checked here, under the old name or a new one;
+  the engine refuses at load, by name. A chapter's rows name their
+  director inside a named file, which folder admission does not read.

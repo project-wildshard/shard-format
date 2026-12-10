@@ -5,9 +5,12 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { ChapterDirectorSchema } from './chapterDirector.ts'
-import { DEFAULT_DIRECTOR_FILE } from './director-file.ts'
+import { DEFAULT_DIRECTOR_FILE, questDirectorErrors } from './director-file.ts'
 import { NativeAssemblySchema } from './nativeAssembly.ts'
-import { platformFileFamily } from './platformFileFamilies.ts'
+import {
+  platformFileFamily,
+  validatePlatformFile,
+} from './platformFileFamilies.ts'
 import { QuestServerSchema } from './quest-server.ts'
 import {
   registeredJsonContract,
@@ -121,4 +124,90 @@ test('HOST-AUDIT HA22: chapter rows may name their director file', (): void => {
     safeParse(ChapterDirectorSchema, { ...chapter, director: 'finale' })
       .success,
   ).toBe(false)
+})
+
+const MODULE = 'a'.repeat(64)
+const DIRECTOR_DOCUMENT = {
+  // oxlint-disable-next-line unicorn/no-null -- a director document's bindings are null by its schema
+  bindings: null,
+  declaration: {
+    entity: 9000,
+    events: [
+      {
+        direction: 'output',
+        id: 9001,
+        key: 'gate.open',
+        max: 0,
+        min: 0,
+        type: 'none',
+      },
+    ],
+    id: 'chapter.end',
+    inputs: [{ key: 'seen', max: 1, min: 0 }],
+    module: MODULE,
+    parameters: [1, 1],
+    subscriptions: [],
+  },
+  module: { bytes: '', file: 'behaviour/director.wasm', module: MODULE },
+  seed: 1,
+  stages: {
+    id: 'chapter.end.stages',
+    inputs: { opened: 'event:gate.open' },
+    script: MODULE,
+    stages: [
+      { id: 'ready', next: [{ target: 'opened', when: 'opened' }] },
+      { do: [{ emit: 'gate.open' }], id: 'opened' },
+    ],
+    version: 2,
+  },
+}
+const SCENE_DOCUMENT = {
+  imports: [],
+  scene: {
+    materials: [{ id: 'kit', kind: 'port', source: 'kit' }],
+    nodes: [
+      { children: ['path'], id: 'root', kind: 'group' },
+      {
+        geometry: 'path',
+        id: 'path',
+        kind: 'mesh',
+        material: 'kit',
+        missing: 'empty',
+      },
+    ],
+    root: 'root',
+    version: 1,
+  },
+}
+
+test('HOST-AUDIT HA22 (Codex r1): a whole scene and director admit under fresh ids as under the fixed names', (): void => {
+  for (const [name, source, value] of [
+    ['directors/main.json', DIRECTOR, DIRECTOR_DOCUMENT],
+    ['directors/finale.json', DIRECTOR, DIRECTOR_DOCUMENT],
+    ['scenes/cove.json', SCENE, SCENE_DOCUMENT],
+    ['scenes/harbour.json', SCENE, SCENE_DOCUMENT],
+  ] as const) {
+    expect(validatePlatformFile(name, source, value)?.source).toBe(source)
+  }
+})
+
+test('HOST-AUDIT HA22 (Codex r1): server/quest names only a director the folder carries', (): void => {
+  const quest = {
+    version: 1,
+    hosts: [{ ...composition, director: 'directors/finale.json' }],
+  }
+  expect(
+    questDirectorErrors(quest, [{ name: 'directors/finale.json' }]),
+  ).toEqual([])
+  expect(questDirectorErrors(quest, [{ name: DEFAULT_DIRECTOR_FILE }])).toEqual(
+    [
+      'server/quest names director directors/finale.json, which the folder does not carry',
+    ],
+  )
+  expect(
+    questDirectorErrors(
+      { version: 1, hosts: [{ ...composition, director: true }] },
+      [],
+    ),
+  ).toEqual([])
 })

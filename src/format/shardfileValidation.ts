@@ -13,7 +13,7 @@ import { ktx2DeviceCosts } from './ktx2Cost.ts';
 import { isTerrainTileData } from './terrainTileBytes.ts';
 import { parseImageAsset } from './stillImage.ts';
 import { parseWorldTargets, worldTargetRules } from './worldTargets.ts';
-import { checkItemFolder } from './item-template.ts';
+import { checkItemFolder } from './item-template.ts'; import { checkQuestDirectors } from './director-file.ts';
 import { parseShardfile, type Shardfile } from './shardSchema.ts';
 import { assetCost, offlineMemoryAdmission, performanceTargetIssues } from './shardfile-assets.ts';
 import { preflightDeclaredCosts, validateShardfileAssets } from './assetAdmission.ts';
@@ -293,7 +293,7 @@ export function validateShardfileFolder(files: ShardfileFiles, ports: ShardfileV
   coded('carried-ktx2', (): void => { refuseCarriedKtx2(index, files.paths(), ports.judged); });
   const shard = admitShardfileFolder(coded('shard-schema', (): unknown => assembleOutputShardfile(index, payloads)), assets, ports.hash, 'warn', scripts, { sections: payloads, mountedImages, index, rawImages, judged: ports.judged ?? 'upload', armed: ports.armed });
   checkWorldTargets(shard, payloads.get('world/targets'));
-  checkItemFolder(shard.items, index.files, payloads);
+  checkItemFolder(shard.items, index.files, payloads); checkQuestDirectors(payloads.get('server/quest'), index.files);
   if (!declaredSourceMatches(shard, index, ports.hash)) throw issueError('source-hash', 'Output sections differ from the declared source hash');
   return { index, shard, assets, sections: payloads, scripts, ...deprecationReport({ index, sections: payloads, cook }, [...warnings, ...phoneCopyWarnings(cook?.mounts ?? []), ...modelLibraryWarnings(payloads.get('models/library'), index.files, assets), ...worldFieldWarnings(shard.look.fields ?? [], assets)]), policy: admittedVerdict(shard), audio: shardfileRecordings({ cook, read: files.read, shard, assets }) };
 }
