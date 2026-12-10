@@ -1006,7 +1006,8 @@ writes the first attribute's `itemSize` components from the copy's first values 
 batch's `draw` names an instanced draw its owner lends, or one of the program's own `draws` (HA16): a posed library's
 draw of up to `capacity` copies the host builds, adds to the scene and lends under that id.
 `sounds` (HOST-AUDIT HA16) are the cues a frame may play: the rows name each cue id once and a `capacity`, and the
-host sizes kind 10 at that many records (64 bytes each; none without `sounds`). Before each call the host zeroes kind
+host sizes kind 10 at that many records (64 bytes each; with `worldFields`, below, the two capacities summed; none
+without either). Before each call the host zeroes kind
 10's directory count and header offset 56; after it, both must be equal and at most the capacity. A sound is a command
 record with binding 0 (bindings and targets are zero-based), op `VIEW_SOUND.op` (103, the command table's
 `view.sound`; its v1 record has no reader since WASM-HOST H13), target the cue's index in `sounds.cues`, request zero
@@ -1017,11 +1018,14 @@ plays its sounds in record order. A cue id resolves through the shard's audio cu
 client cannot play is silent.
 `worldFields` (HOST-AUDIT HA7, Wave 2, `view-world-field.ts`) let a frame write the shard's `script` world fields: the
 rows give a `capacity` (1 to `VIEW_WORLD_FIELD.capacity`, 64) and the host lends kind 10 the sum of `sounds.capacity`
-and `worldFields.capacity`, carrying the ids those rows name (103 with `sounds`, 106 with `worldFields`); a record
-naming any other id refuses the frame. A write is a command record from a binding the lane holds, op 106
+and `worldFields.capacity`, one pool carrying the ids those rows name (103 with `sounds`, 106 with `worldFields`): a
+frame may spend it on either id, and a record naming any other id refuses the frame. The records fit inside
+`budget.ioBytes`. The engine has the lane's records and the field write (16adba2e1); its page's wiring of
+`worldFields` to the lane is still to come. A write is a command record from a binding the lane holds, op 106
 (`view.worldField`), target the field's place in `look.fields` (0 first), request zero and operands `channel, x, z,
-radius, value, mode`, all finite: the cells of that channel within `radius` metres (at most 256) of (x, z) are set to
-`value` (mode 0), raised to at least it (1) or lowered to at most it (2), `value` 0 to 1, each relaxing back to the
+radius, value, mode`, all finite: the cells of that channel whose centres lie within `radius` metres (at most 256) of
+(x, z), and always the cell holding (x, z), are set to `value` (mode 0), raised to at least it (1) or lowered to at most
+it (2), `value` held to 0 to 1, each relaxing back to the
 row's `rest` over its `relax`. Records land in order after the frame validates, a frozen binding's skipped. One that
 names a row that is not `script`, a channel the row lacks, another mode or a radius out of range writes nothing.
 engine `src/shared/engine/script/viewProgram.ts` engine `src/client/game/shardfile/clientViewProgram.ts`

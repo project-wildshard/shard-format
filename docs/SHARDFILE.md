@@ -2234,10 +2234,12 @@ Colours are linear RGB, distances metres, times seconds.
   length (`world field files: ...`) until the D step refuses it.
 - a `script` field is written by the view command `view.worldField`
   (ABI id 106, in `WORLD_FIELD_COMMANDS` beside `SCRIPT_COMMANDS` until
-  the engine lowers it): operands `[field, channel, x, z, radius,
-  value, mode]`, `field` the row's place in `look.fields` (0 first),
-  the cells within `radius` set (`mode` 0), raised to at least (1) or
-  lowered to at most (2) `value`, then relaxing to `rest`.
+  the engine lowers it), a v2 view lane command record from a
+  `view.program` row with `worldFields`: its target the row's place
+  in `look.fields` (0 first), operands `[channel, x, z, radius, value,
+  mode]`, the cells within `radius` (and the cell holding x, z) set
+  (`mode` 0), raised to at least (1) or lowered to at most (2) `value`
+  (held to 0..1), then relaxing to `rest`.
 
 Graph budgets: the 16-step loop cap and the sky graph's zero samplers
 stand. The re-audit's over-cap cases (24-tap sun shafts, a 14-plus-5
@@ -2984,10 +2986,13 @@ per-instance attributes (`attributes`, one or two, not beside
 program lands up to 512 channels (HA16; 256 before), so a module can
 write two visual fields of every slot of four 32-slot pools. A
 program with `worldFields` `{capacity}` (HA7, Wave 2: 1 to 64) may
-write the shard's `script` world fields (`look.fields`), up to that
-many `view.worldField` (106) command records a frame, each setting,
-raising or lowering one channel's cells in a disc, which then relax
-back to rest (SCRIPT-ABI, "Header and region directory").
+write the shard's `script` world fields (`look.fields`) with
+`view.worldField` (106) command records, each setting, raising or
+lowering one channel's cells in a disc, which then relax back to rest.
+`sounds` and `worldFields` share one record pool: their capacities
+summed, records of either id, all fitting in `budget.ioBytes`
+(SCRIPT-ABI, "Header and region directory"). The engine page's wiring
+of `worldFields` is still to come.
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no

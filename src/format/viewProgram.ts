@@ -23,6 +23,15 @@ const ref: v.GenericSchema<ViewTargetRefInput, ViewTargetRef> = v.union([id, v.s
 const uniqueCues = (rows: readonly string[]): boolean => new Set(rows).size === rows.length;
 const cues = v.pipe(v.array(id), v.nonEmpty(), v.maxLength(VIEW_SOUND.cues), v.check<string[], string>(uniqueCues, 'Each view sound cue once'));
 const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOUND.capacity) });
+/** Codex HA7 r1: one view command record's bytes (the sim lanes' kind-10 record). */
+const COMMAND_BYTES = 64;
+/** A row that lends no records. */
+const NO_COMMANDS = 0;
+/** Codex HA7 r1: the lane's command records (`sounds` and `worldFields` share one capacity) leave room in `ioBytes` for
+ *  the header and the other regions: the records alone must be smaller than the IO. */
+function commandsFitIo(rows: Readonly<{ budget: Readonly<{ ioBytes: number }>; sounds?: Readonly<{ capacity: number }>; worldFields?: Readonly<{ capacity: number }> }>): boolean {
+  return ((rows.sounds?.capacity ?? NO_COMMANDS) + (rows.worldFields?.capacity ?? NO_COMMANDS)) * COMMAND_BYTES < rows.budget.ioBytes;
+}
 /** HOST-AUDIT HA7 (Wave 2): the `view.worldField` (106) records a frame may write. */
 const worldFields = v.strictObject({ capacity: count(VIEW_WORLD_FIELD.least, VIEW_WORLD_FIELD.capacity) });
 /** A per-instance attribute a batch writes: its name and how many components of each copy's (1 to 4). */
@@ -195,7 +204,8 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   for (const row of rows.channels) if (row.kind === 'tell') tells.set(row.tell, [...(tells.get(row.tell) ?? []), row.param]);
   return [...tells.values()].every(params => viewTellShape(params) !== null);
 }, 'Each tell names exactly one shape\'s parameters, each once'), v.check<ViewProgramRows, string>(batchesFitDraws, 'A batch writes no more copies than its own draw holds'),
-v.check<ViewProgramRows, string>(puffSpheresHeld, 'A view puff sphere is one its pool holds'));
+v.check<ViewProgramRows, string>(puffSpheresHeld, 'A view puff sphere is one its pool holds'),
+v.check<ViewProgramRows, string>(commandsFitIo, 'A view program\'s command records fit inside its IO'));
 
 
 

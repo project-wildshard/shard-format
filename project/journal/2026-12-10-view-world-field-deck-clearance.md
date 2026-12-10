@@ -27,3 +27,16 @@ deck", which reads like a ceiling. The engine (5cbc5ab5b) took it as how
 far above the deck a jumping rider still rides with it, so a jump on a
 walking mount lands where it left. Docs and the source comment now say
 that. There is no schema change.
+
+Codex review, round 1. Six findings, all taken:
+
+- A program's command records must now fit inside `budget.ioBytes`. The
+  records alone are refused if they fill it: 64 writes at 4,096 bytes was
+  a full IO with no room for the header.
+- The docs say the engine page's wiring is still to come.
+- `sounds` and `worldFields` are documented as one shared pool, since
+  the lane checks only the total.
+- The seven-operand wording for 106 is now the target plus six operands.
+- The engine's two quiet rules are written down: the value is held to
+  0..1, and the cell holding (x, z) is always written.
+- A test now checks that an explicit `undefined` is refused.
