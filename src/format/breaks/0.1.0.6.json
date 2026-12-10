@@ -1264,6 +1264,14 @@
     {
       "path": "./weatherClimate#WeatherClimateShapeSchema",
       "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./rows#RowsSchema>2.weather[]|0.climate>3.channels[]",
+      "noFileChange": "HOST-AUDIT HA9 Wave 2: a weather channel gains optional easing ('linear') and field; the new check refuses only a channel naming easing: 'linear' with no ease, a field no file has carried before, so every admitted file still admits and reads the same"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema.channels[]",
+      "noFileChange": "HOST-AUDIT HA9 Wave 2: a weather channel gains optional easing ('linear') and field; the new check refuses only a channel naming easing: 'linear' with no ease, a field no file has carried before, so every admitted file still admits and reads the same"
     }
   ]
 }

@@ -2,8 +2,10 @@
 /**
  * HOST-AUDIT HA9 (G3, J486): one weather. A client plan's `weather.fields` feature (eased channels set by a quest's
  * flags) becomes the `climate` of the file's first plain `world/weather` row: each field a declared channel (its
- * `else` the rest, `min` and `max` the range, the ease rate), each step a hold on the quest's flags that sets the
- * channel, the earlier step the higher priority (the old table took the first match).
+ * `else` the rest, `min` and `max` the range, its ease linear at the field's rate, the field it writes the old one,
+ * its id the field's with dots as dashes), each step a hold on the quest's flags that sets the channel, the earlier
+ * step the higher priority (the old table took the first match). A file with no weather row at all gets one plain
+ * row that never changes (one calm state, every built-in channel at 0) to carry the climate.
  *
  * It fills, never moves: the feature stays until HA9's delete step (D), and a row that has a climate is never touched.
  * A same-version repair: it writes only a climate the format admits (a field named like a built-in channel, a step
@@ -25,8 +27,13 @@ const FIELDS = 'weather.fields'
 const NONE = 0
 const ONE = 1
 const MAX_PRIORITY = 99
-/** The old table's channel names a climate channel id can carry. */
+/** The old table's channel names a climate channel id can carry, dots read as dashes. */
 const CHANNEL_ID = /^[a-z][a-z0-9-]{0,31}$/u
+/** The plain row a file with no weather gets: one calm state that follows itself, a day long. */
+const CALM = 'calm'
+const DAY_SECONDS = 86_400
+const STILL = { overcast: NONE, rain: NONE, wet: NONE, wind: NONE, fog: NONE }
+const CARRIER_ROW = 'weather'
 
 function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -125,6 +132,20 @@ function firstMatch(steps: readonly unknown[]): {
     : { fallback: live[open], reached: live.slice(NONE, open) }
 }
 
+/** The old field's constant-speed ease as a linear channel's: `rate` units a second, or one unit over `seconds`. */
+function linearEase(ease: unknown): JsonRecord {
+  if (!isRecord(ease)) {
+    return {}
+  }
+  const { rate, seconds } = ease
+  if (typeof rate === 'number') {
+    return { ease: rate, easing: 'linear' }
+  }
+  return typeof seconds === 'number' && seconds > NONE
+    ? { ease: ONE / seconds, easing: 'linear' }
+    : {}
+}
+
 /** One old field as a channel and its holds; undefined when it does not carry over. */
 function fieldOf(
   field: unknown,
@@ -133,8 +154,8 @@ function fieldOf(
   if (!isRecord(field) || typeof field['field'] !== 'string') {
     return undefined
   }
-  const id = field['field']
   const { ease, steps } = field
+  const id = field['field'].replaceAll('.', '-')
   if (
     !CHANNEL_ID.test(id) ||
     (WEATHER_CHANNELS as readonly string[]).includes(id) ||
@@ -147,7 +168,8 @@ function fieldOf(
     id,
     rest: isRecord(fallback) ? fallback['value'] : field['else'],
     range: [field['min'], field['max']],
-    ...(isRecord(ease) ? { ease: ease['rate'] } : {}),
+    ...linearEase(ease),
+    field: field['field'],
   }
   const holds = reached.map((step: unknown, index: number): JsonRecord => ({
     id: `${id}.step-${String(index + ONE)}`,
@@ -268,14 +290,41 @@ function weatherAdmits(section: unknown): boolean {
   }).success
 }
 
-/** The climate the step would write: the feature's, when the first plain row has none. */
+/** Whether `world/weather` has no row at all (Codex HA9: a program row is a weather too). */
+function noWeather(shard: Readonly<MigratingShard>): boolean {
+  const section = shard.sections.get(WEATHER)
+  const rows = isRecord(section) ? section['rows'] : undefined
+  const weather = isRecord(rows) ? rows['weather'] : undefined
+  return Array.isArray(weather) && weather.length === NONE
+}
+
+/** The plain row a file with no weather gets to carry its climate: calm, all day, every built-in channel at 0. */
+function carrierRow(): JsonRecord {
+  return {
+    id: CARRIER_ROW,
+    states: [
+      {
+        id: CALM,
+        next: CALM,
+        length: [DAY_SECONDS, DAY_SECONDS],
+        numbers: { ...STILL },
+      },
+    ],
+    initial: { ...STILL },
+    soak: NONE,
+    dry: NONE,
+    modes: [],
+  }
+}
+
+/** The climate the step would write: the feature's, when the first plain row has none (or the file has no weather). */
 function pendingClimate(
   shard: Readonly<MigratingShard>,
 ): JsonRecord | undefined {
   const feature = fieldsFeature(shard)
   if (
     feature === undefined ||
-    plainRow(shard) === undefined ||
+    (plainRow(shard) === undefined && !noWeather(shard)) ||
     anyClimate(shard)
   ) {
     return undefined
@@ -286,13 +335,22 @@ function pendingClimate(
     : undefined
 }
 
+/** A copy of the weather section to fill, with the carrier row in when the file has no weather. */
+function sectionToFill(shard: Readonly<MigratingShard>): unknown {
+  const section = structuredClone(shard.sections.get(WEATHER))
+  if (noWeather(shard) && isRecord(section) && isRecord(section['rows'])) {
+    section['rows']['weather'] = [carrierRow()]
+  }
+  return section
+}
+
 /** The weather section with the climate on its first plain row, when the step applies. */
 function filledSection(shard: Readonly<MigratingShard>): unknown {
   const climate = pendingClimate(shard)
   if (climate === undefined) {
     return undefined
   }
-  const section = structuredClone(shard.sections.get(WEATHER))
+  const section = sectionToFill(shard)
   const target = plainRow({ ...shard, sections: new Map([[WEATHER, section]]) })
   if (target === undefined) {
     return undefined

@@ -6,7 +6,9 @@
  * - **channels**: declared channels past the built-in five (dust, mist, a lightning flash ...): a rest value, a range in
  *   the channel's own units (0 to 1 when absent), an ease rate, and optionally the `world/days` sky named key whose
  *   weight it writes (G2's one blend stack). Every channel, built-in or declared, is a look input a material graph
- *   binds as `{ day: 'weather.<id>' }` (wetness on every material).
+ *   binds as `{ day: 'weather.<id>' }` (wetness on every material). A channel eases exponentially at `ease` per
+ *   second, or by `ease` units a second with `easing: 'linear'`; one with a `field` also writes a declared host f64
+ *   state field each frame, which whatever follows that field reads (light emitters, painted looks, graphs).
  * - **values**: each state's value per declared channel (rest when absent).
  * - **odds**: weighted next states, replacing a state's one `next` where given.
  * - **cells**: local cells over the global state: a circle or box, a soft edge, an optional height band, a drift, the
@@ -105,6 +107,8 @@ const TURN = Math.PI * HALF_TURNS
 const CHANNEL_ID =
   /^(?!constructor$|prototype$|[xz][01]$)[a-z][a-z0-9-]{0,31}$/u
 const ID = /^[a-z][a-zA-Z0-9.:-]*$/u
+/** A declared state field's name (HA9: the field a channel writes). */
+const FIELD_NAME = /^[a-z][a-z0-9.-]{0,127}$/u
 
 type XZ = [number, number]
 type Range = [number, number]
@@ -114,6 +118,8 @@ type WeatherChannel = {
   rest: number
   range?: Range
   ease?: number
+  easing?: 'linear'
+  field?: string
   sky?: string
 }
 type WeatherOdds = { from: string; to: string; weight: number }
@@ -307,8 +313,15 @@ const WeatherChannelSchema: GenericSchema<WeatherChannel, WeatherChannel> =
       rest: bounded(-MAX_DISTANCE, MAX_DISTANCE),
       range: exactOptional(span),
       ease: exactOptional(bounded(NONE, MAX_RATE)),
+      easing: exactOptional(literal('linear')),
+      field: exactOptional(pipe(string(), regex(FIELD_NAME))),
       sky: exactOptional(pipe(string(), minLength(ONE), maxLength(MAX_ID))),
     }),
+    check(
+      (row: WeatherChannel): boolean =>
+        row.easing === undefined || row.ease !== undefined,
+      'a linear channel names its ease',
+    ),
     check(
       (row: WeatherChannel): boolean =>
         !(WEATHER_CHANNELS as readonly string[]).includes(row.id),
@@ -612,6 +625,8 @@ interface ClimateContext {
   readonly tags: readonly string[]
   /** The quest ids (undefined: the file declares no quest table, so no quest is checked). */
   readonly quests: QuestBook | undefined
+  /** The declared host f64 shared state fields a channel may write (undefined: not checked). */
+  readonly fields?: readonly string[]
 }
 /** The file's quest table: its quest ids and its flags (Codex HA9 r1). A hold on a quest the table declares reads only
  * its flags; a quest the table does not name (a quest page's own) is not checked here. */
@@ -738,6 +753,31 @@ function holdErrors(
   return errors
 }
 
+/** HA9: a channel's `field` is a declared host f64 shared state field, written by one channel only. */
+function fieldErrors(
+  where: string,
+  climate: Readonly<WeatherClimate>,
+  context: Readonly<ClimateContext>,
+): string[] {
+  const declared =
+    context.fields === undefined ? undefined : new Set(context.fields)
+  const written = (climate.channels ?? []).flatMap(
+    (row: Readonly<WeatherChannel>): string[] =>
+      row.field === undefined ? [] : [row.field],
+  )
+  return [
+    ...(declared === undefined
+      ? []
+      : written
+          .filter((field: string): boolean => !declared.has(field))
+          .map(
+            (field: string): string =>
+              `${where}: field ${field} is no declared host f64 shared state field`,
+          )),
+    ...(unique(written) ? [] : [`${where}: two channels write one field`]),
+  ]
+}
+
 /** A strike's hit, a channel's sky key and the cover's tags. */
 function nameErrors(
   where: string,
@@ -766,6 +806,7 @@ function nameErrors(
         (row: Readonly<WeatherChannel>): string =>
           `${where} channel ${row.id}: sky ${String(row.sky)} is no world/days sky named key from weather`,
       ),
+    ...fieldErrors(where, climate, context),
     ...(climate.cover?.volumes ?? [])
       .filter((tag: string): boolean => !tags.has(tag))
       .map(
@@ -880,6 +921,12 @@ function sharedContext(
       (row: Readonly<{ id: string }>): string => row.id,
     ),
     tags: declaredTags(sections),
+    fields: shard.state.shared
+      .filter(
+        (field: FieldRow): boolean =>
+          field.type === 'f64' && field.privacy === 'host',
+      )
+      .map((field: FieldRow): string => field.name),
     quests:
       shard.quests === undefined
         ? undefined

@@ -201,7 +201,9 @@
            0,
            2
           ],
-          "ease": 0.5
+          "ease": 0.5,
+          "easing": "linear",
+          "field": "dust"
          }
         ],
         "holds": [
