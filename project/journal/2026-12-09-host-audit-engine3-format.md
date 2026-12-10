@@ -48,3 +48,11 @@ fixture.
 - Held: sharddev's SDK writer has no `schedule` or `crouchDisc`
   setter and pins the old format. That is the S step (sharddev's
   lane); the rows pass through its creature writer as data already.
+
+## Codex round 2 (1 SHOULD)
+
+- Fixed: the author docs (SHARDFILE.md, the senses guide) said 0.102.0
+  lets a plan drop `player/stealth`, but the round-1 engine warning
+  lived only in a note the contract page leaves out for a section with
+  named hosts. Both docs now say it needs an engine with the senses
+  gate (after v0.1.134), and to keep the section until then.

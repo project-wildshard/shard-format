@@ -2655,7 +2655,11 @@ only, as are the world reads `worldLight`, `waterLevel`,
 no migration: `senses.stealth` (the `player/stealth` section and the
 `stealth.entry` kind). From 0.102.0 a `stealth.entry` row requires no
 `player/stealth`: a senses shard keeps the row for the night, riding
-and the shot's reactions, and the old stealth host stands down.
+and the shot's reactions, and the old stealth host stands down. The
+engine must have the HA20 senses gate for that (the first engine
+release after v0.1.134); an older engine still lists the section for
+the kind and refuses a plan without it, so keep `player/stealth` until
+your pinned engine has the gate.
 
 ### Mounts (the species `mount`, HOST-AUDIT HA17, G9)
 
