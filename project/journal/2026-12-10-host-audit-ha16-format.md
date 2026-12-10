@@ -80,3 +80,9 @@ anything lands (the engine reader does that in `validate`), how cue ids
 resolve (as every cue row's: the shard's audio, an unknown one silent),
 that the host zeroes the count and header word before each call, and
 that the IO layout counts 24 view kinds, not 22.
+
+Codex round 2: the lock's fingerprint of the cue check was stale (the
+check changed after the lock was written; the push refused it), a
+one-copy flock admitted 4,096 tints (now at most one per copy, checked
+on the stage; copies past the list keep the look's colour), and the
+guide said a frame plays one sound (it plays none up to the capacity).

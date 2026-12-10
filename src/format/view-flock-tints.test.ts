@@ -21,7 +21,7 @@ function stage(draw: Record<string, unknown>): Record<string, unknown> {
   }
 }
 
-test('HA16: an ambient flock draw may colour its copies in order', (): void => {
+test('HA16: an ambient flock draw may colour its first copies in order, one tint per copy at most', (): void => {
   expect(safeParse(WorldAssemblyStageSchema, stage({})).success).toBe(true)
   expect(
     safeParse(

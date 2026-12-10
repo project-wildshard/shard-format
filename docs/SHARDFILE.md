@@ -2863,7 +2863,8 @@ from the values they lend. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
 table rows. A flock's calls are view sounds: the rows declare the cues
-(`sounds`) and a frame plays one at a world point with a gain
+(`sounds`) and a frame plays none up to `sounds.capacity` of them,
+each once, at a world point or unplaced, with a gain
 (SCRIPT-ABI, "Header and region directory").
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it

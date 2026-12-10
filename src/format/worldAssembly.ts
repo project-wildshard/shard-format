@@ -10,11 +10,19 @@ import { RopeDeckSiteSchema, RopeDeckSpanSchema } from './ropeDeckSite.ts';
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const finite = v.pipe(v.number(), v.finite());
 const label = v.pipe(v.string(), v.minLength(1), v.maxLength(96));
-/** HA16: an ambient flock draw's per-copy colours (0xrrggbb), at most one per copy a draw holds */
-const TINT = { least: 0, most: 16_777_215, copies: 4096 } as const;
-const tint = v.pipe(v.number(), v.integer(), v.minValue(TINT.least), v.maxValue(TINT.most));
-const tints = v.pipe(v.array(tint), v.maxLength(TINT.copies));
+/** HA16: an ambient flock draw's per-copy colours (0xrrggbb, `least` to `most`), and the most tints or perches a stage
+ *  names (`rows`) */
+const FLOCK = { least: 0, most: 16_777_215, rows: 4096 } as const;
+const tint = v.pipe(v.number(), v.integer(), v.minValue(FLOCK.least), v.maxValue(FLOCK.most));
+const tints = v.pipe(v.array(tint), v.maxLength(FLOCK.rows));
 const flockDraw = v.strictObject({ slot: id, look: id, castShadow: v.boolean(), tints: v.exactOptional(tints) });
+/** At most one tint per copy the flock draws. */
+function tintsFit(stage: { readonly draw: { readonly tints?: readonly number[] }; readonly rows: { readonly count: number } }): boolean {
+  return (stage.draw.tints?.length ?? 0) <= stage.rows.count;
+}
+const flockObject = v.strictObject({ kind: v.literal('ambient-flock'), id, label, rows: AmbientFlockSchema,
+  draw: flockDraw, perches: v.pipe(v.array(v.strictObject({ x: finite, y: finite, z: finite })), v.maxLength(FLOCK.rows)) });
+const flockStage = v.pipe(flockObject, v.check<v.InferOutput<typeof flockObject>, string>(tintsFit, 'At most one tint per flock copy'));
 
 /**
  * G571: a shard world's build as an ordered list of typed stages (game/shardfile/worldAssembly). Each stage loads one
@@ -29,7 +37,8 @@ const flockDraw = v.strictObject({ slot: id, look: id, castShadow: v.boolean(), 
  * reads its existing composition before one placement, and publishes object/placed loans without a second intake.
  * An ambient-flock stage borrows loaded draws and clones the original lent material to construct
  * one flock draw, publishing object/ambient-draw/ambient loans without installing an updater; its draw's `tints` colour
- * its copies in order (0xrrggbb each; HOST-AUDIT HA16: a shard's view module that moves the draw keeps each copy's index). A site life descriptor runs after that site's existing slice, creating its cloud before reading
+ * its first copies in order, at most one per copy (0xrrggbb each; copies past the list keep the look's own colour;
+ * HOST-AUDIT HA16: a shard's view module that moves the draw keeps each copy's index). A site life descriptor runs after that site's existing slice, creating its cloud before reading
  * the existing building-life file and publishing its concrete buildings loan. It adds no progress step. Per-frame interpolation stays with its existing entered owner. No row selects a phase or callback.
  */
 export const WorldAssemblyStageSchema: v.GenericSchema<WorldAssemblyStageInput, WorldAssemblyStage> = v.variant('kind', [
@@ -53,8 +62,7 @@ export const WorldAssemblyStageSchema: v.GenericSchema<WorldAssemblyStageInput, 
   v.strictObject({ kind: v.literal('place'), id, label }),
   v.strictObject({ kind: v.literal('streamed-cover'), id, label, rows: StreamedCoverSchema, file: v.pipe(id, v.regex(/\.json$/)), placement: id,
     draws: v.pipe(v.record(id, id), v.maxEntries(64)), object: id, system: id }),
-  v.strictObject({ kind: v.literal('ambient-flock'), id, label, rows: AmbientFlockSchema,
-    draw: flockDraw, perches: v.pipe(v.array(v.strictObject({ x: finite, y: finite, z: finite })), v.maxLength(4096)) }),
+  flockStage,
   v.strictObject({ kind: v.literal('rope-deck'), id, label, site: RopeDeckSiteSchema, span: RopeDeckSpanSchema }),
   v.strictObject({ kind: v.literal('rope-chain'), id, label, deck: id, capture: id }),
   v.strictObject({ kind: v.literal('site'), id, label, model: id, choice: id,
