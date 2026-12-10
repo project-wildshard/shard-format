@@ -2764,8 +2764,9 @@ optional fields:
 - `saddles`: the items that fit it, each adding `speed` (a share of
   each gait, up to 2);
 - `stride`: the body speeds (m/s at scale 1) its stride turns to a
-  `trot` and a `gallop`. Every body of the species keeps its stride,
-  and the reins score a spur against it;
+  `trot` and a `gallop`. A body keeps its stride (up to 64 bodies
+  across the striding species; one past that has none) and the reins
+  score a spur against it;
 - `roads`: a `world/tags` tag. The links carrying it, in declared
   order, are the road lines the reins keep to (a link from the last
   one's end extends it);
@@ -2781,8 +2782,9 @@ optional fields:
   signal is not also one of `signals`).
 
 A taming item and a saddle are declared items, rows or catalogue. A
-`roads` tag is carried by a declared link between world points (not
-riding a mover or piece) that runs some way across the ground.
+`roads` tag's links lie between world points (not riding a mover or
+piece) and one of its lines runs at least 8 m across the ground, the
+shortest road the reins can steer on.
 The deck's mover is declared and native, and follows one spawn of the
 species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:

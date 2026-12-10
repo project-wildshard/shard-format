@@ -31,3 +31,7 @@ SHARDFILE.md did not list the fields. All four fixed: the rule now wants a tagge
 Codex round 2: a road link with an end riding a piece was measured in two frames at once (a vertical link passed, a
 real one failed), so a road is laid on world points only; the signal names cap at 128 like the group step's `event`
 names they answer; a bite signal may not also be a spook signal (two bolts from one event, no order between them).
+
+Codex round 3 (the last): a 1 m road passed though the reins need 8 m of line to steer (5 m ahead, 3 m beyond), so a
+roads tag now needs one chained line of 8 m, chained the way the engine chains them; SHARDFILE says the stride is kept
+for up to 64 bodies, the engine's cap. Earlier fixes held under its probes.
