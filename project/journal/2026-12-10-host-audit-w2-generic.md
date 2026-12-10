@@ -101,3 +101,9 @@ this lane's copy of it was dropped.
   `server/quest` and `server/native-assembly` (a director that is a key
   is no file). A new test runs the same product through both
   validators. Engine 344502ac9 (the reader) landed on main first.
+- Codex round 3 (the last): the native assembly plan is a server-class
+  file (`admission.server`), not a section, so its directors were never
+  read. Both validators now check a server file's directors where they
+  validate it (`checkServerFileDirectors`), and the two-validator test
+  carries a plan naming a missing director. Left open, as agreed: rows
+  in a named file, and a director document's own fit to the loader.

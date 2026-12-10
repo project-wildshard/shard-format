@@ -13,7 +13,7 @@ import { ktx2DeviceCosts } from './ktx2Cost.ts';
 import { isTerrainTileData } from './terrainTileBytes.ts';
 import { parseImageAsset } from './stillImage.ts';
 import { parseWorldTargets, worldTargetRules } from './worldTargets.ts';
-import { checkItemFolder } from './item-template.ts'; import { checkNamedDirectors } from './director-file.ts';
+import { checkItemFolder } from './item-template.ts'; import { checkNamedDirectors, checkServerFileDirectors } from './director-file.ts';
 import { parseShardfile, type Shardfile } from './shardSchema.ts';
 import { assetCost, offlineMemoryAdmission, performanceTargetIssues } from './shardfile-assets.ts';
 import { preflightDeclaredCosts, validateShardfileAssets } from './assetAdmission.ts';
@@ -204,7 +204,7 @@ function checkServerAndKtx2(index: OutputIndex, read: ReadListed, assets: Readon
     const bytes = read(entry);
     coded('server-file-invalid', (): void => {
       if (entry.kind === 'json') {
-        if (validatePlatformFile(entry.name, entry.schema, readCanonicalJson(bytes)) === undefined) throw new Error(`Unregistered named JSON: ${entry.name}`);
+        const value = readCanonicalJson(bytes); if (validatePlatformFile(entry.name, entry.schema, value) === undefined) throw new Error(`Unregistered named JSON: ${entry.name}`); checkServerFileDirectors(entry.name, value, index.files);
       } else if (outputBlobKind('binary', bytes) !== entry.kind) throw new Error('Output blob bytes differ from their declared kind');
     });
   }

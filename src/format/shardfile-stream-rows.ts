@@ -10,6 +10,7 @@ import { refuseCarriedKtx2 } from './carried-ktx2.ts'
 import { cookMountPath, readCookData } from './cook-data.ts'
 import { requireCookPreparation } from './cook-preparation.ts'
 import { deprecationReport } from './deprecations.ts'
+import { checkServerFileDirectors } from './director-file.ts'
 import { issueError, withIssueCode } from './issue-codes.ts'
 import {
   checkDiscoveryMount,
@@ -143,15 +144,13 @@ function replayServerAndKtx2(
     const bytes = listedBytes(replay, entry)
     withIssueCode('server-file-invalid', (): void => {
       if (entry.kind === 'json') {
+        const value = readCanonicalJson(bytes)
         if (
-          validatePlatformFile(
-            entry.name,
-            entry.schema,
-            readCanonicalJson(bytes),
-          ) === undefined
+          validatePlatformFile(entry.name, entry.schema, value) === undefined
         ) {
           throw new Error(`Unregistered named JSON: ${entry.name}`)
         }
+        checkServerFileDirectors(entry.name, value, index.files)
       } else if (outputBlobKind('binary', bytes) !== entry.kind) {
         throw new Error('Output blob bytes differ from their declared kind')
       }

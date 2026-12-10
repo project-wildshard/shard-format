@@ -7,6 +7,7 @@ import { beforeAll, expect, test } from 'vitest'
 
 import { parseIncomingIndex } from './incoming.ts'
 import { issueCodeOf } from './issue-codes.ts'
+import { NATIVE_ASSEMBLY_SCHEMA } from './nativeAssembly.ts'
 import { assembleOutputShardfile } from './outputIndex.ts'
 import { writtenSourceBytes } from './save-revision.ts'
 import { prepareAssetDecoders } from './shardfile-assets.ts'
@@ -51,22 +52,50 @@ function parsed(bytes: Readonly<Uint8Array> | undefined): Json {
   return JSON.parse(new TextDecoder().decode(bytes)) as Json
 }
 
+function composition(director: boolean | string): Json {
+  return {
+    host: 'quest.composition',
+    rows: ROWS,
+    spots: ROWS,
+    counters: ROWS,
+    director,
+  }
+}
+
+/** The corpus with a native assembly plan (a server file) whose one feature is a composition naming `director`. */
+function withPlan(director: boolean | string): Files {
+  const files = corpusFiles()
+  const index = parsed(files.get('shard.json'))
+  const bytes = validationSourceBytes({
+    kind: 'native-assembly',
+    level: { speed: 1, ground: { size: 1, height: 0 } },
+    terrain: { kind: 'flat' },
+    navigation: 'shard',
+    entries: {},
+    features: [composition(director)],
+  })
+  const hash = sha256(bytes)
+  files.set(`server/json/${hash}.json`, bytes)
+  const admission = index['admission'] as Json
+  admission['server'] = [
+    {
+      name: 'server/native-assembly.json',
+      path: `server/json/${hash}.json`,
+      hash,
+      bytes: bytes.length,
+      kind: 'json',
+      schema: NATIVE_ASSEMBLY_SCHEMA,
+    },
+  ]
+  files.set('shard.json', validationSourceBytes(index))
+  return files
+}
+
 /** The corpus with a `server/quest` section whose one composition row names `director`, its source hash restated. */
 function withQuest(director: boolean | string): Files {
   const files = corpusFiles()
   const index = parsed(files.get('shard.json'))
-  const section = {
-    version: 1,
-    hosts: [
-      {
-        host: 'quest.composition',
-        rows: ROWS,
-        spots: ROWS,
-        counters: ROWS,
-        director,
-      },
-    ],
-  }
+  const section = { version: 1, hosts: [composition(director)] }
   const bytes = validationSourceBytes(section)
   files.set('sections/server/quest.json', bytes)
   const sections = index['sections'] as Json[]
@@ -143,4 +172,13 @@ test('HOST-AUDIT HA22 (Codex r2): both validators refuse a named director the fo
 
 test('HOST-AUDIT HA22 (Codex r2): both validators let a row read the default director', async (): Promise<void> => {
   expect(await verdicts(withQuest(true))).toEqual(['ok', 'ok'])
+})
+
+test('HOST-AUDIT HA22 (Codex r3): both validators refuse a native assembly plan naming a director the folder does not carry', async (): Promise<void> => {
+  const [folder, stream] = await verdicts(withPlan('directors/plan.json'))
+  expect(folder).toBe(
+    '[director-file] server/native-assembly names director directors/plan.json, which the folder does not carry',
+  )
+  expect(stream).toBe(folder)
+  expect(await verdicts(withPlan(true))).toEqual(['ok', 'ok'])
 })
