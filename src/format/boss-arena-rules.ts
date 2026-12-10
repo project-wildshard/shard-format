@@ -9,6 +9,7 @@ import { safeParse } from 'valibot'
 import { volumeTagsOf } from './body-rules.ts'
 import { encounterFightRules } from './boss-arena.ts'
 import { CreatureStrikesSchema } from './creatures.ts'
+import { EncountersSchema } from './encounters.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { idsOf, tagsOf } from './population-rules.ts'
 import { readScenePages } from './scene-pages.ts'
@@ -122,6 +123,59 @@ function wholeProductScriptRules(
         )
 }
 
+/** The yaw a post faces when it names none (the engine's waypoint reader). */
+const POST_YAW = 0
+
+/** Codex r2/r3: a post at a point stands in for an encounter's `respawn` (the engine writes its pose there and parses
+ *  the row again), so it keeps the field's bounds; a post on a `world/tags` place resolves at run. */
+function postBoundsRules(
+  row: Readonly<Shardfile['encounters'][number]>,
+  post: unknown,
+): string[] {
+  const at: unknown = fieldOf(post, 'at')
+  if (at === undefined) {
+    return []
+  }
+  const respawn = { at, yaw: fieldOf(post, 'yaw') ?? POST_YAW }
+  return safeParse(EncountersSchema, [{ ...row, respawn }]).success
+    ? []
+    : [
+        `encounter ${row.id}: its respawn post ${String(fieldOf(post, 'id'))} lies outside an encounter's respawn bounds`,
+      ]
+}
+
+/** HOST-AUDIT HA29: an encounter that names no `respawn` retries at the `world/waypoints` respawn post naming it, so a
+ *  whole product that ships one carries that post. */
+function wholeProductRespawnRules(
+  shard: Readonly<Pick<Shardfile, 'encounters'>>,
+  sections: ReadonlyMap<string, unknown>,
+): string[] {
+  const posts: unknown = fieldOf(sections.get('world/waypoints'), 'posts')
+  const respawns: readonly unknown[] = (
+    Array.isArray(posts) ? posts : []
+  ).filter((post: unknown): boolean => fieldOf(post, 'kind') === 'respawn')
+  return shard.encounters
+    .filter((row): boolean => row.respawn === undefined)
+    .flatMap((row): string[] => {
+      const named = respawns.filter(
+        (post: unknown): boolean => fieldOf(post, 'encounter') === row.id,
+      )
+      const [post, second] = named
+      if (post === undefined) {
+        return [
+          `encounter ${row.id} names no respawn: a world/waypoints respawn post names it`,
+        ]
+      }
+      // Codex r2: the engine takes the first post, so a second would make the order matter
+      if (second !== undefined) {
+        return [
+          `encounter ${row.id}: ${String(named.length)} world/waypoints respawn posts name it, one may`,
+        ]
+      }
+      return postBoundsRules(row, post)
+    })
+}
+
 /** HA18's rules over a whole file. */
 function shardEncounterFightRules(
   shard: Readonly<Shardfile>,
@@ -145,4 +199,9 @@ function shardEncounterFightRules(
   })
 }
 
-export { boundOf, shardEncounterFightRules, wholeProductScriptRules }
+export {
+  boundOf,
+  shardEncounterFightRules,
+  wholeProductRespawnRules,
+  wholeProductScriptRules,
+}

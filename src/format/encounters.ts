@@ -15,6 +15,8 @@ const label = v.pipe(v.string(), v.minLength(1), v.maxLength(128))
 const finite = v.pipe(v.number(), v.finite())
 const coord = v.pipe(finite, v.minValue(-250), v.maxValue(250))
 const point = v.tuple([coord, coord, coord])
+/** Where a fight puts a fallen player back; optional since 0.110 (HOST-AUDIT HA29). */
+const retryPlace = v.strictObject({ at: point, yaw: finite })
 const positive = v.pipe(finite, v.minValue(0.001), v.maxValue(500))
 const duration = v.pipe(finite, v.minValue(0), v.maxValue(60))
 // ONE-FORMAT CC59: a phase's `adds` are spawn rows that wait out of the world until the fight reaches that phase.
@@ -85,7 +87,8 @@ const encounter = v.pipe(
     arena,
     intro: duration,
     introShort: duration,
-    respawn: v.strictObject({ at: point, yaw: finite }),
+    // HOST-AUDIT HA29 (0.110): optional; an encounter without one retries at the `world/waypoints` respawn post naming it
+    respawn: v.exactOptional(retryPlace),
     phases: v.pipe(v.array(phase), v.minLength(1), v.maxLength(16)),
     ...ENCOUNTER_FIGHT_ENTRIES,
   }),
@@ -176,7 +179,8 @@ export type ShardEncounters = (EncounterFight & {
   } & ArenaPlace
   intro: number
   introShort: number
-  respawn: {
+  /** HOST-AUDIT HA29: absent, the fight retries at the `world/waypoints` respawn post that names it. */
+  respawn?: {
     at: [number, number, number]
     yaw: number
   }

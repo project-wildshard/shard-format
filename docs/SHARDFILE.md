@@ -1902,8 +1902,8 @@ rows; physics and saves are never shard code.
 
 Migration `ha29-spawn-posts` (same-version repair at 0.1.0.6) writes
 `world/waypoints` when a file has none: `world/spawn` as the start
-post, and each `combat/encounters` row's `respawn` as a respawn post
-for that encounter (`<encounter>.respawn`; one whose id would run
+post, and each `combat/encounters` row that carries a `respawn` as a
+respawn post for that encounter (`<encounter>.respawn`; one whose id would run
 too long stays behind), each yaw folded into one turn. It never
 moves: the old places stay until the D step. The encounter respawn is deprecated
 (`combat.encounter-respawn`); `world/spawn` is not yet, since every
