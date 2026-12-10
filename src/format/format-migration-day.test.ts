@@ -155,6 +155,21 @@ test('HA6: a painted clock becomes the row as it is, its sun turn within a half 
     { ...clock, id: 'day', sun: { maxElevation: 20, azimuthOffset: -60 } },
   ])
   expect(admitted(daysOf(shard))).toBe(true)
+  // A held painted clock stands: the row is fixed (0.110).
+  const held = shardOf({
+    'world/days': { rows: { days: [] } },
+    'look/painted': { look: { clock, hold: true } },
+  })
+  daySky.apply(held)
+  expect(daysOf(held)).toEqual([
+    {
+      ...clock,
+      id: 'day',
+      sun: { maxElevation: 20, azimuthOffset: -60 },
+      mode: 'fixed',
+    },
+  ])
+  expect(admitted(daysOf(held))).toBe(true)
 })
 
 test('HA6: a keyed key shows its photo, and a packed photo keeps its texels and horizon', (): void => {

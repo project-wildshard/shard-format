@@ -1,5 +1,5 @@
 {
- "chainId": "123264906b759cb70d79da1209b71b397bd3c0693d9f1d8be586e0652590e0c5",
+ "chainId": "0e13c68551bda8b42e451231197712cf99c8808d4371def62b85d840773cf26d",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -485,6 +485,7 @@
   "./outputIndex#validateOutputSection": "function: behaviour, not a shape (its schema inputs are locked)",
   "./overdraw#projectedLayerCoverage": "function: behaviour, not a shape (its schema inputs are locked)",
   "./pageLife#parsePageLife": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./paintedLook#paintedLookRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./paintedLook#parsePaintedLook": "function: behaviour, not a shape (its schema inputs are locked)",
   "./panelTemplate#parsePanelDefinition": "function: behaviour, not a shape (its schema inputs are locked)",
   "./panelTemplate#parseQuestPanelCatalogue": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -767,6 +768,7 @@
   "./tierSelection#stringsSteps": "function: behaviour, not a shape (its schema inputs are locked)",
   "./tierSelection#tierLibrarySteps": "function: behaviour, not a shape (its schema inputs are locked)",
   "./toonLook#parseToonLook": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./toonLook#toonDayRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./treadBoxes#treadBoxes": "function: behaviour, not a shape (its schema inputs are locked)",
   "./ui#uiRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./uiIcons#atlasCellOf": "function: behaviour, not a shape (its schema inputs are locked)",

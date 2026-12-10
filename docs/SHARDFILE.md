@@ -1766,11 +1766,17 @@ Migration `ha6-day-sky` (same-version repair at 0.1.0.6) fills an empty
 `cycleMinutes` sets `rate`), `look/toon`'s `sky.day` (toon dome and
 its clouds as a placed object; `cycleSeconds` sets `rate`) or
 `look/painted`'s `look.clock` (the same hour clock, its sun turn
-within a half turn). Each preset maps to a key's look. It writes only
+within a half turn; a held clock, the look's `hold`, is `fixed`
+from 0.110). Each preset maps to a key's look. It writes only
 a row the format admits, and it never moves: the look section stays
 until the D step, so an engine that still reads it draws the same
 sky. All three are deprecated (`look.keyed-sky`, `look.toon-day`,
-`look.painted-clock`). HA7 owns look style.
+`look.painted-clock`). HA7 owns look style. From 0.110 a shard may
+drop them: `look/toon`'s `sky.day` and `sky.cycleSeconds` are optional
+when the first `world/days` row carries a toon sky with its curves,
+and `look/painted`'s `look.clock` when `world/days` has a row (the
+engine then reads the row's clock); admission refuses the look
+otherwise.
 
 Migration `ha6-sky-leftovers` (same-version repair at 0.1.0.6, after
 `ha6-day-sky`) fills the first row's new fields from the look its dome
@@ -2256,6 +2262,10 @@ or a client plan's `look.painterly` feature (`painterly`, with `shade`
 and `rim`). An old colour with extra numbers keeps its first three, as
 the old sections read it. It never moves and writes only a style the
 format admits.
+From 0.110 `look/painted`'s `look.light` is optional when
+`look/look` `style.lighting` is the `painted` preset: the engine draws
+the preset's params under GLSL names of its own (`painter`, opted out
+by `WS_NO_PAINTER`), and admission refuses the look otherwise.
 Deprecated: `look.toon-lighting`, `look.painted-light`,
 `look.painterly-page` (each mended), and with no migration
 `look.post-graph-file` (`look/post.json`: its passes become

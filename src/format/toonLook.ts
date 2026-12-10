@@ -39,7 +39,9 @@ export const ToonLookSchema: v.GenericSchema<ToonLookRowInput, ToonLookRow> = v.
     normalBias: n, radius: n, texelBias: v.exactOptional(v.literal('phone')), depth16: v.exactOptional(v.literal('phone')),
     phoneFar: v.exactOptional(v.pipe(v.number(), v.minValue(30), v.maxValue(200))) }),
   ground: v.strictObject({ materials: v.strictObject({ ground: id, slab: id }), files: v.strictObject({ ground: id, slab: id }), kit: v.record(id, id) }),
-  sky: v.strictObject({ day: ToonDaySchema, cycleSeconds: positive, name: id, channels: id,
+  // HOST-AUDIT HA6 (0.110): the day and its length may leave for the first world/days row (a toon sky with its curves);
+  // toonDayRules holds that the row is there
+  sky: v.strictObject({ day: v.exactOptional(ToonDaySchema), cycleSeconds: v.exactOptional(positive), name: id, channels: id,
     dome: v.strictObject({ look: id, radius: positive, segments: v.tuple([v.pipe(positive, v.integer()), v.pipe(positive, v.integer())]), order: n }),
     // the cumulus: one icosahedron of `detail` subdivisions instanced per puff row, shaped and lit by the `look` graph
     clouds: v.strictObject({ look: id, order: n, puffs: v.pipe(v.array(v.tuple([n, n, n, positive, n, n, n])), v.minLength(1), v.maxLength(8192)),
@@ -273,8 +275,8 @@ interface ToonLookRowFields {
         kit: Record<string, string>;
     };
     sky: {
-        day: ToonDayData;
-        cycleSeconds: number;
+        day?: ToonDayData;
+        cycleSeconds?: number;
         name: string;
         channels: string;
         dome: {
@@ -330,3 +332,14 @@ interface ToonLookRowFields {
     };
 }
 export type ToonLookRow = { [Key in keyof ToonLookRowFields]: ToonLookRowFields[Key] };
+
+/** HOST-AUDIT HA6 (G2): a toon look whose sky names no `day` or no `cycleSeconds` draws its day from the first
+ *  `world/days` row, so that row carries a toon sky with its curves (night and fade, what the toon dome draws). */
+export function toonDayRules(sections: ReadonlyMap<string, unknown> | undefined, days: readonly unknown[]): string[] {
+  const toon = sections?.get('look/toon');
+  const sky = typeof toon === 'object' && toon !== null && 'sky' in toon ? (toon as { sky: unknown }).sky : undefined;
+  if (typeof sky !== 'object' || sky === null || ('day' in sky && 'cycleSeconds' in sky)) return [];
+  const row = days[0] as { sky?: { dome?: { kind?: unknown }; curves?: unknown } } | undefined;
+  return row?.sky?.dome?.kind === 'toon' && row.sky.curves !== undefined ? []
+    : ['look/toon names no sky.day or sky.cycleSeconds, so the first world/days row carries a toon sky with its curves'];
+}
