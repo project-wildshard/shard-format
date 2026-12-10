@@ -647,11 +647,11 @@
     },
     {
       "path": "./scriptAbiIds#SCRIPT_READS",
-      "noFileChange": "HOST-AUDIT HA20 and HA18: ids appended (senses events 21 to 23, world reads 27 to 30); every existing id keeps its number"
+      "noFileChange": "HOST-AUDIT HA20, HA18 and HA15: ids appended (senses events 21 to 23, world reads 27 to 31); every existing id keeps its number"
     },
     {
       "path": "./scriptAbiV1#SCRIPT_V1_READS",
-      "noFileChange": "HOST-AUDIT HA20 and HA18: ids appended (senses events 21 to 23, world reads 27 to 30); every existing id keeps its number"
+      "noFileChange": "HOST-AUDIT HA20, HA18 and HA15: ids appended (senses events 21 to 23, world reads 27 to 31); every existing id keeps its number"
     },
     {
       "path": "./scriptAbiIds#SCRIPT_COMMANDS",

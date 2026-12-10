@@ -98,13 +98,15 @@ test('HA9: a weather row’s states, cells and strikes follow the rows in the we
   ])
 })
 
-// HOST-AUDIT HA15: a camp is its bodies' spawn group, named after the actors and groups, which keep their handles
-test('a row names a camp among its spawns, after every actor and group', () => {
+/** A file with one wolf in a `pack` group and these camps, nothing else. */
+function campSpawns(
+  camps: readonly string[],
+): ReadonlyMap<string, number> | undefined {
   const source = {
     creatures: {
       spawns: [{ id: 'wolf' }],
       groups: [{ id: 'pack', members: ['wolf'] }],
-      camps: [{ id: 'herd.b' }, { id: 'herd.a' }],
+      camps: camps.map((id: string): { id: string } => ({ id })),
     },
     rows: { strikes: [], weather: [] },
     state: { shared: [] },
@@ -116,8 +118,12 @@ test('a row names a camp among its spawns, after every actor and group', () => {
     movers: [],
   }
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a partial fixture: only the sections spawns read
-  const spawns = buildDecisionRegistries(source as never, []).spawns
-  expect([...(spawns ?? [])]).toEqual([
+  return buildDecisionRegistries(source as never, []).spawns
+}
+
+// HOST-AUDIT HA15: a camp is its bodies' spawn group, named after the actors and groups, which keep their handles
+test('a row names a camp among its spawns, after every actor and group', (): void => {
+  expect([...(campSpawns(['herd.b', 'herd.a']) ?? [])]).toEqual([
     ['pack', 1],
     ['wolf', 2],
     ['herd.a', 3],
@@ -125,12 +131,9 @@ test('a row names a camp among its spawns, after every actor and group', () => {
   ])
 })
 
-test('a camp named as an actor or a declared group is refused, never a shared handle', () => {
-  const source = (camps: readonly object[]): never => ({
-    creatures: { spawns: [{ id: 'wolf' }], groups: [{ id: 'pack', members: ['wolf'] }], camps },
-    rows: { strikes: [], weather: [] }, state: { shared: [] }, quests: { flags: [], triggers: [] }, audio: { cues: [] },
-    targets: { interactions: [] }, ledger: [], clientChannels: [], movers: [],
-  }) as never
-  expect(() => buildDecisionRegistries(source([{ id: 'pack' }]), [])).toThrow('Camp pack shares')
-  expect(() => buildDecisionRegistries(source([{ id: 'wolf' }]), [])).toThrow('Camp wolf shares')
+test('a camp id a group already names keeps that handle: no handle moves, nothing is refused', (): void => {
+  expect([...(campSpawns(['pack']) ?? [])]).toEqual([
+    ['pack', 1],
+    ['wolf', 2],
+  ])
 })

@@ -56,12 +56,11 @@ function appended(base: ReadonlyMap<string, number>, names: readonly string[]): 
   }
   return all;
 }
-/** `spawns` with each camp appended after it. A camp a decision row's spawn group already names is that group (its bodies'
- *  spawn group is the camp's id); a camp id an actor or a declared group takes is refused, never silently shared. */
-function campsAfter(spawns: ReadonlyMap<string, number>, camps: readonly { readonly id: string }[], taken: ReadonlySet<string>): ReadonlyMap<string, number> {
-  const clash = camps.find(camp => taken.has(camp.id));
-  if (clash !== undefined) throw new Error(`Camp ${clash.id} shares an actor's or a group's decision name`);
-  return appended(spawns, camps.map(camp => camp.id).filter(id => !spawns.has(id)));
+/** `spawns` with each camp appended after it. A camp id `spawns` already names (an actor, a group, a row's spawn group)
+ *  keeps that entry's handle, so a file admitted before camps were named keeps every handle; a camp command looks its
+ *  name up among the camps only, so a shared name never means anything but the camp to it. */
+function campsAfter(spawns: ReadonlyMap<string, number>, camps: readonly { readonly id: string }[]): ReadonlyMap<string, number> {
+  return appended(spawns, camps.map((camp): string => camp.id).filter((id): boolean => !spawns.has(id)));
 }
 /** Declared group membership, shared by compilation, native reads and scenario fixtures. */
 export function decisionSpawnGroups(source: Pick<Shardfile, 'creatures'>, scripts: readonly DecisionScriptRow[] = []): ReadonlyMap<string, readonly string[]> {
@@ -90,7 +89,7 @@ export function buildDecisionRegistries(source: Pick<Shardfile, 'creatures' | 'r
     cues: catalogue(source.audio.cues.map(row => row.id)), channels: catalogue((source.clientChannels ?? []).map(row => row.id)),
     targets: catalogue(source.targets.interactions.map(row => row.id)),
     // HOST-AUDIT HA15: a camp is its bodies' spawn group; camps follow the actors and groups, which keep their handles
-    spawns: campsAfter(catalogue([...actors, ...decisionSpawnGroups(source, scripts).keys()]), source.creatures.camps ?? [], new Set([...actors, ...source.creatures.groups.map(group => group.id)])),
+    spawns: campsAfter(catalogue([...actors, ...decisionSpawnGroups(source, scripts).keys()]), source.creatures.camps ?? []),
     spots: catalogue(worldTargets?.spots.map(row => row.id) ?? []),
     facts: catalogue(source.ledger.map(row => row.fact)), rewards: catalogue(source.ledger.map(row => row.fact)),
     // HOST-AUDIT HA19: the quest events a row signals for an `event` goal follow the movers' ends, which keep their handles

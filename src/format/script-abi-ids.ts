@@ -1,21 +1,10 @@
 import {
-  CAMP_COMMANDS,
+  CREATURE_COMMANDS,
   SENSE_EVENTS,
   WEATHER_EVENTS,
   WORLD_READS,
 } from './script-abi-world.ts'
 
-/** ONE-FORMAT CC32: `lockable` [target own actor, 0|1]; `heal` [own actor, hp]; `pull` [player, metres, own actor];
- *  `root` [player, seconds]. Additive: a guest that never names them is unchanged. */
-const CREATURE_COMMANDS = {
-  lockable: 23,
-  heal: 24,
-  pull: 25,
-  root: 26,
-  ability: 27,
-  actorChannel: 28,
-} as const
-/** ONE-FORMAT CC28: `actorChannel` [own actor, channel index 0..3 in the body's `channels`, value 0..1]. */
 /** ONE-FORMAT CC59: a brain hook hears `part.broken` [actor, volume index]; `ability` [own actor, strike] replaces its
  *  brain's next pick. A hit event's last slot is the mask of the row's `tags` the hit carried (bit i: i-th alias). */
 const CREATURE_EVENTS = { 'part.broken': 19 } as const
@@ -185,8 +174,7 @@ export const SCRIPT_COMMANDS: Readonly<
     'view.sound': 103
     'view.visible': 104
     'view.field': 105
-  } & typeof CREATURE_COMMANDS &
-    typeof CAMP_COMMANDS
+  } & typeof CREATURE_COMMANDS
 > = Object.freeze({
   move: 1,
   strike: 2,
@@ -211,7 +199,6 @@ export const SCRIPT_COMMANDS: Readonly<
   'body.visible': 21,
   'body.retire': 22,
   ...CREATURE_COMMANDS,
-  ...CAMP_COMMANDS,
   'view.channel': 100,
   'view.clip': 101,
   'view.vfx': 102,

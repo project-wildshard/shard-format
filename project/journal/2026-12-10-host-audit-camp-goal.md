@@ -30,3 +30,18 @@ Engine reads these once it pins this format (held until then, ha-engine pins).
   refused by name. A decision row's own spawn group of the camp's id is the camp's group, so that one
   still shares.
 - SCRIPT-ABI.md lists read 31 and marks both commands ABI 2.
+
+## Codex round 2 (4 MUST, 1 NIT)
+
+- Round 1's refusal was wrong: a shard admitted today with a camp and a group both called `pack`
+  would stop baking. A camp whose id `spawns` already names keeps that handle and nothing throws;
+  the camp commands look their name up among the camps only, so the shared name can only mean the
+  camp to them.
+- Lint ratchet: the creature command table moved beside the camp commands in `script-abi-world.ts`
+  (`script-abi-ids.ts` sits at its 300-line cap), the tests share one typed fixture, oxfmt run.
+- Breaks: the read tables' reasons now say reads 27 to 31.
+- Not fixed here, said instead: `spawns` aliases are not checked against a catalogue at admission
+  for any target, camp or not (`decisionScriptRules` runs only in an sdk test); the bake's
+  `decisionBindingMap` refuses an unknown alias and the engine refuses a camp command whose name is
+  no camp. The sdk's guest glue tables (`decisionScriptBindings*.ts`) need `weatherChannel`,
+  `camp.goal` and `camp.centre` when it pins this format: ha-sdk's.

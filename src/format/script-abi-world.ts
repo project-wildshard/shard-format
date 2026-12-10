@@ -38,5 +38,24 @@ const CAMP_COMMANDS = {
   'camp.goal': 29,
   'camp.centre': 30,
 } as const
+/** ONE-FORMAT CC32: `lockable` [target own actor, 0|1]; `heal` [own actor, hp]; `pull` [player, metres, own actor];
+ *  `root` [player, seconds]. CC28: `actorChannel` [own actor, channel index 0..3 in the body's `channels`, value
+ *  0..1]. Then HA15's camp commands (`CAMP_COMMANDS`, the same ids). Additive: a guest that never names them is unchanged. */
+const CREATURE_COMMANDS = {
+  lockable: 23,
+  heal: 24,
+  pull: 25,
+  root: 26,
+  ability: 27,
+  actorChannel: 28,
+  'camp.goal': 29,
+  'camp.centre': 30,
+} as const
 
-export { CAMP_COMMANDS, SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS }
+export {
+  CAMP_COMMANDS,
+  CREATURE_COMMANDS,
+  SENSE_EVENTS,
+  WEATHER_EVENTS,
+  WORLD_READS,
+}
