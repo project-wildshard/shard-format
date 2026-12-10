@@ -21,3 +21,12 @@ that group's handle. No new alias namespace, so the sdk's generated glue needs n
 ids.
 
 Engine reads these once it pins this format (held until then, ha-engine pins).
+
+## Codex round 1 (3 MUST, 1 SHOULD)
+
+- The format lock and the breaks file had to learn the appended command ids (the read ids already had
+  a breaks entry from HA18). Regenerated and named.
+- A camp whose id an actor or a declared group already took silently shared that handle; now it is
+  refused by name. A decision row's own spawn group of the camp's id is the camp's group, so that one
+  still shares.
+- SCRIPT-ABI.md lists read 31 and marks both commands ABI 2.

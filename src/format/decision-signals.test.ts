@@ -104,7 +104,7 @@ test('a row names a camp among its spawns, after every actor and group', () => {
     creatures: {
       spawns: [{ id: 'wolf' }],
       groups: [{ id: 'pack', members: ['wolf'] }],
-      camps: [{ id: 'herd.b' }, { id: 'pack' }, { id: 'herd.a' }],
+      camps: [{ id: 'herd.b' }, { id: 'herd.a' }],
     },
     rows: { strikes: [], weather: [] },
     state: { shared: [] },
@@ -117,11 +117,20 @@ test('a row names a camp among its spawns, after every actor and group', () => {
   }
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a partial fixture: only the sections spawns read
   const spawns = buildDecisionRegistries(source as never, []).spawns
-  // a camp a group already names (pack) is that group's handle
   expect([...(spawns ?? [])]).toEqual([
     ['pack', 1],
     ['wolf', 2],
     ['herd.a', 3],
     ['herd.b', 4],
   ])
+})
+
+test('a camp named as an actor or a declared group is refused, never a shared handle', () => {
+  const source = (camps: readonly object[]): never => ({
+    creatures: { spawns: [{ id: 'wolf' }], groups: [{ id: 'pack', members: ['wolf'] }], camps },
+    rows: { strikes: [], weather: [] }, state: { shared: [] }, quests: { flags: [], triggers: [] }, audio: { cues: [] },
+    targets: { interactions: [] }, ledger: [], clientChannels: [], movers: [],
+  }) as never
+  expect(() => buildDecisionRegistries(source([{ id: 'pack' }]), [])).toThrow('Camp pack shares')
+  expect(() => buildDecisionRegistries(source([{ id: 'wolf' }]), [])).toThrow('Camp wolf shares')
 })

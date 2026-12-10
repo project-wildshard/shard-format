@@ -654,6 +654,14 @@
       "noFileChange": "HOST-AUDIT HA20 and HA18: ids appended (senses events 21 to 23, world reads 27 to 30); every existing id keeps its number"
     },
     {
+      "path": "./scriptAbiIds#SCRIPT_COMMANDS",
+      "noFileChange": "HOST-AUDIT HA15: camp commands appended (camp.goal 29, camp.centre 30) beside the weatherChannel read 31, ABI 2 rows only; every existing id keeps its number"
+    },
+    {
+      "path": "./scriptAbiV1#SCRIPT_V1_COMMANDS",
+      "noFileChange": "HOST-AUDIT HA15: camp commands appended (camp.goal 29, camp.centre 30) beside the weatherChannel read 31, ABI 2 rows only; every existing id keeps its number"
+    },
+    {
       "path": "./questRuntime#QuestContentDocumentSchema.chapters[]",
       "noFileChange": "HOST-AUDIT HA19 (Codex r2): a legacy presentation chapter refuses only the world conditions, step fails and step goals this same release adds, so no file written before it carries them"
     },
