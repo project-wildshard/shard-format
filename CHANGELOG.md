@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.101.0 (2026-12-09)
+
+- `combat/items` gains `arms`: slot order, hands, unlocks, mounts, refills and upgrades under stable slot ids saves can keep.
+- A `setting` widget can write its option's place to a numeric player field (`index`) and set a quest flag per option.
+- A baked world field's bytes have a fixed layout and an `encoding`; scripts write fields with view command 106.
+- A model variant can carry its own far image; the docs now say how impostor atlases are laid out and how channels ride in GLBs.
+- Folder validation warns when library GLBs, far images or baked field files don't match their rows.
+
 ## v0.100.0 (2026-12-09)
 
 - Camps can stand a fixed roster: `rank`, `scale` (or a range) and `points` with their own place, yaw, variant, scale, seed and id.
