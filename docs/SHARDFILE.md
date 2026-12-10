@@ -2914,7 +2914,8 @@ it refuses world conditions, fails and goals rather than skip them:
   reached the state; a taken entry has been seen.
 
 Every flag a row names is declared. A world condition reads a
-declared day clock, water body, weather channel and page layer, and a
+declared day clock (except a guide's `night`, which reads its
+player's page's sky), water body, weather channel and page layer, and a
 level band starts at or below `player/levels`' top, and a weather
 band sits inside its channel's range. A happening id is apart from
 every quest id. Its logic runs on a decision row bound to it

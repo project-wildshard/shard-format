@@ -1,7 +1,7 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types -- valibot's output rows have mutable types and nothing here writes them
 /**
  * HOST-AUDIT HA19 (G11): the cross-section half of the quest table (`quest-table.ts`). A world condition reads a
- * declared day clock, water body, weather channel, page layer and a level at or below the top; a happening stands on
+ * declared day clock (a guide's `night` excepted: it reads its player's page's sky), water body, weather channel, page layer and a level at or below the top; a happening stands on
  * declared tags and layers; a sense trigger names a declared species; a weather trigger names a plain weather row
  * and its own state, cell or strike.
  */

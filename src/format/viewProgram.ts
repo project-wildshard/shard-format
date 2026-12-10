@@ -62,8 +62,10 @@ const puffId = v.pipe(v.string(), v.minLength(LEAST), v.maxLength(PUFF_ID_LENGTH
 const puffRow = v.strictObject({ id: puffId, color: v.strictTuple([colour, colour, colour]), count: count(LEAST, PUFF_COUNT) });
 /** Codex HA19 r1: a channel or transform naming a pool's sphere names one the pool has (`<id>.<n>`, n under its count). */
 const SPHERE_SLOT = /^(?<slot>0|[1-9]\d*)$/u;
-/** Codex HA19 r2: What a program may do to a puff sphere: show it, fade it, set its uniforms, place it. */
-const SPHERE_USES: ReadonlySet<string> = new Set(['channel:visible', 'channel:opacity', 'channel:uniform', 'transform:object']);
+/** Codex HA19 r2/r3: What a program may do to a puff sphere: show it, set its uniforms (its alpha is `uAlpha`), place it. */
+const SPHERE_USES: ReadonlySet<string> = new Set(['channel:visible', 'channel:uniform', 'transform:object']);
+/** Codex HA19 r3: a pool's name with a numeric tail names a sphere; any other tail is another owner's object. */
+const NUMERIC_TAIL = /^\d+$/u;
 type PuffPool = Readonly<{ id: string; count: number }>;
 type SphereUse = Readonly<{ use: string; object: string }>;
 /** A channel's or transform's use of its object, as `<side>:<kind>`, when it names one. */
@@ -87,7 +89,11 @@ function puffSpheresHeld(rows: Readonly<{ puffs?: readonly PuffPool[]; channels:
     if (owner === undefined) {
       return true;
     }
-    const slot = SPHERE_SLOT.exec(object.slice(owner.id.length + LEAST))?.groups?.['slot'];
+    const tail = object.slice(owner.id.length + LEAST);
+    if (!NUMERIC_TAIL.test(tail)) {
+      return true;
+    }
+    const slot = SPHERE_SLOT.exec(tail)?.groups?.['slot'];
     return slot !== undefined && Number(slot) < owner.count && SPHERE_USES.has(use);
   });
 }

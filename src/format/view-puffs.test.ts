@@ -62,22 +62,31 @@ function showing(object: string): Readonly<Record<string, unknown>> {
 
 test('a program names only the spheres its pools hold', (): void => {
   expect(safeParse(ViewProgramSchema, showing('lead.2')).success).toBe(true)
-  // A name outside every pool is another owner's object
-  expect(safeParse(ViewProgramSchema, showing('pool.trickle')).success).toBe(
-    true,
-  )
-  for (const object of ['lead.3', 'lead.01', 'lead.x']) {
+  // A name outside every pool, or a pool's name with a tail that is no number, is another owner's object
+  for (const object of ['pool.trickle', 'lead.lamp']) {
+    expect(safeParse(ViewProgramSchema, showing(object)).success).toBe(true)
+  }
+  for (const object of ['lead.3', 'lead.01']) {
     expect(safeParse(ViewProgramSchema, showing(object)).success).toBe(false)
   }
 })
+
+/** The transform rows that place `object` by `kind`. */
+const TRANSFORMS: Readonly<Record<string, (object: string) => unknown>> = {
+  object: (object: string): unknown => ({ kind: 'object', object }),
+  instance: (object: string): unknown => ({
+    kind: 'instance',
+    object,
+    index: 0,
+  }),
+  bone: (object: string): unknown => ({ kind: 'bone', object, bone: 'root' }),
+}
 
 /** The same program, its pools `puffs`, placing `object` with a transform of `kind` and no channel on it. */
 function placing(puffs: unknown, object: string, kind = 'object'): unknown {
   return {
     ...showing('elsewhere'),
-    transforms: [
-      kind === 'instance' ? { kind, object, index: 0 } : { kind, object },
-    ],
+    transforms: [TRANSFORMS[kind]?.(object)],
     puffs,
   }
 }
@@ -101,6 +110,23 @@ test('a sphere is placed whole, by the longest pool id it starts with', (): void
     placing([LEAD], 'lead.3'),
     placing([LEAD, inner], 'lead.inner.1'),
     placing([LEAD], 'lead.0', 'instance'),
+    placing([LEAD], 'lead.0', 'bone'),
+    {
+      ...showing('lead.0'),
+      channels: [{ kind: 'opacity', object: 'lead.0' }],
+    },
+    {
+      ...showing('lead.0'),
+      channels: [
+        {
+          kind: 'attribute',
+          object: 'lead.0',
+          attribute: 'position',
+          index: 0,
+          component: 0,
+        },
+      ],
+    },
     {
       ...showing('lead.0'),
       channels: [{ kind: 'color', object: 'lead.0', color: [1, 1, 1] }],

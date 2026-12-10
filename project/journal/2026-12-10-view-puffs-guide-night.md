@@ -41,3 +41,11 @@ Pine's first build with the guide found two cross-section rules that were wrong 
 
 - A night condition needed a declared day clock. A guide's night is its page's sky, so guides are now exempt.
 - A guide names its species by id (`pine.creature.deer`). The engine now spawns that species' kind.
+
+Codex review, round 3 (the last). Five findings, all fixed:
+
+- `opacity` is out of a sphere's uses, because its alpha is `uAlpha`.
+- A pool's name with a non-numeric tail, such as `lead.lamp`, is another owner's object and is no longer refused.
+- New refusal tests for bone, attribute and opacity.
+- The day-clock test now uses a table whose only night is the guide's, so it would fail without the exemption.
+- The rules header and docs/SHARDFILE.md now state the exemption.
