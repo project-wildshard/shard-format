@@ -339,7 +339,22 @@ export function toonDayRules(sections: ReadonlyMap<string, unknown> | undefined,
   const toon = sections?.get('look/toon');
   const sky = typeof toon === 'object' && toon !== null && 'sky' in toon ? (toon as { sky: unknown }).sky : undefined;
   if (typeof sky !== 'object' || sky === null || ('day' in sky && 'cycleSeconds' in sky)) return [];
-  const row = days[0] as { sky?: { dome?: { kind?: unknown }; curves?: unknown } } | undefined;
-  return row?.sky?.dome?.kind === 'toon' && row.sky.curves !== undefined ? []
-    : ['look/toon names no sky.day or sky.cycleSeconds, so the first world/days row carries a toon sky with its curves'];
+  const row = days[0] as ToonDomeRow | undefined;
+  return row?.sky?.dome?.kind === 'toon' && row.sky.curves !== undefined && toonDomeDraws(row) ? []
+    : ['look/toon names no sky.day or sky.cycleSeconds, so the first world/days row carries a toon sky with its curves, a running phase clock with a sun and moon path, and one placed, lit mesh of seven-number rows (its cloud puffs)'];
+}
+
+/** What a `world/days` row is read as here: only the fields the toon dome draws from. */
+interface ToonDomeRow {
+  readonly units?: unknown; readonly rate?: unknown; readonly path?: { readonly moon?: unknown };
+  readonly sky?: { readonly dome?: { readonly kind?: unknown }; readonly curves?: unknown; readonly objects?: readonly ToonPuffs[] };
+}
+interface ToonPuffs { readonly kind?: unknown; readonly lit?: unknown; readonly placed?: readonly (readonly unknown[])[]; readonly drift?: unknown; readonly phases?: unknown; readonly cycle?: unknown; readonly rise?: unknown }
+/** The toon dome runs a phase clock (never frozen) with the row's sun and moon path, and draws one placed, lit mesh
+ *  of seven-number rows (its cloud puffs) and nothing more. */
+function toonDomeDraws(row: ToonDomeRow): boolean {
+  const objects = row.sky?.objects ?? [], puffs = objects[0];
+  return row.units === 'phase' && row.rate !== 0 && row.path?.moon !== undefined && objects.length === 1 && puffs !== undefined
+    && puffs.kind === 'mesh' && puffs.lit === true && puffs.placed !== undefined && puffs.placed.every(place => place.length === 7)
+    && puffs.drift === undefined && puffs.phases === undefined && puffs.cycle === undefined && puffs.rise === undefined;
 }

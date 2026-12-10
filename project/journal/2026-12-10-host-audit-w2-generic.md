@@ -38,3 +38,10 @@ this lane's copy of it was dropped.
   Today's products have an empty `world/days`, and a look keeping its
   clock reads its own. A shard that drops its clock rebuilds and gets
   the fixed row. Jake can decide whether that wants a new step id.
+- Codex round 2: admission let through a look the engine then refuses
+  at load. The toon rule now holds the row to what the toon dome
+  draws (a running phase clock, a sun and moon path, one placed lit
+  mesh of seven-number puffs, its curves), as `toonSkyOf` does.
+  Driftwood's repaired row passes. The painted rule wants the preset's
+  params to be the whole light (bounce, bounceLift, rim, floor). The
+  docs name `ui/ui` widgets as taking the kit glyphs too.

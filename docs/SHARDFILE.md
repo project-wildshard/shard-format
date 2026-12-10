@@ -222,7 +222,8 @@ the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 c
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
 `map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup. The
 kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110)
-are engine names for an item's icon only, not for declared UI.
+are engine names for item icons and `ui/ui` widgets, not for the declared UI
+contract here.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
 in the status column; `field` names a declared `i32`/`f64` state field, read every frame.
@@ -1774,7 +1775,9 @@ until the D step, so an engine that still reads it draws the same
 sky. All three are deprecated (`look.keyed-sky`, `look.toon-day`,
 `look.painted-clock`). HA7 owns look style. From 0.110 a shard may
 drop them: `look/toon`'s `sky.day` and `sky.cycleSeconds` are optional
-when the first `world/days` row carries a toon sky with its curves,
+when the first `world/days` row carries a toon sky the toon dome draws
+(its curves, a running phase clock with a sun and moon path, one
+placed lit mesh of seven-number cloud puffs),
 and `look/painted`'s `look.clock` when `world/days` has a row (the
 engine then reads the row's clock); admission refuses the look
 otherwise.
@@ -2264,7 +2267,8 @@ and `rim`). An old colour with extra numbers keeps its first three, as
 the old sections read it. It never moves and writes only a style the
 format admits.
 From 0.110 `look/painted`'s `look.light` is optional when
-`look/look` `style.lighting` is the `painted` preset: the engine draws
+`look/look` `style.lighting` is the `painted` preset with the light's
+params (`bounce`, `bounceLift`, `rim`, `floor`): the engine draws
 the preset's params under GLSL names of its own (`painter`, opted out
 by `WS_NO_PAINTER`), and admission refuses the look otherwise.
 Deprecated: `look.toon-lighting`, `look.painted-light`,

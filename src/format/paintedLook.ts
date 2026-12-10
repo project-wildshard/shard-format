@@ -68,6 +68,8 @@ export function paintedLookRules(sections: ReadonlyMap<string, unknown> | undefi
   const errors: string[] = [];
   if (!('clock' in look) && days.length === 0) errors.push('look/painted names no look.clock, so world/days has a row');
   const preset = typeof lighting === 'object' && lighting !== null && 'preset' in lighting ? (lighting as { preset: unknown }).preset : undefined;
-  if (!('light' in look) && preset !== 'painted') errors.push('look/painted names no look.light, so look/look style.lighting is the painted preset');
+  const params = typeof lighting === 'object' && lighting !== null && 'params' in lighting ? (lighting as { params: unknown }).params : undefined;
+  const drawn = typeof params === 'object' && params !== null && v.safeParse(painterRow, { ...params, prefix: 'painter', optOut: 'WS_NO_PAINTER' }).success;
+  if (!('light' in look) && (preset !== 'painted' || !drawn)) errors.push('look/painted names no look.light, so look/look style.lighting is the painted preset with the light\'s params (bounce, bounceLift, rim, floor)');
   return errors;
 }
