@@ -83,6 +83,22 @@ test('HA6 0.110: a row the look does not hold, or the author changed, stays', ()
     'look/painted': { look: { clock, hold: true } },
   })
   expect(heldDay.repairs?.(moded)).toBe(false)
+})
+
+test('HA6 0.110: only the lone row the old step wrote for a held painted clock', (): void => {
+  // The old step wrote only into an empty list: a second row means the author wrote these.
+  const two = shardOf({
+    'world/days': { rows: { days: [{ ...running, id: 'other' }, running] } },
+    'look/painted': { look: { clock, hold: true } },
+  })
+  expect(heldDay.repairs?.(two)).toBe(false)
+  // The old step read a keyed sky before the painted clock: that row is not the painted one's.
+  const keyed = shardOf({
+    'world/days': { rows: { days: [running] } },
+    'look/keyed-sky': { units: 'hour' },
+    'look/painted': { look: { clock, hold: true } },
+  })
+  expect(heldDay.repairs?.(keyed)).toBe(false)
   const noRows = shardOf({ 'look/painted': { look: { clock, hold: true } } })
   expect(heldDay.repairs?.(noRows)).toBe(false)
 })

@@ -21,3 +21,7 @@ row. `ha6-day-sky` never runs on it again, because `world/days` is filled.
   `paintedRow` and `DAY_ROW` for the step.
 - Fixture `corpus/format-steps/ha6-held-day.json`, FE11 goldens rewritten, lock rewritten. The format gate against
   v0.109.0 is clean (36 changes, 3 named).
+- Codex round 1 (read-only): a matching row is no proof the old step wrote it; it wrote only into an empty list,
+  and only when its clock pick (keyed sky, then toon day, then painted) landed on the painted one. Now the step wants
+  that same pick (`oldClock`, exported) on a held painted look and a lone `day` row. An author's own lone row that is
+  byte for byte the old output can't be told apart; it becomes fixed too, which is what the held look says. Docs say so.

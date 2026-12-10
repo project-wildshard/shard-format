@@ -1774,9 +1774,11 @@ a row the format admits, and it never moves: the look section stays
 until the D step, so an engine that still reads it draws the same
 sky. Migration `ha6-held-day` (same-version repair at 0.1.0.6, right
 after it, 0.110) fixes a file `ha6-day-sky` repaired before 0.110:
-the `day` row it wrote for a held painted clock, unchanged since and
-with no `mode`, becomes `fixed`. Its own step id moves the chain, so
-the API migrates its stored copies again.
+when the old step's clock is a held painted one and `world/days`
+holds only the `day` row it wrote, unchanged since and with no
+`mode`, that row becomes `fixed`. An author's own lone row written
+byte for byte the same is fixed too. Its own step id moves the chain,
+so the API migrates its stored copies again.
 All three are deprecated (`look.keyed-sky`, `look.toon-day`,
 `look.painted-clock`). HA7 owns look style. From 0.110 a shard may
 drop them: `look/toon`'s `sky.day` and `sky.cycleSeconds` are optional
