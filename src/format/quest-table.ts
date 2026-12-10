@@ -1199,8 +1199,9 @@ function questTableShardRules(
     (row: Readonly<Happening>): string[] => row.scope?.layers ?? [],
   )
   const errors = [
-    ...worldConditions(data).flatMap((world: QuestWorld): string[] =>
-      worldErrors(world, context),
+    // A guide's night is its player's page's sky (its `when` reads no other world part), so it needs no day clock
+    ...worldConditions({ ...table, guides: undefined }).flatMap(
+      (world: QuestWorld): string[] => worldErrors(world, context),
     ),
     ...(tags === undefined ||
     happeningTags.every((tag: string): boolean => tags.has(tag))

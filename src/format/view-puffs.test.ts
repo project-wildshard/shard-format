@@ -35,7 +35,7 @@ test('a view program owns puff pools: a glowing colour, up to sixteen spheres, e
     [{ ...LEAD, color: [17, 1, 1] }],
     [{ ...LEAD, color: [1, 1, 1, 1] }],
     [{ ...LEAD, count: 1.5 }],
-    [{ ...LEAD, id: 'p'.repeat(121) }],
+    [{ ...LEAD, id: 'p'.repeat(126) }],
     [{ ...LEAD, size: 2 }],
     Array.from({ length: 9 }, (_row: unknown, at: number): unknown => ({
       ...LEAD,
@@ -48,7 +48,7 @@ test('a view program owns puff pools: a glowing colour, up to sixteen spheres, e
 })
 
 /** A program with one three-sphere pool whose one channel shows `object`. */
-function showing(object: string): unknown {
+function showing(object: string): Readonly<Record<string, unknown>> {
   return {
     system: 'fixture',
     budget: { pages: 1, ioBytes: 4096, fuel: 100_000, targetMs: 0.5 },
@@ -68,5 +68,45 @@ test('a program names only the spheres its pools hold', (): void => {
   )
   for (const object of ['lead.3', 'lead.01', 'lead.x']) {
     expect(safeParse(ViewProgramSchema, showing(object)).success).toBe(false)
+  }
+})
+
+/** The same program, its pools `puffs`, placing `object` with a transform of `kind` and no channel on it. */
+function placing(puffs: unknown, object: string, kind = 'object'): unknown {
+  return {
+    ...showing('elsewhere'),
+    transforms: [
+      kind === 'instance' ? { kind, object, index: 0 } : { kind, object },
+    ],
+    puffs,
+  }
+}
+
+test('a sphere is placed whole, by the longest pool id it starts with', (): void => {
+  const inner = { ...LEAD, id: 'lead.inner', count: 1 }
+  expect(safeParse(ViewProgramSchema, placing([LEAD], 'lead.2')).success).toBe(
+    true,
+  )
+  expect(
+    safeParse(ViewProgramSchema, placing([LEAD, inner], 'lead.inner.0'))
+      .success,
+  ).toBe(true)
+  expect(
+    safeParse(ViewProgramSchema, {
+      ...showing('x'),
+      puffs: [{ ...LEAD, id: 'p'.repeat(125) }],
+    }).success,
+  ).toBe(true)
+  const refused: unknown[] = [
+    placing([LEAD], 'lead.3'),
+    placing([LEAD, inner], 'lead.inner.1'),
+    placing([LEAD], 'lead.0', 'instance'),
+    {
+      ...showing('lead.0'),
+      channels: [{ kind: 'color', object: 'lead.0', color: [1, 1, 1] }],
+    },
+  ]
+  for (const rows of refused) {
+    expect(safeParse(ViewProgramSchema, rows).success).toBe(false)
   }
 })

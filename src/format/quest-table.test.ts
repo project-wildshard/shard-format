@@ -784,3 +784,17 @@ test('HA19 Wave 2: a guide leads a declared quest step; an achievement counts a 
     'an achievement counts a declared compendium',
   ])
 })
+
+test("HA19 Wave 2: a guide reads its page's night with no day clock", (): void => {
+  // The table's own steps read night (they need the clock); the guide adds no refusal of its own
+  const without = questTableShardRules(patched({}), { ...CONTEXT, days: false })
+  expect(without).toEqual([
+    'a quest condition reads night or phases of a declared day clock',
+  ])
+  expect(
+    questTableShardRules(patched({ guides: [GUIDE] }), {
+      ...CONTEXT,
+      days: false,
+    }),
+  ).toEqual(without)
+})

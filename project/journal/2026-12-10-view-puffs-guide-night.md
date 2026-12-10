@@ -29,3 +29,15 @@ Two are left as they are:
   it installs.
 - A narrower TypeScript type for a guide's `when`. The schema refuses any other world part; the input type stays the
   quest condition.
+
+Codex review, round 2. Four findings, all fixed:
+
+- A sphere belongs to the longest pool id its name starts with, so `lead.inner.0` works beside a pool called `lead`.
+- The id cap is now 125: room for `.15` inside a 128-character reference.
+- A puff sphere can be shown, faded, given uniforms and placed. A colour, bone, instance or attribute on it is refused.
+- There is now a transform-only refusal test.
+
+Pine's first build with the guide found two cross-section rules that were wrong for a guide:
+
+- A night condition needed a declared day clock. A guide's night is its page's sky, so guides are now exempt.
+- A guide names its species by id (`pine.creature.deer`). The engine now spawns that species' kind.
