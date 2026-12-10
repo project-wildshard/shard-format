@@ -5,7 +5,7 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { ChapterDirectorSchema } from './chapterDirector.ts'
-import { DEFAULT_DIRECTOR_FILE, questDirectorErrors } from './director-file.ts'
+import { DEFAULT_DIRECTOR_FILE, namedDirectorErrors } from './director-file.ts'
 import { NativeAssemblySchema } from './nativeAssembly.ts'
 import {
   platformFileFamily,
@@ -191,23 +191,52 @@ test('HOST-AUDIT HA22 (Codex r1): a whole scene and director admit under fresh i
   }
 })
 
-test('HOST-AUDIT HA22 (Codex r1): server/quest names only a director the folder carries', (): void => {
-  const quest = {
-    version: 1,
-    hosts: [{ ...composition, director: 'directors/finale.json' }],
-  }
-  expect(
-    questDirectorErrors(quest, [{ name: 'directors/finale.json' }]),
-  ).toEqual([])
-  expect(questDirectorErrors(quest, [{ name: DEFAULT_DIRECTOR_FILE }])).toEqual(
+test('HOST-AUDIT HA22 (Codex r1, r2): quest and native assembly rows name only a director the folder carries', (): void => {
+  const named = { director: 'directors/chapter.json' }
+  const payloads = new Map<string, unknown>([
     [
-      'server/quest names director directors/finale.json, which the folder does not carry',
+      'server/quest',
+      {
+        version: 1,
+        hosts: [
+          { ...composition, director: 'directors/finale.json' },
+          { host: 'quest.chapter', input: named },
+        ],
+      },
     ],
-  )
+    [
+      'server/native-assembly',
+      {
+        features: [
+          { kind: 'quest.composition', director: 'directors/plan.json' },
+          {
+            kind: 'quest.composition',
+            rows: { chapter: named, director: true },
+          },
+        ],
+      },
+    ],
+    ['server/other', { director: 'directors/elsewhere.json' }],
+  ])
+  const carried = [
+    'directors/finale.json',
+    'directors/chapter.json',
+    'directors/plan.json',
+  ].map((name: string): { name: string } => ({ name }))
+  expect(namedDirectorErrors(payloads, carried)).toEqual([])
+  // A director that is a key (a quest host's summons, a reward's) is no file
   expect(
-    questDirectorErrors(
-      { version: 1, hosts: [{ ...composition, director: true }] },
+    namedDirectorErrors(
+      new Map([['server/quest', { summons: [{ director: 'gate.keeper' }] }]]),
       [],
     ),
   ).toEqual([])
+  expect(
+    namedDirectorErrors(payloads, [{ name: DEFAULT_DIRECTOR_FILE }]),
+  ).toEqual([
+    'server/quest names director directors/finale.json, which the folder does not carry',
+    'server/quest names director directors/chapter.json, which the folder does not carry',
+    'server/native-assembly names director directors/plan.json, which the folder does not carry',
+    'server/native-assembly names director directors/chapter.json, which the folder does not carry',
+  ])
 })

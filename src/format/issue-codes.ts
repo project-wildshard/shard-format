@@ -53,7 +53,7 @@ const VALIDATE_CODES = {
   'world-targets':
     '`world/targets` names an item or quest the shardfile does not declare.',
   'director-file':
-    '`server/quest` names a director file the folder does not carry (HOST-AUDIT HA22).',
+    'A quest or native assembly row names a director file the folder does not carry (HOST-AUDIT HA22).',
   'item-templates':
     'An item names a held file the folder does not carry, or a hit effect names no declared timed effect (HOST-AUDIT HA14).',
   'source-hash': 'The sections differ from the declared `build.sourceHash`.',

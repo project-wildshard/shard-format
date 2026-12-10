@@ -93,3 +93,11 @@ this lane's copy of it was dropped.
   that agree) is not checked here, under the old name or a new one;
   the engine refuses at load, by name. A chapter's rows name their
   director inside a named file, which folder admission does not read.
+- Codex round 2: the streaming validator (the upload path) skipped the
+  director check, and a native assembly feature or an inline chapter
+  row could name a missing director too. One check now serves both
+  validators through `checkWorldTargets`' product argument, and reads
+  every `director` key that holds a `directors/<id>.json` file in
+  `server/quest` and `server/native-assembly` (a director that is a key
+  is no file). A new test runs the same product through both
+  validators. Engine 344502ac9 (the reader) landed on main first.

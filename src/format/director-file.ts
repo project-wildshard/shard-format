@@ -20,10 +20,30 @@ const DirectorFileSchema: GenericSchema<string> = pipe(
   check(isDirectorFile, 'A director file is directors/<id>.json'),
 )
 
-/** HOST-AUDIT HA22 (Codex r1): each director file a `server/quest` composition row names, which the folder must
+/** The sections whose rows name a director file: quest hosts and the native assembly's features (inline chapter
+ *  rows included). Rows kept in a named file are not read here; the engine refuses a missing one at load. */
+const DIRECTOR_SECTIONS = ['server/quest', 'server/native-assembly'] as const
+
+/** Every director file named under a `director` key anywhere in a value (a name that is not a file is a key). */
+function namedDirectors(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((entry: unknown): string[] => namedDirectors(entry))
+  }
+  if (typeof value !== 'object' || value === null) {
+    return []
+  }
+  return Object.entries(value).flatMap(
+    ([key, entry]: readonly [string, unknown]): string[] =>
+      key === 'director' && typeof entry === 'string' && isDirectorFile(entry)
+        ? [entry]
+        : namedDirectors(entry),
+  )
+}
+
+/** HOST-AUDIT HA22 (Codex r1, r2): each director file a quest or native assembly row names that the folder does not
  *  carry (the engine opens it at load). */
-function questDirectorErrors(
-  quest: unknown,
+function namedDirectorErrors(
+  payloads: ReadonlyMap<string, unknown>,
   files: readonly Readonly<{ name?: string }>[],
 ): string[] {
   const carried = new Set(
@@ -31,31 +51,22 @@ function questDirectorErrors(
       file.name === undefined ? [] : [file.name],
     ),
   )
-  const hosts =
-    typeof quest === 'object' && quest !== null && 'hosts' in quest
-      ? quest.hosts
-      : undefined
-  return (Array.isArray(hosts) ? hosts : []).flatMap(
-    (row: unknown): string[] => {
-      const named =
-        typeof row === 'object' && row !== null && 'director' in row
-          ? row.director
-          : undefined
-      return typeof named === 'string' && !carried.has(named)
-        ? [
-            `server/quest names director ${named}, which the folder does not carry`,
-          ]
-        : []
-    },
+  return DIRECTOR_SECTIONS.flatMap((section: string): string[] =>
+    namedDirectors(payloads.get(section))
+      .filter((named: string): boolean => !carried.has(named))
+      .map(
+        (named: string): string =>
+          `${section} names director ${named}, which the folder does not carry`,
+      ),
   )
 }
 
-/** Refuse a product whose `server/quest` names a director file the folder does not carry (`director-file`). */
-function checkQuestDirectors(
-  quest: unknown,
+/** Refuse a product whose rows name a director file the folder does not carry (`director-file`). */
+function checkNamedDirectors(
+  payloads: ReadonlyMap<string, unknown>,
   files: readonly Readonly<{ name?: string }>[],
 ): void {
-  const [first, ...rest] = questDirectorErrors(quest, files)
+  const [first, ...rest] = namedDirectorErrors(payloads, files)
   if (first !== undefined) {
     throw issueError('director-file', [first, ...rest].join('; '))
   }
@@ -71,7 +82,7 @@ export {
   DEFAULT_DIRECTOR_FILE,
   DirectorChoiceSchema,
   DirectorFileSchema,
-  checkQuestDirectors,
+  checkNamedDirectors,
   isDirectorFile,
-  questDirectorErrors,
+  namedDirectorErrors,
 }
