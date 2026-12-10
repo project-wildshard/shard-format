@@ -26,6 +26,9 @@ const finite = v.pipe(v.number(), v.finite());
 const positive = v.pipe(finite, v.minValue(0.000001), v.maxValue(10000000));
 const nonnegative = v.pipe(finite, v.minValue(0), v.maxValue(10000000));
 const unit = v.pipe(finite, v.minValue(0), v.maxValue(1));
+/** HOST-AUDIT HA9: a weather chain's seed is a 32-bit word. */
+const NO_SEED = 0;
+const MAX_SEED = 4_294_967_295;
 const dimension = v.pipe(positive, v.maxValue(20));
 const MAX_OVERSHOOT = 30;
 const overshoot = v.pipe(nonnegative, v.maxValue(MAX_OVERSHOOT));
@@ -54,8 +57,10 @@ const strike: v.StrictObjectSchema<{ readonly debris: v.ExactOptionalSchema<v.Ge
 const numbers = v.strictObject({ overcast: unit, rain: unit, wet: unit, wind: unit, fog: unit });
 /** HOST-AUDIT HA9: a chain's stream is the world seed's mixed with `seed` (else the row id's own stream); `first` is a
  *  state's length when the chain starts in it (its `length` after). */
-const weather = v.strictObject({ id, states: v.pipe(v.array(v.strictObject({ id, next: id, length: ordered, first: v.exactOptional(ordered), numbers })), v.minLength(1), v.maxLength(64)), initial: numbers, soak: unit, dry: unit,
-  seed: v.exactOptional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(0xffffffff))),
+const firstLength = v.exactOptional(ordered);
+const chainSeed = v.exactOptional(v.pipe(finite, v.integer(), v.minValue(NO_SEED), v.maxValue(MAX_SEED)));
+const weather = v.strictObject({ id, states: v.pipe(v.array(v.strictObject({ id, next: id, length: ordered, first: firstLength, numbers })), v.minLength(1), v.maxLength(64)), initial: numbers, soak: unit, dry: unit,
+  seed: chainSeed,
   modes: v.pipe(v.array(v.strictObject({ id, hold: v.nullable(id), at: unit, dry: v.boolean() })), v.maxLength(64)),
   /** HOST-AUDIT HA9 (G3): declared channels, local cells, holds, strikes, wind, lifts and cover (weather-climate.ts) */
   climate: v.exactOptional(WeatherClimateSchema) });

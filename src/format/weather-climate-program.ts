@@ -1,4 +1,4 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/consistent-type-definitions -- valibot's output rows have mutable types and nothing here writes them; part entries are type aliases (valibot entries need an index signature)
+// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/consistent-type-definitions, unicorn/max-nested-calls, eslint/id-length -- valibot's output rows have mutable types and nothing here writes them; part entries are type aliases (valibot entries need an index signature); a valibot schema nests its pipes; x and z are the format's axis names
 /**
  * HOST-AUDIT HA9 (G3): a climate's `program`, the shard's own decision program that runs its weather's numbers. The
  * climate keeps the chain (its states, their lengths, odds and holds) and its stream; the program's steps are called
@@ -15,7 +15,9 @@
  *   command), `register.<id>` or `phaseT`.
  * - a step with `random` draws on the climate chain's own stream, the one its state lengths come from, so a program's
  *   draws and the chain's keep one order.
- * - a `probe` lends the step up to eight of the program's `points` (x, z, top) round a centre, nearest first.
+ * - the program `file` (a server file) holds the decision program, and may hold `points` (x, z, top) and `shelters`
+ *   (circles and a margin): a `probe` lends the step up to eight points round a centre, nearest first, and the lead
+ *   player is `sheltered` inside a circle. They stay on the server, never in the rows a page reads.
  * - an `emit` raises the host event `weather:program` with the event's id and its fields when the answer holds its
  *   `when` output.
  *
@@ -52,11 +54,11 @@ const MAX_OBSERVE = 32
 const MAX_WRITE = 16
 const MAX_EMIT = 8
 const MAX_FIELDS = 16
-const MAX_POINTS = 4096
-const MAX_CIRCLES = 256
 const MAX_HZ = 60
+const MIN_HZ = 1
+const MAX_FILE = 512
+const MIN_FILE = 1
 const MAX_DISTANCE = 100_000
-const NONE = 0
 const ID = /^[a-z][a-zA-Z0-9.:-]*$/u
 const NAME = /^[a-zA-Z][a-zA-Z0-9]{0,63}$/u
 /** What a step reads: a moment's number, or a named state, register, channel, input or this call's output. */
@@ -95,8 +97,6 @@ type ClimateProgram = {
   hz: number
   registers: Record<string, number>
   inputs?: Record<string, number>
-  points?: [number, number, number][]
-  shelters?: { circles: [number, number, number][]; margin: number }
   steps: ClimateProgramStep[]
 }
 
@@ -104,7 +104,6 @@ function bounded(least: number, most: number): GenericSchema<number, number> {
   return pipe(number(), finite(), minValue(least), maxValue(most))
 }
 const real = bounded(-MAX_DISTANCE, MAX_DISTANCE)
-const metres = bounded(NONE, MAX_DISTANCE)
 const id = pipe(string(), regex(ID), maxLength(MAX_ID))
 const name = pipe(string(), regex(NAME))
 const ref: GenericSchema<ClimateRef, ClimateRef> = union([
@@ -185,8 +184,8 @@ function programNamesKnown(program: Readonly<ClimateProgram>): boolean {
 const ClimateProgramSchema: GenericSchema<ClimateProgram, ClimateProgram> =
   pipe(
     strictObject({
-      file: pipe(string(), minLength(1), maxLength(512)),
-      hz: bounded(1, MAX_HZ),
+      file: pipe(string(), minLength(MIN_FILE), maxLength(MAX_FILE)),
+      hz: bounded(MIN_HZ, MAX_HZ),
       registers: pipe(
         record(name, real),
         check(
@@ -204,18 +203,6 @@ const ClimateProgramSchema: GenericSchema<ClimateProgram, ClimateProgram> =
             'at most 32 inputs',
           ),
         ),
-      ),
-      points: exactOptional(
-        pipe(array(strictTuple([real, real, real])), maxLength(MAX_POINTS)),
-      ),
-      shelters: exactOptional(
-        strictObject({
-          circles: pipe(
-            array(strictTuple([real, real, metres])),
-            maxLength(MAX_CIRCLES),
-          ),
-          margin: metres,
-        }),
       ),
       steps: pipe(array(StepSchema), maxLength(MAX_STEPS)),
     }),

@@ -1,4 +1,4 @@
-/* oxlint-disable typescript/no-unsafe-type-assertion -- HA9 fixtures: made-up rows read loosely */
+/* oxlint-disable typescript/no-unsafe-type-assertion, eslint/id-length, typescript/explicit-function-return-type, typescript/no-non-null-assertion, typescript/prefer-readonly-parameter-types, unicorn/consistent-function-scoping -- HA9 fixtures: made-up rows read loosely, edited in place */
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
@@ -11,8 +11,6 @@ const PROGRAM = {
   hz: 10,
   registers: { nextBolt: 0, flash: 0 },
   inputs: { calm: 5 },
-  points: [[1, 2, 9]],
-  shelters: { circles: [[0, 0, 4]], margin: 1 },
   steps: [
     {
       on: 'step',

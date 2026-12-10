@@ -1252,6 +1252,18 @@
     {
       "path": "./worldScenes#WorldScenesSchema",
       "noFileChange": "HOST-AUDIT HA16 adds one clause to the section's step check (an attached step is not explorer-only) over the new optional step field attach; no existing file carries attach, so every file that met the old check meets the new one"
+    },
+    {
+      "path": "./rows#RowsSchema>2.weather[]|0.seed>0",
+      "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./rows#RowsSchema>2.weather[]|0.climate>3",
+      "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema",
+      "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
     }
   ]
 }

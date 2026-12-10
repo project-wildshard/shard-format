@@ -617,6 +617,15 @@ interface ClimateContext {
  * its flags; a quest the table does not name (a quest page's own) is not checked here. */
 type QuestBook = Readonly<{ ids: readonly string[]; flags: readonly string[] }>
 
+/** HA9: the states a climate's program reads. */
+function programStates(climate: Readonly<WeatherClimate>): [string, string][] {
+  return climate.program === undefined
+    ? []
+    : programNames(climate.program, 'state').map(
+        (name: string): [string, string] => ['program', name],
+      )
+}
+
 /** The state ids a climate names that are not the row's. */
 function stateErrors(
   where: string,
@@ -657,11 +666,7 @@ function stateErrors(
           name,
         ]),
     ),
-    ...(climate.program === undefined
-      ? []
-      : programNames(climate.program, 'state').map(
-          (name: string): [string, string] => ['program', name],
-        )),
+    ...programStates(climate),
   ]
   return named
     .filter(([, name]: readonly [string, string]): boolean => !states.has(name))

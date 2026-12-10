@@ -15,3 +15,9 @@ chain.
   are the row's (`weatherClimateRules`).
 
 The engine reader is on engine `plan/w2-nalati-weather`.
+
+Later: the probe points (every tree top) and the shelter circles were
+on the row, which a page reads. They are server data, so they moved
+into the program file. The push gate also wanted the breaks file to
+name the two new optional fields, and the lint ratchet wanted names
+for the new numbers.
