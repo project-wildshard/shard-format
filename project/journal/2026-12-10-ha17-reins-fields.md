@@ -35,3 +35,6 @@ names they answer; a bite signal may not also be a spook signal (two bolts from 
 Codex round 3 (the last): a 1 m road passed though the reins need 8 m of line to steer (5 m ahead, 3 m beyond), so a
 roads tag now needs one chained line of 8 m, chained the way the engine chains them; SHARDFILE says the stride is kept
 for up to 64 bodies, the engine's cap. Earlier fixes held under its probes.
+
+The push gate's ratchet then refused `body-rules.ts` (magic numbers, length): the road rule moved to its own
+`mount-roads.ts`, and its error now says what is missing ("lays no road (8 m of world/tags links between world points)").

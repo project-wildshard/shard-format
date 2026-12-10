@@ -10,6 +10,7 @@
 import { safeParse } from 'valibot'
 
 import { deckErrors, followErrors, followsOf } from './follow-rules.ts'
+import { roadTagsOf } from './mount-roads.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { tagsOf } from './population-rules.ts'
 import { pageWord } from './scene-page-deprecations.ts'
@@ -131,7 +132,7 @@ function mountErrors(
     context.linkTags.has(mount.roads)
       ? []
       : [
-          `species ${row.id} mount: no world/tags link carries road tag ${mount.roads}`,
+          `species ${row.id} mount: road tag ${mount.roads} lays no road (8 m of world/tags links between world points)`,
         ]),
   ]
 }
@@ -180,63 +181,6 @@ function volumeTagsOf(
     rows.flatMap(
       (row: Readonly<{ tags?: string[] }>): string[] => row.tags ?? [],
     ),
-  )
-}
-
-/** The shortest road the reins can steer on, in metres: they look 5 m ahead and want 3 m more road beyond
- *  (engine `roadSteer`). */
-const LEAST_ROAD = 8
-type Link = Readonly<{ from: string; to: string; tags?: string[] }>
-/** HA17: the tags whose `world/tags` links make a road a mount can keep to, or undefined when this check holds no
- *  sections. The links carrying a tag, in declared order, chain into lines (a link from the last one's end extends it),
- *  only between world points (a point riding a mover or piece is in that frame, not the world's); a tag is a road when
- *  one of its lines runs `LEAST_ROAD` across the ground. */
-function roadTagsOf(
-  sections: ReadonlyMap<string, unknown> | undefined,
-): ReadonlySet<string> | undefined {
-  if (sections === undefined) {
-    return undefined
-  }
-  const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))
-  if (!parsed.success) {
-    return new Set()
-  }
-  const at = new Map(
-    (parsed.output.points ?? [])
-      .filter(
-        (row: Readonly<{ on?: unknown }>): boolean => row.on === undefined,
-      )
-      .map(
-        (row: Readonly<{ id: string; at: number[] }>): [string, number[]] => [
-          row.id,
-          row.at,
-        ],
-      ),
-  )
-  const links = (parsed.output.links ?? []).filter(
-    (link: Link): boolean => at.has(link.from) && at.has(link.to),
-  )
-  const run = (link: Link): number => {
-    const [fx = 0, , fz = 0] = at.get(link.from) ?? []
-    const [tx = 0, , tz = 0] = at.get(link.to) ?? []
-    return Math.hypot(tx - fx, tz - fz)
-  }
-  const longest = (tag: string): number => {
-    let most = 0
-    let line = 0
-    let end: string | undefined = undefined
-    for (const link of links) {
-      if ((link.tags ?? []).includes(tag)) {
-        line = (link.from === end ? line : 0) + run(link)
-        end = link.to
-        most = Math.max(most, line)
-      }
-    }
-    return most
-  }
-  const tags = new Set(links.flatMap((link: Link): string[] => link.tags ?? []))
-  return new Set(
-    [...tags].filter((tag: string): boolean => longest(tag) >= LEAST_ROAD),
   )
 }
 

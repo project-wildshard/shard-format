@@ -221,16 +221,19 @@ test('HA17: a mount names its stride, its roads tag and the thrown hit', (): voi
   expect(mount({ roads: 'Road Way' })).toBe(false)
   expect(mount({ thrown: { damage: -1, label: 'x' } })).toBe(false)
   expect(mount({ thrown: { damage: 1, label: '' } })).toBe(false)
-  expect(roadRules('road')).toEqual([])
-  for (const tag of ['lane', 'stop', 'shaft', 'deck', 'stub']) {
-    expect(roadRules(tag)).toEqual([
-      `species horse mount: no world/tags link carries road tag ${tag}`,
-    ])
-  }
   expect(
     mount({ thrown: { damage: 1, label: ' \n' } }),
     'a blank death line',
   ).toBe(false)
+})
+
+test('HA17: a roads tag lays 8 m of road on world points', (): void => {
+  expect(roadRules('road')).toEqual([])
+  for (const tag of ['lane', 'stop', 'shaft', 'deck', 'stub']) {
+    expect(roadRules(tag)).toEqual([
+      `species horse mount: road tag ${tag} lays no road (8 m of world/tags links between world points)`,
+    ])
+  }
 })
 
 test('HA17: a mount names where its rider stands down and what spooks it', (): void => {
@@ -250,11 +253,21 @@ test('HA17: a mount names where its rider stands down and what spooks it', (): v
     false,
   )
   expect(mount({ spook: { ...spook, long: 31 } })).toBe(false)
-  // a creature event name is up to 128 long (the group step's `event`)
+})
+
+test('HA17: a spook names creature events, a bite its own', (): void => {
+  const spook = { signals: ['scare'], near: 12, far: 35, long: 2.2, short: 1.5 }
+  // A creature event name is up to 128 long (the group step's `event`)
   expect(mount({ spook: { ...spook, signals: ['e'.repeat(128)] } })).toBe(true)
   expect(mount({ spook: { ...spook, signals: ['e'.repeat(129)] } })).toBe(false)
   expect(
-    mount({ spook: { ...spook, signals: ['scare', 'rider-bitten'] } }),
+    mount({
+      spook: {
+        ...spook,
+        signals: ['scare', 'rider-bitten'],
+        bite: { signal: 'rider-bitten', seconds: 0.9 },
+      },
+    }),
     'a bite is its own signal',
   ).toBe(false)
 })
