@@ -101,6 +101,7 @@ type SenseTrigger = {
   flag: string
   species?: string
   when?: QuestCondition
+  toast?: string
 }
 /** HA9: a flag raised when a weather row (or one of its climate cells) turns to `state` (its `weather:state` event). A
  *  cell turns to its own state as it appears or a hold forces one, and to the global state as a gated cell goes. */
@@ -112,6 +113,7 @@ type WeatherTrigger = {
   cell?: string
   flag: string
   when?: QuestCondition
+  toast?: string
 }
 /** HA9: a flag raised on the players a climate strike lands on (its `weather:strike` event). */
 type StrikeTrigger = {
@@ -121,6 +123,7 @@ type StrikeTrigger = {
   strike: string
   flag: string
   when?: QuestCondition
+  toast?: string
 }
 /** HA9: what a weather trigger may name: each plain row's states, climate cells and climate strikes. */
 type WeatherNames = {

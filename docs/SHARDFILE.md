@@ -2797,6 +2797,11 @@ it refuses world conditions, fails and goals rather than skip them:
   states it can turn to are the ones a trigger may name). A
   `weather.strike` trigger raises it on the players a climate `strike`
   lands on. Each names its row's own state, cell or strike.
+- a trigger's `toast` (HA16, any kind): a line shown to the player
+  whose flag it raises, the moment it rises (a found secret's notice).
+  Presentation only; the flag is the server's. A region trigger's
+  `when` may carry a `world.height` band, so a find counts only at the
+  height of the spot (a hollow under a log, not the bank above it).
 - `happenings`: scheduled world events. Each stands on a disc (`at`,
   `radius`) or on `world/tags` `tags`. It comes `every` so many seconds
   (with `jitter`), only with a player `near` and its `when`, and

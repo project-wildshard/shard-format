@@ -52,15 +52,18 @@ const flagSteps = v.pipe(v.array(flagStep), stepsMin, stepsMax);
 const flagQuest = v.strictObject({ ...v.omit(quest, ['onComplete', 'giver']).entries, startWhen: v.exactOptional(flagCondition), intro: v.exactOptional(flagIntro), steps: flagSteps });
 /** Complete presentation chapter after its native completion owner is omitted. */
 export const QuestPresentationChapterSchema:v.GenericSchema<QuestPresentationChapterRows,QuestPresentationChapterRows>=flagQuest;
+/** HOST-AUDIT HA16: a line shown to the player whose flag a trigger raises, the moment it rises; presentation only, the
+ *  flag is the server's. */
+const toast = v.exactOptional(text);
 const trigger = v.variant('kind', [
-  v.strictObject({ id, kind: v.literal('region'), flag: id, x: finite, z: finite, radius: v.pipe(finite, v.minValue(0.01), v.maxValue(500)), when: v.exactOptional(condition) }),
-  v.strictObject({ id, kind: v.literal('death'), flag: id, tag: id, when: v.exactOptional(condition) }),
-  v.strictObject({ id, kind: v.literal('script'), flag: id, condition: id, when: v.exactOptional(condition) }),
+  v.strictObject({ id, kind: v.literal('region'), flag: id, x: finite, z: finite, radius: v.pipe(finite, v.minValue(0.01), v.maxValue(500)), when: v.exactOptional(condition), toast }),
+  v.strictObject({ id, kind: v.literal('death'), flag: id, tag: id, when: v.exactOptional(condition), toast }),
+  v.strictObject({ id, kind: v.literal('script'), flag: id, condition: id, when: v.exactOptional(condition), toast }),
   // HOST-AUDIT HA19: a flag raised when a foe has noticed, seen or lost the player (HA20's senses events)
-  v.strictObject({ id, kind: v.literal('sense'), sense: v.picklist(SENSES), flag: id, species: v.exactOptional(id), when: v.exactOptional(condition) }),
+  v.strictObject({ id, kind: v.literal('sense'), sense: v.picklist(SENSES), flag: id, species: v.exactOptional(id), when: v.exactOptional(condition), toast }),
   // HOST-AUDIT HA9: a flag raised when a weather row (or its cell) turns to a state, or on the players a climate strike lands on
-  v.strictObject({ id, kind: v.literal('weather'), weather: id, state: id, cell: v.exactOptional(id), flag: id, when: v.exactOptional(condition) }),
-  v.strictObject({ id, kind: v.literal('weather.strike'), weather: id, strike: id, flag: id, when: v.exactOptional(condition) }),
+  v.strictObject({ id, kind: v.literal('weather'), weather: id, state: id, cell: v.exactOptional(id), flag: id, when: v.exactOptional(condition), toast }),
+  v.strictObject({ id, kind: v.literal('weather.strike'), weather: id, strike: id, flag: id, when: v.exactOptional(condition), toast }),
 ]);
 /** A timed run: per player, the ticks from `start` rising to `stop` rising file `fact` with the seconds; past `cap` the run lapses. */
 const RACE_CAP_MAX_S = 3600;
@@ -266,6 +269,7 @@ interface QuestDataInputFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
+        toast?: string;
     }) | ({
         id: string;
         kind: 'death';
@@ -277,6 +281,7 @@ interface QuestDataInputFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
+        toast?: string;
     }) | ({
         id: string;
         kind: 'script';
@@ -288,6 +293,7 @@ interface QuestDataInputFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
+        toast?: string;
     }) | SenseTrigger | WeatherTrigger | StrikeTrigger)[];
     races?: ({
         id: string;
@@ -433,6 +439,7 @@ interface QuestDataFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
+        toast?: string;
     }) | ({
         id: string;
         kind: 'death';
@@ -444,6 +451,7 @@ interface QuestDataFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
+        toast?: string;
     }) | ({
         id: string;
         kind: 'script';
@@ -455,6 +463,7 @@ interface QuestDataFields extends QuestTable {
             none?: (string)[];
             world?: QuestWorld;
         };
+        toast?: string;
     }) | SenseTrigger | WeatherTrigger | StrikeTrigger)[];
     races?: ({
         id: string;
