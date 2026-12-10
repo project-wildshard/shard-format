@@ -442,6 +442,8 @@
     "./vehicles": "./src/format/vehicles.ts",
     "./placeTags": "./src/format/place-tags.ts",
     "./daySky": "./src/format/day-sky.ts",
+    "./daySkyDefaults": "./src/format/day-sky-defaults.ts",
+    "./daySkyLeftovers": "./src/format/format-migration-sky-leftovers.ts",
     "./waterMotion": "./src/format/water-motion.ts",
     "./waypoints": "./src/format/waypoints.ts",
     "./itemTemplate": "./src/format/item-template.ts",

@@ -193,7 +193,7 @@ function keysOf(clock: Readonly<JsonRecord>): JsonRecord[] {
 /** A file pattern with the image id in it, when there is a pattern. */
 function filled(pattern: unknown, image: string): string | undefined {
   return typeof pattern === 'string'
-    ? pattern.replace('{id}', image)
+    ? pattern.replaceAll('{id}', image)
     : undefined
 }
 

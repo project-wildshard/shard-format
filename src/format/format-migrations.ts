@@ -30,6 +30,7 @@ import {
   schemaSource,
   shardfilePointer,
 } from './format-migration-prune.ts'
+import { skyLeftovers } from './format-migration-sky-leftovers.ts'
 import { lookStyle } from './format-migration-style.ts'
 import { seaSwell } from './format-migration-water.ts'
 import { weatherClimate } from './format-migration-weather.ts'
@@ -97,6 +98,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   weatherClimate,
   spawnNight,
   arenaReset,
+  skyLeftovers,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */

@@ -21,7 +21,8 @@
   "ha11-model-library": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81",
   "ha9-weather-climate": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81",
   "ha15-spawn-night": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81",
-  "ha18-arena-reset": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81"
+  "ha18-arena-reset": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81",
+  "ha6-sky-leftovers": "5918a0caac7d53ce454573553dd0efd1cc4b298338e77c2106bb1509fb086b81"
  },
  "0.1.0.2 src/test/fixtures/cli-fixture": {
   "pr4-preparation-marker": "5d37c446d4d156914b75f1ccfcc14bb745513027c2b79998e527a22b9460482d",
@@ -43,7 +44,8 @@
   "ha11-model-library": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6",
   "ha9-weather-climate": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6",
   "ha15-spawn-night": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6",
-  "ha18-arena-reset": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6"
+  "ha18-arena-reset": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6",
+  "ha6-sky-leftovers": "f0c9ce9186f1c45e35eed58ace6364e333a354590f9c599e1d84cafbcb6a2ea6"
  },
  "0.1.0.3 src/test/fixtures/cli-fixture": {
   "fp26-save-revision": "e1de2433f6974aa9b824f2e68749479c9ca30b30a9f3721760dc5700c12cddbd",
@@ -64,7 +66,8 @@
   "ha11-model-library": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f",
   "ha9-weather-climate": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f",
   "ha15-spawn-night": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f",
-  "ha18-arena-reset": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f"
+  "ha18-arena-reset": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f",
+  "ha6-sky-leftovers": "dbc918baa60ba00d4228f3a679a06b7db2c349e544a16f6e4011295d9913639f"
  },
  "0.1.0.4 src/test/fixtures/cli-fixture": {
   "fp33-drop-requires-sdk": "dd4be8bf53c804991c3b9d6d5979e58181c9699573e42e5387d4438694afdf13",
@@ -82,7 +85,8 @@
   "ha11-model-library": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507",
   "ha9-weather-climate": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507",
   "ha15-spawn-night": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507",
-  "ha18-arena-reset": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507"
+  "ha18-arena-reset": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507",
+  "ha6-sky-leftovers": "bd1367680111cf28c7d89d31a7a91138a55065bba51854e9f32b1149492d5507"
  },
  "0.1.0.5 src/test/fixtures/cli-fixture": {
   "fp34-manifest-moved-words": "e4526517edd3f1200a26adb27dfa01cb397e4a65d6d1121b54d745d6572d2d80",
@@ -98,7 +102,8 @@
   "ha11-model-library": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5",
   "ha9-weather-climate": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5",
   "ha15-spawn-night": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5",
-  "ha18-arena-reset": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5"
+  "ha18-arena-reset": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5",
+  "ha6-sky-leftovers": "8ebb74f60a5e8f9810a89f295f5eda1c94b0aaa58097671d3d8922e2eca8f7c5"
  },
  "0.1.0.6 src/test/fixtures/cli-fixture": {}
 }

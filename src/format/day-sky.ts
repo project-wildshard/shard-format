@@ -12,6 +12,10 @@
  *   named keys (mood, area, weather) blended over them with an ease and a weight, exposure (per key or metered), sky
  *   objects (instanced meshes or cards at sky depth, lit by the sky's sun, shown by phase or bound to a cycle), cloud
  *   shadow and the textures the sky graph may sample.
+ * - **curves**: how the night, the light's fade, dusk and dawn ease over the clock (the sky's own blend curves).
+ *
+ * A renderer's own tuning (texture sizes, resident keys, overcast ops, the dome's mesh) is not on the row: each dome
+ * kind has named defaults in `./daySkyDefaults` (HA6's D step).
  *
  * Every field is renderer-neutral data: colours are an sRGB hex number or linear RGB, distances metres, angles degrees,
  * times seconds. One stack blends a key: the hour keys first, then weather, area and mood keys in that order.
@@ -95,6 +99,13 @@ interface SkyLook {
   }
   far?: SkyColour
   lamps?: number
+  /** The colour the shaded side is lifted by, and the rim light's colour. */
+  lift?: SkyColour
+  rim?: SkyColour
+  /** How far the key's light reads as night, 0 to 1. */
+  night?: number
+  /** How far the key's light reads as dusk, 0 to 1 (when the curves give no dusk by the sun's height). */
+  dusk?: number
   /** A grade offset: -1 grey, 0 as drawn. */
   saturation?: number
   exposure?: number
@@ -127,14 +138,16 @@ interface SkyPhoto {
   width?: number
   height?: number
   horizon?: [number, number, number]
-  /** The gain map's file, when the image has one. */
+  /** The unpacked image (`file` is the packed key when the texels are given, else this image itself). */
+  image?: string
+  /** The unpacked image's gain map, when it has one. */
   gain?: string
 }
 /** The dome. */
 type SkyDome =
   | { kind: 'gradient' }
   | { kind: 'graph'; look: string }
-  | { kind: 'photo'; photos: SkyPhoto[]; moon?: string }
+  | { kind: 'photo'; photos: SkyPhoto[]; moon?: string; radius?: number }
   | { kind: 'toon'; graph?: string; radius?: number }
 /** Exposure: from each key's `exposure`, or metered from the frame within clamps. */
 type SkyExposure =
@@ -170,6 +183,26 @@ interface SkyCloudShadow {
   scale: number
   speed: number
 }
+/** A smooth step between two points: up from the first to the second. */
+type SkyStep = [number, number]
+/** How the sky's blends ease over the clock: points are in the clock's units unless named a height (the sun's or the
+ *  moon's height as a unit direction's y, -1 to 1). */
+interface SkyCurves {
+  /** Night rises over `rise` and falls over `fall`; `eve` lifts it by day from `span`, to `height` at most. */
+  night: {
+    rise: SkyStep
+    fall: SkyStep
+    eve?: { span: SkyStep; height: number }
+  }
+  /** The light's fade: the sun's by its height (`sunY`), the moon's in and out by the clock. */
+  fade: { sunY: SkyStep; moonIn: SkyStep; moonOut: SkyStep }
+  /** Dusk by the sun's height (a height step); absent, the keys' own `dusk`. */
+  dusk?: SkyStep
+  /** Dawn's glow: at a point, fading over `width` either side. */
+  dawn?: { at: number; width: SkyStep }
+  /** How deep the sun's shadow stays at full night, 0 to 1. */
+  nightShadow?: number
+}
 /** The one sky. */
 interface DaySky {
   dome: SkyDome
@@ -179,6 +212,7 @@ interface DaySky {
   objects?: SkyObject[]
   cloudShadow?: SkyCloudShadow
   textures?: string[]
+  curves?: SkyCurves
 }
 
 const NONE = 0
@@ -374,6 +408,10 @@ const SkyLookSchema: GenericSchema<SkyLook, SkyLook> = strictObject({
   clouds: exactOptional(lookClouds),
   far: exactOptional(colour),
   lamps: exactOptional(share),
+  lift: exactOptional(colour),
+  rim: exactOptional(colour),
+  night: exactOptional(share),
+  dusk: exactOptional(share),
   saturation: exactOptional(bounded(-ONE, ONE)),
   exposure: exactOptional(bounded(-MAX_RATE, MAX_RATE)),
   environment: exactOptional(intensity),
@@ -400,6 +438,7 @@ const photo = strictObject({
   width: exactOptional(texels),
   height: exactOptional(texels),
   horizon: exactOptional(linear),
+  image: exactOptional(file),
   gain: exactOptional(file),
 })
 const photos = pipe(
@@ -412,7 +451,12 @@ const domeRadius = bounded(ONE, MAX_SIZE)
 const dome = variant('kind', [
   strictObject({ kind: literal('gradient') }),
   strictObject({ kind: literal('graph'), look: id }),
-  strictObject({ kind: literal('photo'), photos, moon: exactOptional(id) }),
+  strictObject({
+    kind: literal('photo'),
+    photos,
+    moon: exactOptional(id),
+    radius: exactOptional(domeRadius),
+  }),
   strictObject({
     kind: literal('toon'),
     graph: exactOptional(id),
@@ -458,6 +502,29 @@ const cloudShadow = strictObject({
   scale: bounded(ONE, MAX_SIZE),
   speed: bounded(NONE, MAX_RATE),
 })
+const clockPoint = bounded(NONE, HOURS)
+const clockStep = range(NONE, HOURS)
+const heightStep = range(-ONE, ONE)
+const curveEve = strictObject({ span: clockStep, height: share })
+const curveNight = strictObject({
+  rise: clockStep,
+  fall: clockStep,
+  eve: exactOptional(curveEve),
+})
+const curveFade = strictObject({
+  sunY: heightStep,
+  moonIn: clockStep,
+  moonOut: clockStep,
+})
+const curveDawn = strictObject({ at: clockPoint, width: clockStep })
+/** HA6: the sky's blend curves. */
+const SkyCurvesSchema: GenericSchema<SkyCurves, SkyCurves> = strictObject({
+  night: curveNight,
+  fade: curveFade,
+  dusk: exactOptional(heightStep),
+  dawn: exactOptional(curveDawn),
+  nightShadow: exactOptional(share),
+})
 const keys = pipe(
   array(key),
   minLength(ONE),
@@ -486,6 +553,7 @@ const DaySkySchema: GenericSchema<DaySky, DaySky> = pipe(
     objects: exactOptional(objects),
     cloudShadow: exactOptional(cloudShadow),
     textures: exactOptional(textures),
+    curves: exactOptional(SkyCurvesSchema),
   }),
   check(
     photosNamed,
@@ -501,6 +569,7 @@ export {
   DayPathSchema,
   DayRateSchema,
   DaySkySchema,
+  SkyCurvesSchema,
   SkyLookSchema,
 }
 export type {
@@ -510,6 +579,7 @@ export type {
   DaySky,
   SkyColour,
   SkyCloudShadow,
+  SkyCurves,
   SkyDome,
   SkyExposure,
   SkyKey,
@@ -517,4 +587,5 @@ export type {
   SkyNamedKey,
   SkyObject,
   SkyPhoto,
+  SkyStep,
 }

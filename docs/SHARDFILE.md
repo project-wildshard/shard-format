@@ -1719,8 +1719,9 @@ without them runs as before.
   it the row's `sun` (`maxElevation`, `azimuthOffset`) is the arc.
 - `sky.dome`: `gradient`, `graph` (one look), `photo` (key images with
   where the sun stands in each, a packed image's `width`, `height` and
-  `horizon`, its `gain` map, and the night key the moon reads) or
-  `toon` (its dome `graph` and `radius`).
+  `horizon`, the unpacked `image` beside the packed `file` and that
+  image's `gain` map, the night key the moon reads, and the dome's
+  `radius`) or `toon` (its dome `graph` and `radius`).
 - `sky.keys` (1 to 128): looks at clock points, in order (two at one
   point step the look); every key on a photo dome names the declared
   `photo` it shows (and the moon is a declared photo), keys on other
@@ -1729,8 +1730,10 @@ without them runs as before.
   linear `distance` or exponential `density`, a `near` colour it ramps
   from, and `height`), haze, disc and halo, clouds (with the `shadow`
   they cast), far colour, lamps (0 to 1), saturation (an
-  offset, -1 grey), environment and background strength. A colour is
-  a 24-bit number or a linear `[r, g, b]`.
+  offset, -1 grey), environment and background strength, the shade's
+  `lift` and the `rim` light's colours, and how far the light reads as
+  `night` and `dusk` (0 to 1). A colour is a 24-bit number or a
+  linear `[r, g, b]`.
 - `sky.named`: looks keyed by weather, area or mood, eased in with a
   weight; the one blend is hour, then weather, area, mood.
 - `sky.exposure`: `fixed`, or `metered` with a min, max and speed.
@@ -1739,6 +1742,21 @@ without them runs as before.
   rows, drift, lit, the phases they show in, a cycle and rise for
   moons).
 - `sky.cloudShadow`, `sky.textures`.
+- `sky.curves`: how the blends ease over the clock: `night` rises over
+  `rise` and falls over `fall` (with an optional `eve`, a `span` by day
+  up to a `height`), the light's `fade` (the sun's by its height
+  `sunY`, the moon's `moonIn` and `moonOut` by the clock), `dusk` by
+  the sun's height (else the keys' own `dusk`), `dawn` (`at` a point,
+  over `width`) and `nightShadow` (the shadow's depth at full night).
+  Points are in the clock's units; heights are a unit direction's y.
+
+A renderer's own tuning is not on the row: each dome kind's defaults
+are `@wildshard/format/daySkyDefaults` (`PHOTO_DOME_DEFAULTS`: the
+dome mesh, the response to weather and light, the overcast ops;
+`TOON_DOME_DEFAULTS`: environment capture, first sun, planet haze,
+light base, moon disc; `SKY_SHADOW_STEP` for both). Each holds the
+value every pinned shard on that dome kind used (HD2, migrate the
+minimum); a shard that needs another asks for a row field.
 
 Slow motion and pause are the client's presentation, not the clock.
 
@@ -1751,10 +1769,21 @@ within a half turn). Each preset maps to a key's look. It writes only
 a row the format admits, and it never moves: the look section stays
 until the D step, so an engine that still reads it draws the same
 sky. All three are deprecated (`look.keyed-sky`, `look.toon-day`,
-`look.painted-clock`). What the row has no field for (a renderer's
-response curves, overcast ops, a toon sky's bands, `lift` and `rim`)
-stays in the look section until the shard rebuilds on the generic
-sky; HA7 owns look style.
+`look.painted-clock`). HA7 owns look style.
+
+Migration `ha6-sky-leftovers` (same-version repair at 0.1.0.6, after
+`ha6-day-sky`) fills the first row's new fields from the look its dome
+came from, never overwriting one the row has: each `sky.curves` field
+the row lacks from the look's clock, a toon key's `lift`, `rim`,
+`night` and `dusk` from the look's preset it came from (a whole group
+of keys at one point matches the frames there in order; otherwise the
+frames at its nearest point, narrowed to those whose light the key
+still shows; nothing when that leaves more than one; curves and key
+light only on a phase clock), a photo's `image` and `gain`
+(the look's `keyFiles` over the key's image id; a missing half only
+beside the legacy other half) and the photo dome's `radius`. On a
+phase clock the curve points stand in 0 to 1. With it the row and the defaults hold everything the look
+sections did, so HA6's D step can delete them.
 
 A clock kept in a named world file (Nalati's
 `world/forest-weather.json` `sky.clock`) is out of the chain's reach:

@@ -1,5 +1,5 @@
 {
- "chainId": "01b9033fdcdb571583154c29b51e4e03b406bc9903d5ddf1962f442138a4d546",
+ "chainId": "123264906b759cb70d79da1209b71b397bd3c0693d9f1d8be586e0652590e0c5",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -149,6 +149,7 @@
   "./crowds#parseFlock": "function: behaviour, not a shape (its schema inputs are locked)",
   "./dayCycle": "types only: nothing at run time to lock (its schemas are locked where they are built)",
   "./dayLook": "types only: nothing at run time to lock (its schemas are locked where they are built)",
+  "./daySkyLeftovers#skyLeftovers": "not plain data: a class instance or a record holding functions",
   "./decisionBindings#buildDecisionRegistries": "function: behaviour, not a shape (its schema inputs are locked)",
   "./decisionBindings#decisionBindingMap": "function: behaviour, not a shape (its schema inputs are locked)",
   "./decisionBindings#decisionSpawnGroups": "function: behaviour, not a shape (its schema inputs are locked)",

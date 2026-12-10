@@ -70,12 +70,22 @@ const SPAN_SLACK = 1e-9;
 const PHASE_END = 1;
 /** A phase clock's start and picks stand in [0, 1) (1 is the next day's 0, which the engine reads as 06:00 but lights as
  *  night), its sky keys in [0, 1] (a key at 1 closes the loop); an hour clock's are bounded by their schemas. */
-function dayPointsInUnits(row: Readonly<{ units: string; start: number; times?: Readonly<Record<string, number>>; fixed: Readonly<Record<string, number>>; presets: Readonly<Record<string, number>>; sky?: Readonly<{ keys: readonly Readonly<{ at: number }>[] }> }>): boolean {
+/** HA6: a sky's curve points in the clock's units (its night, the moon's fade, dawn); the sun heights are not points. */
+type Points = readonly number[];
+type CurvePoints = Readonly<{ night: Readonly<{ rise: Points; fall: Points; eve?: Readonly<{ span: Points }> }>; fade: Readonly<{ moonIn: Points; moonOut: Points }>; dawn?: Readonly<{ at: number; width: Points }> }>;
+function curvePoints(curves: CurvePoints | undefined): number[] {
+  if (curves === undefined) {
+    return [];
+  }
+  const { night, fade, dawn } = curves;
+  return [...night.rise, ...night.fall, ...(night.eve?.span ?? []), ...fade.moonIn, ...fade.moonOut, ...(dawn === undefined ? [] : [dawn.at, ...dawn.width])];
+}
+function dayPointsInUnits(row: Readonly<{ units: string; start: number; times?: Readonly<Record<string, number>>; fixed: Readonly<Record<string, number>>; presets: Readonly<Record<string, number>>; sky?: Readonly<{ keys: readonly Readonly<{ at: number }>[]; curves?: CurvePoints }> }>): boolean {
   if (row.units !== 'phase') {
     return true;
   }
   const picks = [row.start, ...Object.values(row.fixed), ...Object.values(row.presets), ...Object.values(row.times ?? {})];
-  const keys = (row.sky?.keys ?? []).map((point: Readonly<{ at: number }>): number => point.at);
+  const keys = [...(row.sky?.keys ?? []).map((point: Readonly<{ at: number }>): number => point.at), ...curvePoints(row.sky?.curves)];
   return picks.every((point: number): boolean => point >= NO_HOURS && point < PHASE_END) && keys.every((point: number): boolean => point >= NO_HOURS && point <= PHASE_END);
 }
 /** A schedule segment's end may pass midnight (`dayCycle.ts` DayClockSegment: `to` may pass 24). */
