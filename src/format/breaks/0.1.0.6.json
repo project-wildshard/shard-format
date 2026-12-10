@@ -1160,6 +1160,74 @@
     {
       "path": "./worldAssembly#WorldAssemblyStageSchema|12",
       "noFileChange": "HOST-AUDIT HA16: the check bounds the ambient-flock draw's new tints field (one tint per copy at most); tints is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=view_program.rows.batches[]",
+      "noFileChange": "HOST-AUDIT HA16: the batch checks refuse `attribute` beside the new `attributes` and a repeated attribute name; attributes is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=view_program.rows.batches[]",
+      "noFileChange": "HOST-AUDIT HA16: the batch checks refuse `attribute` beside the new `attributes` and a repeated attribute name; attributes is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.falls[].from[0]>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.falls[].to[0]>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.water>0[]|=stream",
+      "noFileChange": "HOST-AUDIT HA16: the stream check also requires each new `drivers` key to be one of its `levels`; drivers is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.water[]|=stream",
+      "noFileChange": "HOST-AUDIT HA16: the stream check also requires each new `drivers` key to be one of its `levels`; drivers is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./terrain#GroundRowsSchema>2.bodies[]|0|=pool.driver|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./terrain#GroundRowsSchema>2.bodies[]|0|=sea.driver|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./terrain#GroundRowsSchema>2.bodies[]|0|=stream",
+      "noFileChange": "HOST-AUDIT HA16: the stream check also requires each new `drivers` key to be one of its `levels`; drivers is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./viewProgram#ViewProgramSchema.batches[]",
+      "noFileChange": "HOST-AUDIT HA16: the batch checks refuse `attribute` beside the new `attributes` and a repeated attribute name; attributes is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./water#WaterBodySchema|=pool.driver|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./water#WaterBodySchema|=sea.driver|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./water#WaterSchema[]|=pool.driver|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./water#WaterSchema[]|=sea.driver|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./waterMotion#WaterDriverSchema|=tide.high>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./waterMotion#WaterFallsSchema[].from[0]>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
+    },
+    {
+      "path": "./waterMotion#WaterFallsSchema[].to[0]>0",
+      "noFileChange": "HOST-AUDIT HA16: no schema here changed: the shared level number's canonical lock anchor moved to the new stream drivers' tide (the lock dedupes repeated schemas), so its refs read as a rename or a new field; tide and falls rows admit exactly what they did, and every file that passed before still passes"
     }
   ]
 }

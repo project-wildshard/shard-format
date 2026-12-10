@@ -46,3 +46,9 @@ one attribute. So:
 
 Not checked: that `library` names a file the product ships (the page draw's never was either);
 the engine fails the program at build if it is missing.
+
+The format gate counted 17 paths as breaking or for review. Two kinds are real but harmless: the
+stream check and the batch checks now bound fields that are new here, so no existing file meets
+them. The rest are the lock's dedupe moving the shared level number's canonical anchor to the new
+stream drivers' tide, which reads as renames and new fields on tide and falls rows that did not
+change. All are named in `breaks/0.1.0.6.json` with no file change.
