@@ -20,6 +20,7 @@
   "./format-chain#ha28-hud-rows": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha29-spawn-posts": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha6-day-sky": {"affects":[],"to":"0.1.0.6","touches":"data"},
+  "./format-chain#ha6-held-day": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha6-sky-leftovers": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha7-look-style": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha9-weather-climate": {"affects":[],"to":"0.1.0.6","touches":"data"},

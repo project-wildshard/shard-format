@@ -1,0 +1,151 @@
+{
+ "before": {
+  "index": {},
+  "sections": {
+   "world/days": {
+    "rows": {
+     "days": [
+      {
+       "units": "hour",
+       "start": 17.5,
+       "schedule": [
+        {
+         "phase": "day",
+         "from": 0,
+         "to": 24,
+         "minutes": 1440
+        }
+       ],
+       "sun": {
+        "maxElevation": 20,
+        "azimuthOffset": -60
+       },
+       "fixed": {
+        "midday": 12,
+        "golden": 17.5,
+        "sunset": 18.5,
+        "night": 0
+       },
+       "presets": {
+        "dawn": 6,
+        "noon": 12,
+        "dusk": 17.5,
+        "night": 0
+       },
+       "id": "day"
+      }
+     ]
+    }
+   },
+   "look/painted": {
+    "look": {
+     "hold": true,
+     "clock": {
+      "units": "hour",
+      "start": 17.5,
+      "schedule": [
+       {
+        "phase": "day",
+        "from": 0,
+        "to": 24,
+        "minutes": 1440
+       }
+      ],
+      "sun": {
+       "maxElevation": 20,
+       "azimuthOffset": 300
+      },
+      "fixed": {
+       "midday": 12,
+       "golden": 17.5,
+       "sunset": 18.5,
+       "night": 0
+      },
+      "presets": {
+       "dawn": 6,
+       "noon": 12,
+       "dusk": 17.5,
+       "night": 0
+      }
+     }
+    }
+   }
+  },
+  "mounts": {}
+ },
+ "after": {
+  "index": {},
+  "sections": {
+   "world/days": {
+    "rows": {
+     "days": [
+      {
+       "units": "hour",
+       "start": 17.5,
+       "schedule": [
+        {
+         "phase": "day",
+         "from": 0,
+         "to": 24,
+         "minutes": 1440
+        }
+       ],
+       "sun": {
+        "maxElevation": 20,
+        "azimuthOffset": -60
+       },
+       "fixed": {
+        "midday": 12,
+        "golden": 17.5,
+        "sunset": 18.5,
+        "night": 0
+       },
+       "presets": {
+        "dawn": 6,
+        "noon": 12,
+        "dusk": 17.5,
+        "night": 0
+       },
+       "id": "day",
+       "mode": "fixed"
+      }
+     ]
+    }
+   },
+   "look/painted": {
+    "look": {
+     "hold": true,
+     "clock": {
+      "units": "hour",
+      "start": 17.5,
+      "schedule": [
+       {
+        "phase": "day",
+        "from": 0,
+        "to": 24,
+        "minutes": 1440
+       }
+      ],
+      "sun": {
+       "maxElevation": 20,
+       "azimuthOffset": 300
+      },
+      "fixed": {
+       "midday": 12,
+       "golden": 17.5,
+       "sunset": 18.5,
+       "night": 0
+      },
+      "presets": {
+       "dawn": 6,
+       "noon": 12,
+       "dusk": 17.5,
+       "night": 0
+      }
+     }
+    }
+   }
+  },
+  "mounts": {}
+ }
+}
