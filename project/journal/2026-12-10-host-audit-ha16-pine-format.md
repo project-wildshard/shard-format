@@ -58,3 +58,9 @@ change. All are named in `breaks/0.1.0.6.json` with no file change.
 No MUST. One SHOULD: a batch on one of the program's own draws could ask for more copies a frame
 than the draw holds (a draw of 1, a batch of 4,096). The program now refuses that; a batch on a
 draw an owner lends is still bounded by the engine at build, as before.
+
+## Codex round 2, the release
+
+Round 2 (over 6bbada4a..a476cbac, with the gate entries) found nothing: the breaks reasons hold,
+the capacity fix is right. Two rounds, nothing open. Released as v0.105.0 from a476cbac. Not
+pinned in engine: that is the release lane's.
