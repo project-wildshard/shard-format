@@ -9,6 +9,7 @@ import {
   campBodyRows,
   campMost,
   campPartErrors,
+  campRosterOrder,
   campSizeRows,
   limbPoseErrors,
 } from './camp-parts.ts'
@@ -665,4 +666,55 @@ test('HA15: the body scheduler names its every-frame states once each, and a scr
   expect(scheduled.output).toMatchObject({
     schedule: { states: ['sidestep'], scripted: true },
   })
+})
+
+test('HOST-AUDIT Wave 2: a camp stands after the spawn row it names, else before every row', (): void => {
+  const rows = [{ id: 'captain' }, { id: 'owl' }]
+  const bodies = (camp: string): { id: string }[] => [
+    { id: `${camp}.1` },
+    { id: `${camp}.2` },
+  ]
+  expect(
+    campRosterOrder(
+      rows,
+      [{ id: 'herd' }, { id: 'crabs', standsAfter: 'captain' }],
+      bodies,
+    ).map((row: { id: string }): string => row.id),
+  ).toEqual(['herd.1', 'herd.2', 'captain', 'crabs.1', 'crabs.2', 'owl'])
+  expect(
+    campRosterOrder(rows, [{ id: 'herd' }], bodies).map(
+      (row: { id: string }): string => row.id,
+    ),
+    'no standsAfter: the order since 0.100',
+  ).toEqual(['herd.1', 'herd.2', 'captain', 'owl'])
+  const { points, shelter, ...camp } = HERD
+  expect([points, shelter]).toHaveLength(2)
+  const base = {
+    species: new Map([['deer', { variants: ['red'], flies: false }]]),
+    strikes: new Set<string>(),
+    brains: new Set<string>(),
+    groups: new Set(['deer-herd']),
+    tags: undefined,
+    quests: new Map<string, number>(),
+    movers: new Set<string>(),
+    volumes: undefined,
+    flags: new Set<string>(),
+    channels: new Map<string, readonly [number, number]>([['rain', [0, 1]]]),
+    days: false,
+    water: false,
+    spawns: new Set<string>(),
+  } as PopulationContext
+  const spawns = [{ id: 'captain' }] as never
+  expect(
+    populationRules(
+      { camps: [{ ...camp, standsAfter: 'captain' }], spawns },
+      base,
+    ),
+  ).toEqual([])
+  expect(
+    populationRules(
+      { camps: [{ ...camp, standsAfter: 'king' }], spawns },
+      base,
+    ),
+  ).toEqual(['camp meadow-deer: standsAfter names no spawn row (king)'])
 })

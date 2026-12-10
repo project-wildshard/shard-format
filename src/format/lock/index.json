@@ -79,6 +79,7 @@
   "./campParts#campBodyRows": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#campMost": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#campPartErrors": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./campParts#campRosterOrder": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#campSizeRows": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#limbPoseErrors": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#sheltersOf": "function: behaviour, not a shape (its schema inputs are locked)",

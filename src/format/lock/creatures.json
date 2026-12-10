@@ -358,6 +358,8 @@
   "./creatures#CreaturesSchema.camps?[].shelter?.weather[].min": {"type":"exact_optional","expects":"number"},
   "./creatures#CreaturesSchema.camps?[].shelter?.weather[].min?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=-100000","requirement":-100000},{"kind":"validation","type":"max_value","expects":"<=100000","requirement":100000}]},
   "./creatures#CreaturesSchema.camps?[].species": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-z][a-zA-Z0-9.:-]*$/u","requirement":"re:/^[a-z][a-zA-Z0-9.:-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
+  "./creatures#CreaturesSchema.camps?[].standsAfter": {"type":"exact_optional","expects":"string"},
+  "./creatures#CreaturesSchema.camps?[].standsAfter?": {"ref":"./creatures#CreaturesSchema.camps?[].area|2.volume"},
   "./creatures#CreaturesSchema.camps?[].strike": {"type":"nullable","expects":"(string | null)"},
   "./creatures#CreaturesSchema.camps?[].strike?": {"ref":"./creatures#CreaturesSchema.camps?[].area|2.volume"},
   "./creatures#CreaturesSchema.camps?[].tags": {"type":"exact_optional","expects":"Array"},

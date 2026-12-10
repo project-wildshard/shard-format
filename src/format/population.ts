@@ -188,6 +188,10 @@ type Camp = {
   scale?: CampScale
   points?: CampPoint[]
   keepAway?: CampKeepAway
+  /** HOST-AUDIT Wave 2: the spawn row this camp's bodies are created right after. Absent, they come before every
+   *  row (the order since 0.100). A port keeps its old creation order: Driftwood's camps stood after its Captain,
+   *  Pine's before its rows. */
+  standsAfter?: string
 }
 
 function bounded(least: number, most: number): GenericSchema<number, number> {
@@ -597,6 +601,7 @@ const CampSchema: GenericSchema<Camp, Camp> = pipe(
       ),
     ),
     tags: exactOptional(PlaceTagListSchema),
+    standsAfter: exactOptional(refSchema),
     ...CAMP_PART_ENTRIES,
   }),
   check(
@@ -605,6 +610,27 @@ const CampSchema: GenericSchema<Camp, Camp> = pipe(
     'a volume area rides what its volume rides, never a mover of its own',
   ),
 )
+
+/** A camp stands after a spawn row of the file's own. */
+function standsAfterErrors(
+  content: Readonly<{
+    camps?: readonly Camp[]
+    spawns: readonly PopulationSpawn[]
+  }>,
+): string[] {
+  const rows = new Set(
+    content.spawns.map((spawn: PopulationSpawn): string => spawn.id),
+  )
+  return (content.camps ?? [])
+    .filter(
+      (camp: Camp): boolean =>
+        camp.standsAfter !== undefined && !rows.has(camp.standsAfter),
+    )
+    .map(
+      (camp: Camp): string =>
+        `camp ${camp.id}: standsAfter names no spawn row (${String(camp.standsAfter)})`,
+    )
+}
 
 const CampsSchema: GenericSchema<Camp[], Camp[]> = pipe(
   array(CampSchema),
@@ -833,6 +859,7 @@ function populationRules(
     ...(content.camps ?? []).flatMap((camp: Camp): string[] =>
       campErrors(camp, context),
     ),
+    ...standsAfterErrors(content),
   ]
 }
 
