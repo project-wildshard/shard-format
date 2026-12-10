@@ -32,6 +32,10 @@ test('a view program owns puff pools: a glowing colour, up to sixteen spheres, e
     [{ ...LEAD, count: 17 }],
     [{ ...LEAD, color: [1, 1] }],
     [{ ...LEAD, color: [-1, 1, 1] }],
+    [{ ...LEAD, color: [17, 1, 1] }],
+    [{ ...LEAD, color: [1, 1, 1, 1] }],
+    [{ ...LEAD, count: 1.5 }],
+    [{ ...LEAD, id: 'p'.repeat(121) }],
     [{ ...LEAD, size: 2 }],
     Array.from({ length: 9 }, (_row: unknown, at: number): unknown => ({
       ...LEAD,
@@ -40,5 +44,29 @@ test('a view program owns puff pools: a glowing colour, up to sixteen spheres, e
   ]
   for (const puffs of refused) {
     expect(safeParse(ViewProgramSchema, program(puffs)).success).toBe(false)
+  }
+})
+
+/** A program with one three-sphere pool whose one channel shows `object`. */
+function showing(object: string): unknown {
+  return {
+    system: 'fixture',
+    budget: { pages: 1, ioBytes: 4096, fuel: 100_000, targetMs: 0.5 },
+    samples: [{ kind: 'clock' }],
+    channels: [{ kind: 'visible', object }],
+    transforms: [],
+    bounds: { translation: 600, scale: [0, 4], shear: 0.2 },
+    puffs: [LEAD],
+  }
+}
+
+test('a program names only the spheres its pools hold', (): void => {
+  expect(safeParse(ViewProgramSchema, showing('lead.2')).success).toBe(true)
+  // A name outside every pool is another owner's object
+  expect(safeParse(ViewProgramSchema, showing('pool.trickle')).success).toBe(
+    true,
+  )
+  for (const object of ['lead.3', 'lead.01', 'lead.x']) {
+    expect(safeParse(ViewProgramSchema, showing(object)).success).toBe(false)
   }
 })

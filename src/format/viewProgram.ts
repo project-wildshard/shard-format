@@ -56,7 +56,22 @@ const PUFF_COUNT = 16;
 const COLOUR_MIN = 0;
 const COLOUR_MAX = 16;
 const colour = v.pipe(v.number(), v.finite(), v.minValue(COLOUR_MIN), v.maxValue(COLOUR_MAX));
-const puffRow = v.strictObject({ id, color: v.tuple([colour, colour, colour]), count: count(LEAST, PUFF_COUNT) });
+/** Codex HA19 r1: a pool's sphere names (`<id>.<n>`) stay inside a target reference's length. */
+const PUFF_ID_LENGTH = 120;
+const puffId = v.pipe(v.string(), v.minLength(LEAST), v.maxLength(PUFF_ID_LENGTH));
+const puffRow = v.strictObject({ id: puffId, color: v.strictTuple([colour, colour, colour]), count: count(LEAST, PUFF_COUNT) });
+/** Codex HA19 r1: a channel or transform naming a pool's sphere names one the pool has (`<id>.<n>`, n under its count). */
+const SPHERE_SLOT = /^(?<slot>0|[1-9]\d*)$/u;
+function puffSpheresHeld(rows: Readonly<{ puffs?: readonly Readonly<{ id: string; count: number }>[]; channels: readonly unknown[]; transforms: readonly unknown[] }>): boolean {
+  const named = [...rows.channels, ...rows.transforms].flatMap((row: unknown): unknown[] => typeof row === 'object' && row !== null && 'object' in row && typeof row.object === 'string' ? [row.object] : []);
+  return (rows.puffs ?? []).every((pool: Readonly<{ id: string; count: number }>): boolean => named.every((object: unknown): boolean => {
+    if (typeof object !== 'string' || !object.startsWith(`${pool.id}.`)) {
+      return true;
+    }
+    const slot = SPHERE_SLOT.exec(object.slice(pool.id.length + LEAST))?.groups?.['slot'];
+    return slot !== undefined && Number(slot) < pool.count;
+  }));
+}
 /** HA19: each puff pool's id once. */
 function puffsNamedOnce(rows: readonly Readonly<{ id: string }>[]): boolean { return new Set(rows.map((row: Readonly<{ id: string }>): string => row.id)).size === rows.length; }
 const puffs = v.pipe(v.array(puffRow), v.maxLength(VIEW_PUFF_POOLS), v.check<v.InferOutput<typeof puffRow>[], string>(puffsNamedOnce, 'Each view puff pool id once'));
@@ -146,7 +161,8 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   const tells = new Map<string, string[]>();
   for (const row of rows.channels) if (row.kind === 'tell') tells.set(row.tell, [...(tells.get(row.tell) ?? []), row.param]);
   return [...tells.values()].every(params => viewTellShape(params) !== null);
-}, 'Each tell names exactly one shape\'s parameters, each once'), v.check<ViewProgramRows, string>(batchesFitDraws, 'A batch writes no more copies than its own draw holds'));
+}, 'Each tell names exactly one shape\'s parameters, each once'), v.check<ViewProgramRows, string>(batchesFitDraws, 'A batch writes no more copies than its own draw holds'),
+v.check<ViewProgramRows, string>(puffSpheresHeld, 'A view puff sphere is one its pool holds'));
 
 
 

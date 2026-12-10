@@ -13,3 +13,19 @@ half (the gate the old lead had). Rather than admit a `when` the page would read
 guide row now refuses any other world part. Both fields are new since 0.109, so the gate counts them as additions.
 
 Ships in 0.110 (Wave 2). Engine half on engine `plan/w2-pine`.
+
+Codex review, round 1. It found seven things; five are fixed:
+
+- A channel naming `lead.3` for a three-sphere pool used to pass and only failed at the engine's install. It is now
+  refused, and so are `lead.01` and `lead.x`.
+- A pool id now leaves room for its sphere names.
+- A colour is a strict tuple: a fourth component is refused, not dropped.
+- The guide's night-only world is now in the quest table's doc.
+- New refusal tests: a fractional count and a colour above 16.
+
+Two are left as they are:
+
+- Checking a puff's channels against the dome shader's uniforms. The engine already refuses a non-number uniform when
+  it installs.
+- A narrower TypeScript type for a guide's `when`. The schema refuses any other world part; the input type stays the
+  quest condition.

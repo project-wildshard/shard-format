@@ -6,7 +6,8 @@
  * - **world conditions** (`world` on every condition): the one world-phase read (`night`, or day `phase`s), weather
  *   bands, water depth, indoor, height (as a spawn reads them, HA15), plus the world water's level (`tide`), whether
  *   the player is `mounted`, their `level` band, the `world/pages` `layers` they stand on and whether an encounter is
- *   `fighting` them. A condition no longer reads flags only.
+ *   `fighting` them. A condition no longer reads flags only. A guide's `when` reads only `night` of the world (its
+ *   player's page reads no other world part).
  * - **a step's goal**: `need` events of a `kind` (kill, collect, talk, reach, interact, or a named event a WASM row
  *   signals) matching `match`, maybe only in tagged places, counted from when the step begins; it raises `sets`.
  * - **a step's fail**: a condition, a time limit, or both; the flags a failure sets, and whether the step is tried
