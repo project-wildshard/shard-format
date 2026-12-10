@@ -84,3 +84,22 @@ describe('corpus agent marker', (): void => {
     }
   })
 })
+
+describe('corpus usage scope', (): void => {
+  it('refuses to write the usage record from a --only run', async (): Promise<void> => {
+    const seen: Seen[] = []
+    await assert.rejects(
+      corpusCommand({
+        api: API,
+        cache: path.join(scratch, 'scoped'),
+        usage: path.join(scratch, 'usage.json'),
+        pins: PINS,
+        candidate: undefined,
+        only: 'fixture',
+        fetch: recording(seen),
+      }),
+      /a --only run never writes it/u,
+    )
+    assert.deepEqual(seen, [])
+  })
+})

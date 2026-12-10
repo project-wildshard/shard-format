@@ -27,6 +27,7 @@ function usage(users: readonly string[], hoursOld: number): Usage {
     deprecations: users.length > 0 ? { 'requires.sdk': users } : {},
     migrations: {},
     pins: 33,
+    rules: ['requires.sdk'],
   }
 }
 
@@ -128,6 +129,16 @@ describe('the delete gate counts engine pins (FE13, pins half)', (): void => {
       result.lines.join('\n'),
       /1 kept originals still use it \(pine-hollow r3 \(engine pin\)\)/u,
     )
+  })
+
+  it('a usage record that never judged the deleted rule fails the deletion', (): void => {
+    for (const rules of [undefined, ['another.rule']]) {
+      const before = { ...usage([], 1), rules }
+      assert.match(
+        formatGate(gateWith(before)).lines.join('\n'),
+        /never judged it/u,
+      )
+    }
   })
 
   it('a usage record measured without the pins fails the deletion', (): void => {

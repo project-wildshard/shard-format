@@ -29,6 +29,23 @@ function usersOf(
   return usage.deprecations[change.path.slice(DEPRECATIONS.length)] ?? []
 }
 
+/** Its users in a fresh record; a deprecation the record never judged counts as unknown, not as none. */
+function usedProblem(
+  change: Readonly<Change>,
+  usage: Readonly<Usage>,
+): string | undefined {
+  const users = usersOf(change, usage)
+  if (users.length > NONE) {
+    return `${change.path}: ${String(users.length)} kept originals still use it (${users.join(', ')})`
+  }
+  const id = change.path.slice(DEPRECATIONS.length)
+  const judged =
+    change.path.startsWith(CHAIN) || usage.rules?.includes(id) === true
+  return judged
+    ? undefined
+    : `${change.path}: corpus/usage.json never judged it: run pnpm corpus:usage with the build that deprecates it`
+}
+
 /** What stops one deletion, or nothing. */
 function deletionProblem(
   change: Readonly<Change>,
@@ -44,10 +61,7 @@ function deletionProblem(
   if (now - Date.parse(usage.measuredAt) > DAY_MS) {
     return `${change.path}: corpus/usage.json is from ${usage.measuredAt}, over 24 hours old: run pnpm corpus:usage`
   }
-  const users = usersOf(change, usage)
-  return users.length === NONE
-    ? undefined
-    : `${change.path}: ${String(users.length)} kept originals still use it (${users.join(', ')})`
+  return usedProblem(change, usage)
 }
 
 export { deletionProblem, isDeletion }

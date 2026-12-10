@@ -110,10 +110,23 @@ async function storeDrift(
   return kept.drift.length
 }
 
+/** FE13's usage record covers every live original: a scoped run never writes it. */
+function wholeUsage(input: Readonly<CorpusArgs>): Readonly<CorpusArgs> {
+  if (input.only !== undefined && input.usage !== undefined) {
+    throw new Error(
+      'corpus: --usage records every live original; a --only run never writes it',
+    )
+  }
+  return input
+}
+
 /** `shard-format corpus`: every live original, as stored (FE3, ZS3), gated by FE5's known failures and ZS3's store
  * drift; `--usage` writes FE13's record over the live originals only. */
 async function corpusCommand(input: Readonly<CorpusArgs>): Promise<number> {
-  const args: MarkedArgs = { ...input, get: markedFetch(input.fetch ?? fetch) }
+  const args: MarkedArgs = {
+    ...wholeUsage(input),
+    get: markedFetch(input.fetch ?? fetch),
+  }
   const set = await liveSet(args)
   const { rows, validator } = await corpusRows(args, set)
   process.stdout.write(`${corpusReport(rows)}\n`)

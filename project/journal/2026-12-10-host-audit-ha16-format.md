@@ -35,3 +35,14 @@ new kind.
   go to G8 rows (HA15), a quest's actors, achievement and water level
   to the quest table (HA19); and that a flock's calls have no view
   output yet.
+
+## Codex round 2
+
+The registry key worked. Two older holes in the usage record could still
+clear a HA16 deletion, so they close here:
+
+- A record measured before a deprecation existed read as zero users
+  of it. The record now lists the rules it judged (`rules`); the delete
+  gate refuses a deletion the record has no users for and never judged.
+- `corpus --only ... --usage` wrote a scoped record in the same shape
+  as a full one. A `--only` run now refuses `--usage`.

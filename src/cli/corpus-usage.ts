@@ -10,6 +10,8 @@ import {
   string,
 } from 'valibot'
 
+import { REGISTRY } from './corpus-deprecations.ts'
+
 import type { CorpusRow } from './corpus.ts'
 
 // SHARD-COMPAT FE13: what the delete gate reads. `shard-format corpus
@@ -27,9 +29,12 @@ interface Usage {
   readonly migrations: Readonly<Record<string, readonly string[]>>
   /** FE13: how many engine-pinned shard files the run covered; absent when it ran without `--pins`. */
   readonly pins?: number | undefined
+  /** The deprecation ids the run judged, in order; a record without an id never clears its deletion. */
+  readonly rules?: readonly string[] | undefined
 }
 
-const Users = record(string(), array(string()))
+const Ids = array(string())
+const Users = record(string(), Ids)
 const UsageSchema = strictObject({
   measuredAt: string(),
   validator: string(),
@@ -37,6 +42,7 @@ const UsageSchema = strictObject({
   deprecations: Users,
   migrations: Users,
   pins: optional(number()),
+  rules: optional(Ids),
 })
 const MIGRATED = 'migrated: '
 const INDENT = 1
@@ -88,6 +94,7 @@ function corpusUsage(
     originals: rows.length,
     deprecations: Object.fromEntries(deprecations),
     migrations: Object.fromEntries(migrations),
+    rules: REGISTRY.split(','),
   }
   const pins = pinsOf(rows)
   return pins === NO_PINS ? usage : { ...usage, pins }
