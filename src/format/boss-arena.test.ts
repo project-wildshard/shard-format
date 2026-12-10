@@ -1,4 +1,4 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-unsafe-type-assertion, typescript/non-nullable-type-assertion-style, eslint/max-lines, eslint/max-lines-per-function, import/max-dependencies, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
+// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-unsafe-type-assertion, typescript/non-nullable-type-assertion-style, eslint/max-lines, eslint/max-lines-per-function, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 

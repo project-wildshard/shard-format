@@ -1,4 +1,4 @@
-// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/prefer-readonly-parameter-types, max-lines-per-function, max-statements, import/max-dependencies, unicorn/consistent-function-scoping, unicorn/no-null, max-lines -- a test: rows read from JSON, copies edited, a brain or strike of null as the format writes it
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/prefer-readonly-parameter-types, max-lines-per-function, max-statements, unicorn/consistent-function-scoping, unicorn/no-null, max-lines -- a test: rows read from JSON, copies edited, a brain or strike of null as the format writes it
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 

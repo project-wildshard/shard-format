@@ -1,4 +1,3 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /**
  * HOST-AUDIT HA18 (G10, J486): boss, arena, tells. An encounter arena's leash is its `reset`; Wave 3 deleted the old
  * `bounds` with its `ha18-arena-reset` repair once no kept original or engine pin carried it.

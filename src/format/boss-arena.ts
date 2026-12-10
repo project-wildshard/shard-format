@@ -337,9 +337,7 @@ const KIND_FIELD: Readonly<
 }
 
 /** Whether an arena carries exactly its kind's field, tags only as a volume and a leash only when it is drawn. */
-function arenaPlaceHolds(
-  arena: ArenaPlace & { radius: number },
-): boolean {
+function arenaPlaceHolds(arena: ArenaPlace & { radius: number }): boolean {
   const kind = arena.kind ?? 'volume'
   const own = kind === 'volume' ? undefined : KIND_FIELD[kind]
   const fieldsHold = (['page', 'mover', 'route'] as const).every(
