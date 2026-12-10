@@ -33,7 +33,7 @@ test('HA16: an ambient flock draw may colour its first copies in order, one tint
     [-1],
     [16_777_216],
     [0.5],
-    Array.from({ length: 4097 }, (): number => 0),
+    Array.from({ length: 29 }, (): number => 0),
   ]) {
     expect(safeParse(WorldAssemblyStageSchema, stage({ tints })).success).toBe(
       false,

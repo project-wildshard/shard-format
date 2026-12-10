@@ -86,3 +86,9 @@ check changed after the lock was written; the push refused it), a
 one-copy flock admitted 4,096 tints (now at most one per copy, checked
 on the stage; copies past the list keep the look's colour), and the
 guide said a frame plays one sound (it plays none up to the capacity).
+
+Codex round 3: two low ones. The tints test's over-long case was 4,097
+tints, which the list's own bound refused, so it never tested the copy
+check; it is 29 for the 28-copy fixture now. And the guide said each
+cue plays once a frame; a frame may repeat a cue, each record plays
+once. Three rounds done.
