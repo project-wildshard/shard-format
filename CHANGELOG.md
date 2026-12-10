@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.107.0 (2026-12-10)
+
+- A species' `harvestTime` (`seconds`, `tool`, `keep`) makes a harvest take time before the drops: weapon stowed, held tool shown.
+- View programs read a `harvest` page value (active, elapsed, seconds, the body's x, y, z, count) to move a camera or sound cuts.
+- A world/scenes step with `attach: true` is a plain piece of the world; each part it publishes is lent to view programs.
+- View programs land up to 512 channels (was 256).
+
 ## v0.106.0 (2026-12-10)
 
 - Decision rows (ABI 2) give a camp's herd a wander goal: camp.goal(camp, x, z, r); r 0 lets go.
