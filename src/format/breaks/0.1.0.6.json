@@ -1328,6 +1328,14 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.director",
       "noFileChange": "HOST-AUDIT HA22: quest.composition's director widens from a boolean to a boolean or a directors/<id>.json name; every old file's true or false is still admitted and still reads directors/main.json"
+    },
+    {
+      "path": "./rows#RowsSchema>2.weather[]|0.climate>3.channels[]",
+      "noFileChange": "HOST-AUDIT HA9 Wave 2: a weather channel gains optional easing ('linear') and field; the new check refuses only a channel naming easing: 'linear' with no ease, a field no file has carried before, so every admitted file still admits and reads the same"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema.channels[]",
+      "noFileChange": "HOST-AUDIT HA9 Wave 2: a weather channel gains optional easing ('linear') and field; the new check refuses only a channel naming easing: 'linear' with no ease, a field no file has carried before, so every admitted file still admits and reads the same"
     }
   ]
 }
