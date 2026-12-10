@@ -220,7 +220,10 @@ Admitted shardfile metadata carries the accent into the existing manifest.
 Declared UI (`@wildshard/shard-format/ui`, SF7f) is plain data the platform draws in
 the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 characters
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
-`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup.
+`map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup. The
+kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110)
+are engine names for item icons and `ui/ui` widgets, not for the declared UI
+contract here.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
 in the status column; `field` names a declared `i32`/`f64` state field, read every frame.
@@ -1767,11 +1770,19 @@ Migration `ha6-day-sky` (same-version repair at 0.1.0.6) fills an empty
 `cycleMinutes` sets `rate`), `look/toon`'s `sky.day` (toon dome and
 its clouds as a placed object; `cycleSeconds` sets `rate`) or
 `look/painted`'s `look.clock` (the same hour clock, its sun turn
-within a half turn). Each preset maps to a key's look. It writes only
+within a half turn; a held clock, the look's `hold`, is `fixed`
+from 0.110). Each preset maps to a key's look. It writes only
 a row the format admits, and it never moves: the look section stays
 until the D step, so an engine that still reads it draws the same
 sky. All three are deprecated (`look.keyed-sky`, `look.toon-day`,
-`look.painted-clock`). HA7 owns look style.
+`look.painted-clock`). HA7 owns look style. From 0.110 a shard may
+drop them: `look/toon`'s `sky.day` and `sky.cycleSeconds` are optional
+when the first `world/days` row carries a toon sky the toon dome draws
+(its curves, a running phase clock with a sun and moon path, one
+placed lit mesh of seven-number cloud puffs),
+and `look/painted`'s `look.clock` when `world/days` has a row (the
+engine then reads the row's clock); admission refuses the look
+otherwise.
 
 Migration `ha6-sky-leftovers` (same-version repair at 0.1.0.6, after
 `ha6-day-sky`) fills the first row's new fields from the look its dome
@@ -2159,7 +2170,9 @@ section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge
 migration `ui.quest-panels` (`quests/panels.json`,
 its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
-nouns, cells of a shard atlas now).
+nouns, cells of a shard atlas now; since 0.110 the kit's generic
+`sword`, `meat`, `hide`, `lever` and `glyph` are engine glyphs, drawn
+for every shard as before, and no longer deprecated).
 
 ### One look style (`look/look` `look.style`, `look.fields`, HOST-AUDIT HA7, G5; G27 and G30 designed)
 
@@ -2266,6 +2279,11 @@ or a client plan's `look.painterly` feature (`painterly`, with `shade`
 and `rim`). An old colour with extra numbers keeps its first three, as
 the old sections read it. It never moves and writes only a style the
 format admits.
+From 0.110 `look/painted`'s `look.light` is optional when
+`look/look` `style.lighting` is the `painted` preset with the light's
+params (`bounce`, `bounceLift`, `rim`, `floor`): the engine draws
+the preset's params under GLSL names of its own (`painter`, opted out
+by `WS_NO_PAINTER`), and admission refuses the look otherwise.
 Deprecated: `look.toon-lighting`, `look.painted-light`,
 `look.painterly-page` (each mended), and with no migration
 `look.post-graph-file` (`look/post.json`: its passes become

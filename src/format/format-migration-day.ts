@@ -29,6 +29,8 @@ interface OldClock {
   cycle?: number
   /** The toon sky (its dome and clouds). */
   sky?: JsonRecord
+  /** A painted look's `hold`: its clock stands still (the row's `fixed` mode). */
+  hold?: true
 }
 
 const CURRENT = '0.1.0.6'
@@ -67,8 +69,13 @@ function dayRows(shard: Readonly<MigratingShard>): unknown[] | undefined {
 function paintedClock(shard: Readonly<MigratingShard>): OldClock | undefined {
   const painted = shard.sections.get('look/painted')
   const look = isRecord(painted) ? painted['look'] : undefined
-  const clock = isRecord(look) ? look['clock'] : undefined
-  return isRecord(clock) ? { dome: 'none', clock } : undefined
+  if (!isRecord(look) || !isRecord(look['clock'])) {
+    return undefined
+  }
+  const { clock } = look
+  return look['hold'] === true
+    ? { dome: 'none', clock, hold: true }
+    : { dome: 'none', clock }
 }
 
 /** The toon look's day clock, its cycle and its sky (dome and clouds). */
@@ -271,13 +278,15 @@ function halfTurn(degrees: unknown): unknown {
     : degrees
 }
 
-/** The painted look's hour clock as the row: the same clock, its sun turn within a half turn either way. */
-function paintedRow(clock: Readonly<JsonRecord>): JsonRecord {
+/** The painted look's hour clock as the row: the same clock, its sun turn within a half turn either way; a held
+ *  clock (the look's `hold`) stands, `fixed` (0.110). */
+function paintedRow(clock: Readonly<JsonRecord>, hold?: true): JsonRecord {
   const sun = isRecord(clock['sun']) ? clock['sun'] : {}
   return present({
     ...clock,
     id: DAY_ROW,
     sun: { ...sun, azimuthOffset: halfTurn(sun['azimuthOffset']) },
+    ...(hold === true ? { mode: 'fixed' } : {}),
   })
 }
 
@@ -310,7 +319,7 @@ function rateOf(old: Readonly<OldClock>): number | undefined {
 function dayRowOf(old: Readonly<OldClock>): JsonRecord {
   const { clock } = old
   if (old.dome === 'none') {
-    return paintedRow(clock)
+    return paintedRow(clock, old.hold)
   }
   const sun = isRecord(clock['sun']) ? clock['sun'] : {}
   const noon = typeof sun['noon'] === 'number' ? sun['noon'] : NONE
@@ -429,7 +438,10 @@ const DAY_SKY_DEPRECATIONS: readonly DayClockDeprecation[] = [
     ): boolean => {
       const toon = shard.sections.get('look/toon')
       const sky = isRecord(toon) ? toon['sky'] : undefined
-      return isRecord(sky) && sky['day'] !== undefined
+      return (
+        isRecord(sky) &&
+        (sky['day'] !== undefined || sky['cycleSeconds'] !== undefined)
+      )
     },
   },
   {

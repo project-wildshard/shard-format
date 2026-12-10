@@ -1272,6 +1272,10 @@
     {
       "path": "./weatherClimate#WeatherClimateShapeSchema",
       "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./toonLook#ToonLookSchema>2.sky.day",
+      "noFileChange": "HOST-AUDIT HA6 Wave 2: look/toon sky.day and sky.cycleSeconds become optional only when the first world/days row carries a toon sky with its curves (toonDayRules); every look written before names both, so every admitted file still admits and reads the same"
     }
   ]
 }
