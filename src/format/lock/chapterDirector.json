@@ -46,6 +46,8 @@
   "./chapterDirector#ChapterDirectorSchema.caption.title": {"ref":"./chapterDirector#ChapterDirectorSchema.actions{k}"},
   "./chapterDirector#ChapterDirectorSchema.changes": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
   "./chapterDirector#ChapterDirectorSchema.changes[]": {"ref":"./chapterDirector#ChapterDirectorSchema.actions{k}"},
+  "./chapterDirector#ChapterDirectorSchema.director": {"type":"exact_optional","expects":"string"},
+  "./chapterDirector#ChapterDirectorSchema.director?": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:0c51748004d1fef2"}]},
   "./chapterDirector#ChapterDirectorSchema.initialDt": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=1","requirement":1}]},
   "./chapterDirector#ChapterDirectorSchema.initialDt>0": {"ref":"./chapterDirector#ChapterDirectorSchema.actions{v}[]|1.count>0"},
   "./chapterDirector#ChapterDirectorSchema.observations": {"type":"record","expects":"Object","pipe":[{"kind":"validation","type":"max_entries","expects":"<=32","requirement":32}]},

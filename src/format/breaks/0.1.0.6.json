@@ -1256,6 +1256,10 @@
     {
       "path": "./toonLook#ToonLookSchema>2.sky.day",
       "noFileChange": "HOST-AUDIT HA6 Wave 2: look/toon sky.day and sky.cycleSeconds become optional only when the first world/days row carries a toon sky with its curves (toonDayRules); every look written before names both, so every admitted file still admits and reads the same"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.director",
+      "noFileChange": "HOST-AUDIT HA22: quest.composition's director widens from a boolean to a boolean or a directors/<id>.json name; every old file's true or false is still admitted and still reads directors/main.json"
     }
   ]
 }

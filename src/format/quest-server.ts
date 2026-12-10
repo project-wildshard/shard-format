@@ -18,6 +18,8 @@ import {
   variant,
 } from 'valibot'
 
+import { DirectorChoiceSchema } from './director-file.ts'
+
 import type {
   NativeAssemblyFeature,
   NativeAssemblyRead,
@@ -63,6 +65,7 @@ const read: GenericSchema<unknown, NativeAssemblyRead> = union([
   strictObject({ value: unknown() }),
 ])
 const flag = exactOptional(boolean())
+const directorChoice = exactOptional(DirectorChoiceSchema)
 
 /** The four quest host rows. */
 const QUEST_HOST_ROWS = [
@@ -78,7 +81,8 @@ const QUEST_HOST_ROWS = [
     readSpots: flag,
     nativeFeats: flag,
     barter: flag,
-    director: flag,
+    // HOST-AUDIT HA22: `true` reads `directors/main.json`; a file name reads that director
+    director: directorChoice,
     restoring: flag,
   }),
   // ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight; `population` named the retired mixed population

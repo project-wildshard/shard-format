@@ -57,3 +57,30 @@ this lane's copy of it was dropped.
   from the look always fits. Full admission would mean the format
   builds the toon sky from the row and parses it; that belongs with
   the D step, when the look's own day goes.
+
+## Second session: HA22 scenes and directors by id
+
+- `registeredJson` admits `scenes/<id>.json` (not a placement) as a
+  world scene and `directors/<id>.json` as a director document under
+  one bounded id, as `world/scenes/` already was (w2-driftwood's
+  5150396f, reverted in 982502d9, applied again). The platform family
+  takes `directors/<id>.json` too; its `scenes/<id>` pattern was
+  already there. The exact names stay until the D step deletes them.
+- Codex's round 3 there reverted it because a director under a fresh
+  id would admit and never run: the engine opened only
+  `directors/main.json`. Now a row names it. `quest.composition`'s
+  `director` is `true` (the default) or a `directors/<id>.json` name,
+  in both the native plan and `server/quest`; a chapter's rows
+  (`ChapterDirectorSchema`) take an optional `director`. The engine
+  reads both loosely (engine main, `namedDirectorFile`), landed
+  first so this branch's push typechecks it.
+- The one break the gate names, `director` widening from a boolean,
+  is a `noFileChange`: every old `true` or `false` still admits and
+  still reads `directors/main.json`.
+- The sdk's three tests that hold `scenes/cabins-phone-shadow-false.json`
+  and `scenes/new-private.json` unregistered see them as scenes under
+  this pattern; they change with the sdk's move to 0.110
+  (`plan/w2-sdk-generic`). No built product ships either name.
+- Proof (engine, format linked): both director users run with the
+  director moved to `directors/finale.json` and named by the row,
+  the default name refused; 1800 ticks equal every tick.

@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { WakeEncounterSchema } from './bossEncounter.ts';
 import { QuestCommitEffectSchema } from './questSteps.ts';
+import { DirectorFileSchema } from './director-file.ts';
 
 const name = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const finite = v.pipe(v.number(), v.finite());
@@ -43,6 +44,8 @@ export const ChapterDirectorSchema: v.GenericSchema<ChapterDirectorRowsInput, Ch
   changes: v.pipe(v.array(name), v.maxLength(32)),
   requests: v.pipe(v.array(v.union([v.strictObject({ flag: name, request: name }), v.strictObject({ step: name, request: name })])), v.maxLength(32)),
   reward: v.exactOptional(v.strictObject({ x: finite, y: finite, z: finite, yaw: finite, pitch: finite, phase: finite })),
+  // HOST-AUDIT HA22: the director document the chapter runs; none names `directors/main.json`
+  director: v.exactOptional(DirectorFileSchema),
 });
 /** Closed chapter publications: no reflected paths, methods or shard callbacks. */
 
@@ -189,5 +192,6 @@ interface ChapterDirectorRowsFields {
         pitch: number;
         phase: number;
     };
+    director?: string;
 }
 export type ChapterDirectorRows = { [Key in keyof ChapterDirectorRowsFields]: ChapterDirectorRowsFields[Key] };

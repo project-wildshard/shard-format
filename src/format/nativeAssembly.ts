@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { isJsonData } from './json.ts';
+import { DirectorChoiceSchema } from './director-file.ts';
 
 /** The plan's logical name: a server-class file (J91), so it never reaches a client. */
 export const NATIVE_ASSEMBLY_FILE = 'server/native-assembly.json';
@@ -20,7 +21,7 @@ export type NativeAssemblyFeature =
   | { host: 'item.ranged'; kind: 'bolt' | 'cycle' | 'bow'; weapon: string } | { host: 'item.swept'; policy: NativeAssemblyRead }
   | { host: 'ammunition'; step: string; refill: string } | { host: 'boss.ground'; encounter: NativeAssemblyRead; binding: unknown }
   | { host: 'quest.composition'; rows: NativeAssemblyRead; spots: NativeAssemblyRead; counters: NativeAssemblyRead; document?: NativeAssemblyRead; table?: NativeAssemblyRead;
-    contracts?: NativeAssemblyRead; props?: NativeAssemblyRead; readSpots?: boolean; nativeFeats?: boolean; barter?: boolean; director?: boolean; restoring?: boolean }
+    contracts?: NativeAssemblyRead; props?: NativeAssemblyRead; readSpots?: boolean; nativeFeats?: boolean; barter?: boolean; director?: boolean | string; restoring?: boolean }
   | { host: 'quest.chapter'; id: string; rows: NativeAssemblyRead; wake: NativeAssemblyRead; reward: unknown; population?: string }
   | { host: 'quest.kill-steps'; rows: NativeAssemblyRead; counters: NativeAssemblyRead }
   | { host: 'weather.program'; program: NativeAssemblyRead } | { host: 'weather.native'; program: NativeAssemblyRead; shelters: NativeAssemblyRead; rows: NativeAssemblyRead }
@@ -81,6 +82,7 @@ const key = v.pipe(v.string(), v.minLength(1), v.maxLength(240));
 const path = v.pipe(v.array(key), v.maxLength(16));
 const read: v.GenericSchema<unknown, NativeAssemblyRead> = v.union([v.strictObject({ file: key, path: v.exactOptional(path) }), v.strictObject({ section: key, path: v.exactOptional(path) }), v.strictObject({ value: v.unknown() })]);
 const flag = v.exactOptional(v.boolean());
+const directorChoice = v.exactOptional(DirectorChoiceSchema);
 const conditions = v.strictObject({ rules: v.record(key, v.strictObject({ rule: number, phase: v.boolean(), storm: v.boolean() })), phases: v.record(key, number), storm: v.strictObject({ calm: number, storm: number }) });
 const MAX_GRANTS = 16;
 const heldInput = v.strictObject({ attack: key, swap: key, aim: key, pitch: key });
@@ -91,7 +93,9 @@ const grants = v.pipe(v.array(grant), v.maxLength(MAX_GRANTS));
  *  `server/quest` section (`quest-server-section.test.ts` holds the two together), and outlives this plan (FP21). */
 const QUEST_HOST_ROWS = [
   v.strictObject({ host: v.literal('quest.composition'), rows: read, spots: read, counters: read, document: v.exactOptional(read), table: v.exactOptional(read), contracts: v.exactOptional(read), props: v.exactOptional(read),
-    readSpots: flag, nativeFeats: flag, barter: flag, director: flag, restoring: flag }),
+    readSpots: flag, nativeFeats: flag, barter: flag, restoring: flag,
+    // HOST-AUDIT HA22: `true` reads `directors/main.json`; a file name reads that director
+    director: directorChoice }),
   // ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight; `population` named the retired mixed population and
   // stays optional only for writers that still send it
   v.strictObject({ host: v.literal('quest.chapter'), id: key, rows: read, wake: read, reward: v.unknown(), population: v.exactOptional(key) }),
