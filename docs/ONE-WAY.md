@@ -54,7 +54,7 @@ for its five counters.
 | products.rows-without-look | 0 (0) | done |
 | products.repeated-manifest-fields | 7 (12) | FP47 |
 | products.single-shard-server-hosts | 15 (41) | HOST-AUDIT, below |
-| products.single-shard-page-features | 28 (30) | HOST-AUDIT, below |
+| products.single-shard-page-features | 29 (30) | HOST-AUDIT, below |
 | products.single-shard-sections | 16 (new) | HOST-AUDIT, below |
 | products.single-shard-file-families | 68 (new) | HOST-AUDIT, below |
 | format.zone-noun-names | 7 (new) | HOST-AUDIT, below |
@@ -86,7 +86,12 @@ all appearances across shards.
 No page kind, server host, section or file family is excluded: HOST-AUDIT
 HA1 dropped J367 (7)'s `world.*`, `view.*` and `page.life` exclusions
 (SILLY-LIST S54), which hid a third of the one-user kinds, so the page
-ceiling rose once, from 23 to 28, at the change of definition. Distinct
+ceiling rose once, from 23 to 28, at the change of definition. It rose
+again, to 29, on a recount, not a new use (2026-12-09): a page kind the
+engine stands from a product's files with no plan row is invisible here,
+and the grassland zone's `population.wildlife` was one (the engine's
+fallback for a product shipping `actors/wildlife.json`, `actors/sheep.json`
+and `actors/sheep.bin`). Its upload 14 names the row, so it counts. Distinct
 users are catalogue shard names; repeating a host within one shard never
 supplies another user. Corpus copies do not become
 extra runtime users: their row, section and manifest counts are separate.
@@ -102,7 +107,7 @@ on every run (`host-audit <counter>: <count> (ceiling <n>)`).
 | Counter | Ceiling | What counts |
 |---|---:|---|
 | products.single-shard-server-hosts | 15 | a server host one shard names |
-| products.single-shard-page-features | 28 | a `client/plan` kind |
+| products.single-shard-page-features | 29 | a `client/plan` kind |
 | products.single-shard-sections | 16 | a `sections/<name>.json` |
 | products.single-shard-file-families | 68 | a registered family |
 | format.zone-noun-names | 7 | a format name with a zone noun |
@@ -156,7 +161,8 @@ shard starts to use also leaves the count.
   `held/melee`; families `weapons/bow-page`, `weapons/rifle-page`,
   `weapons/sabre`, `weapons/spear`, `held/slots`, `weapons/jian-row`,
   `models/held-cards`, `client/ranged-page`.
-- **HA15** (S8, S26, S27): families `actors/roster`, `actors/elites`,
+- **HA15** (S8, S26, S27): kind `population.wildlife`; families
+  `actors/roster`, `actors/elites`,
   `actors/shelter`, `actors/sheep`, `actors/wildlife`,
   `sim/population-metadata`, `look/creature-looks`, `poses/monkey`,
   `sim/enemy-placement`, `sim/returns`.

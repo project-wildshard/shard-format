@@ -56,3 +56,30 @@ fixture.
   lived only in a note the contract page leaves out for a section with
   named hosts. Both docs now say it needs an engine with the senses
   gate (after v0.1.134), and to keep the section until then.
+
+## The page ceiling, 28 to 29: a recount, not new use (third session)
+
+0.102.0's branch CI went red on `products.single-shard-page-features:
+28 -> 29`. The rule is one honest count and ceilings only fall, so
+first: why did it rise? Diffing the pinned products across engine
+`4e6b47b79` (the grassland zone's pin moving from upload 13 to 14):
+the one new single-user kind is `population.wildlife`, and the only
+product change is that upload 14's `client/plan` names it.
+
+Upload 13 already ran it. It shipped `actors/wildlife.json`,
+`actors/sheep.json` and `actors/sheep.bin`, and engine's client plan
+stands `population.wildlife` from those three files when no plan row
+names it (`withDeclaredWildlife`, ONE-FORMAT OF29e). Upload 14's row
+is that fallback's row, field for field (same files, `navSteer`,
+`publish: 'wildlife'`, frame `engine.population.wildlife` before the
+creatures). No other pinned product ships the three files (the forest
+zone has only `look/wildlife-draw.json`), so it was always a one-user
+page feature the counter could not see: it reads plan rows only.
+Naming the row is what HA3 asked for (the fallback goes once every
+upload names its own row).
+
+So the ceiling goes to the true count, 29, and ONE-WAY.md says why;
+HA15's removal list gains the kind (it goes with the `actors/wildlife`
+and `actors/sheep` families). The other implicit page row,
+`combat.targets` (OF38c, for held arms with no targets list), has two
+implicit users today, so naming it later would not rise the count.
