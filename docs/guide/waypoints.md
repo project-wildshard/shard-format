@@ -78,8 +78,9 @@ world.waypoint('tower', towerTop, { kind: 'travel', network: 'boats',
 
 None yet: no pin declares `world/waypoints`. Migration
 `ha29-spawn-posts` writes it from `world/spawn` (the start post) and
-each encounter's inline `respawn` when a shard re-migrates; every
-sharddev build writes the start post from `world.spawn`. Since 0.110
+each encounter's inline `respawn` when a shard re-migrates, and a
+sharddev build writes the start post from `world.spawn`; both keep a
+`world/waypoints` section the shard already writes. Since 0.110
 an encounter may name no `respawn`: its fight retries at the respawn
 post whose `encounter` names it. A file that ships such an encounter
 with no such post, two of them, or one outside `respawn`'s bounds is

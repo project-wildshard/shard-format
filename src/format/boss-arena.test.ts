@@ -558,3 +558,24 @@ test('HOST-AUDIT HA29 (Codex r2): one post per encounter, inside the respawn bou
     `encounter ${String(FIGHT['id'])}: its respawn post retry lies outside an encounter's respawn bounds`,
   ])
 })
+
+test('HOST-AUDIT HA29 (Codex r3): a post with no yaw faces 0; a tag place resolves at run', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  const shard = { encounters: [posted] }
+  const rules = (post: Readonly<Record<string, unknown>>): string[] =>
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([
+        [
+          'world/waypoints',
+          {
+            posts: [
+              { id: 'retry', kind: 'respawn', encounter: FIGHT['id'], ...post },
+            ],
+          },
+        ],
+      ]),
+    )
+  expect(rules({ at: [0, 2, 20] })).toEqual([])
+  expect(rules({ place: 'arena.gate' })).toEqual([])
+})

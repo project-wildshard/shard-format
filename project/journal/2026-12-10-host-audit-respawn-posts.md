@@ -23,10 +23,12 @@ engine's reparse; two posts naming one encounter let post order choose the retry
 twice on a product that ships its waypoints (source parse and assembly); a refusal stops at the first, so no double
 message.
 
-## HA22: scenes and directors by id
+Codex review, round 3 (read-only, the last): a post with no `yaw` faces 0 and a post on a `world/tags` place resolves
+at run, so the bounds check reads only a post's `at`; whole-shard admission with sections but no `world/waypoints` now
+refuses an encounter with no `respawn` too (the assembler and the engine already did); the waypoints guide says the
+repair and the sdk keep a section the shard writes. An HA22 commit (`scenes/<id>` and `directors/<id>` by any id) is
+reverted here: the platform file family and engine's director reader still open `directors/main.json` only, and the
+sdk keeps a former weld name (`scenes/cabins-phone-shadow-false.json`) unregistered. HA22 needs those first.
 
-`registeredJsonContract` admits `scenes/<id>.json` (not a placement) as a world scene and `directors/<id>.json` as a
-director document under any bounded id, as `world/scenes/` already was: the Z step's note that Driftwood's eleven
-`scenes/*` and `directors/main` "already hold generic schemas" is now true of the names too. The exact names stay in the
-table until the D step deletes them (format gate: 0 breaking). Proof: each of Driftwood's twelve files (built off, sdk
-linked) admits under a fresh id, by the same contract, as under its fixed name. No shard change. Same push hold as above.
+`pnpm test:format`'s one red, `script-view-returns.test.ts`, reads the sibling engine clone's `out/driftwood-isle`
+(a newer pin whose return program is `driftwood.returns.projection`); it is not this branch's.

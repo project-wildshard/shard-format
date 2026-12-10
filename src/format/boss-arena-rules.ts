@@ -123,6 +123,27 @@ function wholeProductScriptRules(
         )
 }
 
+/** The yaw a post faces when it names none (the engine's waypoint reader). */
+const POST_YAW = 0
+
+/** Codex r2/r3: a post at a point stands in for an encounter's `respawn` (the engine writes its pose there and parses
+ *  the row again), so it keeps the field's bounds; a post on a `world/tags` place resolves at run. */
+function postBoundsRules(
+  row: Readonly<Shardfile['encounters'][number]>,
+  post: unknown,
+): string[] {
+  const at: unknown = fieldOf(post, 'at')
+  if (at === undefined) {
+    return []
+  }
+  const respawn = { at, yaw: fieldOf(post, 'yaw') ?? POST_YAW }
+  return safeParse(EncountersSchema, [{ ...row, respawn }]).success
+    ? []
+    : [
+        `encounter ${row.id}: its respawn post ${String(fieldOf(post, 'id'))} lies outside an encounter's respawn bounds`,
+      ]
+}
+
 /** HOST-AUDIT HA29: an encounter that names no `respawn` retries at the `world/waypoints` respawn post naming it, so a
  *  whole product that ships one carries that post. */
 function wholeProductRespawnRules(
@@ -151,14 +172,7 @@ function wholeProductRespawnRules(
           `encounter ${row.id}: ${String(named.length)} world/waypoints respawn posts name it, one may`,
         ]
       }
-      // Codex r2: the post stands in for `respawn` (the engine writes it there and parses the row again), so it keeps
-      // the field's bounds
-      const respawn = { at: fieldOf(post, 'at'), yaw: fieldOf(post, 'yaw') }
-      return safeParse(EncountersSchema, [{ ...row, respawn }]).success
-        ? []
-        : [
-            `encounter ${row.id}: its respawn post ${String(fieldOf(post, 'id'))} lies outside an encounter's respawn bounds`,
-          ]
+      return postBoundsRules(row, post)
     })
 }
 
