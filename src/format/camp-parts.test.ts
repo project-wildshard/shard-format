@@ -482,7 +482,7 @@ test('Codex HA15 r2: a camp-bound body has one controller; counts and ids follow
     brain: null,
     count: { min: 1, max: 2 },
   } as CampParts
-  const withWhen = { ...fixed, when: { time: 'night' } } as CampParts
+  const withWhen = { ...fixed, when: { night: true } } as CampParts
   expect(campMost([fixed, later], 3)).toEqual(
     new Map([
       ['first', 2],
@@ -597,10 +597,9 @@ test('Codex HA15 r3: an empty when stands always; spawn-script slots are their o
     ).get('later'),
   ).toBe(1)
   expect(
-    campMost(
-      [{ ...fixed, when: { time: 'night' } } as CampParts, later],
-      3,
-    ).get('later'),
+    campMost([{ ...fixed, when: { night: true } } as CampParts, later], 3).get(
+      'later',
+    ),
   ).toBe(2)
   const ELITE = { ...HERD, brain: null } as CampParts
   const director = {
