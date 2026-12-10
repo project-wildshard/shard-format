@@ -1,38 +1,283 @@
 {
- "measuredAt": "2026-11-26T00:43:34.158Z",
- "validator": "0.79.3",
- "originals": 32,
+ "measuredAt": "2026-12-10T22:36:41.837Z",
+ "validator": "0.110.0",
+ "originals": 29,
  "deprecations": {
-  "requires.capabilities": [
-   "mossgate r24",
-   "mirror-salt r7 (engine pin)",
-   "glowfen r6",
-   "open-plot-alien-plain r3 (engine pin)",
-   "open-plot-clockwork-canyon r3 (engine pin)",
-   "open-plot-coral-drift r4 (engine pin)",
-   "open-plot-ember-forge r3 (engine pin)",
-   "open-plot-fossil-badlands r3 (engine pin)",
-   "sunscar-dunes r8 (engine pin)",
-   "open-plot-frostline-peaks r3 (engine pin)",
-   "open-plot-jungle-ziggurat r3 (engine pin)",
-   "open-plot-lantern-bayou r3 (engine pin)",
-   "open-plot-mosslight-ruins r3 (engine pin)",
-   "open-plot-night-market r3 (engine pin)",
-   "open-plot-saltwind-lighthouse r3 (engine pin)",
-   "open-plot-patchwork-fairground r3 (engine pin)",
-   "open-plot-sky-race r3 (engine pin)",
-   "open-plot-sky-harbor r3 (engine pin)",
-   "open-plot-starfall-observatory r3 (engine pin)",
-   "open-plot-thin-ice r4 (engine pin)",
-   "open-plot-desert-ruin r3 (engine pin)",
-   "brasscap-mesa r17"
+  "combat.encounter-respawn": [
+   "brasscap-mesa r20 (engine pin)",
+   "mossgate r32 (engine pin)",
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "mirror-salt r12 (engine pin)",
+   "sunscar-dunes r13 (engine pin)",
+   "far-reach r13 (engine pin)",
+   "mirror-salt r13"
+  ],
+  "items.icon-names": [
+   "brasscap-mesa r20 (engine pin)",
+   "mossgate r32 (engine pin)",
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "look.toon-day": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "water.sea-waves": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "items.touch-mode": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)",
+   "nine-dragon-stack r16 (engine pin)"
+  ],
+  "items.owner-slot": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)"
+  ],
+  "held.melee": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "look.toon-lighting": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "models.island-library": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "models.collection-displays": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "models.book-files": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)",
+   "nine-dragon-stack r16 (engine pin)"
+  ],
+  "population.files": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "pages.dressing": [
+   "driftwood-isle r16 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "pages.page-movers": [
+   "driftwood-isle r16 (engine pin)"
+  ],
+  "boss.ground": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)"
+  ],
+  "quests.zone-kinds": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "quests.zone-files": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "debug.handle": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)",
+   "sunscar-dunes r13 (engine pin)",
+   "far-reach r13 (engine pin)"
+  ],
+  "views.ambient-life": [
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)"
   ],
   "admission.server": [
-   "nalati-grasslands r10 (engine pin)",
-   "pine-hollow r18 (engine pin)",
-   "driftwood-isle r13 (engine pin)"
+   "driftwood-isle r16 (engine pin)",
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "look.keyed-sky": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "items.ammo-magazine": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "held.one-shard-sections": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "items.weapon-files": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)",
+   "nine-dragon-stack r16 (engine pin)"
+  ],
+  "held.ranged-page": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "held.ranged-feel": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "bag.tabs": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)",
+   "nine-dragon-stack r16 (engine pin)"
+  ],
+  "ui.quest-panels": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "items.hunters-eye": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "weather.forest-family": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "weather.program-row": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "pages.biome-page": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "pages.cave-interior": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "saves.zone-lists": [
+   "pine-hollow r21 (engine pin)",
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "views.quest-views": [
+   "pine-hollow r21 (engine pin)"
+  ],
+  "hud.day-badge": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "look.painterly-page": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "look.post-graph-file": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "look.colour-functions": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "population.wildlife": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "pages.grass-page": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "progress.cosmetics-kind": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "senses.stealth": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "mounts.riding": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "boss.arena-hosts": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "boss.timed": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "boss.elite-entries": [
+   "nalati-grasslands r14 (engine pin)"
+  ],
+  "look.painted-clock": [
+   "sunscar-dunes r13 (engine pin)",
+   "far-reach r13 (engine pin)"
+  ],
+  "look.painted-light": [
+   "sunscar-dunes r13 (engine pin)",
+   "far-reach r13 (engine pin)"
+  ],
+  "weather.eased-fields": [
+   "sunscar-dunes r13 (engine pin)",
+   "glowfen r12 (engine pin)",
+   "glowfen r13"
   ]
  },
  "migrations": {},
- "pins": 29
+ "rules": [
+  "shard.version",
+  "shard.empty-fields",
+  "shard.sdk-marker",
+  "identity.revision",
+  "schema-source.retired",
+  "shard.unprepared",
+  "cook.legacy-data",
+  "requires.capabilities",
+  "manifest.spawn",
+  "manifest.loadout",
+  "manifest.audio",
+  "manifest.weapon",
+  "manifest.species",
+  "manifest.spawns",
+  "manifest.faunaTuning",
+  "manifest.sky",
+  "manifest.atmosphere",
+  "manifest.grade",
+  "manifest.horizon",
+  "manifest.minimap.image",
+  "look.keyed-sky",
+  "look.toon-day",
+  "look.painted-clock",
+  "water.sea-waves",
+  "combat.encounter-respawn",
+  "items.ammo-magazine",
+  "items.touch-mode",
+  "items.owner-slot",
+  "held.melee",
+  "held.one-shard-sections",
+  "items.weapon-files",
+  "held.ranged-page",
+  "held.ranged-feel",
+  "hud.day-badge",
+  "bag.tabs",
+  "input.bolt-cycle",
+  "input.hover",
+  "ui.quest-panels",
+  "items.hunters-eye",
+  "items.icon-names",
+  "look.toon-lighting",
+  "look.painted-light",
+  "look.painterly-page",
+  "look.post-graph-file",
+  "look.colour-functions",
+  "models.island-library",
+  "models.collection-displays",
+  "models.book-files",
+  "weather.eased-fields",
+  "weather.forest-family",
+  "weather.program-row",
+  "creatures.spawn-time",
+  "population.files",
+  "population.wildlife",
+  "pages.biome-page",
+  "pages.grass-page",
+  "pages.cave-interior",
+  "pages.dressing",
+  "pages.page-movers",
+  "progress.cosmetics-kind",
+  "senses.stealth",
+  "mounts.riding",
+  "encounters.arena-bounds",
+  "boss.arena-hosts",
+  "boss.ground",
+  "boss.timed",
+  "boss.elite-entries",
+  "quests.zone-kinds",
+  "quests.zone-files",
+  "saves.zone-lists",
+  "debug.handle",
+  "views.ambient-life",
+  "views.quest-views",
+  "runtime.trust",
+  "admission.server"
+ ],
+ "pins": 27
 }

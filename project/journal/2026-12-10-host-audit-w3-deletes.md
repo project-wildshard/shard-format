@@ -1,0 +1,26 @@
+# HOST-AUDIT Wave 3: the deletes, built ahead (lane w3-deletes)
+
+Wave 3 deletes every old name. Most of them can't go yet: production still plays the pre-port heads (Driftwood r16,
+Nalati r14, Pine r21), and the Wave 2 ports add the generic rows *beside* the old ones, so the zones' generators still
+write the old rows with every switch on. Meta `support/host-audit/W3-DELETES.md` has the table: per D row, who uses
+each name now, after Wave 2, and what holds it.
+
+So this branch takes only what nobody names, one commit per row, each replayed on all 27 production heads
+(`release-prod-play.ts` on an engine clone with this branch linked; HOST-AUDIT rule 11) before it is committed.
+
+## F1: HA28's old action names
+
+`bolt.cycle` and `hover` leave the core input actions, with the `ha28-action-names` repair and the two deprecations.
+The corpus (29 kept originals, 27 engine pins, `corpus/usage.json` refreshed for the delete gate) shows no file names
+either where an input action goes. Production play: 27/27 advanced 600 ticks on engine 5288581f5 with this linked.
+
+Two things I tripped on:
+
+- `bolt.cycle` still parses: a dotted name is a namespaced author action. So the test asserts it is no longer core
+  (`inputActionOwned('bolt.cycle', 'shard')` is false) and that bare `hover` is refused.
+- Pine's `held/loadout` section still says `"action": "bolt.cycle"`. The deprecation never saw it, because that
+  section isn't an input declaration. The engine reads it with its own internal action id, which is unchanged, so
+  nothing breaks. It goes when HA14 deletes the one-zone loadout section.
+
+The engine still uses `bolt.cycle` and `hover` as its own action ids (`InputService` aliases the generic names to
+them). Renaming those is engine-only work for HA28, not a format delete.

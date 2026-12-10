@@ -5,8 +5,8 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { deprecationsUsed } from './deprecations.ts'
-import { actionNames, hudRowsStep } from './format-migration-hud.ts'
-import { InputActionSchema } from './inputDeclarations.ts'
+import { hudRowsStep } from './format-migration-hud.ts'
+import { InputActionSchema, inputActionOwned } from './inputDeclarations.ts'
 import { CatalogueIconSchema } from './items.ts'
 import { namedFormatJsonSchema } from './json-schema.ts'
 import {
@@ -33,7 +33,6 @@ function fixtureOf(id: string, folder = 'format-steps'): Fixture {
 }
 const HUD = fixtureOf('ha28-hud-rows')
 // The rename waits outside the chain until engine binds the new names
-const NAMES = fixtureOf('ha28-action-names', 'format-steps')
 
 function migrating(fixture: Readonly<Fixture['before']>): MigratingShard {
   const copy = structuredClone(fixture)
@@ -352,10 +351,12 @@ test('settings, map layers, boss phases and bounds', (): void => {
   ).toBe(false)
 })
 
-test('the generic actions are core input actions', (): void => {
+test('the generic actions are core input actions, the old names gone', (): void => {
   expect(safeParse(InputActionSchema, 'ammo.next').success).toBe(true)
   expect(safeParse(InputActionSchema, 'mode.toggle').success).toBe(true)
-  expect(safeParse(InputActionSchema, 'bolt.cycle').success).toBe(true)
+  // a dotted name still parses as an author's namespaced action, never as a core one
+  expect(inputActionOwned('bolt.cycle', 'shard')).toBe(false)
+  expect(safeParse(InputActionSchema, 'hover').success).toBe(false)
 })
 
 test('ha28-hud-rows writes the day readout and the tabs, admitted, once', (): void => {
@@ -429,28 +430,6 @@ test('ha28-hud-rows adds ui/ui to a file without one, and skips what it cannot s
   }).not.toThrow()
 })
 
-test('ha28-action-names renames where an action goes, admitted, once', (): void => {
-  const shard = migrating(NAMES.before)
-  expect(actionNames.repairs?.(shard)).toBe(true)
-  actionNames.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(NAMES.after.sections)
-  expect(JSON.stringify(Object.fromEntries(shard.sections))).not.toMatch(
-    /"(?:bolt\.cycle|hover)"/u,
-  )
-  expect(actionNames.repairs?.(shard)).toBe(false)
-  const odd = migrating({
-    index: {},
-    sections: {
-      'sim/plumbing': { plumbing: { input: [null, { actions: 'x' }] } },
-      'combat/items': { items: 7 },
-    },
-  })
-  expect((): void => {
-    actionNames.apply(odd)
-  }).not.toThrow()
-  expect(actionNames.repairs?.(odd)).toBe(false)
-})
-
 test('the replaced words are counted as deprecated', (): void => {
   const used = (
     sections: Record<string, unknown>,
@@ -466,11 +445,6 @@ test('the replaced words are counted as deprecated', (): void => {
   for (const id of ['hud.day-badge', 'bag.tabs', 'ui.quest-panels']) {
     expect(hud).toContain(id)
   }
-  const names = used(NAMES.before.sections)
-  for (const id of ['input.bolt-cycle', 'input.hover']) {
-    expect(names).toContain(id)
-  }
-  expect(used(NAMES.after.sections)).not.toContain('input.bolt-cycle')
 })
 
 test('a mode brings its own touch verbs, one row per mode', (): void => {
@@ -543,85 +517,6 @@ test('widgets sit beside the old ui rows, ids apart, and project to JSON schema'
   expect(
     JSON.stringify(namedFormatJsonSchema('uiWidgets.Widgets')).length,
   ).toBeGreaterThan(1000)
-})
-
-const TOOL = {
-  id: 'tool.lamp',
-  kind: 'tool',
-  family: 'kit.lamp',
-  ui: {
-    name: 'Lamp',
-    icon: 'grapple',
-    swapIcon: '<path d="M1 1"/>',
-    blurb: 'A lamp',
-  },
-  view: {
-    recipe: 'kit.lamp',
-    colour: '#ffffff',
-    position: [0, 0, 0],
-    rotation: [0, 0, 0],
-  },
-  hook: null,
-  action: 'bolt.cycle',
-  fuelSeconds: 1,
-  intensity: 0,
-}
-
-test('ha28-action-names renames a tool and its declaration together, and a collision holds back only its own name', (): void => {
-  const before = structuredClone(NAMES.before) as Json
-  before.sections['combat/items'].items.rows.push(structuredClone(TOOL))
-  const shard = migrating(before)
-  expect(deprecationsUsed(shard).map((row: Json): string => row.id)).toContain(
-    'input.bolt-cycle',
-  )
-  actionNames.apply(shard)
-  const tool = (shard.sections.get('combat/items') as Json).items.rows.find(
-    (row: Json): boolean => row.kind === 'tool',
-  )
-  expect(tool.action).toBe('ammo.next')
-  expect(
-    deprecationsUsed(shard).map((row: Json): string => row.id),
-  ).not.toContain('input.bolt-cycle')
-
-  const clash = structuredClone(NAMES.before) as Json
-  clash.sections['sim/plumbing'].plumbing.input[0].actions.push({
-    id: 'ammo.next',
-  })
-  const held = migrating(clash)
-  actionNames.apply(held)
-  const [input] = (held.sections.get('sim/plumbing') as Json).plumbing.input
-  expect(input.actions.map((row: Json): string => row.id)).toStrictEqual([
-    'bolt.cycle',
-    'mode.toggle',
-    'ammo.next',
-  ])
-  expect(deprecationsUsed(held).map((row: Json): string => row.id)).toContain(
-    'input.bolt-cycle',
-  )
-  expect(actionNames.repairs?.(held)).toBe(false)
-
-  const ride = migrating({
-    index: {},
-    sections: {
-      'ui/ui': {
-        widgets: [
-          {
-            kind: 'verbs',
-            id: 'verbs.ride',
-            mode: 'ride',
-            verbs: [{ action: 'hover', press: 'tap' }],
-          },
-        ],
-      },
-    },
-  })
-  expect(deprecationsUsed(ride).map((row: Json): string => row.id)).toContain(
-    'input.hover',
-  )
-  actionNames.apply(ride)
-  expect((ride.sections.get('ui/ui') as Json).widgets[0].verbs[0].action).toBe(
-    'mode.toggle',
-  )
 })
 
 test('bindings read what the client may show; panels, slot bars and mode verbs name what is declared', (): void => {
@@ -761,15 +656,7 @@ test('legacy bag tabs filter the engine tabs in its order; a banner names a stri
       lifetime: 'open',
     },
   }
-  const ui = migrating({
-    index: {},
-    sections: { 'ui/ui': { widgets: [panel] } },
-  })
-  expect(deprecationsUsed(ui).map((row: Json): string => row.id)).not.toContain(
-    'input.hover',
-  )
-  actionNames.apply(ui)
-  expect((ui.sections.get('ui/ui') as Json).widgets[0]).toStrictEqual(panel)
+  expect(admits([panel])).toBe(true)
 })
 
 test('the bag fill keeps an empty pack out, adds beside an authored tab, and lands the day alone when the tabs burst', (): void => {

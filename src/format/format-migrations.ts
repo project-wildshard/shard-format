@@ -15,7 +15,7 @@ import {
   saveRevisionName,
 } from './format-migration-envelope.ts'
 import { homesToMembers } from './format-migration-homes.ts'
-import { actionNames, hudRowsStep } from './format-migration-hud.ts'
+import { hudRowsStep } from './format-migration-hud.ts'
 import { itemTemplates } from './format-migration-items.ts'
 import { journalGlyphImages } from './format-migration-journal.ts'
 import {
@@ -96,7 +96,6 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   spawnPosts,
   itemTemplates,
   hudRowsStep,
-  actionNames,
   lookStyle,
   modelLibrary,
   weatherClimate,

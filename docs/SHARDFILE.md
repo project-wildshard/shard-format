@@ -2180,14 +2180,11 @@ slots), in the engine's order (0, 10, 20, 30, 40); a panel already
 tabbed or an id already taken is left out, and when the day readout
 and the tabs do not fit together, whichever fits alone lands; it
 fills, never moves (the manifest keeps both until the D step).
-`ha28-action-names` (in the chain since engine main binds both
-names) renames `bolt.cycle` to
-`ammo.next` and `hover` to `mode.toggle` wherever an input
-declaration, an item (a tool's action, a context, touch verbs) or a
-mode's `verbs` row names them, one old name at a time and in every
-section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge`,
-`bag.tabs` (each mended by `ha28-hud-rows`), `input.bolt-cycle` and
-`input.hover` (each mended by `ha28-action-names`), and with no
+The core input actions are `ammo.next` and `mode.toggle`;
+HOST-AUDIT Wave 3 deleted their old names `bolt.cycle` and `hover`
+with the `ha28-action-names` step that renamed them, once no kept
+original or engine pin named either. Deprecated: `hud.day-badge`,
+`bag.tabs` (each mended by `ha28-hud-rows`), and with no
 migration `ui.quest-panels` (`quests/panels.json`,
 its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
