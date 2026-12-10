@@ -64,11 +64,12 @@ function longestRoad(
 }
 
 /** The tags whose `world/tags` links make a road a mount can keep to (one line runs `LEAST_ROAD`), or undefined when
- *  the check holds no sections. */
+ *  the check holds no sections. An empty context is none: the sdk reads a project's declaration before its output
+ *  emits any section (`projectOutputContext`), and the product's admission then holds every emitted one. */
 function roadTagsOf(
   sections: ReadonlyMap<string, unknown> | undefined,
 ): ReadonlySet<string> | undefined {
-  if (sections === undefined) {
+  if (sections === undefined || sections.size === 0) {
     return undefined
   }
   const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))

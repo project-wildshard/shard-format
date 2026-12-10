@@ -173,6 +173,17 @@ test('HA17: a species mount gains riders, stamina, taming, release, a deck and s
   expect(mount({ saddles: [{ item: 'a' }, { item: 'a' }] })).toBe(false)
 })
 
+/** HA17: the body rules over a horse on roads `road`, in a check holding these sections. */
+function roadMount(sections: ReadonlyMap<string, unknown>): string[] {
+  return shardBodyRules(
+    {
+      ...SHARD,
+      rows: { species: [{ id: 'horse', mount: { ...MOUNT, roads: 'road' } }] },
+    } as unknown as Parameters<typeof shardBodyRules>[0],
+    sections,
+  )
+}
+
 /** HA17: the body rules over a horse whose roads name `tag`, with one road link tagged `road`. */
 function roadRules(tag: string): string[] {
   return shardBodyRules(
@@ -229,6 +240,12 @@ test('HA17: a mount names its stride, its roads tag and the thrown hit', (): voi
 
 test('HA17: a roads tag lays 8 m of road on world points', (): void => {
   expect(roadRules('road')).toEqual([])
+  // an empty context is the declaration read before any section is emitted; a product with sections and no world/tags
+  // lays no road
+  expect(roadMount(new Map())).toEqual([])
+  expect(roadMount(new Map([['client/plan', {}]]))).toEqual([
+    'species horse mount: road tag road lays no road (8 m of world/tags links between world points)',
+  ])
   for (const tag of ['lane', 'stop', 'shaft', 'deck', 'stub']) {
     expect(roadRules(tag)).toEqual([
       `species horse mount: road tag ${tag} lays no road (8 m of world/tags links between world points)`,
