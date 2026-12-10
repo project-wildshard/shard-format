@@ -49,3 +49,11 @@ this lane's copy of it was dropped.
   paintedLook.ts and toonLook.ts (curly, magic numbers, exports order).
   They moved to look-day-rules.ts, written to the lint; the schema
   files keep only the optional fields.
+- Codex round 3, the last, left open: the toon rule checks the row's
+  shape, not every fit `toonSkyOf` and the engine's toon parse check
+  (a single key, missing key channels, metered exposure, graph ids
+  that differ from the look's, a zero puff size, a day share under
+  0.001). Each is refused at load, by name. A row `ha6-day-sky` writes
+  from the look always fits. Full admission would mean the format
+  builds the toon sky from the row and parses it; that belongs with
+  the D step, when the look's own day goes.
