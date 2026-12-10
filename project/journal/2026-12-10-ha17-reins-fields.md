@@ -14,3 +14,12 @@ All three are generic reins reads, so they sit on the species `mount` row:
   stallion's charge), not the row's.
 
 Uncut: the wave's 0.110 takes it.
+
+Then the ride's own rules, which the old host ran through the zone's riding program (`rules.project`): where a rider
+stands down and what spooks the mount. Both are a distance rule over numbers, so they are data, not a WASM hook:
+
+- `dismount: { side, thrown? }`: metres to the mount's right (more when thrown), the left past the cell's edge.
+- `spook: { signals, near, far, long, short, bite? }`: creature signals by name; within `near` it bolts `long`
+  seconds, within `far` `short`; a `bite` signal bolts only the mount of the player nearest it.
+
+The mount's accept rule stays the primitive's own (taken, tamed, bonds); the on-foot walk reads go to the player.

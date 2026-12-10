@@ -5,7 +5,10 @@
  * deck on a movers row, and the saddle items that fit it. Then the reins' own reads: the `stride` a spur is scored
  * against (the body speeds, metres a second at scale 1, where its stride turns to a trot and a gallop), the `roads`
  * the reins keep to (a `world/tags` tag: the links carrying it, in declared order, are the road lines), and the
- * `thrown` hit a rider takes when a charging body (a stampede, a charge) strikes the mount hard at a gallop.
+ * `thrown` hit a rider takes when a charging body (a stampede, a charge) strikes the mount hard at a gallop. And the
+ * ride's own rules: where a rider stands down (`dismount`: metres to the mount's right, `thrown` when thrown, the left
+ * when the right is past the cell's edge), and what spooks it (`spook`: creature signals by name; within `near` metres
+ * it bolts `long` seconds, within `far` `short`; a `bite` signal bolts only the mount of the player nearest it).
  */
 import {
   array,
@@ -45,6 +48,17 @@ type MountRideEntries = {
   readonly stride: Optional<{ trot: number; gallop: number }>
   readonly roads: Optional<string>
   readonly thrown: Optional<{ damage: number; label: string }>
+  readonly dismount: Optional<{ side: number; thrown?: number }>
+  readonly spook: Optional<MountSpook>
+}
+/** HA17: what spooks a mount: creature signals by name, how long it bolts by distance, and a bite on its rider. */
+type MountSpook = {
+  signals: string[]
+  near: number
+  far: number
+  long: number
+  short: number
+  bite?: { signal: string; seconds: number }
 }
 
 const MAX_RIDERS = 8
@@ -68,10 +82,18 @@ const MAX_LABEL = 128
 /** A `world/tags` tag id (`place-tags.ts`). */
 const TAG = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/u
 const MAX_TAG = 64
+const MAX_SIDE = 20
+const MAX_BOLT = 30
+const MAX_SPOOK_RANGE = 1000
+const MAX_SIGNALS = 8
+const MAX_SIGNAL = 64
 const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
 const ref = pipe(string(), minLength(ONE), maxLength(MAX_ID))
 const stride = between(MIN_STRIDE, MAX_STRIDE)
+const signal = pipe(string(), minLength(ONE), maxLength(MAX_SIGNAL))
+const bolt = between(ZERO, MAX_BOLT)
+const spookRange = between(ZERO, MAX_SPOOK_RANGE)
 /** HA17: the ride fields beside the seat and gaits. */
 const MOUNT_RIDE_FIELDS: MountRideEntries = {
   riders: exactOptional(
@@ -148,7 +170,37 @@ const MOUNT_RIDE_FIELDS: MountRideEntries = {
       label: pipe(string(), minLength(ONE), maxLength(MAX_LABEL)),
     }),
   ),
+  dismount: exactOptional(
+    strictObject({
+      side: between(ZERO, MAX_SIDE),
+      thrown: exactOptional(between(ZERO, MAX_SIDE)),
+    }),
+  ),
+  spook: exactOptional(
+    pipe(
+      strictObject({
+        signals: pipe(
+          array(signal),
+          minLength(ONE),
+          maxLength(MAX_SIGNALS),
+          check(
+            (names: string[]): boolean => new Set(names).size === names.length,
+            'each spook signal once',
+          ),
+        ),
+        near: spookRange,
+        far: spookRange,
+        long: bolt,
+        short: bolt,
+        bite: exactOptional(strictObject({ signal, seconds: bolt })),
+      }),
+      check(
+        (row: MountSpook): boolean => row.near <= row.far,
+        'a spook is near inside its far',
+      ),
+    ),
+  ),
 }
 
 export { MOUNT_RIDE_FIELDS }
-export type { MountRelease }
+export type { MountRelease, MountSpook }

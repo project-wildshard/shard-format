@@ -211,6 +211,25 @@ test('HA17: a mount names its stride, its roads tag and the thrown hit', (): voi
   ])
 })
 
+test('HA17: a mount names where its rider stands down and what spooks it', (): void => {
+  const spook = {
+    signals: ['scare', 'lightning'],
+    near: 12,
+    far: 35,
+    long: 2.2,
+    short: 1.5,
+    bite: { signal: 'rider-bitten', seconds: 0.9 },
+  }
+  expect(mount({ dismount: { side: 1.15, thrown: 2.2 }, spook })).toBe(true)
+  expect(mount({ dismount: { side: -1 } })).toBe(false)
+  expect(mount({ spook: { ...spook, near: 40 } })).toBe(false)
+  expect(mount({ spook: { ...spook, signals: [] } })).toBe(false)
+  expect(mount({ spook: { ...spook, signals: ['scare', 'scare'] } })).toBe(
+    false,
+  )
+  expect(mount({ spook: { ...spook, long: 31 } })).toBe(false)
+})
+
 test('HA20 and HA17: rows name only what the file declares', (): void => {
   expect(
     shardBodyRules(SHARD, sectionsWith({ 'actors/senses': SENSES })),

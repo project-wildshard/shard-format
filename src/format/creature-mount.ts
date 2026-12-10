@@ -15,7 +15,7 @@ import { creatureContract } from './creature-skeletons.ts'
 import { CreatureSocketNameSchema } from './creature-volumes.ts'
 
 import type { CreatureSkeleton } from './creature-layers.ts'
-import type { MountRelease } from './creature-mount-ride.ts'
+import type { MountRelease, MountSpook } from './creature-mount-ride.ts'
 import type { CreatureTrail } from './creature-skeletons.ts'
 import type { GenericSchema } from 'valibot'
 
@@ -59,6 +59,10 @@ interface CreatureMount {
   roads?: string
   /** HA17: the hit a rider takes when a charging body throws them from a galloping mount. */
   thrown?: { damage: number; label: string }
+  /** HA17: metres to the mount's right a rider stands down (`thrown` when thrown); the left past the cell's edge. */
+  dismount?: { side: number; thrown?: number }
+  /** HA17: the creature signals that spook it, and how long it bolts. */
+  spook?: MountSpook
 }
 
 const gait = pipe(number(), finite(), minValue(ZERO), maxValue(MAX_GAIT))
