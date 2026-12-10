@@ -24,8 +24,9 @@ twice on a product that ships its waypoints (source parse and assembly); a refus
 message.
 
 Codex review, round 3 (read-only, the last): a post with no `yaw` faces 0 and a post on a `world/tags` place resolves
-at run, so the bounds check reads only a post's `at`; whole-shard admission with sections but no `world/waypoints` now
-refuses an encounter with no `respawn` too (the assembler and the engine already did); the waypoints guide says the
+at run, so the bounds check reads only a post's `at`; its finding that a whole-shard check with no `world/waypoints` passes an encounter with
+no `respawn` is left as it is: the sdk's semantic check parses the source before it adds the section (Driftwood's own build
+was refused that way), and the product's assembly (`outputIndex`) refuses it; the waypoints guide says the
 repair and the sdk keep a section the shard writes. An HA22 commit (`scenes/<id>` and `directors/<id>` by any id) is
 reverted here: the platform file family and engine's director reader still open `directors/main.json` only, and the
 sdk keeps a former weld name (`scenes/cabins-phone-shadow-false.json`) unregistered. HA22 needs those first.
