@@ -150,6 +150,16 @@ const WIRE_ACTS = {
     },
     { id: 10, name: 'wear', fields: [{ id: 1, name: 'id', node: TEXT }] },
     { id: 11, name: 'pose', fields: [{ id: 1, name: 'names', node: TEXT }] },
+    // HOST-AUDIT HA28: a page's setting widget writes its pick back to the authority (the widget's id, the option's index)
+    {
+      id: 12,
+      name: 'setting',
+      since: 6,
+      fields: [
+        { id: 1, name: 'id', node: TEXT },
+        { id: 2, name: 'option', node: U8 },
+      ],
+    },
   ],
 } as const satisfies UnionNode
 

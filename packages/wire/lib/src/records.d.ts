@@ -308,6 +308,25 @@ declare const WIRE_ACTS: {
                 readonly maxBytes: 255;
             };
         }];
+    }, {
+        readonly id: 12;
+        readonly name: 'setting';
+        readonly since: 6;
+        readonly fields: readonly [{
+            readonly id: 1;
+            readonly name: 'id';
+            readonly node: {
+                readonly kind: 'text';
+                readonly maxBytes: 255;
+            };
+        }, {
+            readonly id: 2;
+            readonly name: 'option';
+            readonly node: {
+                readonly kind: 'uint';
+                readonly bits: 8;
+            };
+        }];
     }];
 };
 /** One client sim step of input (`NetCommand`), in the 5.3 grammar. */
@@ -959,6 +978,25 @@ declare const WIRE_RECORDS: readonly [{
                     readonly node: {
                         readonly kind: 'text';
                         readonly maxBytes: 255;
+                    };
+                }];
+            }, {
+                readonly id: 12;
+                readonly name: 'setting';
+                readonly since: 6;
+                readonly fields: readonly [{
+                    readonly id: 1;
+                    readonly name: 'id';
+                    readonly node: {
+                        readonly kind: 'text';
+                        readonly maxBytes: 255;
+                    };
+                }, {
+                    readonly id: 2;
+                    readonly name: 'option';
+                    readonly node: {
+                        readonly kind: 'uint';
+                        readonly bits: 8;
                     };
                 }];
             }];

@@ -66,6 +66,7 @@ const ACTS: readonly WireStruct[] = [
   { arm: 'board', fields: { op: 'tear', slot: 3 } },
   { arm: 'wear', fields: { id: 'hat' } },
   { arm: 'pose', fields: { names: 'a,b' } },
+  { arm: 'setting', fields: { id: 'sky', option: 2 } },
 ]
 const MAYBE_BYTE = {
   kind: 'optional',

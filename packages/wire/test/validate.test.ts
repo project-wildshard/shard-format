@@ -82,6 +82,7 @@ test('a message body sharing a tag, or an arm id past its bits, refuses', (): vo
       'acts.board: arm id 9 needs more than 3 bits',
       'acts.wear: arm id 10 needs more than 3 bits',
       'acts.pose: arm id 11 needs more than 3 bits',
+      'acts.setting: arm id 12 needs more than 3 bits',
     ],
   )
 })

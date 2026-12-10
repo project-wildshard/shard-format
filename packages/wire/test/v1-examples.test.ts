@@ -127,6 +127,13 @@ function wellFormed(): readonly Example[] {
       encodeBody(commands, 2, { ackFrame: 7, commands: [attack] }),
     ),
     ok('act-chat', encodeBody(act, 3, { seq: 5, act: chat })),
+    ok(
+      'act-setting',
+      encodeBody(act, 3, {
+        seq: 6,
+        act: { arm: 'setting', fields: { id: 'sky', option: 2 } },
+      }),
+    ),
     ok('events-unknown-between', eventsWithUnknown()),
   ]
 }

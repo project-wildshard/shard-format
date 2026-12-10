@@ -33,7 +33,7 @@ const NEWER_COMMAND = struct([
   ...WIRE_COMMAND.fields.slice(6),
 ])
 const DANCE = {
-  id: 12,
+  id: 13,
   name: 'dance',
   fields: [{ id: 1, name: 'move', node: TEXT }],
 }

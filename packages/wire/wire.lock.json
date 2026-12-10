@@ -1,7 +1,7 @@
 {
   "version": 1,
   "wireMajor": 1,
-  "wireMinor": 5,
+  "wireMinor": 6,
   "maxRowFields": 32,
   "tableLimits": {
     "maxDepth": 8,
@@ -895,6 +895,33 @@
                   }
                 ],
                 "since": 0
+              },
+              {
+                "id": 12,
+                "name": "setting",
+                "fields": [
+                  {
+                    "id": 1,
+                    "name": "id",
+                    "node": {
+                      "kind": "text",
+                      "maxBytes": 255
+                    },
+                    "default": "",
+                    "since": 0
+                  },
+                  {
+                    "id": 2,
+                    "name": "option",
+                    "node": {
+                      "kind": "uint",
+                      "bits": 8
+                    },
+                    "default": 0,
+                    "since": 0
+                  }
+                ],
+                "since": 6
               }
             ]
           },
@@ -2211,6 +2238,33 @@
           }
         ],
         "since": 0
+      },
+      {
+        "id": 12,
+        "name": "setting",
+        "fields": [
+          {
+            "id": 1,
+            "name": "id",
+            "node": {
+              "kind": "text",
+              "maxBytes": 255
+            },
+            "default": "",
+            "since": 0
+          },
+          {
+            "id": 2,
+            "name": "option",
+            "node": {
+              "kind": "uint",
+              "bits": 8
+            },
+            "default": 0,
+            "since": 0
+          }
+        ],
+        "since": 6
       }
     ]
   },
