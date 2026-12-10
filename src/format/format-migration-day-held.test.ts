@@ -99,6 +99,14 @@ test('HA6 0.110: only the lone row the old step wrote for a held painted clock',
     'look/painted': { look: { clock, hold: true } },
   })
   expect(heldDay.repairs?.(keyed)).toBe(false)
+  // The old step kept the clock's own mode: a held clock that also says running gets fixed, as fresh.
+  const runningClock = { ...clock, mode: 'running' }
+  const said = shardOf({
+    'world/days': { rows: { days: [{ ...running, mode: 'running' }] } },
+    'look/painted': { look: { clock: runningClock, hold: true } },
+  })
+  heldDay.apply(said)
+  expect(daysOf(said)).toEqual([{ ...running, mode: 'fixed' }])
   const noRows = shardOf({ 'look/painted': { look: { clock, hold: true } } })
   expect(heldDay.repairs?.(noRows)).toBe(false)
 })

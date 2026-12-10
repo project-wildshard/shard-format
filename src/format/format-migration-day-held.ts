@@ -6,8 +6,8 @@
  * own id so the chain id moves and every stored copy is migrated again (api `chain_copies`).
  *
  * It sets `mode: 'fixed'` only on the row `ha6-day-sky` wrote for that look: the clock the old step picked is the held
- * painted one, and `world/days` holds one row, the `day` row equal to that clock as the old step wrote it, with no
- * `mode` of its own. A row the author changed, or a list the author added to, is left alone. An author's own lone row
+ * painted one, and `world/days` holds one row, the `day` row equal to that clock as the old step wrote it (with the
+ * clock's own mode, if any), not yet `fixed`. A row the author changed, or a list the author added to, is left alone. An author's own lone row
  * written byte for byte as the old step would have is not told apart; it becomes fixed too, as the look holds its
  * clock. A same-version repair.
  */
@@ -52,8 +52,8 @@ function daysIn(section: unknown): unknown[] | undefined {
   return Array.isArray(days) ? days : undefined
 }
 
-/** Where the running row the old step wrote for the held clock sits in `world/days`, or -1. The old step wrote only
- *  into an empty list, so the row is the only one. */
+/** Where the row the old step wrote for the held clock sits in `world/days`, or -1. The old step wrote only into an
+ *  empty list, so the row is the only one; it kept the clock's own mode (absent or `running`), never `fixed`. */
 function runningRowAt(shard: Readonly<MigratingShard>): number {
   const clock = heldClock(shard)
   const days = daysIn(shard.sections.get('world/days'))
@@ -63,7 +63,7 @@ function runningRowAt(shard: Readonly<MigratingShard>): number {
   const [row] = days
   return isRecord(row) &&
     row['id'] === DAY_ROW &&
-    row['mode'] === undefined &&
+    row['mode'] !== FIXED &&
     sameJson(row, paintedRow(clock))
     ? FIRST
     : NOT_FOUND

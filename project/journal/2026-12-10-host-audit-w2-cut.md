@@ -25,3 +25,6 @@ row. `ha6-day-sky` never runs on it again, because `world/days` is filled.
   and only when its clock pick (keyed sky, then toon day, then painted) landed on the painted one. Now the step wants
   that same pick (`oldClock`, exported) on a held painted look and a lone `day` row. An author's own lone row that is
   byte for byte the old output can't be told apart; it becomes fixed too, which is what the held look says. Docs say so.
+- Codex round 2 (the last): v0.109's step copied the clock's own `mode` (`running`, for one) into the row, so "no
+  mode" missed a held clock whose mode was `running`. Now any mode but `fixed` on the byte-equal row. Nothing else
+  serious.
