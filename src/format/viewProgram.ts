@@ -22,6 +22,28 @@ const ref: v.GenericSchema<ViewTargetRefInput, ViewTargetRef> = v.union([id, v.s
 const uniqueCues = (rows: readonly string[]): boolean => new Set(rows).size === rows.length;
 const cues = v.pipe(v.array(id), v.nonEmpty(), v.maxLength(VIEW_SOUND.cues), v.check<string[], string>(uniqueCues, 'Each view sound cue once'));
 const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOUND.capacity) });
+/** A per-instance attribute a batch writes: its name and how many components of each copy's (1 to 4). */
+const attribute = v.strictObject({ name: id, itemSize: count(1, 4) });
+const BATCH_ATTRIBUTES = 2;
+const VIEW_DRAWS = 8;
+const DRAW_CAPACITY = 4096;
+const LEAST = 1;
+const attributeList = v.pipe(v.array(attribute), v.minLength(LEAST), v.maxLength(BATCH_ATTRIBUTES));
+interface BatchAttributes { readonly attribute?: unknown; readonly attributes?: readonly Readonly<{ name: string }>[] }
+/** HA16: a batch writes one attribute or a list of them, never both. */
+function oneAttributeForm(row: Readonly<BatchAttributes>): boolean { return row.attribute === undefined || row.attributes === undefined; }
+/** HA16: a batch's attributes are named once each. */
+function attributesNamedOnce(row: Readonly<BatchAttributes>): boolean {
+  const names = (row.attributes ?? []).map((entry: Readonly<{ name: string }>): string => entry.name);
+  return new Set(names).size === names.length;
+}
+const batchRow = v.strictObject({ draw: id, capacity: count(LEAST, DRAW_CAPACITY), attribute: v.exactOptional(attribute), attributes: v.exactOptional(attributeList) });
+const batch = v.pipe(batchRow, v.check<v.InferOutput<typeof batchRow>, string>(oneAttributeForm, 'A view batch names its attribute or its attributes, not both'),
+  v.check<v.InferOutput<typeof batchRow>, string>(attributesNamedOnce, 'A view batch names each attribute once'));
+/** HA16: each program draw's id once. */
+function drawsNamedOnce(rows: readonly Readonly<{ id: string }>[]): boolean { return new Set(rows.map((row: Readonly<{ id: string }>): string => row.id)).size === rows.length; }
+const drawRow = v.strictObject({ id, library: id, capacity: count(LEAST, DRAW_CAPACITY) });
+const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferOutput<typeof drawRow>[], string>(drawsNamedOnce, 'Each view draw id once'));
 /**
  * G600 L7: a view module (SCRIPT-ABI v2, lane 3) and where its frame comes from and lands, as rows
  * (engine/script/viewProgram). `pools` name a native group's ordered actor slots (group, count, the named finite fields
@@ -42,7 +64,10 @@ const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOU
  * (read whole once a frame, never written back: a field's cells, a grid's heights), `length` values each. `batches` are
  * instanced draws its owner lends by id that a frame writes in bulk: how many copies draw, then up to `capacity` changed
  * copies from a first index, each its matrix (inside `bounds`) and, with `attribute`, that many components of a named
- * per-instance attribute; a frame that writes none keeps the draw as it was. `sounds` are the cues a frame may play (each
+ * per-instance attribute, or with `attributes` (one or two, HOST-AUDIT HA16) each one's components in order (a posed
+ * draw's two pose attributes); a frame that writes none keeps the draw as it was. `draws` are posed draws the program
+ * owns (HA16): each a posed library's instanced draw of up to `capacity` copies, added to the scene and lent to its own
+ * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `sounds` are the cues a frame may play (each
  * a cue id its shard declares), at most `capacity` a frame, as view sound records (view-sound.ts): a one-shot voice at a world point or
  * unplaced, with a gain. A program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
  * reaches the sim or a save.
@@ -80,8 +105,10 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
     v.strictObject({ kind: v.literal('instance'), object: id, index: count(0, 65535) }),
   ])), v.maxLength(256), v.check(rows => new Set(rows.map(row => JSON.stringify(row))).size === rows.length, 'One transform position per target')),
   arrays: v.exactOptional(v.pipe(v.array(v.strictObject({ id, length: count(1, 8192) })), v.maxLength(8))),
-  batches: v.exactOptional(v.pipe(v.array(v.strictObject({ draw: id, capacity: count(1, 4096),
-    attribute: v.exactOptional(v.strictObject({ name: id, itemSize: count(1, 4) })) })), v.maxLength(8))),
+  batches: v.exactOptional(v.pipe(v.array(batch), v.maxLength(8))),
+  /** HOST-AUDIT HA16: posed draws the program owns, each a posed library (a named product file, as a page draw's) drawn
+   *  `capacity` copies at most, added to the scene and lent to its own batches under `id` */
+  draws: v.exactOptional(draws),
   sounds: v.exactOptional(sounds),
   /** a written matrix's translation length, column scale range and normalized column cross-dot stay inside these */
   bounds: v.strictObject({ translation: v.pipe(finite, v.minValue(0)), scale: v.tuple([v.pipe(finite, v.minValue(0)), v.pipe(finite, v.minValue(0))]), shear: v.pipe(finite, v.minValue(0), v.maxValue(1)) }),
@@ -209,6 +236,15 @@ interface ViewProgramRowsInputFields {
             name: string;
             itemSize: number;
         };
+        attributes?: ({
+            name: string;
+            itemSize: number;
+        })[];
+    })[];
+    draws?: ({
+        id: string;
+        library: string;
+        capacity: number;
     })[];
     sounds?: {
         cues: (string)[];
@@ -327,6 +363,15 @@ interface ViewProgramRowsFields {
             name: string;
             itemSize: number;
         };
+        attributes?: ({
+            name: string;
+            itemSize: number;
+        })[];
+    })[];
+    draws?: ({
+        id: string;
+        library: string;
+        capacity: number;
     })[];
     sounds?: {
         cues: (string)[];

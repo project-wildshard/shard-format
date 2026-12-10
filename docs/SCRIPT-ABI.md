@@ -946,7 +946,7 @@ record indices, validated together with their counts against host metadata.
 | 21 | Committed RNG | 64: `binding,stream,algorithm,draws:u32`; six `state:f64` values |
 | 22 | Candidate RNG | 64: same shape as kind 21 |
 | 23 | View arrays (view lane) | 4: `value:f32`, each lent array's current values in declared order (host-written, never read back) |
-| 24 | View batches (view lane) | 4: per declared batch, `total,first,changed,pad:u32`, then `capacity` column-major 16 × f32 matrices, then `capacity × itemSize` f32 attribute values |
+| 24 | View batches (view lane) | 4: per declared batch, `total,first,changed,pad:u32`, then `capacity` column-major 16 × f32 matrices, then `capacity × itemSize` f32 attribute values (`itemSize` the sum of the batch's attributes' sizes, 0 to 8) |
 
 Kind 14 has stride 1 and a byte capacity. Its header is
 `originX,originZ,cellX,cellZ:f64; cols,rows,samplesOffset,pad:u32;
@@ -994,6 +994,11 @@ with first and changed zero (a call that writes nothing keeps the draw); after i
 changed count above the batch's capacity, a changed range past the total, a nonzero pad, a written matrix outside the
 program's bounds or a non-finite attribute value refuses the whole frame. A landed batch draws `total` copies and
 writes the `changed` copies from `first` (their matrices and, with an attribute, its first `itemSize` components).
+A batch with `attributes` (one or two, HOST-AUDIT HA16) writes each copy's values as the attributes' components in order
+(a posed draw's `aAnim` then its second pose attribute): the record's `itemSize` is their sum, at most 8, and the host
+writes the first attribute's `itemSize` components from the copy's first values and the second's from the rest. A
+batch's `draw` names an instanced draw its owner lends, or one of the program's own `draws` (HA16): a posed library's
+draw of up to `capacity` copies the host builds, adds to the scene and lends under that id.
 `sounds` (HOST-AUDIT HA16) are the cues a frame may play: the rows name each cue id once and a `capacity`, and the
 host sizes kind 10 at that many records (64 bytes each; none without `sounds`). Before each call the host zeroes kind
 10's directory count and header offset 56; after it, both must be equal and at most the capacity. A sound is a command

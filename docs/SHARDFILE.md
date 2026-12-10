@@ -2871,8 +2871,10 @@ Ambient life (`page.life`, `world.ambient-life` and their
 views (`quest.views`, S20) were one page's life in engine code. Their
 presentation is a view program: a `view.program` client row and the
 shard's own view module (SCRIPT-ABI v2, lane 3), moving the copies of a
-draw its owner lends (`batches`: an owner's lent draw, or an ambient
-flock's posed draw by its world-assembly stage id) or the objects its
+draw its owner lends (`batches`: an owner's lent draw, an ambient
+flock's posed draw by its world-assembly stage id, or a posed
+library's draw the program owns, `draws` `{id, library, capacity}`,
+HA16) or the objects its
 owners lend (`transforms`), and writing looks, visibility and cells
 from the values they lend. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
@@ -2881,7 +2883,9 @@ table rows. A flock's calls are view sounds: the rows declare the cues
 (`sounds`) and a frame proposes none up to `sounds.capacity` sound
 records, each playing its cue once, at a world point or unplaced,
 with a gain
-(SCRIPT-ABI, "Header and region directory").
+(SCRIPT-ABI, "Header and region directory"). A batch may write two
+per-instance attributes (`attributes`, one or two, not beside
+`attribute`), so a posed draw's two pose attributes move in one batch.
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no

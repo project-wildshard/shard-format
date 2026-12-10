@@ -30,3 +30,19 @@ transition and a machine-wide live level the creek's points read. Nothing in the
 
 The flags a water state names must be declared quest flags (a whole-file rule beside the quest
 table's).
+
+## A posed draw a view module can reach, with both its pose attributes
+
+The forest zone's birds and hares draw through one posed library draw: one instanced mesh, two
+four-wide pose attributes (`aAnim`, and a second carrying the model kind and two more lanes). A
+view program could only reach a draw an owner lent or a world-assembly flock's, and a batch wrote
+one attribute. So:
+
+- `view.program` takes `draws`: posed libraries (a named product file, as a page draw names one)
+  the program owns, `capacity` copies each, added to the scene and lent to its own batches by id.
+- A batch takes `attributes` (one or two, not beside `attribute`). The lane record is unchanged
+  in shape: per copy, the attributes' components in order, so its `itemSize` is their sum (at
+  most 8), and the host splits them.
+
+Not checked: that `library` names a file the product ships (the page draw's never was either);
+the engine fails the program at build if it is missing.

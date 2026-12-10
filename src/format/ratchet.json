@@ -4654,7 +4654,7 @@
    "eslint(curly)": 3,
    "eslint(id-length)": 1,
    "eslint(max-lines)": 1,
-   "eslint(no-magic-numbers)": 46,
+   "eslint(no-magic-numbers)": 44,
    "eslint(no-nested-ternary)": 1,
    "eslint(sort-vars)": 1,
    "import(exports-last)": 7,
@@ -4663,7 +4663,7 @@
    "typescript(explicit-function-return-type)": 13,
    "typescript(prefer-readonly-parameter-types)": 9,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 98,
+   "unicorn(max-nested-calls)": 93,
    "unicorn(no-nested-ternary)": 1,
    "unicorn(no-null)": 1,
    "unicorn(numeric-separators-style)": 3
