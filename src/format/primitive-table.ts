@@ -52,7 +52,6 @@ const TABLE: readonly Primitive[] = [
     hosts: [
       'population.roster',
       'population.spawn-script',
-      'population.shelter',
       'population.environment',
       'population.wildlife',
     ],

@@ -336,7 +336,6 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `population.elites-ready` | — |
 | `population.environment` | — |
 | `population.roster` | — |
-| `population.shelter` | — |
 | `population.spawn-script` | — |
 | `portal.ride` | — |
 | `quest.body-scripts` | driftwood-isle |
