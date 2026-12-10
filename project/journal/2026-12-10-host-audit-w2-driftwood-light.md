@@ -25,3 +25,9 @@ judged). The other two MUSTs were engine-side (a preset-only cover looked up an 
 admitted; one preset id was page-wide across shards), fixed on engine main. The SHOULDs: the
 tests now go through `shardfileRules` and cover `server/plan`, and the docs say the preset
 starts its sea level at -10000 and cloud clock at 0 whatever an old row said.
+
+Codex round 2: two MUSTs, one SHOULD. An authored lighting id could take the id the
+engine admits a shard's preset under and lend it the wrong numbers: ids under `look.style.`
+are refused now. A preset param of the wrong shape (`lift: [0.3, 0.4]`) admitted and drew
+as nothing: the toon params' shapes are held. The third (looks cached by the authored look
+id across shards) was engine-side, fixed on engine main.
