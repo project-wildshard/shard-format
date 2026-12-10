@@ -1,7 +1,10 @@
 import {
   array,
+  boolean,
   check,
   exactOptional,
+  finite,
+  gtValue,
   integer,
   maxLength,
   maxValue,
@@ -62,8 +65,28 @@ const HarvestDropsSchema: GenericSchema<HarvestDrop[], HarvestDrop[]> = pipe(
   ),
 )
 
+/**
+ * HOST-AUDIT HA16: a timed harvest. The page holds the player `seconds` before it asks for the drops: the weapon stowed,
+ * the shard's held tool (`held/equipment` `tool`) shown through it when `tool` is set, one kneeling step as it starts.
+ * The body stays after it when `keep` is set (for what comes for it, a view module's fade), else it fades as an
+ * untimed harvest's does. The page lends its view programs the hold as the value source `harvest` (`active`,
+ * `elapsed`, `seconds`, the body's `x`, `y`, `z`, `count`), so a module carries the rest (camera, cuts, sounds).
+ */
+interface HarvestTime {
+  seconds: number
+  tool?: boolean
+  keep?: boolean
+}
+const MOST_HOLD_SECONDS = 60
+const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject({
+  seconds: pipe(number(), finite(), gtValue(0), maxValue(MOST_HOLD_SECONDS)),
+  tool: exactOptional(boolean()),
+  keep: exactOptional(boolean()),
+})
+
 interface HarvestSpecies {
   readonly id: string
+  readonly harvestTime?: Readonly<HarvestTime>
   readonly variants: readonly Readonly<{ id: string }>[]
   readonly spawnOnly?: readonly Readonly<{ id: string }>[]
   readonly harvest?: readonly Readonly<{
@@ -85,6 +108,9 @@ function harvestSpeciesRules(
         (variant: Readonly<{ id: string }>): string => variant.id,
       ),
     )
+    if (row.harvestTime !== undefined && (row.harvest ?? []).length === 0) {
+      errors.push(`species ${row.id}: a harvest time needs harvest drops`)
+    }
     for (const entry of row.harvest ?? []) {
       if (items !== undefined && !items.has(entry.item)) {
         errors.push(`species ${row.id}: unknown harvest item ${entry.item}`)
@@ -99,5 +125,5 @@ function harvestSpeciesRules(
   return errors
 }
 
-export { HarvestDropsSchema, harvestSpeciesRules }
-export type { HarvestDrop, HarvestSpecies }
+export { HarvestDropsSchema, HarvestTimeSchema, harvestSpeciesRules }
+export type { HarvestDrop, HarvestSpecies, HarvestTime }

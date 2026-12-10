@@ -1,6 +1,6 @@
 {
   "./worldScenes#WorldScenePoolSchema": {"ref":"./graphArmsRows#GraphArmsSchema.pendants.geometry[]"},
-  "./worldScenes#WorldScenesSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:c1db5fde01289176"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:b188075cad367458"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:66461ed8a7737d75"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:01098756cf383eab"}]},
+  "./worldScenes#WorldScenesSchema": {"type":"unknown","expects":"unknown","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:ecf47a5371f79ec5"},{"kind":"schema","type":"strict_object","expects":"Object"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:c1db5fde01289176"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:400a86289565001c"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:b188075cad367458"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:66461ed8a7737d75"},{"kind":"validation","type":"check","expects":null,"requirement":"fn:01098756cf383eab"}]},
   "./worldScenes#WorldScenesSchema>2": {"type":"strict_object","expects":"Object"},
   "./worldScenes#WorldScenesSchema>2.batches": {"type":"optional","expects":"(Array | undefined)","default":[]},
   "./worldScenes#WorldScenesSchema>2.batches?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
@@ -322,6 +322,8 @@
   "./worldScenes#WorldScenesSchema>2.specimens?": {"ref":"./questSteps#CarriedQuestSchema.model>0"},
   "./worldScenes#WorldScenesSchema>2.steps": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64}]},
   "./worldScenes#WorldScenesSchema>2.steps[]": {"type":"strict_object","expects":"Object"},
+  "./worldScenes#WorldScenesSchema>2.steps[].attach": {"type":"exact_optional","expects":"true"},
+  "./worldScenes#WorldScenesSchema>2.steps[].attach?": {"type":"literal","expects":"true","literal":true},
   "./worldScenes#WorldScenesSchema>2.steps[].baked": {"type":"exact_optional","expects":"Object"},
   "./worldScenes#WorldScenesSchema>2.steps[].baked?": {"type":"record","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:19e101405ca54cb7"}]},
   "./worldScenes#WorldScenesSchema>2.steps[].baked?{k}": {"ref":"./graphArmsRows#GraphArmsSchema.pendants.geometry[].files[].channels?[].name>0"},

@@ -1,8 +1,8 @@
 /* oxlint-disable import/max-dependencies -- HA6 (G2): the day row takes the one clock and sky from day-sky.ts */
 import { StrikeDebrisSchema, strikeDebrisCatalogueRules } from './strike-debris.ts';
 import type { StrikeDebrisPolicy } from './strike-debris.ts';
-import type { HarvestDrop } from './harvest-rows.ts';
-import { HarvestDropsSchema, harvestSpeciesRules } from './harvest-rows.ts';
+import type { HarvestDrop, HarvestTime } from './harvest-rows.ts';
+import { HarvestDropsSchema, HarvestTimeSchema, harvestSpeciesRules } from './harvest-rows.ts';
 import { LootEconomySchema, BarterEconomySchema, lootEconomyRules } from './lootEconomy.ts';
 import * as v from 'valibot';
 import { DayEaseSchema, DayFractionSchema, DayModeSchema, DayNightSchema, DayPathSchema, DayRateSchema, DaySkySchema } from './day-sky.ts';
@@ -106,7 +106,9 @@ const flight = v.strictObject({ altitude: v.pipe(finite, v.minValue(-250), v.max
 const MAX_ABILITIES = 32;
 const abilities = v.pipe(v.array(CreatureAbilitySchema), v.maxLength(MAX_ABILITIES));
 // HOST-AUDIT HA14 (G7): `mass` and the reserved combat `rules` (item-template.ts)
-const species = v.strictObject({ ...SPECIES_PARTS, id, kind: id, label: text, capExempt: v.exactOptional(v.boolean()), harvest: v.exactOptional(HarvestDropsSchema), aggressive: v.boolean(), lockable: v.boolean(), dims, flight: v.exactOptional(flight),
+const species = v.strictObject({ ...SPECIES_PARTS, id, kind: id, label: text, capExempt: v.exactOptional(v.boolean()), harvest: v.exactOptional(HarvestDropsSchema),
+  // HOST-AUDIT HA16: the harvest's hold (harvest-rows.ts)
+  harvestTime: v.exactOptional(HarvestTimeSchema), aggressive: v.boolean(), lockable: v.boolean(), dims, flight: v.exactOptional(flight),
   variants: v.pipe(v.array(variant), v.minLength(1), v.maxLength(64)),
   type: v.exactOptional(CreatureTypeSchema), body: v.exactOptional(CreatureBodySchema),
   temperament: v.exactOptional(CreatureTemperamentSchema), senses: v.exactOptional(CreatureSensesSchema),
@@ -199,7 +201,7 @@ type ShardRows = { strikes: (StrikeRows)[]; weather: (({ id: string; states: ({ 
 type SpeciesRowInput = Omit<SpeciesRow, "abilities"> & { abilities?: CreatureAbilityInput[] };
 
 /** A species keeps its old fields, with optional explicit creature layers. */
-interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; harvest?: HarvestDrop[]; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
+interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
 
 export { rowRules, RowsSchema, parseRows };
 export type { StrikeRowsInput, StrikeRows, ShardRowsInput, ShardRows, SpeciesRow };

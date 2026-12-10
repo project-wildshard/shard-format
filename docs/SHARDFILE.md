@@ -1963,6 +1963,17 @@ Every strike (a `combat/strikes` row, a creature strike, an item's
   `finisher` (lands only `below` a health fraction or on a `broken`
   foe).
 
+A species row may give its harvest a time (`harvestTime`, HOST-AUDIT
+HA16): the page holds the player `seconds` (above 0, at most 60) before
+it asks for the drops, the weapon stowed, one kneeling step as it
+starts, and the shard's held tool (`held/equipment` `tool`) shown when
+`tool` is set (the product must ship `held/equipment`). With `keep` the
+body stays after it (for what comes for it), else it fades as an
+untimed harvest's does. A harvest time needs drops. The page lends its
+view programs the hold as the value source `harvest` (`active`,
+`elapsed`, `seconds`, the body's `x`, `y`, `z`, `count`), so the
+shard's view module carries the rest: a camera, cuts, sounds.
+
 A species row takes `mass` (kilograms, what a `lighter` pull weighs)
 and reserved `rules`: `poise` (`max`, `regen` per second, `broken`
 and `immune` seconds, the `multiplier` while broken), `weakPoints`
@@ -2886,7 +2897,13 @@ flock's posed draw by its world-assembly stage id, or a posed
 library's draw the program owns, `draws` `{id, library, capacity}`,
 HA16) or the objects its
 owners lend (`transforms`), and writing looks, visibility and cells
-from the values they lend. The rest is not a view: creatures that are
+from the values they lend. A `world/scenes` step with `attach: true`
+is a plain piece of the played world: the world adds its root to the
+scene, drawn in its materials' looks (a `look` material is the lent
+look a view's `look` channel writes), and lends each part it publishes
+to the page's view programs as an `object` under its published id
+(`<step>.<key>`), so a `visible` channel reaches it. An explorer-only
+step is never attached. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
 table rows. A flock's calls are view sounds: the rows declare the cues

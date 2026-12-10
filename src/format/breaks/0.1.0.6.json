@@ -1248,6 +1248,10 @@
     {
       "path": "./viewProgram#ViewProgramSchema",
       "noFileChange": "HOST-AUDIT HA16 (Codex r1): the program check bounds a batch's capacity by its own draw's (the new `draws`); draws is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./worldScenes#WorldScenesSchema",
+      "noFileChange": "HOST-AUDIT HA16 adds one section check (an attached step is not explorer-only) over the new optional step field attach; no existing file carries attach, so every file that met the old checks meets the new ones. The other checks are unchanged and only shift position in the pipe"
     }
   ]
 }

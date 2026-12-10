@@ -64,3 +64,20 @@ draw an owner lends is still bounded by the engine at build, as before.
 Round 2 (over 6bbada4a..a476cbac, with the gate entries) found nothing: the breaks reasons hold,
 the capacity fix is right. Two rounds, nothing open. Released as v0.105.0 from a476cbac. Not
 pinned in engine: that is the release lane's.
+
+## Seventh session: a timed harvest and attached scene steps (lane ha-engine2)
+
+The forest zone's last two HA16 gaps with a format half.
+
+- **A timed harvest.** The skinning beat was one zone's page hook. What any zone would want of it is a harvest that
+  takes time: a species' `harvestTime` (`seconds`, `tool`, `keep`) makes the page hold the player that long before it
+  asks for the drops, weapon stowed, the held tool shown, the body kept or faded after. A time needs drops, and a tool
+  needs the held equipment. The page lends its view programs the hold (`harvest`: active, elapsed, seconds, the
+  body's place, count), so the camera, the cuts and their sounds are the shard's own module.
+- **An attached scene step.** The beaver pool's two meshes were published by a scene step that "the world never adds",
+  then drawn by the quest views in their looks. `attach: true` makes a step a plain piece of the world: its root goes in
+  the scene in its materials' looks, and each part it publishes is lent to the page's view programs as an `object`, so a
+  `visible` channel reaches it. An explorer-only step can't be attached.
+
+Both are additive. The gate named one review path, the scene section's pipe (a new check over the new field; the old
+checks shift position): `breaks/0.1.0.6.json`, no file change.

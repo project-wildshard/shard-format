@@ -179,6 +179,8 @@
   "./rows#RowsSchema>2.species[].flight?.lockRange?>0": {"ref":"./rows#RowsSchema>2.days[].schedule[].minutes>0"},
   "./rows#RowsSchema>2.species[].harvest": {"type":"exact_optional","expects":"Array"},
   "./rows#RowsSchema>2.species[].harvest?": {"ref":"./harvestRows#HarvestDropsSchema"},
+  "./rows#RowsSchema>2.species[].harvestTime": {"type":"exact_optional","expects":"Object"},
+  "./rows#RowsSchema>2.species[].harvestTime?": {"ref":"./harvestRows#HarvestTimeSchema"},
   "./rows#RowsSchema>2.species[].id": {"ref":"./rows#RowsSchema>2.compendiums[]|0.className"},
   "./rows#RowsSchema>2.species[].kind": {"ref":"./rows#RowsSchema>2.compendiums[]|0.className"},
   "./rows#RowsSchema>2.species[].label": {"ref":"./rows#RowsSchema>2.compendiums[]|0.entries[].name"},

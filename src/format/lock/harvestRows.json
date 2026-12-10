@@ -5,5 +5,11 @@
   "./harvestRows#HarvestDropsSchema[].item": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-z][a-zA-Z0-9.:-]*$/u","requirement":"re:/^[a-z][a-zA-Z0-9.:-]*$/u"},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
   "./harvestRows#HarvestDropsSchema[].variants": {"type":"exact_optional","expects":"Array"},
   "./harvestRows#HarvestDropsSchema[].variants?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=64","requirement":64},{"kind":"validation","type":"check","expects":null,"requirement":"fn:3c6baa1909bd485a"}]},
-  "./harvestRows#HarvestDropsSchema[].variants?[]": {"ref":"./harvestRows#HarvestDropsSchema[].item"}
+  "./harvestRows#HarvestDropsSchema[].variants?[]": {"ref":"./harvestRows#HarvestDropsSchema[].item"},
+  "./harvestRows#HarvestTimeSchema": {"type":"strict_object","expects":"Object"},
+  "./harvestRows#HarvestTimeSchema.keep": {"type":"exact_optional","expects":"boolean"},
+  "./harvestRows#HarvestTimeSchema.keep?": {"type":"boolean","expects":"boolean"},
+  "./harvestRows#HarvestTimeSchema.seconds": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"gt_value","expects":">0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=60","requirement":60}]},
+  "./harvestRows#HarvestTimeSchema.tool": {"type":"exact_optional","expects":"boolean"},
+  "./harvestRows#HarvestTimeSchema.tool?": {"type":"boolean","expects":"boolean"}
 }
