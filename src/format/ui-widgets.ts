@@ -61,7 +61,6 @@ import type {
   PanelDefinition,
   PanelDefinitionInput,
   PanelTemplate,
-  PanelValue,
 } from './panelTemplate.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
@@ -765,20 +764,17 @@ function bindingsOf(row: Readonly<UiWidget>): Bound[] {
 }
 
 /** The names a panel icon's own data draws: its literal, a choice's two sides, a lookup's table and fallback. */
-function iconLiterals(icon: Readonly<PanelValue>): string[] {
+function iconLiterals(
+  icon: Readonly<NonNullable<PanelTemplate['icon']>>,
+): string[] {
   if (typeof icon === 'string') {
     return [icon]
-  }
-  if (typeof icon !== 'object') {
-    return []
   }
   if ('choose' in icon) {
     return [...iconLiterals(icon.yes), ...iconLiterals(icon.no)]
   }
   if ('lookup' in icon) {
-    return [...Object.values(icon.lookup), icon.fallback].filter(
-      (name: string | number): name is string => typeof name === 'string',
-    )
+    return [...Object.values(icon.lookup), icon.fallback]
   }
   return []
 }

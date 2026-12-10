@@ -4,6 +4,9 @@ import * as v from 'valibot';
 export type PanelValue = string | number | boolean | { read: string } | { concat: PanelValue[] }
   | { choose: PanelCondition; yes: PanelValue; no: PanelValue }
   | { lookup: Record<string, string | number>; key: PanelValue; fallback: string | number };
+/** HA28: a node icon's expression: a name, a read, a choice or a lookup of names (no `concat`, Codex r2/r3). */
+type PanelIcon = string | { read: string } | { choose: PanelCondition; yes: PanelIcon; no: PanelIcon }
+  | { lookup: Record<string, string>; key: PanelValue; fallback: string };
 /** Comparisons do not mutate gameplay state. */
 export interface PanelCondition { left: PanelValue; op: 'eq' | 'lt' | 'gte'; right: PanelValue }
 /** A button delivers a named existing owner action, optionally reading a text field before closing. */
@@ -18,7 +21,7 @@ export interface PanelTemplate {
   action?: PanelAction; children?: PanelTemplate[];
   /** HOST-AUDIT HA28: an icon the engine draws as the element's content (its own icon names, or `<atlas>:<cell>`), as
    *  the engine's own panels draw theirs; `text` wins over it */
-  icon?: PanelValue;
+  icon?: PanelIcon;
 }
 const text = v.pipe(v.string(), v.maxLength(4096));
 const path = v.pipe(v.string(), v.regex(/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/u), v.maxLength(128),
@@ -38,7 +41,7 @@ function conditionSchema(): v.GenericSchema<unknown, PanelCondition> {
  *  picture). Never markup, never a scalar: the engine draws the name, it never writes it. A `read` is only known at draw
  *  time (the engine draws an unknown name empty); no `concat`, whose parts could spell an undeclared cell (Codex r2). */
 const iconName = v.pipe(v.string(), v.regex(/^(?:|[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9.-]{0,63})?)$/u));
-const iconValue: v.GenericSchema<unknown, PanelValue> = v.lazy((): v.GenericSchema<unknown, PanelValue> => v.union([iconName,
+const iconValue: v.GenericSchema<unknown, PanelIcon> = v.lazy((): v.GenericSchema<unknown, PanelIcon> => v.union([iconName,
   v.strictObject({ read: path }), v.strictObject({ choose: conditionSchema(), yes: iconValue, no: iconValue }),
   v.strictObject({ lookup: v.record(text, iconName), key: value, fallback: iconName }),
 ]));

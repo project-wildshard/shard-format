@@ -19,3 +19,7 @@ reader's depth limit stops it first, so it is left.
 Codex round 2: a `concat` icon could still spell an undeclared cell or markup from constant parts, so an icon takes no
 `concat` now (Nalati's needs a lookup and a literal, nothing more). The walker moved beside the atlas check in
 ui-widgets.ts, and the new lines keep to the lint ratchet and oxfmt.
+
+Codex round 3, the last: the schema refused a `concat` icon but the `PanelTemplate` type still took one; the icon's
+type is now its own (a name, a read, a choice or a lookup of names). The sky clock (b8ac53e) it read as additive, with
+nothing in the format assuming the clock is there.
