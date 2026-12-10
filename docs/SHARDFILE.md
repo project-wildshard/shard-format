@@ -1966,8 +1966,9 @@ Every strike (a `combat/strikes` row, a creature strike, an item's
 A species row may give its harvest a time (`harvestTime`, HOST-AUDIT
 HA16): the page holds the player `seconds` (above 0, at most 60) before
 it asks for the drops, the weapon stowed, one kneeling step as it
-starts, and the shard's held tool (`held/equipment` `tool`) shown when
-`tool` is set (the product must ship `held/equipment`). With `keep` the
+starts, and the page's held tool shown when `tool` is set (where the
+shard has one; today the one-shard held equipment's `tool`, so a
+shard without it holds with no tool). With `keep` the
 body stays after it (for what comes for it), else it fades as an
 untimed harvest's does. A harvest time needs drops. The page lends its
 view programs the hold as the value source `harvest` (`active`,
@@ -2901,8 +2902,10 @@ from the values they lend. A `world/scenes` step with `attach: true`
 is a plain piece of the played world: the world adds its root to the
 scene, drawn in its materials' looks (a `look` material is the lent
 look a view's `look` channel writes), and lends each part it publishes
-to the page's view programs as an `object` under its published id
-(`<step>.<key>`), so a `visible` channel reaches it. An explorer-only
+as an object (a `publish` row of kind `object`; colliders and the rest
+are not lent) to the page's view programs under its published id,
+`<step>.<key>`, or `<step>.<repeat>.<key>` for a repeated step's copy,
+so a `visible` channel reaches it. An explorer-only
 step is never attached. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest

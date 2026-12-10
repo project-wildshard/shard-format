@@ -88,7 +88,8 @@ const step = v.strictObject({ id, cube: v.exactOptional(v.picklist(['standalone'
   materials: v.optional(strings, {}), registry: v.optional(bounded(registry, 128), []),
   publish: v.optional(WorldSceneBindingsSchema, {}), repeat: v.exactOptional(bounded(instance, 128)),
   // HOST-AUDIT HA16: the world adds this step's root to its scene (a plain piece, drawn in its materials' looks), and lends
-  // each part it publishes as an `object` to the page's view programs under its published id (`<step>.<key>`)
+  // each object part it publishes to the page's view programs under its published id (`<step>.<key>`, or
+  // `<step>.<repeat>.<key>` for a repeated copy)
   attach: v.exactOptional(v.literal(true)),
   // per-instance values, inline or a product packet: a geometry attribute (`name`, the default target), the mesh's own
   // instanceColor (RGB) or its instanceMatrix (replacing the recipe's matrices)

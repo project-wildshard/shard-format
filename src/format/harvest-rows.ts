@@ -67,7 +67,7 @@ const HarvestDropsSchema: GenericSchema<HarvestDrop[], HarvestDrop[]> = pipe(
 
 /**
  * HOST-AUDIT HA16: a timed harvest. The page holds the player `seconds` before it asks for the drops: the weapon stowed,
- * the shard's held tool (`held/equipment` `tool`) shown through it when `tool` is set, one kneeling step as it starts.
+ * the page's held tool shown through it when `tool` is set (where the shard has one), one kneeling step as it starts.
  * The body stays after it when `keep` is set (for what comes for it, a view module's fade), else it fades as an
  * untimed harvest's does. The page lends its view programs the hold as the value source `harvest` (`active`,
  * `elapsed`, `seconds`, the body's `x`, `y`, `z`, `count`), so a module carries the rest (camera, cuts, sounds).

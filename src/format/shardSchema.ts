@@ -369,8 +369,6 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...shardEncounterFightRules(s, sections), ...shardQuestTableRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
-  // HOST-AUDIT HA16: a hold that shows the held tool needs the shard's held equipment
-  if (sections !== undefined && s.rows.species.some(row => row.harvestTime?.tool === true) && !sections.has('held/equipment')) errors.push('a harvest time with a tool needs held/equipment');
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');
   if ((s.items.runtimeContexts?.length ?? 0) > 0 && !pageOwner && s.runtime?.binds?.includes('items') !== true) errors.push('native input contexts require their declared page or runtime owner');
   if (s.items.rows.some((row) => row.kind === 'tool' && row.action === null) && s.runtime?.binds?.includes('items') !== true) errors.push('native tools require runtime.binds items');

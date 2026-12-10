@@ -81,3 +81,8 @@ The forest zone's last two HA16 gaps with a format half.
 
 Both are additive. The gate named one review path, the scene section's pipe (a new check over the new field; the old
 checks shift position): `breaks/0.1.0.6.json`, no file change.
+
+Codex round 1: a MUST that the tool leaned on the deprecated one-shard `held/equipment` (it no longer requires it: the
+page shows its held tool where the shard has one, and the engine holds with no tool otherwise; the tool's source moves
+with the item templates), the published id of a repeated step's copy in the docs, and a product-admission test (the
+rows, the older species contract, the drops rule, a refused time), which also put `harvestTime` on that contract.
