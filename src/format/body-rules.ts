@@ -5,7 +5,7 @@
  * some declared volume carries) and safe volumes `world/pages` layers. A mount's taming item and saddles are declared
  * items (rows or the catalogue), and a huge mount's deck rides a declared native mover: a `follow` mover on one body
  * of its species, with the deck's carry and clearance. A follow driver names one declared body. A mount's roads tag is
- * carried by some declared `world/tags` link.
+ * carried by some declared `world/tags` link that runs across the ground.
  */
 import { safeParse } from 'valibot'
 
@@ -30,7 +30,7 @@ interface BodyContext {
   readonly follows: Follows
   readonly tags: ReadonlySet<string> | undefined
   readonly volumeTags: ReadonlySet<string> | undefined
-  /** HA17: the tags the declared `world/tags` links carry. */
+  /** HA17: the tags the declared `world/tags` links that run across the ground carry. */
   readonly linkTags: ReadonlySet<string> | undefined
   readonly layers: ReadonlySet<string> | undefined
 }
@@ -167,16 +167,15 @@ function layersOf(
   )
 }
 
-/** The tags the declared `world/tags` volumes (or links) carry, or undefined when this check holds no sections. */
-function placeTagsOf(
+/** The tags the declared `world/tags` volumes carry, or undefined when this check holds no sections. */
+function volumeTagsOf(
   sections: ReadonlyMap<string, unknown> | undefined,
-  family: 'volumes' | 'links',
 ): ReadonlySet<string> | undefined {
   if (sections === undefined) {
     return undefined
   }
   const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))
-  const rows = parsed.success ? (parsed.output[family] ?? []) : []
+  const rows = parsed.success ? (parsed.output.volumes ?? []) : []
   return new Set(
     rows.flatMap(
       (row: Readonly<{ tags?: string[] }>): string[] => row.tags ?? [],
@@ -184,11 +183,39 @@ function placeTagsOf(
   )
 }
 
-/** The tags the declared `world/tags` volumes carry, or undefined when this check holds no sections. */
-function volumeTagsOf(
+/** A road link's least run across the ground, in metres: a link straight up steers nothing. */
+const LEAST_RUN = 0.001
+type Link = Readonly<{ from: string; to: string; tags?: string[] }>
+/** HA17: the tags a declared `world/tags` link that runs across the ground carries (a road a mount can keep to), or
+ *  undefined when this check holds no sections. */
+function roadTagsOf(
   sections: ReadonlyMap<string, unknown> | undefined,
 ): ReadonlySet<string> | undefined {
-  return placeTagsOf(sections, 'volumes')
+  if (sections === undefined) {
+    return undefined
+  }
+  const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))
+  if (!parsed.success) {
+    return new Set()
+  }
+  const at = new Map(
+    (parsed.output.points ?? []).map(
+      (row: Readonly<{ id: string; at: number[] }>): [string, number[]] => [
+        row.id,
+        row.at,
+      ],
+    ),
+  )
+  const across = (link: Link): boolean => {
+    const [fx = 0, , fz = 0] = at.get(link.from) ?? []
+    const [tx = 0, , tz = 0] = at.get(link.to) ?? []
+    return Math.hypot(tx - fx, tz - fz) > LEAST_RUN
+  }
+  return new Set(
+    (parsed.output.links ?? []).flatMap((link: Link): string[] =>
+      across(link) ? (link.tags ?? []) : [],
+    ),
+  )
 }
 
 /** What the rules read of the file. */
@@ -217,7 +244,7 @@ function contextOf(
     follows: followsOf(shard),
     tags: tagsOf(sections),
     volumeTags: volumeTagsOf(sections),
-    linkTags: placeTagsOf(sections, 'links'),
+    linkTags: roadTagsOf(sections),
     layers: layersOf(sections),
   }
 }

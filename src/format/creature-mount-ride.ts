@@ -79,6 +79,8 @@ const MIN_STRIDE = 0.2
 const MAX_STRIDE = 40
 const MAX_DAMAGE = 10_000
 const MAX_LABEL = 128
+/** One line that starts with a mark (`place-tags.ts`'s meaning). */
+const LINE = /^\S[^\n\r\u2028\u2029]*$/u
 /** A `world/tags` tag id (`place-tags.ts`). */
 const TAG = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/u
 const MAX_TAG = 64
@@ -167,7 +169,11 @@ const MOUNT_RIDE_FIELDS: MountRideEntries = {
   thrown: exactOptional(
     strictObject({
       damage: between(ZERO, MAX_DAMAGE),
-      label: pipe(string(), minLength(ONE), maxLength(MAX_LABEL)),
+      label: pipe(
+        string(),
+        regex(LINE, 'a label is one line'),
+        maxLength(MAX_LABEL),
+      ),
     }),
   ),
   dismount: exactOptional(

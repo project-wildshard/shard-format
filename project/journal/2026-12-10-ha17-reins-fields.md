@@ -23,3 +23,7 @@ stands down and what spooks the mount. Both are a distance rule over numbers, so
   seconds, within `far` `short`; a `bite` signal bolts only the mount of the player nearest it.
 
 The mount's accept rule stays the primitive's own (taken, tamed, bonds); the on-foot walk reads go to the player.
+
+Codex round 1 (read-only) on the first commit: a roads tag could pass on a link straight up (the reins skip a segment
+with no run across the ground), a thrown label could be blank, the road test only checked an undeclared tag, and
+SHARDFILE.md did not list the fields. All four fixed: the rule now wants a tagged link that runs across the ground.

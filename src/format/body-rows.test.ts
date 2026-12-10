@@ -182,12 +182,20 @@ function roadRules(tag: string): string[] {
     } as unknown as Parameters<typeof shardBodyRules>[0],
     sectionsWith({
       'world/tags': {
-        tags: [{ id: 'road', meaning: 'a road the reins keep to' }],
-        points: [
-          { id: 'road.a', at: [0, 0, 0], tags: ['road'] },
-          { id: 'road.b', at: [0, 0, 40], tags: ['road'] },
+        tags: [
+          { id: 'road', meaning: 'a road the reins keep to' },
+          { id: 'stop', meaning: 'a place only points carry' },
+          { id: 'shaft', meaning: 'a link straight up' },
         ],
-        links: [{ from: 'road.a', to: 'road.b', tags: ['road'] }],
+        points: [
+          { id: 'road.a', at: [0, 0, 0], tags: ['road', 'stop'] },
+          { id: 'road.b', at: [0, 0, 40], tags: ['road'] },
+          { id: 'road.c', at: [0, 6, 40], tags: ['shaft'] },
+        ],
+        links: [
+          { from: 'road.a', to: 'road.b', tags: ['road'] },
+          { from: 'road.b', to: 'road.c', tags: ['shaft'] },
+        ],
       },
     }),
   )
@@ -206,9 +214,15 @@ test('HA17: a mount names its stride, its roads tag and the thrown hit', (): voi
   expect(mount({ thrown: { damage: -1, label: 'x' } })).toBe(false)
   expect(mount({ thrown: { damage: 1, label: '' } })).toBe(false)
   expect(roadRules('road')).toEqual([])
-  expect(roadRules('lane')).toEqual([
-    'species horse mount: no world/tags link carries road tag lane',
-  ])
+  for (const tag of ['lane', 'stop', 'shaft']) {
+    expect(roadRules(tag)).toEqual([
+      `species horse mount: no world/tags link carries road tag ${tag}`,
+    ])
+  }
+  expect(
+    mount({ thrown: { damage: 1, label: ' \n' } }),
+    'a blank death line',
+  ).toBe(false)
 })
 
 test('HA17: a mount names where its rider stands down and what spooks it', (): void => {

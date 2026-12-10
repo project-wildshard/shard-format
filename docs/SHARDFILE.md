@@ -2762,9 +2762,26 @@ optional fields:
   `clearance` (headroom, 0.5 to 20 m), and its mover's driver says the
   same;
 - `saddles`: the items that fit it, each adding `speed` (a share of
-  each gait, up to 2).
+  each gait, up to 2);
+- `stride`: the body speeds (m/s at scale 1) its stride turns to a
+  `trot` and a `gallop`. Every body of the species keeps its stride,
+  and the reins score a spur against it;
+- `roads`: a `world/tags` tag. The links carrying it, in declared
+  order, are the road lines the reins keep to (a link from the last
+  one's end extends it);
+- `thrown`: the `damage` and death `label` a rider takes when a
+  charging body (a herd's stampede, its stallion's charge) strikes the
+  mount hard at a gallop;
+- `dismount`: metres to the mount's right a rider stands down (`side`,
+  and `thrown` when thrown), the left when the right is past the
+  cell's edge;
+- `spook`: the creature `signals` that spook it. Within `near` metres
+  it bolts `long` seconds, within `far` `short`; a `bite` signal bolts
+  only the mount of the player nearest it, for its `seconds`.
 
-A taming item and a saddle are declared items, rows or catalogue.
+A taming item and a saddle are declared items, rows or catalogue. A
+`roads` tag is carried by a declared link that runs some way across
+the ground.
 The deck's mover is declared and native, and follows one spawn of the
 species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:
