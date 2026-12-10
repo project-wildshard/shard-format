@@ -1148,6 +1148,18 @@
     {
       "path": "./senses#SensesSchema",
       "noFileChange": "HOST-AUDIT HA20: the senses section's check refuses a crouch disc (crouchDisc, new) with no crouch to toggle (no crouch cover row and no stance row); every section 0.101.0 admitted has no crouch disc, so its result is unchanged (journal host-audit-engine3-format)"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=world_assembly.rows>2.stages[]|12",
+      "noFileChange": "HOST-AUDIT HA16: the check bounds the ambient-flock draw's new tints field (one tint per copy at most); tints is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_assembly.rows>2.stages[]|12",
+      "noFileChange": "HOST-AUDIT HA16: the check bounds the ambient-flock draw's new tints field (one tint per copy at most); tints is new in this change, so no existing file carries it and every file that passed before still passes"
+    },
+    {
+      "path": "./worldAssembly#WorldAssemblyStageSchema|12",
+      "noFileChange": "HOST-AUDIT HA16: the check bounds the ambient-flock draw's new tints field (one tint per copy at most); tints is new in this change, so no existing file carries it and every file that passed before still passes"
     }
   ]
 }
