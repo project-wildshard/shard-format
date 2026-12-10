@@ -5,7 +5,8 @@ road`. The section was there (the shard emits `world/tags` with twelve road line
 declaration once before its output has emitted anything (`projectOutputContext` hands an empty map), and the road
 rule read that empty map as "a file with sections and no `world/tags`".
 
-An empty context now means no context for the road rule: it judges at the product's admission, which holds every
-emitted section. A check holding some section but no `world/tags` still refuses a roads tag. The cleaner fix is in the
-sdk (its early context should be `undefined`, the worker's "no sections"); noted for its lane. The volume and place
-readers keep their reading: none of them refuses a row on an absent section.
+First fix (6313692): an empty context means none for the road rule. Codex (read-only, round 1) found it weakens the
+sdk's in-memory product admission, which can hand an empty map too (`admitShardfileFolder` then took a roads tag with
+no `world/tags`), and that the camp volume and placed-tag readers trip on the same early parse. Reverted here: the
+format keeps its reading (an empty map is a file with no sections), and the sdk's early parse passes `undefined`
+instead (sdk lane branch plan/w2-sdk-nalati), the "no context" every reader already honours.
