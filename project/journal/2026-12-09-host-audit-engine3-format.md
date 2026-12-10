@@ -32,3 +32,19 @@ one bulk release.
 
 Format version stays 0.1.0.6 (nothing to migrate), so no corpus
 fixture.
+
+## Codex round 1 (2 MUST, 2 SHOULD) and what changed
+
+- Fixed: a Python `replace` of the old "once its reader lands" tail
+  hit three section notes, so `models/library` and `world/pages`
+  claimed to read the crouch disc. Only `actors/senses` says so now.
+- Fixed: the `player/stealth` note says an engine before the HA20
+  senses gate (this lane's engine half) still lists the section for
+  `stealth.entry` and refuses a plan without it.
+- Fixed: the JSON schema export marks `schedule.states` `uniqueItems`
+  (valibot refused duplicates, a plain JSON validator did not). The
+  check is its own named action so the exporter can find it under
+  isolated declarations.
+- Held: sharddev's SDK writer has no `schedule` or `crouchDisc`
+  setter and pins the old format. That is the S step (sharddev's
+  lane); the rows pass through its creature writer as data already.

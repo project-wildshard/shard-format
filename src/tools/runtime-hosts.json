@@ -123,7 +123,7 @@
     },
     "models/library": {
       "hosts": [],
-      "note": "HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down."
+      "note": "HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
     },
     "actors/senses": {
       "hosts": [],
@@ -135,14 +135,14 @@
     },
     "world/pages": {
       "hosts": [],
-      "note": "HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down."
+      "note": "HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
     },
     "models/island-library": {
       "hosts": ["page IslandLibrary"]
     },
     "player/stealth": {
       "hosts": ["page StealthController", "shard-format StealthRowsSchema"],
-      "note": "HOST-AUDIT HA20: read by a `stealth.entry` row only on a product with no `actors/senses`; a senses shard keeps its `stealth.entry` (night, riding, shot reactions) with no `player/stealth`, so the kind requires no section."
+      "note": "HOST-AUDIT HA20: read by a `stealth.entry` row only on a product with no `actors/senses`; a senses shard keeps its `stealth.entry` (night, riding, shot reactions) with no `player/stealth`, so the kind requires no section. An engine before the HA20 senses gate (lane ha-engine3) still lists the section for the kind and refuses a plan without it."
     },
     "quests/directors": {
       "hosts": ["both DirectorStageLane"]

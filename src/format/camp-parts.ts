@@ -58,7 +58,7 @@ import type {
   LimbPopulationRows,
   LimbPopulationRowsInput,
 } from './limbPopulation.ts'
-import type { ExactOptionalSchema, GenericSchema } from 'valibot'
+import type { CheckAction, ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const NONE = 0
 const ONE = 1
@@ -261,16 +261,19 @@ const LimbPosesSchema: GenericSchema<LimbPoseRowInput[], LimbPoseRow[]> = pipe(
   ),
 )
 
+/** HA15: the body scheduler names each state once (the JSON schema export marks it `uniqueItems`). */
+const SCHEDULE_STATES_ONCE: CheckAction<string[], string> = check(
+  (states: string[]): boolean => new Set(states).size === states.length,
+  'each state once',
+)
+
 /** HA15: the body scheduler: the states whose bodies think every frame, each once, and whether a scripted body does. */
 const BodyScheduleSchema: GenericSchema<BodySchedule, BodySchedule> =
   strictObject({
     states: pipe(
       array(refSchema),
       maxLength(MAX_SCHEDULE_STATES),
-      check(
-        (states: string[]): boolean => new Set(states).size === states.length,
-        'each state once',
-      ),
+      SCHEDULE_STATES_ONCE,
     ),
     scripted: exactOptional(boolean()),
   })
@@ -586,6 +589,7 @@ function limbPoseErrors(
 export {
   always,
   BodyScheduleSchema,
+  SCHEDULE_STATES_ONCE,
   CAMP_PART_ENTRIES,
   CampPointSchema,
   CampRankSchema,

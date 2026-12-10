@@ -72,6 +72,7 @@
   "./builtIndexes#builtIndexHash": "function: behaviour, not a shape (its schema inputs are locked)",
   "./builtIndexes#builtIndexHashes": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#CAMP_PART_ENTRIES": "not plain data: a class instance or a record holding functions",
+  "./campParts#SCHEDULE_STATES_ONCE": "not plain data: a class instance or a record holding functions",
   "./campParts#SHELTER_PART_ENTRIES": "not plain data: a class instance or a record holding functions",
   "./campParts#always": "function: behaviour, not a shape (its schema inputs are locked)",
   "./campParts#campBodyIds": "function: behaviour, not a shape (its schema inputs are locked)",

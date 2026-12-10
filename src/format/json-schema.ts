@@ -62,6 +62,7 @@ import {
   BuildingLifeRowsSchema,
   BuildingCloudPoseSchema,
 } from './buildings.ts'
+import { SCHEDULE_STATES_ONCE } from './camp-parts.ts'
 import { CatalogueEconomySchema } from './catalogueEconomy.ts'
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts'
 import { ChapterDirectorSchema, ChapterWakeSchema } from './chapterDirector.ts'
@@ -1101,6 +1102,9 @@ export function formatJsonSchema(
       if (valibotAction === GraphArmsSchema.entries.rig.entries.sockets.pipe[3])
         return { ...jsonSchema, uniqueItems: true }
       if (valibotAction === HeldArmsSchema.options[1].entries.tools.pipe[2])
+        return { ...jsonSchema, uniqueItems: true }
+      // Codex HA15 r1: the body scheduler names each state once
+      if (valibotAction === SCHEDULE_STATES_ONCE)
         return { ...jsonSchema, uniqueItems: true }
       // This defining transform only omits empty optional namespaces; all nonempty maps retain the schema below.
       if (valibotAction === DecisionScriptsSchema.pipe[7]) return jsonSchema

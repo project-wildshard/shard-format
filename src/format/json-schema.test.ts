@@ -2,6 +2,7 @@
 import { custom, object } from 'valibot'
 import { expect, test } from 'vitest'
 
+import { BodyScheduleSchema } from './camp-parts.ts'
 import {
   formatJsonSchema,
   formatJsonSchemas,
@@ -94,6 +95,12 @@ test('FP9: every data section and file family projects, bar the listed ones', ()
     ),
   ].filter((label): label is string => label !== undefined)
   expect(refused.toSorted()).toEqual(UNPROJECTED)
+})
+
+test('Codex HA15 r1: the body scheduler exports its states as unique items', (): void => {
+  expect(formatJsonSchema(BodyScheduleSchema)).toMatchObject({
+    properties: { states: { uniqueItems: true, maxItems: 32 } },
+  })
 })
 
 test('FP9: a v.custom with no bridge is refused', (): void => {
