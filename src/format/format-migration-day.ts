@@ -460,4 +460,4 @@ const DAY_SKY_DEPRECATIONS: readonly DayClockDeprecation[] = [
   },
 ]
 
-export { DAY_SKY_DEPRECATIONS, daySky }
+export { DAY_ROW, DAY_SKY_DEPRECATIONS, daySky, oldClock, paintedRow }

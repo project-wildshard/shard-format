@@ -1,4 +1,5 @@
 import { arenaReset } from './format-migration-boss.ts'
+import { heldDay } from './format-migration-day-held.ts'
 import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
 // oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- a step edits the shard it is handed, in place; the registry imports every step
@@ -90,6 +91,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   discoveryMovedWords,
   levelLook,
   daySky,
+  heldDay,
   seaSwell,
   spawnPosts,
   itemTemplates,
