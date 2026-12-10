@@ -55,7 +55,12 @@ import {
 import { CAMP_PART_ENTRIES, SHELTER_PART_ENTRIES } from './camp-parts.ts'
 import { PlaceTagListSchema } from './place-tags.ts'
 
-import type { CampPoint, CampScale, ShelterModels } from './camp-parts.ts'
+import type {
+  CampKeepAway,
+  CampPoint,
+  CampScale,
+  ShelterModels,
+} from './camp-parts.ts'
 import type { CreatureRank } from './creature-ranks.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
@@ -182,6 +187,7 @@ type Camp = {
   rank?: CreatureRank
   scale?: CampScale
   points?: CampPoint[]
+  keepAway?: CampKeepAway
 }
 
 function bounded(least: number, most: number): GenericSchema<number, number> {

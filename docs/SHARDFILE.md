@@ -2483,6 +2483,13 @@ how far they chase. Metres, seconds.
     seed), a point's value replacing the drawn one; a scale range
     draws from the body's own `seed`, never the camp's stream, so a
     camp without points stands the bodies it stood.
+  - `keepAway` (`near`, `far`, `places`: 1 to 256 `[x, y, z]`, open
+    ground the kind may stand on): ambient life that keeps out of a
+    walker's path. Once a second a calm body (grazing or idle) that no
+    player sees and that stands nearer a player than `near` moves to a
+    free place no player sees, at least `near` from every player and
+    within `far` of that one. A body in view stays. `far` > `near`.
+    The engine refuses it on a camp that rides a mover.
   - a camp with points may name a declared `groups` controller as its
     `brain`: the controller's exact `members` roster names the camp's
     bodies (point ids or `<camp>.<n>`) like spawn rows, so the roster

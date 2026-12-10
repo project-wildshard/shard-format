@@ -85,6 +85,16 @@ const SHELTER_KINDS = ['roof', 'crown'] as const
 
 type ShelterKind = (typeof SHELTER_KINDS)[number]
 type CampScale = number | [number, number]
+/**
+ * HA15: a camp's keep-away. A calm body no player sees, nearer a player than `near`, moves (unseen) to a free one of
+ * `places` (open ground its kind may stand on) that no player sees, at least `near` from every player and within `far`
+ * of the one it kept away from: ambient life that keeps out of a walker's path, as a page's roaming life did.
+ */
+type CampKeepAway = {
+  near: number
+  far: number
+  places: [number, number, number][]
+}
 type CampPoint = {
   at: [number, number, number]
   yaw?: number
@@ -140,6 +150,22 @@ const CampPointSchema: GenericSchema<CampPoint, CampPoint> = strictObject({
   id: exactOptional(idSchema),
 })
 
+const CampKeepAwaySchema: GenericSchema<CampKeepAway, CampKeepAway> = pipe(
+  strictObject({
+    near: bounded(ONE, MAX_COORD),
+    far: bounded(ONE, MAX_COORD),
+    places: pipe(
+      array(strictTuple([coord, coord, coord])),
+      minLength(ONE),
+      maxLength(MAX_POINTS),
+    ),
+  }),
+  check(
+    (keep: CampKeepAway): boolean => keep.far > keep.near,
+    'a keep-away reaches farther than it keeps',
+  ),
+)
+
 const CampPointsSchema: GenericSchema<CampPoint[], CampPoint[]> = pipe(
   array(CampPointSchema),
   minLength(ONE),
@@ -171,6 +197,7 @@ type CampPartEntries = {
   readonly rank: Optional<CreatureRank>
   readonly scale: Optional<CampScale>
   readonly points: Optional<CampPoint[]>
+  readonly keepAway: Optional<CampKeepAway>
 }
 type ShelterPartEntries = {
   readonly models: Optional<ShelterModels>
@@ -182,6 +209,7 @@ const CAMP_PART_ENTRIES: CampPartEntries = {
   rank: exactOptional(CampRankSchema),
   scale: exactOptional(CampScaleSchema),
   points: exactOptional(CampPointsSchema),
+  keepAway: exactOptional(CampKeepAwaySchema),
 }
 
 /** The shelter entries this module adds (spread into a camp's `shelter`). */
@@ -608,6 +636,7 @@ export {
 }
 export type {
   BodySchedule,
+  CampKeepAway,
   CampPartContext,
   CampParts,
   CampPoint,

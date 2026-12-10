@@ -12,3 +12,12 @@ Codex round 1: a MUST (the first commit lacked its lock entries; the next commit
 field additive, so the lock is all it needs) and two SHOULDs, both taken: the surface list is one module
 (`footstep-surfaces.ts`) the audio scene and the harvest share, and the assembly test carries `step` through an
 assembled `actors/species`.
+
+## A camp's keep-away (for 0.109)
+
+The forest's hares came back from the coordinator: not "plays unchanged" yet. Page life seated its five hares out of
+the viewer's sight in a ring and re-seated them as they fell behind, so a walker seldom met one (1.01 within 60 m, one
+startle a walk); the camp's fixed points meet a walker (2.28, eight). A camp's `keepAway` (`near`, `far`, `places`)
+gives that back generically: a calm body no one sees, nearer a player than `near`, moves unseen to a free named place
+at least `near` from everyone and within `far`. The places are a list of their own, because a camp's points are its
+bodies' homes, one each, never spare. Additive; the engine reads it off the camp, so the reader lands on any pin.
