@@ -462,6 +462,33 @@ test('HA18 follow-up: only a fight that is scripted needs a bound row, and it is
   ).toEqual([])
 })
 
+test('HA18 flags: a fight names the flag that wakes it and the flag its win raises', (): void => {
+  const wakes = { ...FIGHT, start: 'spawned', flags: { wake: 'used:altar' } }
+  expect(parses(wakes)).toBe(true)
+  expect(parses({ ...FIGHT, flags: { won: 'dead:warden' } })).toBe(true)
+  expect(
+    parses({ ...SCRIPTED, flags: { wake: 'used:altar', won: 'dead:warden' } }),
+  ).toBe(true)
+  // At least one flag, never one flag for both, no other key
+  expect(parses({ ...FIGHT, flags: {} })).toBe(false)
+  expect(parses({ ...FIGHT, flags: { wake: 'same', won: 'same' } })).toBe(false)
+  expect(parses({ ...FIGHT, flags: { wake: '' } })).toBe(false)
+  expect(parses({ ...FIGHT, flags: { lost: 'dead:player' } })).toBe(false)
+  expect(encounterFightRules([wakes] as never, CONTEXT)).toEqual([])
+})
+
+test('Codex HA18 flags r1: one encounter writes a won flag', (): void => {
+  const won = { ...FIGHT, flags: { won: 'dead:warden' } }
+  const other = { ...won, id: 'other', entity: 'other-body' }
+  expect(safeParse(EncountersSchema, [won, other]).success).toBe(false)
+  expect(
+    safeParse(EncountersSchema, [
+      won,
+      { ...other, flags: { won: 'dead:other' } },
+    ]).success,
+  ).toBe(true)
+})
+
 test('HA18 follow-up: the bound actors are read from the sim/scripts rows in hand', (): void => {
   expect(boundOf(new Map())).toBeUndefined()
   const rows = [

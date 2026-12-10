@@ -14,9 +14,10 @@ const vector = v.tuple([finite, finite, finite]);
 /** G475 held arms: rig contract, camera framing and graph material bindings supplied by a shard's rows.
  * The sword rig's semantic mesh/socket protocol is owned by RigArms; materials are catalogue identities.
  * Pickup materials may accompany the held look for the same asset's world display. No services or callbacks. */
-export const ToonArmsLookSchema: v.StrictObjectSchema<{ readonly id: v.GenericSchema<ToonArmsLookInput['id'], ToonArmsLook['id']>; readonly url: v.GenericSchema<ToonArmsLookInput['url'], ToonArmsLook['url']>; readonly skeleton: v.GenericSchema<ToonArmsLookInput['skeleton'], ToonArmsLook['skeleton']>; readonly sockets: v.GenericSchema<ToonArmsLookInput['sockets'], ToonArmsLook['sockets']>; readonly lighting: v.GenericSchema<ToonArmsLookInput['lighting'], ToonArmsLook['lighting']>; readonly joints: v.GenericSchema<ToonArmsLookInput['joints'], ToonArmsLook['joints']>; readonly offset: v.GenericSchema<ToonArmsLookInput['offset'], ToonArmsLook['offset']>; readonly frame: v.GenericSchema<ToonArmsLookInput['frame'], ToonArmsLook['frame']>; readonly sunward: v.GenericSchema<ToonArmsLookInput['sunward'], ToonArmsLook['sunward']>; readonly bladeBase: v.GenericSchema<ToonArmsLookInput['bladeBase'], ToonArmsLook['bladeBase']>; readonly swim: v.GenericSchema<ToonArmsLookInput['swim'], ToonArmsLook['swim']>; readonly materials: v.GenericSchema<ToonArmsLookInput['materials'], ToonArmsLook['materials']>; }, undefined> = v.strictObject({
+export const ToonArmsLookSchema: v.StrictObjectSchema<{ readonly id: v.GenericSchema<ToonArmsLookInput['id'], ToonArmsLook['id']>; readonly url: v.GenericSchema<ToonArmsLookInput['url'], ToonArmsLook['url']>; readonly skeleton: v.GenericSchema<ToonArmsLookInput['skeleton'], ToonArmsLook['skeleton']>; readonly sockets: v.GenericSchema<ToonArmsLookInput['sockets'], ToonArmsLook['sockets']>; readonly lighting: v.ExactOptionalSchema<v.GenericSchema<NonNullable<ToonArmsLookInput['lighting']>, NonNullable<ToonArmsLook['lighting']>>, undefined>; readonly joints: v.GenericSchema<ToonArmsLookInput['joints'], ToonArmsLook['joints']>; readonly offset: v.GenericSchema<ToonArmsLookInput['offset'], ToonArmsLook['offset']>; readonly frame: v.GenericSchema<ToonArmsLookInput['frame'], ToonArmsLook['frame']>; readonly sunward: v.GenericSchema<ToonArmsLookInput['sunward'], ToonArmsLook['sunward']>; readonly bladeBase: v.GenericSchema<ToonArmsLookInput['bladeBase'], ToonArmsLook['bladeBase']>; readonly swim: v.GenericSchema<ToonArmsLookInput['swim'], ToonArmsLook['swim']>; readonly materials: v.GenericSchema<ToonArmsLookInput['materials'], ToonArmsLook['materials']>; }, undefined> = v.strictObject({
   id: name, url: name, skeleton: name, sockets: names,
-  lighting: ToonLightingSchema,
+  // HOST-AUDIT HA7 (0.110): arms naming no lighting follow the toon look's (toonLightingRules)
+  lighting: v.exactOptional(ToonLightingSchema),
   joints: v.strictObject({ sides: names, arm: names, fingers: names,
     phalanges: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(8)) }),
   offset: vector,
@@ -325,7 +326,7 @@ interface ToonArmsLookInputFields {
     url: string;
     skeleton: string;
     sockets: (string)[];
-    lighting: v.InferInput<typeof ToonLightingSchema>;
+    lighting?: v.InferInput<typeof ToonLightingSchema>;
     joints: {
         sides: (string)[];
         arm: (string)[];
@@ -366,7 +367,7 @@ interface ToonArmsLookFields {
     url: string;
     skeleton: string;
     sockets: (string)[];
-    lighting: v.InferOutput<typeof ToonLightingSchema>;
+    lighting?: v.InferOutput<typeof ToonLightingSchema>;
     joints: {
         sides: (string)[];
         arm: (string)[];

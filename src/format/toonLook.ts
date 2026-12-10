@@ -36,7 +36,8 @@ const optionalCycle = v.exactOptional(positive), optionalDay = v.exactOptional(T
 /** Client-only toon presentation: two-band lighting, ramp fog, faceted terrain and a graph sky.
  * Source geometry, material graphs, puffs and numeric channel groups are product-owned ids/data. */
 export const ToonLookSchema: v.GenericSchema<ToonLookRowInput, ToonLookRow> = v.pipe(v.unknown(), v.check(isJsonData, 'Toon look requires plain JSON'), v.strictObject({
-  id, lighting: ToonLightingSchema,
+  // HOST-AUDIT HA7 (0.110): the light may leave for look/look style.lighting's toon preset (toonLightingRules)
+  id, lighting: v.exactOptional(ToonLightingSchema),
   fog: v.pipe(v.strictObject({ start: n, end: n, near: rgb, zenith: rgb, order: n }), v.check(row => row.start < row.end)),
   shadows: v.strictObject({ rig: v.picklist(['tier', 'phoneSplits']), filter: v.exactOptional(v.literal('tent')), fade: v.exactOptional(v.boolean()),
     normalBias: n, radius: n, texelBias: v.exactOptional(v.literal('phone')), depth16: v.exactOptional(v.literal('phone')),
@@ -240,7 +241,7 @@ export type ToonDayData = { [Key in keyof ToonDayDataFields]: ToonDayDataFields[
 export type ToonLookRowInput = unknown;
 interface ToonLookRowFields {
     id: string;
-    lighting: v.InferOutput<typeof ToonLightingSchema>;
+    lighting?: v.InferOutput<typeof ToonLightingSchema>;
     fog: {
         start: number;
         end: number;

@@ -13,7 +13,8 @@ const cap = v.pipe(finite, v.integer(), v.minValue(1), v.maxValue(1e6));
 export const StreamedCoverSchema: v.GenericSchema<StreamedCoverRowInput, StreamedCoverRow> = v.pipe(v.unknown(), v.check(isJsonData, 'Cover requires plain JSON'),
   v.object({ cell: v.pipe(positive, v.integer()), refill: positive, cacheMin: cap, growShare: v.pipe(positive, v.maxValue(1)),
     farRefill: positive, farSlack: positive, farIn: positive, eyeSlack: finite, uploadBytes: cap, nearLag: positive,
-    look: id, meshPrefix: id, lighting: id, params: v.strictObject({ reach: id, lodReach: id, mode: id, keep: id, viewer: id, slope: id, growIn: id }), reachK: tier, capK: tier, farBudgetMs: tier,
+    // HOST-AUDIT HA7 (0.110): a cover naming no lighting follows the toon look's (toonLightingRules)
+    look: id, meshPrefix: id, lighting: v.exactOptional(id), params: v.strictObject({ reach: id, lodReach: id, mode: id, keep: id, viewer: id, slope: id, growIn: id }), reachK: tier, capK: tier, farBudgetMs: tier,
     slopeReach: v.pipe(v.strictObject({ up: v.pipe(positive, v.minValue(1)), lo: finite, hi: positive, fadeFrom: finite, fadeTo: positive }),
       v.check(row => row.lo < row.hi && row.fadeFrom < row.fadeTo)),
     kinds: v.pipe(v.array(v.strictObject({ name: id, geometry: id, cap, reach: span, scale: span,
@@ -42,7 +43,7 @@ interface StreamedCoverRowFields {
     nearLag: number;
     look: string;
     meshPrefix: string;
-    lighting: string;
+    lighting?: string;
     params: {
         reach: string;
         lodReach: string;
