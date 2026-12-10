@@ -1252,6 +1252,10 @@
     {
       "path": "./worldScenes#WorldScenesSchema",
       "noFileChange": "HOST-AUDIT HA16 adds one clause to the section's step check (an attached step is not explorer-only) over the new optional step field attach; no existing file carries attach, so every file that met the old check meets the new one"
+    },
+    {
+      "path": "./toonLook#ToonLookSchema>2.sky.day",
+      "noFileChange": "HOST-AUDIT HA6 Wave 2: look/toon sky.day and sky.cycleSeconds become optional only when the first world/days row carries a toon sky with its curves (toonDayRules); every look written before names both, so every admitted file still admits and reads the same"
     }
   ]
 }
