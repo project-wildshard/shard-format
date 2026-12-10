@@ -1276,6 +1276,54 @@
     {
       "path": "./toonLook#ToonLookSchema>2.sky.day",
       "noFileChange": "HOST-AUDIT HA6 Wave 2: look/toon sky.day and sky.cycleSeconds become optional only when the first world/days row carries a toon sky with its curves (toonDayRules); every look written before names both, so every admitted file still admits and reads the same"
+    },
+    {
+      "path": "./panelTemplate#PanelDefinitionSchema.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./panelTemplate#PanelDefinitionSchema.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./panelTemplate#QuestPanelCatalogueSchema{v}.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./panelTemplate#QuestPanelCatalogueSchema{v}.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./riding#ClientRidingSessionSchema>2.naming.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./riding#ClientRidingSessionSchema>2.naming.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.widgets[]|=panel.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.widgets[]|=panel.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#PanelSchema.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#PanelSchema.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#WidgetsSchema[]|=panel.panel.body[]",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./uiWidgets#WidgetsSchema[]|=panel.panel.frame",
+      "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
     }
   ]
 }

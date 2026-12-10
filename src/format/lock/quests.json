@@ -46,7 +46,7 @@
   "./quests#QuestDataSchema.collections?[].finds": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=256","requirement":256},{"kind":"validation","type":"check","expects":null,"requirement":"fn:7e2f112b583a6dc0"}]},
   "./quests#QuestDataSchema.collections?[].finds[]": {"ref":"./questTable#StepGoalSchema.match"},
   "./quests#QuestDataSchema.collections?[].id": {"ref":"./questTable#StepGoalSchema.match"},
-  "./quests#QuestDataSchema.collections?[].rewards": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
+  "./quests#QuestDataSchema.collections?[].rewards": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
   "./quests#QuestDataSchema.collections?[].rewards[]": {"type":"strict_object","expects":"Object"},
   "./quests#QuestDataSchema.collections?[].rewards[].coins": {"type":"exact_optional","expects":"number"},
   "./quests#QuestDataSchema.collections?[].rewards[].coins?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=100000","requirement":100000}]},

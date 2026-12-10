@@ -26,12 +26,16 @@ rows; `ui-widgets.ts`, `@wildshard/format/uiWidgets`).
   `time`, `clock`, `text`), `chip`, `badge` (one a shard), `purse`,
   `slotbar` (`items.slots` ids), `plate` (name plates for a `rank`),
   `banner` (an engine moment worded by a `ui/strings` key).
-- Screens: `tab`, `panel`, `mapLayer`, `setting` (its chosen id
+- Screens: `tab`, `panel` (HA19/HA28: `source: 'quests'` draws it
+  over the quest book's collections and chapters), `mapLayer`, `setting` (its chosen id
   to a string field; optionally its `index` to a numeric `player`
   field and an option's `flag` to a quest flag, HA28).
 - Look: `theme` (one: fonts, a palette, a panel `frame`) and `icons`
   (an atlas; any icon field names an engine glyph or
-  `<atlas>:<cell>`).
+  `<atlas>:<cell>`, and a cell named in the row's own data must be
+  one the atlas declares; a panel node's `icon` may also name a game
+  library's glyph, and one it reads at draw time the engine draws
+  empty when it knows no such icon).
 - Touch: `verbs`, one row per movement mode.
 
 Refusals: a binding to an undeclared field, a field of the wrong type
