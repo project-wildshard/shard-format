@@ -11,6 +11,7 @@ import {
   minLength,
   minValue,
   number,
+  picklist,
   pipe,
   regex,
   strictObject,
@@ -71,12 +72,30 @@ const HarvestDropsSchema: GenericSchema<HarvestDrop[], HarvestDrop[]> = pipe(
  * The body stays after it when `keep` is set (for what comes for it, a view module's fade), else it fades as an
  * untimed harvest's does. The page lends its view programs the hold as the value source `harvest` (`active`,
  * `elapsed`, `seconds`, the body's `x`, `y`, `z`, `count`), so a module carries the rest (camera, cuts, sounds).
+ * `step` names the surface the kneeling step sounds (a footstep surface); absent, the ground the player stands on.
  */
 interface HarvestTime {
   seconds: number
   tool?: boolean
   keep?: boolean
+  step?: StepSurface
 }
+/** The footstep surfaces a step can sound (the audio scene's own vocabulary). */
+const STEP_SURFACES = [
+  'rock',
+  'planks',
+  'metal',
+  'grass',
+  'gravel',
+  'sand',
+  'wetSand',
+  'stone',
+  'water',
+  'litter',
+  'mud',
+  'wet',
+] as const
+type StepSurface = (typeof STEP_SURFACES)[number]
 const MOST_HOLD_SECONDS = 60
 const NO_SECONDS = 0
 const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject(
@@ -89,6 +108,7 @@ const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject(
     ),
     tool: exactOptional(boolean()),
     keep: exactOptional(boolean()),
+    step: exactOptional(picklist(STEP_SURFACES)),
   },
 )
 

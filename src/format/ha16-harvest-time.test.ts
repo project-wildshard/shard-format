@@ -93,10 +93,16 @@ function timedSections(time: unknown): Map<string, unknown> {
   return sections
 }
 
-test('a harvest time takes seconds (0 < s <= 60), an optional tool and keep, nothing else', (): void => {
+test('a harvest time takes seconds (0 < s <= 60), an optional tool, keep and step surface, nothing else', (): void => {
   expect(parse(HarvestTimeSchema, { seconds: 1.5 })).toEqual({ seconds: 1.5 })
   expect(parse(HarvestTimeSchema, TIMED)).toEqual(TIMED)
+  expect(parse(HarvestTimeSchema, { seconds: 1, step: 'litter' })).toEqual({
+    seconds: 1,
+    step: 'litter',
+  })
   const refused = [
+    { seconds: 1, step: 'lava' },
+    { seconds: 1, step: 1 },
     { seconds: 0 },
     { seconds: 61 },
     { seconds: Number.POSITIVE_INFINITY },

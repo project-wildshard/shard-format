@@ -10,6 +10,9 @@
   "./harvestRows#HarvestTimeSchema.keep": {"type":"exact_optional","expects":"boolean"},
   "./harvestRows#HarvestTimeSchema.keep?": {"type":"boolean","expects":"boolean"},
   "./harvestRows#HarvestTimeSchema.seconds": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"gt_value","expects":">0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=60","requirement":60}]},
+  "./harvestRows#HarvestTimeSchema.step": {"type":"exact_optional","expects":"(\"rock\" | \"planks\" | \"metal\" | \"grass\" | \"gravel\" | \"sand\" | \"wetSand\" | \"stone\" | \"water\" | \"litter\" | \"mud\" | \"wet\")"},
+  "./harvestRows#HarvestTimeSchema.step?": {"type":"picklist","expects":"(\"rock\" | \"planks\" | \"metal\" | \"grass\" | \"gravel\" | \"sand\" | \"wetSand\" | \"stone\" | \"water\" | \"litter\" | \"mud\" | \"wet\")"},
+  "./harvestRows#HarvestTimeSchema.step?|": ["rock","planks","metal","grass","gravel","sand","wetSand","stone","water","litter","mud","wet"],
   "./harvestRows#HarvestTimeSchema.tool": {"type":"exact_optional","expects":"boolean"},
   "./harvestRows#HarvestTimeSchema.tool?": {"type":"boolean","expects":"boolean"}
 }

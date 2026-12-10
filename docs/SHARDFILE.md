@@ -1966,7 +1966,9 @@ Every strike (a `combat/strikes` row, a creature strike, an item's
 A species row may give its harvest a time (`harvestTime`, HOST-AUDIT
 HA16): the page holds the player `seconds` (above 0, at most 60) before
 it asks for the drops, the weapon stowed, one kneeling step as it
-starts, and the page's held tool shown when `tool` is set (where the
+starts (on the `step` surface when set, a footstep surface such as
+`litter` or `grass`, else the ground the player stands on), and the
+page's held tool shown when `tool` is set (where the
 shard has one; today the one-shard held equipment's `tool`, so a
 shard without it holds with no tool). With `keep` the
 body stays after it (for what comes for it), else it fades as an
