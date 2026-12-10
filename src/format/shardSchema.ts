@@ -3,6 +3,7 @@ import { campBodyRows, campSizeRows } from './camp-parts.ts';
 import type { StrikeDebrisPolicy } from './strike-debris.ts';
 import { strikeDebrisCatalogueRules } from './strike-debris.ts';
 import { harvestSpeciesRules } from './harvest-rows.ts';
+import { toonLightingRules } from './toon-lighting-rules.ts';
 import { AdmissionLateSchema, lateLibraryRootsValid } from './admissionLate.ts';
 import { ManifestMetadataSchema } from './minimap.ts';
 import { hasDeclaredClientPage } from './runtimeBinds.ts';
@@ -359,6 +360,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
       if (moves.passes !== undefined) { debrisStrikes.push(moves.passes.left, moves.passes.right); }
     }
   }
+  // HOST-AUDIT HA7 (G5): a toon look, held arms or streamed cover naming no lighting has a light to follow.
+  errors.push(...toonLightingRules(sections, s.look.style?.lighting));
   // MIRROR-SALT-ZONE MSZ1: a vehicle kind's panel and sounds resolve, and no dock takes a mover's id.
   const vehicles = sections?.get('world/vehicles');
   if (vehicles !== undefined) {

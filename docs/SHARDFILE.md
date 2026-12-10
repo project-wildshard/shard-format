@@ -2259,6 +2259,14 @@ Deprecated: `look.toon-lighting`, `look.painted-light`,
 `look.post` graphs in `style.chain`, its curve `style.tone`, its event
 overrides `style.screen`) and `look.colour-functions` (graph materials
 or a lighting grade).
+From 0.110 a toon shard may drop its lighting row: `look/toon`'s
+`lighting` is optional when `look/look` `style.lighting` is the `toon`
+preset (the engine admits the preset under an id of its own and keeps
+the sea level and cloud clock), and the `held/arms` look's `lighting`
+and a `streamed-cover` stage's `lighting` are optional when there is a
+look light to follow (`look/toon`'s own or the preset); they then
+follow it. Admission refuses each by name otherwise
+(`toon-lighting-rules.ts`).
 
 ### One model library (`models/library`, HOST-AUDIT HA11, G6)
 
