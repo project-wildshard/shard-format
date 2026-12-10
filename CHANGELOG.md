@@ -4,6 +4,12 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.104.0 (2026-12-10)
+
+- A `view.program` row can declare `sounds` (`cues`, `capacity`): its module plays a declared cue, at a point or unplaced, with a gain.
+- The sound records are op `view.sound` (103); `@wildshard/format/viewSound` names the op and its bounds.
+- An `ambient-flock` world stage's draw takes `tints`: one colour per copy, at most its count; the rest keep the look's colour.
+
 ## v0.103.0 (2026-12-10)
 
 - Deprecated, no migration: page kinds `page.life`, `world.ambient-life`, `quest.views` and the `actors/page-life.json` file.
