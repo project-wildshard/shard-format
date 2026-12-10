@@ -186,7 +186,8 @@ function volumeTagsOf(
 /** A road link's least run across the ground, in metres: a link straight up steers nothing. */
 const LEAST_RUN = 0.001
 type Link = Readonly<{ from: string; to: string; tags?: string[] }>
-/** HA17: the tags a declared `world/tags` link that runs across the ground carries (a road a mount can keep to), or
+/** HA17: the tags a declared `world/tags` link between world points (neither riding a mover or piece) that runs
+ *  across the ground carries (a road a mount can keep to), or
  *  undefined when this check holds no sections. */
 function roadTagsOf(
   sections: ReadonlyMap<string, unknown> | undefined,
@@ -198,17 +199,27 @@ function roadTagsOf(
   if (!parsed.success) {
     return new Set()
   }
+  // a point riding a mover or piece is in that frame, not the world's: a road is laid on world points
   const at = new Map(
-    (parsed.output.points ?? []).map(
-      (row: Readonly<{ id: string; at: number[] }>): [string, number[]] => [
-        row.id,
-        row.at,
-      ],
-    ),
+    (parsed.output.points ?? [])
+      .filter(
+        (row: Readonly<{ on?: unknown }>): boolean => row.on === undefined,
+      )
+      .map(
+        (row: Readonly<{ id: string; at: number[] }>): [string, number[]] => [
+          row.id,
+          row.at,
+        ],
+      ),
   )
   const across = (link: Link): boolean => {
-    const [fx = 0, , fz = 0] = at.get(link.from) ?? []
-    const [tx = 0, , tz = 0] = at.get(link.to) ?? []
+    const from = at.get(link.from)
+    const to = at.get(link.to)
+    if (from === undefined || to === undefined) {
+      return false
+    }
+    const [fx = 0, , fz = 0] = from
+    const [tx = 0, , tz = 0] = to
     return Math.hypot(tx - fx, tz - fz) > LEAST_RUN
   }
   return new Set(

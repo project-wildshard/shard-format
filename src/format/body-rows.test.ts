@@ -186,15 +186,18 @@ function roadRules(tag: string): string[] {
           { id: 'road', meaning: 'a road the reins keep to' },
           { id: 'stop', meaning: 'a place only points carry' },
           { id: 'shaft', meaning: 'a link straight up' },
+          { id: 'deck', meaning: 'a link to a point riding a piece' },
         ],
         points: [
           { id: 'road.a', at: [0, 0, 0], tags: ['road', 'stop'] },
           { id: 'road.b', at: [0, 0, 40], tags: ['road'] },
           { id: 'road.c', at: [0, 6, 40], tags: ['shaft'] },
+          { id: 'deck', at: [15, 0, 0], on: { piece: 'raft' }, tags: ['deck'] },
         ],
         links: [
           { from: 'road.a', to: 'road.b', tags: ['road'] },
           { from: 'road.b', to: 'road.c', tags: ['shaft'] },
+          { from: 'road.a', to: 'deck', tags: ['deck'] },
         ],
       },
     }),
@@ -214,7 +217,7 @@ test('HA17: a mount names its stride, its roads tag and the thrown hit', (): voi
   expect(mount({ thrown: { damage: -1, label: 'x' } })).toBe(false)
   expect(mount({ thrown: { damage: 1, label: '' } })).toBe(false)
   expect(roadRules('road')).toEqual([])
-  for (const tag of ['lane', 'stop', 'shaft']) {
+  for (const tag of ['lane', 'stop', 'shaft', 'deck']) {
     expect(roadRules(tag)).toEqual([
       `species horse mount: no world/tags link carries road tag ${tag}`,
     ])
@@ -242,6 +245,13 @@ test('HA17: a mount names where its rider stands down and what spooks it', (): v
     false,
   )
   expect(mount({ spook: { ...spook, long: 31 } })).toBe(false)
+  // a creature event name is up to 128 long (the group step's `event`)
+  expect(mount({ spook: { ...spook, signals: ['e'.repeat(128)] } })).toBe(true)
+  expect(mount({ spook: { ...spook, signals: ['e'.repeat(129)] } })).toBe(false)
+  expect(
+    mount({ spook: { ...spook, signals: ['scare', 'rider-bitten'] } }),
+    'a bite is its own signal',
+  ).toBe(false)
 })
 
 test('HA20 and HA17: rows name only what the file declares', (): void => {

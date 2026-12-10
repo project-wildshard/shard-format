@@ -88,7 +88,8 @@ const MAX_SIDE = 20
 const MAX_BOLT = 30
 const MAX_SPOOK_RANGE = 1000
 const MAX_SIGNALS = 8
-const MAX_SIGNAL = 64
+/** A creature event name's longest (`scriptGroupStepV2.ts`'s `event` names). */
+const MAX_SIGNAL = 128
 const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
 const ref = pipe(string(), minLength(ONE), maxLength(MAX_ID))
@@ -203,6 +204,11 @@ const MOUNT_RIDE_FIELDS: MountRideEntries = {
       check(
         (row: MountSpook): boolean => row.near <= row.far,
         'a spook is near inside its far',
+      ),
+      check(
+        (row: MountSpook): boolean =>
+          row.bite === undefined || !row.signals.includes(row.bite.signal),
+        'a bite signal is not also a spook signal',
       ),
     ),
   ),

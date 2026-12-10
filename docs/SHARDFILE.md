@@ -2777,11 +2777,12 @@ optional fields:
   cell's edge;
 - `spook`: the creature `signals` that spook it. Within `near` metres
   it bolts `long` seconds, within `far` `short`; a `bite` signal bolts
-  only the mount of the player nearest it, for its `seconds`.
+  only the mount of the player nearest it, for its `seconds` (a bite
+  signal is not also one of `signals`).
 
 A taming item and a saddle are declared items, rows or catalogue. A
-`roads` tag is carried by a declared link that runs some way across
-the ground.
+`roads` tag is carried by a declared link between world points (not
+riding a mover or piece) that runs some way across the ground.
 The deck's mover is declared and native, and follows one spawn of the
 species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:

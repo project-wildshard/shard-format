@@ -27,3 +27,7 @@ The mount's accept rule stays the primitive's own (taken, tamed, bonds); the on-
 Codex round 1 (read-only) on the first commit: a roads tag could pass on a link straight up (the reins skip a segment
 with no run across the ground), a thrown label could be blank, the road test only checked an undeclared tag, and
 SHARDFILE.md did not list the fields. All four fixed: the rule now wants a tagged link that runs across the ground.
+
+Codex round 2: a road link with an end riding a piece was measured in two frames at once (a vertical link passed, a
+real one failed), so a road is laid on world points only; the signal names cap at 128 like the group step's `event`
+names they answer; a bite signal may not also be a spook signal (two bolts from one event, no order between them).
