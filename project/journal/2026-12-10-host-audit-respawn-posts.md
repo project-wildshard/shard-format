@@ -22,3 +22,11 @@ Codex review, round 2 (read-only): a post outside `respawn`'s `[-250, 250]` boun
 engine's reparse; two posts naming one encounter let post order choose the retry. Both are refused now. The rule runs
 twice on a product that ships its waypoints (source parse and assembly); a refusal stops at the first, so no double
 message.
+
+## HA22: scenes and directors by id
+
+`registeredJsonContract` admits `scenes/<id>.json` (not a placement) as a world scene and `directors/<id>.json` as a
+director document under any bounded id, as `world/scenes/` already was: the Z step's note that Driftwood's eleven
+`scenes/*` and `directors/main` "already hold generic schemas" is now true of the names too. The exact names stay in the
+table until the D step deletes them (format gate: 0 breaking). Proof: each of Driftwood's twelve files (built off, sdk
+linked) admits under a fresh id, by the same contract, as under its fixed name. No shard change. Same push hold as above.
