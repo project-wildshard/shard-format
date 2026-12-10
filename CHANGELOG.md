@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.103.0 (2026-12-10)
+
+- Deprecated, no migration: page kinds `page.life`, `world.ambient-life`, `quest.views` and the `actors/page-life.json` file.
+- Their motion moves to a `view.program` row and the shard's own view module; target creatures to population rows.
+- `corpus --usage` records the rules it judged and writes nothing from a failed or `--only` run.
+- The delete gate refuses a deletion its usage record never judged.
+- Wire 1.6.0: setting act 12.
+
 ## v0.102.0 (2026-12-09)
 
 - actors/creatures takes `schedule` (states, scripted): the body scheduler, so a shard of camps can drop its roster file.
