@@ -114,3 +114,23 @@ test('HA7: shard admission runs the rule', (): void => {
   }
   expect(shardfileRules(styled, sections)).not.toContain(LOOK)
 })
+
+test('HA7: no authored lighting id takes a preset id, and toon params have their shapes', (): void => {
+  const taken = new Map<string, unknown>([
+    ['look/toon', { lighting: { id: 'look.style.toon:fixture', initial: {} } }],
+    ['client/plan', plan('look.style.toon:fixture')],
+  ])
+  expect(toonLightingRules(taken, {})).toEqual([
+    'look/toon lighting takes an id under look.style., which the engine keeps for style presets',
+    'client/plan world.assembly stage cover lighting takes an id under look.style., which the engine keeps for style presets',
+  ])
+  const params = {
+    preset: 'toon',
+    params: { lift: [0.3, 0.4], rim: [1, 1, 1], cloudShadow: [0.7], night: 0 },
+  }
+  expect(toonLightingRules(new Map(), params)).toEqual([
+    'look/look style.lighting toon param lift is three numbers',
+    'look/look style.lighting toon param cloudShadow is a number',
+  ])
+  expect(toonLightingRules(new Map(), PRESET)).toEqual([])
+})

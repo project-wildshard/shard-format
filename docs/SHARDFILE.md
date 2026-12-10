@@ -2323,6 +2323,10 @@ said. The `held/arms` look's `lighting` and a `streamed-cover` stage's
 Admission refuses each by name otherwise (`toon-lighting-rules.ts`;
 the headless worker's projection, which carries the plans without the
 look, is not judged again).
+The preset's `lift` and `rim` are three numbers and its `cloudShadow`
+and `night` one each. Lighting ids under `look.style.` are the
+engine's (it admits each shard's preset as `look.style.toon:<slug>`):
+no `look/toon`, `held/arms` or cover row may name one.
 
 ### One model library (`models/library`, HOST-AUDIT HA11, G6)
 
