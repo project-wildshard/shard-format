@@ -1324,6 +1324,10 @@
     {
       "path": "./uiWidgets#WidgetsSchema[]|=panel.panel.frame",
       "noFileChange": "HA19/HA28: a panel template node gains an optional `icon`; every template that read before reads and draws the same (the getter is the lazy template schema)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.director",
+      "noFileChange": "HOST-AUDIT HA22: quest.composition's director widens from a boolean to a boolean or a directors/<id>.json name; every old file's true or false is still admitted and still reads directors/main.json"
     }
   ]
 }

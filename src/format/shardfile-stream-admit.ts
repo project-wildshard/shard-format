@@ -141,7 +141,10 @@ function admitTail(
     hash: (bytes: Readonly<Uint8Array>) => string
   }>,
 ): void {
-  checkWorldTargets(shard, product.payloads.get('world/targets'))
+  checkWorldTargets(shard, product.payloads.get('world/targets'), {
+    payloads: product.payloads,
+    files: product.index.files,
+  })
   if (!declaredSourceMatches(shard, product.index, product.hash)) {
     throw issueError(
       'source-hash',

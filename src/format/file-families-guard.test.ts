@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { PLATFORM_FILE_FAMILIES } from './platformFileFamilies.ts'
 
 // FORMAT-PRUNE FP28 (G1004): about ten file families are exact documents of one shard (quests/trader, mill-door and
-// lanterns, directors/main, the weather files, world/dressing-pages/0, the island plans, people/cards,
+// lanterns, the weather files, world/dressing-pages/0, the island plans, people/cards,
 // world/building-life). Each stays until its shard moves (OF22e, OF23, OF24), then goes at zero users through FE7.
 // No new one-user family: the count only falls. A family a second shard needs raises it in the same commit, naming
 // both users.

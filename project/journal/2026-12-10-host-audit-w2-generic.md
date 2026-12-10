@@ -57,3 +57,53 @@ this lane's copy of it was dropped.
   from the look always fits. Full admission would mean the format
   builds the toon sky from the row and parses it; that belongs with
   the D step, when the look's own day goes.
+
+## Second session: HA22 scenes and directors by id
+
+- `registeredJson` admits `scenes/<id>.json` (not a placement) as a
+  world scene and `directors/<id>.json` as a director document under
+  one bounded id, as `world/scenes/` already was (w2-driftwood's
+  5150396f, reverted in 982502d9, applied again). The platform family
+  takes `directors/<id>.json` too; its `scenes/<id>` pattern was
+  already there. The exact names stay until the D step deletes them.
+- Codex's round 3 there reverted it because a director under a fresh
+  id would admit and never run: the engine opened only
+  `directors/main.json`. Now a row names it. `quest.composition`'s
+  `director` is `true` (the default) or a `directors/<id>.json` name,
+  in both the native plan and `server/quest`; a chapter's rows
+  (`ChapterDirectorSchema`) take an optional `director`. The engine
+  reads both loosely (engine main, `namedDirectorFile`), landed
+  first so this branch's push typechecks it.
+- The one break the gate names, `director` widening from a boolean,
+  is a `noFileChange`: every old `true` or `false` still admits and
+  still reads `directors/main.json`.
+- The sdk's three tests that hold `scenes/cabins-phone-shadow-false.json`
+  and `scenes/new-private.json` unregistered see them as scenes under
+  this pattern; they change with the sdk's move to 0.110
+  (`plan/w2-sdk-generic`). No built product ships either name.
+- Proof (engine, format linked): both director users run with the
+  director moved to `directors/finale.json` and named by the row,
+  the default name refused; 1800 ticks equal every tick.
+- Codex round 1 (read-only): a `server/quest` row could name a director
+  the folder does not carry; folder admission now refuses it
+  (`director-file`, beside `item-templates`, which is folder-only too).
+  The fresh-name tests now admit a whole scene and director, not only
+  refuse `{}`. Left as it is: a director document's own fit to the
+  engine's loader (a named `module.file`, empty inline bytes, hashes
+  that agree) is not checked here, under the old name or a new one;
+  the engine refuses at load, by name. A chapter's rows name their
+  director inside a named file, which folder admission does not read.
+- Codex round 2: the streaming validator (the upload path) skipped the
+  director check, and a native assembly feature or an inline chapter
+  row could name a missing director too. One check now serves both
+  validators through `checkWorldTargets`' product argument, and reads
+  every `director` key that holds a `directors/<id>.json` file in
+  `server/quest` and `server/native-assembly` (a director that is a key
+  is no file). A new test runs the same product through both
+  validators. Engine 344502ac9 (the reader) landed on main first.
+- Codex round 3 (the last): the native assembly plan is a server-class
+  file (`admission.server`), not a section, so its directors were never
+  read. Both validators now check a server file's directors where they
+  validate it (`checkServerFileDirectors`), and the two-validator test
+  carries a plan naming a missing director. Left open, as agreed: rows
+  in a named file, and a director document's own fit to the loader.
