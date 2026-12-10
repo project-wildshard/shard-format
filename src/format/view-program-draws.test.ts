@@ -26,6 +26,9 @@ test('a program owns posed draws its batches name, each id once, at most eight',
   const batches = [{ draw: 'wildlife', capacity: 14, attributes: [POSE, KIND] }]
   expect(admits({ draws: [DRAW], batches })).toBe(true)
   expect(admits({ draws: [DRAW, DRAW], batches })).toBe(false)
+  expect(admits({ draws: [{ ...DRAW, capacity: 1 }], batches })).toBe(false)
+  const lent = [{ draw: 'lent', capacity: 4096, attribute: POSE }]
+  expect(admits({ draws: [DRAW], batches: lent })).toBe(true)
   expect(admits({ draws: [{ ...DRAW, capacity: 0 }] })).toBe(false)
   expect(admits({ draws: [{ ...DRAW, capacity: 4097 }] })).toBe(false)
   const many = Array.from({ length: 9 }, (_row: unknown, at: number): Row => ({

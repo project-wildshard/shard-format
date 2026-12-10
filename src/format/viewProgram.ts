@@ -42,6 +42,11 @@ const batch = v.pipe(batchRow, v.check<v.InferOutput<typeof batchRow>, string>(o
   v.check<v.InferOutput<typeof batchRow>, string>(attributesNamedOnce, 'A view batch names each attribute once'));
 /** HA16: each program draw's id once. */
 function drawsNamedOnce(rows: readonly Readonly<{ id: string }>[]): boolean { return new Set(rows.map((row: Readonly<{ id: string }>): string => row.id)).size === rows.length; }
+/** Codex HA16 r1: a batch on one of the program's own draws writes no more copies a frame than the draw holds. */
+function batchesFitDraws(rows: Readonly<{ draws?: readonly Readonly<{ id: string; capacity: number }>[]; batches?: readonly Readonly<{ draw: string; capacity: number }>[] }>): boolean {
+  const owned = new Map((rows.draws ?? []).map((row: Readonly<{ id: string; capacity: number }>): [string, number] => [row.id, row.capacity]));
+  return (rows.batches ?? []).every((row: Readonly<{ draw: string; capacity: number }>): boolean => row.capacity <= (owned.get(row.draw) ?? row.capacity));
+}
 const drawRow = v.strictObject({ id, library: id, capacity: count(LEAST, DRAW_CAPACITY) });
 const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferOutput<typeof drawRow>[], string>(drawsNamedOnce, 'Each view draw id once'));
 /**
@@ -122,7 +127,7 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   const tells = new Map<string, string[]>();
   for (const row of rows.channels) if (row.kind === 'tell') tells.set(row.tell, [...(tells.get(row.tell) ?? []), row.param]);
   return [...tells.values()].every(params => viewTellShape(params) !== null);
-}, 'Each tell names exactly one shape\'s parameters, each once'));
+}, 'Each tell names exactly one shape\'s parameters, each once'), v.check<ViewProgramRows, string>(batchesFitDraws, 'A batch writes no more copies than its own draw holds'));
 
 
 

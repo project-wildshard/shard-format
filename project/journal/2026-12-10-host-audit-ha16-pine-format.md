@@ -52,3 +52,9 @@ stream check and the batch checks now bound fields that are new here, so no exis
 them. The rest are the lock's dedupe moving the shared level number's canonical anchor to the new
 stream drivers' tide, which reads as renames and new fields on tide and falls rows that did not
 change. All are named in `breaks/0.1.0.6.json` with no file change.
+
+## Codex round 1
+
+No MUST. One SHOULD: a batch on one of the program's own draws could ask for more copies a frame
+than the draw holds (a draw of 1, a batch of 4,096). The program now refuses that; a batch on a
+draw an owner lends is still bounded by the engine at build, as before.
