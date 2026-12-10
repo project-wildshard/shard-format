@@ -629,6 +629,31 @@ test('the replaced words are counted as deprecated', (): void => {
   }
 })
 
+test('HA14: the field-less ranged feel kind is counted once, in either plan; the cosmetics kind keeps its HA30 word', (): void => {
+  const used = (section: string, kinds: readonly string[]): string[] =>
+    deprecationsUsed({
+      index: {},
+      sections: new Map([
+        [
+          section,
+          {
+            features: kinds.map((kind: string): { kind: string } => ({ kind })),
+          },
+        ],
+      ]),
+    }).map((row: Readonly<{ id: string }>): string => row.id)
+  expect(used('client/plan', ['held.ranged-feel'])).toStrictEqual([
+    'held.ranged-feel',
+  ])
+  expect(used('server/plan', ['held.ranged-feel'])).toStrictEqual([
+    'held.ranged-feel',
+  ])
+  expect(used('client/plan', ['held.cosmetics'])).toStrictEqual([
+    'progress.cosmetics-kind',
+  ])
+  expect(used('client/plan', ['held.claims.install'])).toStrictEqual([])
+})
+
 test('S81: an item, find or quest icon may be an atlas cell, and an atlas cell is no fixed icon name', (): void => {
   expect(safeParse(CatalogueIconSchema, 'wilds:tusk').success).toBe(true)
   expect(safeParse(CatalogueIconSchema, 'tusk').success).toBe(true)

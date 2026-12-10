@@ -2042,7 +2042,15 @@ no migration `held.one-shard-sections` (`held/equipment`, `held/gear`,
 `models/held-cards.json`, `client/ranged-page.json`) and
 `held.ranged-page` (the `client/plan` kind): those
 are named files and one-shard presentation the chain does not reach,
-written as template data when their shards rebuild.
+written as template data when their shards rebuild. Also with no
+migration, `held.ranged-feel`: the field-less `client/plan` kind of
+that name (S68; its `server/plan` copy too). Its data is already a
+row (a weapon row's `equipment.rangedFeel`), so the engine installs
+the feel from it, as it does the cosmetic finishes from `held/finishes`
+`cosmetics` (the `held.cosmetics` kind is HA30's
+`progress.cosmetics-kind`), and a shard drops the kind when it
+rebuilds; dropping it in the chain would strand an engine that still
+needs the kind.
 
 ### HUD widgets (`ui/ui` `widgets`, HOST-AUDIT HA28, G25)
 
@@ -2767,9 +2775,29 @@ optional fields:
   still rides with it), and its mover's driver says the
   same;
 - `saddles`: the items that fit it, each adding `speed` (a share of
-  each gait, up to 2).
+  each gait, up to 2);
+- `stride`: the body speeds (m/s at scale 1) its stride turns to a
+  `trot` and a `gallop`. A body keeps its stride (up to 64 bodies
+  across the striding species; one past that has none) and the reins
+  score a spur against it;
+- `roads`: a `world/tags` tag. The links carrying it, in declared
+  order, are the road lines the reins keep to (a link from the last
+  one's end extends it);
+- `thrown`: the `damage` and death `label` a rider takes when a
+  charging body (a herd's stampede, its stallion's charge) strikes the
+  mount hard at a gallop;
+- `dismount`: metres to the mount's right a rider stands down (`side`,
+  and `thrown` when thrown), the left when the right is past the
+  cell's edge;
+- `spook`: the creature `signals` that spook it. Within `near` metres
+  it bolts `long` seconds, within `far` `short`; a `bite` signal bolts
+  only the mount of the player nearest it, for its `seconds` (a bite
+  signal is not also one of `signals`).
 
-A taming item and a saddle are declared items, rows or catalogue.
+A taming item and a saddle are declared items, rows or catalogue. A
+`roads` tag's links lie between world points (not riding a mover or
+piece) and one of its lines runs at least 8 m across the ground, the
+shortest road the reins can steer on.
 The deck's mover is declared and native, and follows one spawn of the
 species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:

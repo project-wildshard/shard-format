@@ -442,6 +442,17 @@ const ITEM_DEPRECATIONS: readonly ItemDeprecation[] = [
       shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
     ): boolean => plansKind(shard, 'held.ranged-page'),
   },
+  {
+    id: 'held.ranged-feel',
+    path: 'the client/plan (and its server/plan copy) kind held.ranged-feel, which carries no fields (HOST-AUDIT HA14, S68)',
+    since: CURRENT,
+    replacement:
+      'nothing in the plan: the engine installs the ranged feel when a weapon row carries equipment.rangedFeel',
+    migration: undefined,
+    uses: (
+      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
+    ): boolean => plansKind(shard, 'held.ranged-feel'),
+  },
 ]
 
 export { ITEM_DEPRECATIONS, itemTemplates }

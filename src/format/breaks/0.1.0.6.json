@@ -1260,6 +1260,18 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.quests.achievements[]",
       "noFileChange": "HOST-AUDIT HA19 Wave 2: the added check reads only the new optional achievements[].compendium (a compendium achievement counts its event once); no row written before carries compendium, so every admitted file still admits"
+    },
+    {
+      "path": "./rows#RowsSchema>2.weather[]|0.seed>0",
+      "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./rows#RowsSchema>2.weather[]|0.climate>3",
+      "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
+    },
+    {
+      "path": "./weatherClimate#WeatherClimateShapeSchema",
+      "noFileChange": "HOST-AUDIT HA9: a climate's optional `program` and a weather row's optional `seed` are new in this change; the new checks read only a program (its channels, states, registers and inputs), so no existing file carries one and every file that passed before still passes"
     }
   ]
 }

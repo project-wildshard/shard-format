@@ -48,7 +48,12 @@ import {
 } from 'valibot'
 
 import { isJsonData } from './json.ts'
+import {
+  ClimateProgramSchema,
+  programNames,
+} from './weather-climate-program.ts'
 
+import type { ClimateProgram } from './weather-climate-program.ts'
 import type { GenericSchema } from 'valibot'
 
 /** The events the engine raises (Codex HA9 r1): `weather:state` with the new state (and the cell, for a cell's state),
@@ -178,6 +183,7 @@ type WeatherClimate = {
   wind?: WeatherWind
   lifts?: WeatherLift[]
   cover?: WeatherCover
+  program?: ClimateProgram
 }
 
 function bounded(least: number, most: number): GenericSchema<number, number> {
@@ -452,6 +458,21 @@ function noHiddenKeys(input: unknown): boolean {
   )
 }
 
+/** HA9: a program's channels are the built-in five or the climate's declared ones. */
+function programChannelsKnown(climate: Readonly<WeatherClimate>): boolean {
+  if (climate.program === undefined) {
+    return true
+  }
+  const known = new Set<string>([
+    ...WEATHER_CHANNELS,
+    ...(climate.channels ?? []).map(
+      (channel: Readonly<WeatherChannel>): string => channel.id,
+    ),
+  ])
+  return programNames(climate.program, 'channel').every((at: string): boolean =>
+    known.has(at),
+  )
+}
 /** The climate's shape and cross-checks (what the format lock reads); `WeatherClimateSchema` checks raw keys first. */
 const WeatherClimateShapeSchema: GenericSchema<WeatherClimate, WeatherClimate> =
   pipe(
@@ -505,6 +526,7 @@ const WeatherClimateShapeSchema: GenericSchema<WeatherClimate, WeatherClimate> =
           check(liftsUnique, 'lift ids are unique'),
         ),
       ),
+      program: exactOptional(ClimateProgramSchema),
       cover: exactOptional(
         strictObject({
           cell: bounded(MIN_COVER_CELL, MAX_COVER_CELL),
@@ -524,6 +546,10 @@ const WeatherClimateShapeSchema: GenericSchema<WeatherClimate, WeatherClimate> =
       'a channel value is a declared channel, inside its range',
     ),
     check(oddsLeave, 'the odds out of a state weigh more than nothing'),
+    check(
+      programChannelsKnown,
+      'a program reads and writes built-in or declared channels',
+    ),
   )
 /** Whether a raw value map is an object (a record turns a list into an empty object). */
 function isMap(value: unknown): boolean {
@@ -591,6 +617,15 @@ interface ClimateContext {
  * its flags; a quest the table does not name (a quest page's own) is not checked here. */
 type QuestBook = Readonly<{ ids: readonly string[]; flags: readonly string[] }>
 
+/** HA9: the states a climate's program reads. */
+function programStates(climate: Readonly<WeatherClimate>): [string, string][] {
+  return climate.program === undefined
+    ? []
+    : programNames(climate.program, 'state').map(
+        (name: string): [string, string] => ['program', name],
+      )
+}
+
 /** The state ids a climate names that are not the row's. */
 function stateErrors(
   where: string,
@@ -631,6 +666,7 @@ function stateErrors(
           name,
         ]),
     ),
+    ...programStates(climate),
   ]
   return named
     .filter(([, name]: readonly [string, string]): boolean => !states.has(name))
@@ -935,6 +971,11 @@ export {
   weatherClimateRules,
   weatherLookInputs,
 }
+export type {
+  ClimateProgram,
+  ClimateProgramStep,
+  ClimateRef,
+} from './weather-climate-program.ts'
 export type {
   ClimateContext,
   WeatherStateEvent,
