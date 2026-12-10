@@ -4,6 +4,5 @@
   "./bossArena#HAZARD_SHAPES": ["disc","ring","volume"],
   "./bossArena#MODIFIER_KEYS": ["daily","weekly","run"],
   "./bossArena#PERSISTED": ["wounds","place"],
-  "./bossArena#RESET_OF": {"open":"drawn","room":"left"},
   "./bossArena#RESUME_MODES": ["full","phase","keep"]
 }

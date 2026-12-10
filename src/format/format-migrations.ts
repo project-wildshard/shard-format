@@ -1,4 +1,3 @@
-import { arenaReset } from './format-migration-boss.ts'
 import { heldDay } from './format-migration-day-held.ts'
 import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
@@ -98,7 +97,6 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   lookStyle,
   modelLibrary,
   weatherClimate,
-  arenaReset,
   skyLeftovers,
 ]
 

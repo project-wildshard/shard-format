@@ -38,19 +38,17 @@ const phase = v.strictObject({
  * ONE-FORMAT OF34a (J420 (1), Jake 2026-11-18): every boss is three parts. `boss` is the one fight: it `start`s `placed`
  * (its body stands in the world from load, as before), `spawned` (no body until a player enters the arena) or `resident`
  * (its body lives in the world and the fight starts at the first blow, wherever it is), and `capExempt` keeps it out of
- * the cell's fight cap. `boss.arena` is the arena's `bounds`: a `room` resets the fight when every contender has left it,
- * `open` ground when the boss is drawn out past its radius. Tells are any ability's (CC11b), not a boss field. A row
- * without these fields reads as before: placed, capped, no bounds.
+ * the cell's fight cap. The arena's leash is its `reset` (boss-arena.ts): `left` resets the fight when every contender has
+ * left it, `drawn` when the boss is drawn out past its radius; HOST-AUDIT Wave 3 deleted the old `bounds` (`room`,
+ * `open`). Tells are any ability's (CC11b), not a boss field. A row without these fields reads as before: placed,
+ * capped, no leash.
  */
 const BOSS_STARTS = ['placed', 'spawned', 'resident'] as const
-const ARENA_BOUNDS = ['room', 'open'] as const
 const start = v.exactOptional(v.picklist(BOSS_STARTS, 'Unknown boss start'))
-const bounds = v.exactOptional(v.picklist(ARENA_BOUNDS, 'Unknown arena bounds'))
-// HOST-AUDIT HA18 (G10): an arena's kind, its leash (`reset`, which replaces `bounds`) and its kind's own field (boss-arena.ts)
+// HOST-AUDIT HA18 (G10): an arena's kind, its leash (`reset`) and its kind's own field (boss-arena.ts)
 const arena = v.strictObject({
   at: point,
   radius: positive,
-  bounds,
   ...ARENA_PLACE_ENTRIES,
 })
 const capExempt = v.exactOptional(v.literal(true))
@@ -189,7 +187,6 @@ export type ShardEncounters = (EncounterFight & {
   arena: {
     at: [number, number, number]
     radius: number
-    bounds?: (typeof ARENA_BOUNDS)[number]
   } & ArenaPlace
   intro: number
   introShort: number

@@ -31,3 +31,13 @@ A spawn row's `when.time` goes, with the `ha15-spawn-night` repair, its step fix
 `creatures.spawn-time` deprecation. No kept original or engine pin carries it, and no sdk or shard source writes it.
 Day or night is `when.night` (or `phase`). The population test now checks that `time` is refused. The engine's
 reader drops its `time` clause in the same wave (engine `plan/w3-engine`).
+
+## F3: HA18's arena `bounds`
+
+An encounter arena's `bounds` (`room`, `open`) goes. With it go the `ha18-arena-reset` repair, its step fixture and
+goldens, the `encounters.arena-bounds` deprecation, the `RESET_OF` export and the bounds-or-reset agreement check.
+`boss.arena` now switches on from `arena.reset` alone. No kept original or engine pin carries `bounds`, and no sdk,
+shard or engine source imports `RESET_OF`.
+
+The engine's own `EncounterBounds` (`ai/phases.ts`) stays for now: the native boss hosts still feed it. It goes with
+HA18's host delete once Nalati's room and open arenas are encounter rows.

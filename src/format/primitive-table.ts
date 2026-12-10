@@ -99,13 +99,8 @@ const TABLE: readonly Primitive[] = [
   {
     name: 'boss.arena',
     row: 'OF34',
-    // HOST-AUDIT HA18: `reset` replaces `bounds`; either switches the arena on
+    // HOST-AUDIT HA18: an arena's `reset` switches it on (Wave 3 deleted the old `bounds`)
     on: [
-      {
-        section: 'combat/encounters',
-        path: ['encounters'],
-        having: 'arena.bounds',
-      },
       {
         section: 'combat/encounters',
         path: ['encounters'],

@@ -2870,9 +2870,9 @@ and seconds.
   hazard's are carried by a declared volume; a mover is native.
 - `arena.reset`: the leash. `left` resets the fight when every
   contender has left the arena; `drawn` resets it when the boss is
-  drawn past `leash` metres (its radius when none). It replaces
-  `bounds` (`room` is `left`, `open` is `drawn`); both together must
-  agree.
+  drawn past `leash` metres (its radius when none). HOST-AUDIT Wave 3
+  deleted the old `bounds` it replaced (`room` was `left`, `open` was
+  `drawn`).
 - `resume` after a wipe: `full` (the boss returns whole), `phase`
   (back to the threshold of the phase it reached) or `keep` (its
   wounds and phase held for `keep` seconds).
@@ -2905,9 +2905,8 @@ out of the light, a forced storm) is the zone's WASM on the
 encounter's decision row. Its ABI reads `worldLight`, `waterLevel`,
 `weatherShare` and `night` (read ids 27 to 30). Poise, openings, dodge
 windows and finishers are the strike and species `rules` HA14 reserved
-(HD34). The repair `ha18-arena-reset` writes `reset` beside `bounds`.
-Deprecated: `encounters.arena-bounds` (mended), and, with no
-migration, `boss.arena-hosts` (`boss.arena`, `boss.open-arena`,
+(HD34). Wave 3 deleted `bounds` with its `ha18-arena-reset` repair.
+Deprecated, with no migration: `boss.arena-hosts` (`boss.arena`, `boss.open-arena`,
 `arena-room.entry`), `boss.ground` (with the wake-boss and roaming
 files), `boss.timed` (`timed.encounters`, now a `scripted` row) and
 `boss.elite-entries`
