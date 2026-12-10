@@ -4,7 +4,8 @@
  * and the one-zone words they replace. Cover and safe volumes name declared `world/tags` tags (a volume kind, a tag
  * some declared volume carries) and safe volumes `world/pages` layers. A mount's taming item and saddles are declared
  * items (rows or the catalogue), and a huge mount's deck rides a declared native mover: a `follow` mover on one body
- * of its species, with the deck's carry and clearance. A follow driver names one declared body.
+ * of its species, with the deck's carry and clearance. A follow driver names one declared body. A mount's roads tag is
+ * carried by some declared `world/tags` link.
  */
 import { safeParse } from 'valibot'
 
@@ -29,6 +30,8 @@ interface BodyContext {
   readonly follows: Follows
   readonly tags: ReadonlySet<string> | undefined
   readonly volumeTags: ReadonlySet<string> | undefined
+  /** HA17: the tags the declared `world/tags` links carry. */
+  readonly linkTags: ReadonlySet<string> | undefined
   readonly layers: ReadonlySet<string> | undefined
 }
 
@@ -123,6 +126,13 @@ function mountErrors(
     ...(mount.deck === undefined
       ? []
       : deckErrors(row.id, mount.deck, context)),
+    ...(mount.roads === undefined ||
+    context.linkTags === undefined ||
+    context.linkTags.has(mount.roads)
+      ? []
+      : [
+          `species ${row.id} mount: no world/tags link carries road tag ${mount.roads}`,
+        ]),
   ]
 }
 
@@ -157,20 +167,28 @@ function layersOf(
   )
 }
 
-/** The tags the declared `world/tags` volumes carry, or undefined when this check holds no sections. */
-function volumeTagsOf(
+/** The tags the declared `world/tags` volumes (or links) carry, or undefined when this check holds no sections. */
+function placeTagsOf(
   sections: ReadonlyMap<string, unknown> | undefined,
+  family: 'volumes' | 'links',
 ): ReadonlySet<string> | undefined {
   if (sections === undefined) {
     return undefined
   }
   const parsed = safeParse(PlaceTagsSchema, sections.get('world/tags'))
-  const volumes = parsed.success ? (parsed.output.volumes ?? []) : []
+  const rows = parsed.success ? (parsed.output[family] ?? []) : []
   return new Set(
-    volumes.flatMap(
-      (volume: Readonly<{ tags: string[] }>): string[] => volume.tags,
+    rows.flatMap(
+      (row: Readonly<{ tags?: string[] }>): string[] => row.tags ?? [],
     ),
   )
+}
+
+/** The tags the declared `world/tags` volumes carry, or undefined when this check holds no sections. */
+function volumeTagsOf(
+  sections: ReadonlyMap<string, unknown> | undefined,
+): ReadonlySet<string> | undefined {
+  return placeTagsOf(sections, 'volumes')
 }
 
 /** What the rules read of the file. */
@@ -199,6 +217,7 @@ function contextOf(
     follows: followsOf(shard),
     tags: tagsOf(sections),
     volumeTags: volumeTagsOf(sections),
+    linkTags: placeTagsOf(sections, 'links'),
     layers: layersOf(sections),
   }
 }

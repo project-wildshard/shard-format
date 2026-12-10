@@ -173,6 +173,44 @@ test('HA17: a species mount gains riders, stamina, taming, release, a deck and s
   expect(mount({ saddles: [{ item: 'a' }, { item: 'a' }] })).toBe(false)
 })
 
+/** HA17: the body rules over a horse whose roads name `tag`, with one road link tagged `road`. */
+function roadRules(tag: string): string[] {
+  return shardBodyRules(
+    {
+      ...SHARD,
+      rows: { species: [{ id: 'horse', mount: { ...MOUNT, roads: tag } }] },
+    } as unknown as Parameters<typeof shardBodyRules>[0],
+    sectionsWith({
+      'world/tags': {
+        tags: [{ id: 'road', meaning: 'a road the reins keep to' }],
+        points: [
+          { id: 'road.a', at: [0, 0, 0], tags: ['road'] },
+          { id: 'road.b', at: [0, 0, 40], tags: ['road'] },
+        ],
+        links: [{ from: 'road.a', to: 'road.b', tags: ['road'] }],
+      },
+    }),
+  )
+}
+
+test('HA17: a mount names its stride, its roads tag and the thrown hit', (): void => {
+  const reins = {
+    stride: { trot: 3, gallop: 6.4 },
+    roads: 'road',
+    thrown: { damage: 10, label: 'Thrown from the saddle' },
+  }
+  expect(mount(reins)).toBe(true)
+  expect(mount({ stride: { trot: 6.4, gallop: 3 } })).toBe(false)
+  expect(mount({ stride: { trot: 3 } })).toBe(false)
+  expect(mount({ roads: 'Road Way' })).toBe(false)
+  expect(mount({ thrown: { damage: -1, label: 'x' } })).toBe(false)
+  expect(mount({ thrown: { damage: 1, label: '' } })).toBe(false)
+  expect(roadRules('road')).toEqual([])
+  expect(roadRules('lane')).toEqual([
+    'species horse mount: no world/tags link carries road tag lane',
+  ])
+})
+
 test('HA20 and HA17: rows name only what the file declares', (): void => {
   expect(
     shardBodyRules(SHARD, sectionsWith({ 'actors/senses': SENSES })),

@@ -53,6 +53,12 @@ interface CreatureMount {
   indoors?: boolean
   deck?: { mover: string; carry: boolean; clearance: number }
   saddles?: { item: string; speed?: number }[]
+  /** HA17: the body speeds (m/s at scale 1) its stride trots and gallops at, the rhythm a spur is scored against. */
+  stride?: { trot: number; gallop: number }
+  /** HA17: a `world/tags` tag; the links carrying it are the roads the reins keep to. */
+  roads?: string
+  /** HA17: the hit a rider takes when a charging body throws them from a galloping mount. */
+  thrown?: { damage: number; label: string }
 }
 
 const gait = pipe(number(), finite(), minValue(ZERO), maxValue(MAX_GAIT))

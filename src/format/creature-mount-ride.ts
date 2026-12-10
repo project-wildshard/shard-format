@@ -2,7 +2,10 @@
 /**
  * HOST-AUDIT HA17 (G9): the ride fields of a species `mount`, beside its seat and gaits (`creature-mount.ts`): riders,
  * turn rate, jump, stamina, taming, what else ends a ride and the event the zone hears, indoor riding, a huge mount's
- * deck on a movers row, and the saddle items that fit it.
+ * deck on a movers row, and the saddle items that fit it. Then the reins' own reads: the `stride` a spur is scored
+ * against (the body speeds, metres a second at scale 1, where its stride turns to a trot and a gallop), the `roads`
+ * the reins keep to (a `world/tags` tag: the links carrying it, in declared order, are the road lines), and the
+ * `thrown` hit a rider takes when a charging body (a stampede, a charge) strikes the mount hard at a gallop.
  */
 import {
   array,
@@ -18,6 +21,7 @@ import {
   number,
   picklist,
   pipe,
+  regex,
   strictObject,
   string,
 } from 'valibot'
@@ -38,6 +42,9 @@ type MountRideEntries = {
   readonly indoors: Optional<boolean>
   readonly deck: Optional<{ mover: string; carry: boolean; clearance: number }>
   readonly saddles: Optional<{ item: string; speed?: number }[]>
+  readonly stride: Optional<{ trot: number; gallop: number }>
+  readonly roads: Optional<string>
+  readonly thrown: Optional<{ damage: number; label: string }>
 }
 
 const MAX_RIDERS = 8
@@ -53,9 +60,18 @@ const MAX_SADDLES = 32
 const MOUNT_RELEASES = 3
 const ONE = 1
 const ZERO = 0
+/** Metres a second at scale 1: a stride's least step and its fastest (the gaits' own ceiling). */
+const MIN_STRIDE = 0.2
+const MAX_STRIDE = 40
+const MAX_DAMAGE = 10_000
+const MAX_LABEL = 128
+/** A `world/tags` tag id (`place-tags.ts`). */
+const TAG = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/u
+const MAX_TAG = 64
 const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
 const ref = pipe(string(), minLength(ONE), maxLength(MAX_ID))
+const stride = between(MIN_STRIDE, MAX_STRIDE)
 /** HA17: the ride fields beside the seat and gaits. */
 const MOUNT_RIDE_FIELDS: MountRideEntries = {
   riders: exactOptional(
@@ -114,6 +130,23 @@ const MOUNT_RIDE_FIELDS: MountRideEntries = {
         'each saddle item once',
       ),
     ),
+  ),
+  stride: exactOptional(
+    pipe(
+      strictObject({ trot: stride, gallop: stride }),
+      check(
+        (row: { trot: number; gallop: number }): boolean =>
+          row.trot < row.gallop,
+        'a stride trots before it gallops',
+      ),
+    ),
+  ),
+  roads: exactOptional(pipe(string(), regex(TAG), maxLength(MAX_TAG))),
+  thrown: exactOptional(
+    strictObject({
+      damage: between(ZERO, MAX_DAMAGE),
+      label: pipe(string(), minLength(ONE), maxLength(MAX_LABEL)),
+    }),
   ),
 }
 
