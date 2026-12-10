@@ -65,6 +65,8 @@ interface FormatMigration {
   readonly saveMigration?: string
   readonly apply: (shard: MigratingShard) => void
   readonly repairs?: (shard: Readonly<MigratingShard>) => boolean
+  /** A repair that learned to mend more names its revision, so stored copies are queued again (the chain id hashes it). */
+  readonly revision?: number
 }
 
 const ZERO = 0
@@ -161,6 +163,7 @@ function chainIdOf(
       to: step.to,
       touches: step.touches,
       affects: [...step.affects],
+      ...(step.revision === undefined ? {} : { revision: step.revision }),
     }),
   )
   return hash(

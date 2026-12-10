@@ -45,6 +45,18 @@
      }
     ]
    },
+   "state/state": {
+    "state": {
+     "player": [],
+     "shared": [
+      {
+       "name": "dust",
+       "privacy": "host",
+       "type": "f64"
+      }
+     ]
+    }
+   },
    "world/weather": {
     "rows": {
      "weather": [
@@ -144,6 +156,18 @@
       }
      }
     ]
+   },
+   "state/state": {
+    "state": {
+     "player": [],
+     "shared": [
+      {
+       "name": "dust",
+       "privacy": "host",
+       "type": "f64"
+      }
+     ]
+    }
    },
    "world/weather": {
     "rows": {

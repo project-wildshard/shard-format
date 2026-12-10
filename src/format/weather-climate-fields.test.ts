@@ -50,12 +50,17 @@ function planOf(field: Json): Json {
   }
 }
 
-function shardOf(field: Json = {}, weather: Json[] = []): MigratingShard {
+function shardOf(
+  field: Json = {},
+  weather: Json[] = [],
+  declared: Json[] = [{ name: FIELD, type: 'f64', privacy: 'host' }],
+): MigratingShard {
   return {
     index: { sections: [] },
     sections: new Map<string, unknown>([
       ['client/plan', planOf(field)],
       ['world/weather', { rows: { weather } }],
+      ['state/state', { state: { shared: declared, player: [] } }],
     ]),
     mounts: new Map(),
   }
@@ -108,15 +113,37 @@ test('a file with no weather row gets a calm row carrying the climate', (): void
   expect(weatherClimate.repairs?.(shard)).toBe(false)
 })
 
-test('an ease in seconds is one unit over them; a program row is a weather the step leaves alone', (): void => {
-  const shard = shardOf({ ease: { seconds: 4 } })
-  weatherClimate.apply(shard)
-  expect(rowsOf(shard)[0].climate.channels[0]).toMatchObject({
-    ease: 0.25,
-    easing: 'linear',
+test('a program row is a weather the step leaves alone, beside a plain row too (Codex r1)', (): void => {
+  const plain = {
+    id: 'sky',
+    states: [{ id: 'calm', next: 'calm', length: [60, 60] }],
+  }
+  for (const weather of [
+    [{ id: 'sky', program: 'p' }],
+    [plain, { id: 'storm', program: 'p' }],
+  ]) {
+    expect(weatherClimate.repairs?.(shardOf({}, weather))).toBe(false)
+  }
+})
+
+test('a field the shard does not declare as a host f64 field stays as it was (Codex r1)', (): void => {
+  for (const declared of [
+    [],
+    [{ name: FIELD, type: 'f64', privacy: 'public' }],
+    [{ name: FIELD, type: 'bool', privacy: 'host' }],
+  ]) {
+    expect(weatherClimate.repairs?.(shardOf({}, [], declared))).toBe(false)
+  }
+})
+
+test('an empty any was no clause to the old table, and is none in the hold (Codex r1)', (): void => {
+  const shard = shardOf({
+    steps: [{ when: { all: ['marsh.lit'], any: [] }, value: 1 }],
   })
-  const program = shardOf({}, [{ id: 'sky', program: 'p' }])
-  expect(weatherClimate.repairs?.(program)).toBe(false)
+  weatherClimate.apply(shard)
+  expect(rowsOf(shard)[0].climate.holds[0].while).toEqual({
+    all: ['marsh.lit'],
+  })
 })
 
 test('a linear channel names its ease; a field is a declared host f64 field one channel writes', (): void => {

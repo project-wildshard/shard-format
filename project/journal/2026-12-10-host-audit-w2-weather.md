@@ -25,3 +25,10 @@ channel where the emitters and the painted look read it.
   `noFileChange`: only a channel naming the new fields can fail them.
 - The engine half (linear ease, a first-step snap of held values, the
   page writing `field`) is on engine `plan/w2-generic`.
+- Codex round 1: the step names `revision: 2` (the chain id hashes
+  it), so copies the first cut left are queued again; it repairs only
+  when each channel's field is a declared host f64 field (else the
+  copy would not admit) and never beside a program row; an empty
+  `any` (no clause to the old table) is dropped from the hold; the old
+  schema only ever admitted `rate`, so the `seconds` branch went. The
+  corpus fixture declares its `dust` field.

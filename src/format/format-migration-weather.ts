@@ -115,8 +115,15 @@ function liveCondition(when: unknown): JsonRecord {
   if (!isRecord(when)) {
     return {}
   }
-  const { count, ...rest } = when
-  return isRecord(count) && countOf(when).need <= NONE ? rest : when
+  const { count, any, ...rest } = when
+  // Codex HA9 Wave 2 r1: an empty `any` was no clause to the old table; the climate's would never hold
+  const kept =
+    Array.isArray(any) && any.length === NONE
+      ? rest
+      : { ...rest, ...(any === undefined ? {} : { any }) }
+  return isRecord(count) && countOf(when).need <= NONE
+    ? kept
+    : { ...kept, ...(count === undefined ? {} : { count }) }
 }
 
 /** Codex HA9 r1: the old table took the first match, so a step with no flags is the value whenever no earlier step
@@ -132,18 +139,13 @@ function firstMatch(steps: readonly unknown[]): {
     : { fallback: live[open], reached: live.slice(NONE, open) }
 }
 
-/** The old field's constant-speed ease as a linear channel's: `rate` units a second, or one unit over `seconds`. */
+/** The old field's constant-speed ease as a linear channel's: `rate` units a second (the old schema's one ease). */
 function linearEase(ease: unknown): JsonRecord {
   if (!isRecord(ease)) {
     return {}
   }
-  const { rate, seconds } = ease
-  if (typeof rate === 'number') {
-    return { ease: rate, easing: 'linear' }
-  }
-  return typeof seconds === 'number' && seconds > NONE
-    ? { ease: ONE / seconds, easing: 'linear' }
-    : {}
+  const { rate } = ease
+  return typeof rate === 'number' ? { ease: rate, easing: 'linear' } : {}
 }
 
 /** One old field as a channel and its holds; undefined when it does not carry over. */
@@ -317,7 +319,52 @@ function carrierRow(): JsonRecord {
   }
 }
 
-/** The climate the step would write: the feature's, when the first plain row has none (or the file has no weather). */
+/** Whether `world/weather` has a row that names a program. */
+function hasProgramRow(sections: ReadonlyMap<string, unknown>): boolean {
+  const section = sections.get(WEATHER)
+  const rows = isRecord(section) ? section['rows'] : undefined
+  const weather = isRecord(rows) ? rows['weather'] : undefined
+  return (
+    Array.isArray(weather) &&
+    weather.some((row: unknown): boolean => isRecord(row) && 'program' in row)
+  )
+}
+
+/** The declared host f64 shared state fields (`state/state`), which a channel's `field` must name. */
+function hostFields(shard: Readonly<MigratingShard>): ReadonlySet<string> {
+  const section = shard.sections.get('state/state')
+  const state = isRecord(section) ? section['state'] : undefined
+  const shared = isRecord(state) ? state['shared'] : undefined
+  return new Set(
+    (Array.isArray(shared) ? shared : []).flatMap((row: unknown): string[] =>
+      isRecord(row) &&
+      row['type'] === 'f64' &&
+      row['privacy'] === 'host' &&
+      typeof row['name'] === 'string'
+        ? [row['name']]
+        : [],
+    ),
+  )
+}
+
+/** Codex HA9 Wave 2 r1: every channel writes a declared host f64 field, or the repaired file would not admit. */
+function fieldsDeclared(
+  shard: Readonly<MigratingShard>,
+  climate: Readonly<JsonRecord>,
+): boolean {
+  const declared = hostFields(shard)
+  const { channels } = climate
+  return (Array.isArray(channels) ? channels : []).every(
+    (channel: unknown): boolean =>
+      isRecord(channel) &&
+      (channel['field'] === undefined ||
+        (typeof channel['field'] === 'string' &&
+          declared.has(channel['field']))),
+  )
+}
+
+/** The climate the step would write: the feature's, when the first plain row has none (or the file has no weather);
+ *  never beside a program row (that row is the file's weather). */
 function pendingClimate(
   shard: Readonly<MigratingShard>,
 ): JsonRecord | undefined {
@@ -325,12 +372,15 @@ function pendingClimate(
   if (
     feature === undefined ||
     (plainRow(shard) === undefined && !noWeather(shard)) ||
+    hasProgramRow(shard.sections) ||
     anyClimate(shard)
   ) {
     return undefined
   }
   const climate = climateOf(feature)
-  return climate !== undefined && questFlagsFit(shard, feature, climate)
+  return climate !== undefined &&
+    questFlagsFit(shard, feature, climate) &&
+    fieldsDeclared(shard, climate)
     ? climate
     : undefined
 }
@@ -366,6 +416,8 @@ const weatherClimate: FormatMigration = {
   id: 'ha9-weather-climate',
   to: CURRENT,
   touches: 'data',
+  // HOST-AUDIT HA9 Wave 2 (Codex r1): the carrier row, dotted ids and linear channels reach copies the first cut left
+  revision: 2,
   // Codex HA11 r2: the engine reads none of it yet, so the cook's preparation stays good
   affects: [],
   apply: (shard: MigratingShard): void => {
@@ -424,17 +476,6 @@ function hasFeature(
     features.some(
       (row: unknown): boolean => isRecord(row) && row['kind'] === kind,
     )
-  )
-}
-
-/** Whether `world/weather` has a row that names a program. */
-function hasProgramRow(sections: ReadonlyMap<string, unknown>): boolean {
-  const section = sections.get(WEATHER)
-  const rows = isRecord(section) ? section['rows'] : undefined
-  const weather = isRecord(rows) ? rows['weather'] : undefined
-  return (
-    Array.isArray(weather) &&
-    weather.some((row: unknown): boolean => isRecord(row) && 'program' in row)
   )
 }
 
