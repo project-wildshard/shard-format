@@ -839,7 +839,11 @@ test('a panel may read the quest book and draw icons', (): void => {
           {
             repeat: { source: 'collections', as: 'c' },
             tag: 'i',
-            icon: { lookup: { a: 'pin' }, key: { read: 'c.id' }, fallback: 'book' },
+            icon: {
+              lookup: { a: 'pin' },
+              key: { read: 'c.id' },
+              fallback: 'book',
+            },
           },
         ],
       },
@@ -862,13 +866,21 @@ test('a panel may read the quest book and draw icons', (): void => {
   for (const icon of ['pin', 'wolf', 'kit:flame', '', { read: 'c.id' }]) {
     expect(admits([drawing(icon)])).toBe(true)
   }
-  for (const icon of [true, 42, '<svg/>', 'Wolf', either('pin', '<b>')]) {
+  const spelt = { concat: ['kit:', 'missing'] }
+  for (const icon of [
+    true,
+    42,
+    '<svg/>',
+    'Wolf',
+    either('pin', '<b>'),
+    spelt,
+  ]) {
     expect(admits([drawing(icon)])).toBe(false)
   }
   expect(
     admits([drawing({ lookup: { a: '<svg/>' }, key: 'a', fallback: '' })]),
   ).toBe(false)
-  // and an atlas cell it names is one the shard declares, in a lookup or a
+  // And an atlas cell it names is one the shard declares, in a lookup or a
   // choice as in a literal
   const rows = everyRow()
   for (const icon of [

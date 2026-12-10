@@ -461,7 +461,7 @@ const CollectionSchema: GenericSchema<Collection> = pipe(
           coins: exactOptional(whole(ONE, MAX_COINS)),
         }),
       ),
-      // a collection may pay nothing: a book of finds a panel draws (HA19, HA28)
+      // A collection may pay nothing: a book of finds a panel draws (HA19, HA28)
       maxLength(MAX_REWARDS),
     ),
   }),

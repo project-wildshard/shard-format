@@ -15,3 +15,7 @@ empty, and the names a panel's own data holds join the atlas check. Game glyphs 
 the old finds file had them. The docs now say what a `quests` panel reads, and that `rewards: []` is allowed but still
 required. The fifth, a deep expression overflowing a direct `safeParse`, is as old as `text` and `cls`: the section
 reader's depth limit stops it first, so it is left.
+
+Codex round 2: a `concat` icon could still spell an undeclared cell or markup from constant parts, so an icon takes no
+`concat` now (Nalati's needs a lookup and a literal, nothing more). The walker moved beside the atlas check in
+ui-widgets.ts, and the new lines keep to the lint ratchet and oxfmt.

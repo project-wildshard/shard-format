@@ -166,7 +166,7 @@ test('HA19: the quest table takes world conditions, fails, sense triggers, happe
   expect(admits({ flags: [], quests: [], triggers: [], dialogue: [] })).toBe(
     true,
   )
-  // a collection may pay nothing: a book of finds a panel draws
+  // A collection may pay nothing: a book of finds a panel draws
   const book = patched({
     collections: [
       { id: 'shells', title: 'Shells', finds: ['shell-1'], rewards: [] },
@@ -174,11 +174,12 @@ test('HA19: the quest table takes world conditions, fails, sense triggers, happe
   })
   expect(admits(book)).toBe(true)
   expect(questTableShardRules(book, CONTEXT)).toEqual([])
-  // Codex HA19 r1: `rewards` is still required, a find is a declared flag,
-  // and a collection pays at most 32 times
+})
+
+test('HA19: a collection pays nothing or at most 32 times, its finds declared', (): void => {
   const shells = Array.from(
     { length: 33 },
-    (_: unknown, n: number): string => `shell-${String(n + 1)}`,
+    (_unused: unknown, index: number): string => `shell-${String(index + 1)}`,
   )
   const pays = (row: Json): Json => ({
     flags: shells,
@@ -187,15 +188,15 @@ test('HA19: the quest table takes world conditions, fails, sense triggers, happe
     dialogue: [],
     collections: [{ id: 'shells', title: 'Shells', ...row }],
   })
-  const many = shells.map((_: string, n: number): Json => ({
-    count: n + 1,
+  const many = shells.map((_unused: string, index: number): Json => ({
+    count: index + 1,
     coins: 1,
   }))
+  const ceiling = many.slice(0, 32)
+  // Codex HA19 r1: `rewards` is still required, and a find is a declared flag
   expect(admits(pays({ finds: shells }))).toBe(false)
   expect(admits(pays({ finds: ['shell-99'], rewards: [] }))).toBe(false)
-  expect(admits(pays({ finds: shells, rewards: many.slice(0, 32) }))).toBe(
-    true,
-  )
+  expect(admits(pays({ finds: shells, rewards: ceiling }))).toBe(true)
   expect(admits(pays({ finds: shells, rewards: many }))).toBe(false)
 })
 

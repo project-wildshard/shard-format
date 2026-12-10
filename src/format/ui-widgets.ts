@@ -45,11 +45,7 @@ import {
 
 import { inputActionOwned } from './inputDeclarations.ts'
 import { TouchVerbsSchema } from './item-template.ts'
-import {
-  PanelDefinitionSchema,
-  panelIcons,
-  parsePanelDefinition,
-} from './panelTemplate.ts'
+import { PanelDefinitionSchema, parsePanelDefinition } from './panelTemplate.ts'
 import {
   SETTING_OPTION_ENTRIES,
   SETTING_WRITE_ENTRIES,
@@ -61,7 +57,12 @@ import { sketchReference } from './sketch.ts'
 import { atlasCellOf, IconRefSchema } from './ui-icons.ts'
 
 import type { TouchVerb } from './item-template.ts'
-import type { PanelDefinition, PanelDefinitionInput } from './panelTemplate.ts'
+import type {
+  PanelDefinition,
+  PanelDefinitionInput,
+  PanelTemplate,
+  PanelValue,
+} from './panelTemplate.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const NONE = 0
@@ -763,6 +764,34 @@ function bindingsOf(row: Readonly<UiWidget>): Bound[] {
   return [...valueBindingsOf(row), ...shown]
 }
 
+/** The names a panel icon's own data draws: its literal, a choice's two sides, a lookup's table and fallback. */
+function iconLiterals(icon: Readonly<PanelValue>): string[] {
+  if (typeof icon === 'string') {
+    return [icon]
+  }
+  if (typeof icon !== 'object') {
+    return []
+  }
+  if ('choose' in icon) {
+    return [...iconLiterals(icon.yes), ...iconLiterals(icon.no)]
+  }
+  if ('lookup' in icon) {
+    return [...Object.values(icon.lookup), icon.fallback].filter(
+      (name: string | number): name is string => typeof name === 'string',
+    )
+  }
+  return []
+}
+
+/** Every icon name a panel template and its children name in their own data. */
+function templateIcons(node: Readonly<PanelTemplate>): string[] {
+  const own = node.icon === undefined ? [] : iconLiterals(node.icon)
+  const children = (node.children ?? []).flatMap(
+    (child: Readonly<PanelTemplate>): string[] => templateIcons(child),
+  )
+  return [...own, ...children]
+}
+
 /** Every icon ref a row names. */
 function iconsOf(row: Readonly<UiWidget>): string[] {
   const own = 'icon' in row && typeof row.icon === 'string' ? [row.icon] : []
@@ -773,8 +802,13 @@ function iconsOf(row: Readonly<UiWidget>): string[] {
         )
       : []
   // Codex HA28 r1: a panel's icon names name atlas cells too
-  const panel = row.kind === 'panel' ? panelIcons(row.panel) : []
-  return [...own, ...verbs, ...panel]
+  const drawn =
+    row.kind === 'panel'
+      ? [row.panel.frame, ...(row.panel.body ?? [])].flatMap(
+          (node: Readonly<PanelTemplate>): string[] => templateIcons(node),
+        )
+      : []
+  return [...own, ...verbs, ...drawn]
 }
 
 /** Rows of which a shard has at most one: the theme, the badge, a plate per rank, a banner per moment. */
