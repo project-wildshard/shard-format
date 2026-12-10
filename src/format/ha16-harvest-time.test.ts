@@ -48,3 +48,12 @@ test('a shard admits a species harvest time through its rows and the older speci
   Reflect.set(wrong.rows.species.at(-1) ?? {}, 'harvestTime', { seconds: 0 })
   expect((): unknown => parseShardfile(wrong)).toThrow()
 })
+
+test('a view program lands up to 512 channels', async () => {
+  const { ViewProgramSchema } = await import('./viewProgram.ts')
+  const program = (channels: number): unknown => ({ system: 'fixture', budget: { pages: 2, ioBytes: 65_536, fuel: 1_000_000, targetMs: 2 },
+    samples: [{ kind: 'clock' }], transforms: [], bounds: { translation: 600, scale: [0, 4], shear: 0.2 },
+    channels: Array.from({ length: channels }, (_row: unknown, at: number) => ({ kind: 'look', look: 'fixture-look', param: `p${String(at)}` })) })
+  expect(v.safeParse(ViewProgramSchema, program(512)).issues?.map(issue => issue.message)).toBeUndefined()
+  expect(v.safeParse(ViewProgramSchema, program(513)).success).toBe(false)
+})

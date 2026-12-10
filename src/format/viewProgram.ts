@@ -26,6 +26,7 @@ const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOU
 const attribute = v.strictObject({ name: id, itemSize: count(1, 4) });
 const BATCH_ATTRIBUTES = 2;
 const VIEW_DRAWS = 8;
+const VIEW_CHANNELS = 512;
 const DRAW_CAPACITY = 4096;
 const LEAST = 1;
 const attributeList = v.pipe(v.array(attribute), v.minLength(LEAST), v.maxLength(BATCH_ATTRIBUTES));
@@ -103,7 +104,8 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
     v.strictObject({ kind: v.literal('attribute'), object: id, attribute: id, index: count(0, 65535), component: count(0, 3) }),
     v.strictObject({ kind: v.literal('cell'), cell: id }),
     v.strictObject({ kind: v.literal('tell'), tell: id, param: v.picklist(tellParams) }),
-  ])), v.maxLength(256)),
+  // HOST-AUDIT HA16: 512, so a module can write two visual fields to every slot of four 32-slot pools beside its own
+  ])), v.maxLength(VIEW_CHANNELS)),
   transforms: v.pipe(v.array(v.variant('kind', [
     v.strictObject({ kind: v.literal('object'), object: ref }),
     v.strictObject({ kind: v.literal('bone'), object: ref, bone: id }),

@@ -86,3 +86,7 @@ Codex round 1: a MUST that the tool leaned on the deprecated one-shard `held/equ
 page shows its held tool where the shard has one, and the engine holds with no tool otherwise; the tool's source moves
 with the item templates), the published id of a repeated step's copy in the docs, and a product-admission test (the
 rows, the older species contract, the drops rule, a refused time), which also put `harvestTime` on that contract.
+
+Codex round 2: round 1 resolved; the species lookbook's metadata now omits `harvestTime` as it omits `harvest`. Then one
+more: a view program lands up to 512 channels (was 256). The forest's ravens dim and fade a skinned carcass through two
+visual fields on each slot of four 32-slot pools, 256 channels before the draw's glow.

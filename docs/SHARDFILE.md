@@ -2915,7 +2915,9 @@ records, each playing its cue once, at a world point or unplaced,
 with a gain
 (SCRIPT-ABI, "Header and region directory"). A batch may write two
 per-instance attributes (`attributes`, one or two, not beside
-`attribute`), so a posed draw's two pose attributes move in one batch.
+`attribute`), so a posed draw's two pose attributes move in one batch. A
+program lands up to 512 channels (HA16; 256 before), so a module can
+write two visual fields of every slot of four 32-slot pools.
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no

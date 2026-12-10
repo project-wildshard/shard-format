@@ -582,7 +582,7 @@
   "./clientPlan#ClientFeatureSchema|38.rows.budget.pages": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"integer","expects":null,"requirement":"fn:cb673ad28c5bd64a"},{"kind":"validation","type":"min_value","expects":">=1","requirement":1},{"kind":"validation","type":"max_value","expects":"<=4","requirement":4}]},
   "./clientPlan#ClientFeatureSchema|38.rows.budget.targetMs": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=0.01","requirement":0.01},{"kind":"validation","type":"max_value","expects":"<=16","requirement":16}]},
   "./clientPlan#ClientFeatureSchema|38.rows.budget.targetMs>0": {"ref":"./clientPlan#ClientFeatureSchema|38.rows.bounds.scale[0]>0"},
-  "./clientPlan#ClientFeatureSchema|38.rows.channels": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=256","requirement":256}]},
+  "./clientPlan#ClientFeatureSchema|38.rows.channels": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=512","requirement":512}]},
   "./clientPlan#ClientFeatureSchema|38.rows.channels[]": {"type":"variant","expects":"Object"},
   "./clientPlan#ClientFeatureSchema|38.rows.channels[]|0": {"type":"strict_object","expects":"Object"},
   "./clientPlan#ClientFeatureSchema|38.rows.channels[]|0.field": {"type":"picklist","expects":"(\"x\" | \"y\" | \"z\" | \"pitch\" | \"yaw\" | \"roll\")"},
