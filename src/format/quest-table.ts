@@ -535,37 +535,49 @@ const GuideMomentSchema: GenericSchema<GuideMoment> = pipe(
   ),
 )
 
+/** HA19 (Wave 2): what a guide's `when` reads of the world: a guide is drawn on its player's page, which reads the night
+ *  (its sky's night past half) and no other world part. */
+const GUIDE_WORLD: ReadonlySet<string> = new Set(['night'])
+function guideWorldReadable(row: Readonly<Guide>): boolean {
+  return Object.keys(row.when?.world ?? {}).every((key: string): boolean =>
+    GUIDE_WORLD.has(key),
+  )
+}
+
 /** HA19 (Wave 2): a guide; its `when` uses `quests.ts`'s condition. */
 const guideOf = (
   condition: GenericSchema<QuestCondition>,
 ): GenericSchema<Guide> =>
-  strictObject({
-    id: ref,
-    quest: ref,
-    step: ref,
-    when: exactOptional(readingOf(condition)),
-    species: ref,
-    variant: exactOptional(ref),
-    path: pipe(
-      array(tuple([coord, coord])),
-      minLength(ONE),
-      maxLength(MAX_PATH),
-    ),
-    first: between(NONE, MAX_RANGE),
-    near: between(NONE, MAX_RANGE),
-    past: between(NONE, MAX_RANGE),
-    trot: between(NONE, MAX_PAUSE),
-    gone: between(NONE, MAX_PAUSE),
-    motion: strictObject({
-      trotSpeed: between(NONE, MAX_SPEED),
-      trotTurn: between(NONE, MAX_TURN),
-      faceTurn: between(NONE, MAX_TURN),
-      stopTurn: between(NONE, MAX_TURN),
+  pipe(
+    strictObject({
+      id: ref,
+      quest: ref,
+      step: ref,
+      when: exactOptional(readingOf(condition)),
+      species: ref,
+      variant: exactOptional(ref),
+      path: pipe(
+        array(tuple([coord, coord])),
+        minLength(ONE),
+        maxLength(MAX_PATH),
+      ),
+      first: between(NONE, MAX_RANGE),
+      near: between(NONE, MAX_RANGE),
+      past: between(NONE, MAX_RANGE),
+      trot: between(NONE, MAX_PAUSE),
+      gone: between(NONE, MAX_PAUSE),
+      motion: strictObject({
+        trotSpeed: between(NONE, MAX_SPEED),
+        trotTurn: between(NONE, MAX_TURN),
+        faceTurn: between(NONE, MAX_TURN),
+        stopTurn: between(NONE, MAX_TURN),
+      }),
+      sound: exactOptional(ref),
+      appear: exactOptional(GuideMomentSchema),
+      done: exactOptional(GuideMomentSchema),
     }),
-    sound: exactOptional(ref),
-    appear: exactOptional(GuideMomentSchema),
-    done: exactOptional(GuideMomentSchema),
-  })
+    check(guideWorldReadable, 'a guide reads only the night of the world'),
+  )
 
 /** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
 function questTableEntries(

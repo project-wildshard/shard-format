@@ -753,6 +753,11 @@ test('HA19 Wave 2: a guide leads a declared quest step; an achievement counts a 
     patched({ guides: [{ ...GUIDE, path: [[300, 0]] }] }),
     patched({ guides: [{ ...GUIDE, when: {} }] }),
     patched({ guides: [GUIDE, GUIDE] }),
+    // A world part a page cannot read for its guide (it reads only the night)
+    patched({
+      guides: [{ ...GUIDE, when: { world: { night: true, fighting: false } } }],
+    }),
+    patched({ guides: [{ ...GUIDE, when: { world: { tide: { min: 0 } } } }] }),
     // A compendium achievement with no event, or counting more than once
     patched({ achievements: [withoutEvent] }),
     patched({ achievements: [{ ...FILLED, count: 2 }] }),

@@ -115,7 +115,7 @@
   "./quests#QuestDataSchema.flags": {"ref":"./questRuntime#QuestContentDocumentSchema.chapters[].intro?.markers?[].hideWhen?.all?"},
   "./quests#QuestDataSchema.guides": {"type":"exact_optional","expects":"Array"},
   "./quests#QuestDataSchema.guides?": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=64","requirement":64},{"kind":"validation","type":"check","expects":null,"requirement":"fn:50e6abd63ef9e449"}]},
-  "./quests#QuestDataSchema.guides?[]": {"type":"strict_object","expects":"Object"},
+  "./quests#QuestDataSchema.guides?[]": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:9da20a5d5179f2ac"}]},
   "./quests#QuestDataSchema.guides?[].appear": {"type":"exact_optional","expects":"Object"},
   "./quests#QuestDataSchema.guides?[].appear?": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:8f0979156ecf1984"}]},
   "./quests#QuestDataSchema.guides?[].appear?.sets": {"type":"exact_optional","expects":"Array"},

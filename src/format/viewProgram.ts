@@ -49,6 +49,16 @@ function batchesFitDraws(rows: Readonly<{ draws?: readonly Readonly<{ id: string
   return (rows.batches ?? []).every((row: Readonly<{ draw: string; capacity: number }>): boolean => row.capacity <= (owned.get(row.draw) ?? row.capacity));
 }
 const drawRow = v.strictObject({ id, library: id, capacity: count(LEAST, DRAW_CAPACITY) });
+/** HOST-AUDIT HA19 (Wave 2): at most this many puff pools a program, each of at most this many spheres (the engine's
+ *  dome puff pool's own bound). */
+const VIEW_PUFF_POOLS = 8;
+const PUFF_COUNT = 16;
+const COLOUR_MAX = 16;
+const colour = v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(COLOUR_MAX));
+const puffRow = v.strictObject({ id, color: v.tuple([colour, colour, colour]), count: count(LEAST, PUFF_COUNT) });
+/** HA19: each puff pool's id once. */
+function puffsNamedOnce(rows: readonly Readonly<{ id: string }>[]): boolean { return new Set(rows.map((row: Readonly<{ id: string }>): string => row.id)).size === rows.length; }
+const puffs = v.pipe(v.array(puffRow), v.maxLength(VIEW_PUFF_POOLS), v.check<v.InferOutput<typeof puffRow>[], string>(puffsNamedOnce, 'Each view puff pool id once'));
 const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferOutput<typeof drawRow>[], string>(drawsNamedOnce, 'Each view draw id once'));
 /**
  * G600 L7: a view module (SCRIPT-ABI v2, lane 3) and where its frame comes from and lands, as rows
@@ -73,7 +83,8 @@ const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferO
  * per-instance attribute, or with `attributes` (one or two, HOST-AUDIT HA16) each one's components in order (a posed
  * draw's two pose attributes); a frame that writes none keeps the draw as it was. `draws` are posed draws the program
  * owns (HA16): each a posed library's instanced draw of up to `capacity` copies, added to the scene and lent to its own
- * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `sounds` are the cues a frame may play (each
+ * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `puffs` are dome puff pools the program owns (HA19), lent to its own
+ * channels and transforms as objects `<id>.<n>`. `sounds` are the cues a frame may play (each
  * a cue id its shard declares), at most `capacity` a frame, as view sound records (view-sound.ts): a one-shot voice at a world point or
  * unplaced, with a gain. A program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
  * reaches the sim or a save.
@@ -116,6 +127,11 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   /** HOST-AUDIT HA16: posed draws the program owns, each a posed library (a named product file, as a page draw's) drawn
    *  `capacity` copies at most, added to the scene and lent to its own batches under `id` */
   draws: v.exactOptional(draws),
+  /** HOST-AUDIT HA19 (Wave 2): puff pools the program owns, each `count` dome spheres in `color` (linear, above 1 glows),
+   *  hidden, added to the scene and lent to its own channels and transforms as objects `<id>.<n>` (n from 0): a module
+   *  bursts a puff by placing and scaling it (an `object` transform), showing it (`visible`) and writing its `uAlpha` and
+   *  `uTime` uniforms each frame, as a quest view host drew its puffs */
+  puffs: v.exactOptional(puffs),
   sounds: v.exactOptional(sounds),
   /** a written matrix's translation length, column scale range and normalized column cross-dot stay inside these */
   bounds: v.strictObject({ translation: v.pipe(finite, v.minValue(0)), scale: v.tuple([v.pipe(finite, v.minValue(0)), v.pipe(finite, v.minValue(0))]), shear: v.pipe(finite, v.minValue(0), v.maxValue(1)) }),
@@ -253,6 +269,15 @@ interface ViewProgramRowsInputFields {
         library: string;
         capacity: number;
     })[];
+    puffs?: ({
+        id: string;
+        color: [
+            number,
+            number,
+            number
+        ];
+        count: number;
+    })[];
     sounds?: {
         cues: (string)[];
         capacity: number;
@@ -379,6 +404,15 @@ interface ViewProgramRowsFields {
         id: string;
         library: string;
         capacity: number;
+    })[];
+    puffs?: ({
+        id: string;
+        color: [
+            number,
+            number,
+            number
+        ];
+        count: number;
     })[];
     sounds?: {
         cues: (string)[];
