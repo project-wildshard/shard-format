@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { VIEW_SOUND } from './view-sound.ts';
+import { VIEW_WORLD_FIELD } from './view-world-field.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128)), finite = v.pipe(v.number(), v.finite());
 const count = (min: number, max: number) => v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max));
@@ -22,6 +23,18 @@ const ref: v.GenericSchema<ViewTargetRefInput, ViewTargetRef> = v.union([id, v.s
 const uniqueCues = (rows: readonly string[]): boolean => new Set(rows).size === rows.length;
 const cues = v.pipe(v.array(id), v.nonEmpty(), v.maxLength(VIEW_SOUND.cues), v.check<string[], string>(uniqueCues, 'Each view sound cue once'));
 const sounds = v.strictObject({ cues, capacity: count(VIEW_SOUND.least, VIEW_SOUND.capacity) });
+/** Codex HA7 r1: one view command record's bytes (the sim lanes' kind-10 record). */
+const COMMAND_BYTES = 64;
+/** A row that lends no records. */
+const NO_COMMANDS = 0;
+/** Codex HA7 r1/r2: the lane's command records (`sounds` and `worldFields` share one capacity) leave room in `ioBytes`
+ *  for the header and the other regions: the records alone must be smaller than the IO. A lower bound only: the engine
+ *  lays out the whole IO (header, directory, bindings, samples and every region) and sizes it itself. */
+function commandsFitIo(rows: Readonly<{ budget: Readonly<{ ioBytes: number }>; sounds?: Readonly<{ capacity: number }>; worldFields?: Readonly<{ capacity: number }> }>): boolean {
+  return ((rows.sounds?.capacity ?? NO_COMMANDS) + (rows.worldFields?.capacity ?? NO_COMMANDS)) * COMMAND_BYTES < rows.budget.ioBytes;
+}
+/** HOST-AUDIT HA7 (Wave 2): the `view.worldField` (106) records a frame may write. */
+const worldFields = v.strictObject({ capacity: count(VIEW_WORLD_FIELD.least, VIEW_WORLD_FIELD.capacity) });
 /** A per-instance attribute a batch writes: its name and how many components of each copy's (1 to 4). */
 const attribute = v.strictObject({ name: id, itemSize: count(1, 4) });
 const BATCH_ATTRIBUTES = 2;
@@ -49,6 +62,57 @@ function batchesFitDraws(rows: Readonly<{ draws?: readonly Readonly<{ id: string
   return (rows.batches ?? []).every((row: Readonly<{ draw: string; capacity: number }>): boolean => row.capacity <= (owned.get(row.draw) ?? row.capacity));
 }
 const drawRow = v.strictObject({ id, library: id, capacity: count(LEAST, DRAW_CAPACITY) });
+/** HOST-AUDIT HA19 (Wave 2): at most this many puff pools a program, each of at most this many spheres (the engine's
+ *  dome puff pool's own bound). */
+const VIEW_PUFF_POOLS = 8;
+const PUFF_COUNT = 16;
+const COLOUR_MIN = 0;
+const COLOUR_MAX = 16;
+const colour = v.pipe(v.number(), v.finite(), v.minValue(COLOUR_MIN), v.maxValue(COLOUR_MAX));
+/** Codex HA19 r1/r2: a pool's sphere names (`<id>.<n>`, n to 15) stay inside a target reference's 128 characters. */
+const PUFF_ID_LENGTH = 125;
+const puffId = v.pipe(v.string(), v.minLength(LEAST), v.maxLength(PUFF_ID_LENGTH));
+const puffRow = v.strictObject({ id: puffId, color: v.strictTuple([colour, colour, colour]), count: count(LEAST, PUFF_COUNT) });
+/** Codex HA19 r1: a channel or transform naming a pool's sphere names one the pool has (`<id>.<n>`, n under its count). */
+const SPHERE_SLOT = /^(?<slot>0|[1-9]\d*)$/u;
+/** Codex HA19 r2/r3: What a program may do to a puff sphere: show it, set its uniforms (its alpha is `uAlpha`), place it. */
+const SPHERE_USES: ReadonlySet<string> = new Set(['channel:visible', 'channel:uniform', 'transform:object']);
+/** Codex HA19 r3: a pool's name with a numeric tail names a sphere; any other tail is another owner's object. */
+const NUMERIC_TAIL = /^\d+$/u;
+type PuffPool = Readonly<{ id: string; count: number }>;
+type SphereUse = Readonly<{ use: string; object: string }>;
+/** A channel's or transform's use of its object, as `<side>:<kind>`, when it names one. */
+function sphereUse(side: string, row: unknown): SphereUse[] {
+  if (typeof row !== 'object' || row === null || !('object' in row) || typeof row.object !== 'string' || !('kind' in row) || typeof row.kind !== 'string') {
+    return [];
+  }
+  return [{ use: `${side}:${row.kind}`, object: row.object }];
+}
+/** The pool that owns a sphere name: the longest pool id it starts with (a pool `lead.inner` beside a pool `lead`). */
+function sphereOwner(pools: readonly PuffPool[], object: string): PuffPool | undefined {
+  const owners = pools.filter((pool: PuffPool): boolean => object.startsWith(`${pool.id}.`));
+  const longest = Math.max(...owners.map((pool: PuffPool): number => pool.id.length));
+  return owners.find((pool: PuffPool): boolean => pool.id.length === longest);
+}
+function puffSpheresHeld(rows: Readonly<{ puffs?: readonly PuffPool[]; channels: readonly unknown[]; transforms: readonly unknown[] }>): boolean {
+  const pools = rows.puffs ?? [];
+  const named = [...rows.channels.flatMap((row: unknown): SphereUse[] => sphereUse('channel', row)), ...rows.transforms.flatMap((row: unknown): SphereUse[] => sphereUse('transform', row))];
+  return named.every(({ use, object }: SphereUse): boolean => {
+    const owner = sphereOwner(pools, object);
+    if (owner === undefined) {
+      return true;
+    }
+    const tail = object.slice(owner.id.length + LEAST);
+    if (!NUMERIC_TAIL.test(tail)) {
+      return true;
+    }
+    const slot = SPHERE_SLOT.exec(tail)?.groups?.['slot'];
+    return slot !== undefined && Number(slot) < owner.count && SPHERE_USES.has(use);
+  });
+}
+/** HA19: each puff pool's id once. */
+function puffsNamedOnce(rows: readonly Readonly<{ id: string }>[]): boolean { return new Set(rows.map((row: Readonly<{ id: string }>): string => row.id)).size === rows.length; }
+const puffs = v.pipe(v.array(puffRow), v.maxLength(VIEW_PUFF_POOLS), v.check<v.InferOutput<typeof puffRow>[], string>(puffsNamedOnce, 'Each view puff pool id once'));
 const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferOutput<typeof drawRow>[], string>(drawsNamedOnce, 'Each view draw id once'));
 /**
  * G600 L7: a view module (SCRIPT-ABI v2, lane 3) and where its frame comes from and lands, as rows
@@ -73,9 +137,13 @@ const draws = v.pipe(v.array(drawRow), v.maxLength(VIEW_DRAWS), v.check<v.InferO
  * per-instance attribute, or with `attributes` (one or two, HOST-AUDIT HA16) each one's components in order (a posed
  * draw's two pose attributes); a frame that writes none keeps the draw as it was. `draws` are posed draws the program
  * owns (HA16): each a posed library's instanced draw of up to `capacity` copies, added to the scene and lent to its own
- * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `sounds` are the cues a frame may play (each
- * a cue id its shard declares), at most `capacity` a frame, as view sound records (view-sound.ts): a one-shot voice at a world point or
- * unplaced, with a gain. A program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
+ * batches under its id, so a module poses a shard's wildlife without an owner lending the draw. `puffs` are dome puff pools the program owns (HA19), lent to its own
+ * channels and transforms as objects `<id>.<n>`. `sounds` are the cues a frame may play (each
+ * a cue id its shard declares), as view sound records (view-sound.ts): a one-shot voice at a world point or
+ * unplaced, with a gain. `worldFields` lets a frame write the shard's `script` world fields as
+ * `view.worldField` records (view-world-field.ts, which says how command records sit on the view lane). The two
+ * `capacity` values sum to one pool of records a frame that either may spend. A
+ * program sampling a piece or a group its owner lacks installs nothing. Client-only; nothing
  * reaches the sim or a save.
  */
 export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgramRows> = v.pipe(v.strictObject({
@@ -116,7 +184,15 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   /** HOST-AUDIT HA16: posed draws the program owns, each a posed library (a named product file, as a page draw's) drawn
    *  `capacity` copies at most, added to the scene and lent to its own batches under `id` */
   draws: v.exactOptional(draws),
+  /** HOST-AUDIT HA19 (Wave 2): puff pools the program owns, each `count` dome spheres in `color` (linear, above 1 glows),
+   *  hidden, added to the scene and lent to its own channels and transforms as objects `<id>.<n>` (n from 0): a module
+   *  bursts a puff by placing and scaling it (an `object` transform), showing it (`visible`) and writing its `uAlpha` and
+   *  `uTime` uniforms each frame, as a quest view host drew its puffs */
+  puffs: v.exactOptional(puffs),
   sounds: v.exactOptional(sounds),
+  /** HOST-AUDIT HA7 (Wave 2): the shard's `script` world fields a frame may write, as `view.worldField` (106) command
+   *  records (view-world-field.ts); `capacity` joins `sounds.capacity` in one shared pool */
+  worldFields: v.exactOptional(worldFields),
   /** a written matrix's translation length, column scale range and normalized column cross-dot stay inside these */
   bounds: v.strictObject({ translation: v.pipe(finite, v.minValue(0)), scale: v.tuple([v.pipe(finite, v.minValue(0)), v.pipe(finite, v.minValue(0))]), shear: v.pipe(finite, v.minValue(0), v.maxValue(1)) }),
 }), v.check(rows => (rows.system === undefined) !== (rows.slot === undefined) && (rows.slot === undefined || rows.before.length === 0),
@@ -129,7 +205,9 @@ export const ViewProgramSchema: v.GenericSchema<ViewProgramRowsInput, ViewProgra
   const tells = new Map<string, string[]>();
   for (const row of rows.channels) if (row.kind === 'tell') tells.set(row.tell, [...(tells.get(row.tell) ?? []), row.param]);
   return [...tells.values()].every(params => viewTellShape(params) !== null);
-}, 'Each tell names exactly one shape\'s parameters, each once'), v.check<ViewProgramRows, string>(batchesFitDraws, 'A batch writes no more copies than its own draw holds'));
+}, 'Each tell names exactly one shape\'s parameters, each once'), v.check<ViewProgramRows, string>(batchesFitDraws, 'A batch writes no more copies than its own draw holds'),
+v.check<ViewProgramRows, string>(puffSpheresHeld, 'A view puff sphere is one its pool holds'),
+v.check<ViewProgramRows, string>(commandsFitIo, 'A view program\'s command records fit inside its IO'));
 
 
 
@@ -253,8 +331,20 @@ interface ViewProgramRowsInputFields {
         library: string;
         capacity: number;
     })[];
+    puffs?: ({
+        id: string;
+        color: [
+            number,
+            number,
+            number
+        ];
+        count: number;
+    })[];
     sounds?: {
         cues: (string)[];
+        capacity: number;
+    };
+    worldFields?: {
         capacity: number;
     };
     bounds: {
@@ -380,8 +470,20 @@ interface ViewProgramRowsFields {
         library: string;
         capacity: number;
     })[];
+    puffs?: ({
+        id: string;
+        color: [
+            number,
+            number,
+            number
+        ];
+        count: number;
+    })[];
     sounds?: {
         cues: (string)[];
+        capacity: number;
+    };
+    worldFields?: {
         capacity: number;
     };
     bounds: {

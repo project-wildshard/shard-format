@@ -1565,8 +1565,10 @@ the engine poses it each tick from the named `body` (a `creatures`
 spawn that places one body, with no `count`, or a runtime actor),
 `offset` metres (each axis up to 50) in the body's frame, turned with
 the body's yaw plus `yaw` (±π, default 0). `carry` says whether riders
-keep its momentum when they leave it and `clearance` is the headroom
-kept over its deck (0.5 to 20 m). Its trigger is `always`, with no
+keep its momentum when they leave it, and `clearance` (0.5 to 20 m)
+is how far above the deck a jumping rider still rides with it: a jump
+on a walking mount lands where it left, as on a ship's deck. A rider
+who rises past it, or walks off, leaves the deck. Its trigger is `always`, with no
 clip, `carry`, `atEnd` or `restoreFrom`. It lowers to
 `MOVER_DRIVER_MODULES.follow` (native only, no guest module) with
 input `[x, y, z, yaw, carry 0/1, clearance]`. It keeps no state of its own:
@@ -2232,10 +2234,13 @@ Colours are linear RGB, distances metres, times seconds.
   length (`world field files: ...`) until the D step refuses it.
 - a `script` field is written by the view command `view.worldField`
   (ABI id 106, in `WORLD_FIELD_COMMANDS` beside `SCRIPT_COMMANDS` until
-  the engine lowers it): operands `[field, channel, x, z, radius,
-  value, mode]`, `field` the row's place in `look.fields` (0 first),
-  the cells within `radius` set (`mode` 0), raised to at least (1) or
-  lowered to at most (2) `value`, then relaxing to `rest`.
+  the engine lowers it), a v2 view lane command record from a
+  `view.program` row with `worldFields`: its target the row's place
+  in `look.fields` (0 first), operands `[channel, x, z, radius, value,
+  mode]`, the cells whose centres lie within `radius` (and always the
+  cell holding x, z, even at radius 0) set
+  (`mode` 0), raised to at least (1) or lowered to at most (2) `value`
+  (held to 0..1), then relaxing to `rest`.
 
 Graph budgets: the 16-step loop cap and the sky graph's zero samplers
 stand. The re-audit's over-cap cases (24-tap sun shafts, a 14-plus-5
@@ -2490,6 +2495,13 @@ how far they chase. Metres, seconds.
     free place no player sees, at least `near` from every player and
     within `far` of that one. A body in view stays. `far` > `near`.
     The engine refuses it on a camp that rides a mover.
+  - `stream` (Wave 2, read by the engine that pins 0.110): the random
+    stream the camp's bodies' brains draw from as they adopt and every
+    tick after. Absent or `shared`, the world's one ai stream, routed
+    as before. `own`, a stream of the camp's own, seeded from the
+    world's seed and the camp's id and kept in the world's snapshot,
+    so the camp's brain draws never advance the shared ai stream.
+    Placement draws are the camp's own seed either way.
   - a camp with points may name a declared `groups` controller as its
     `brain`: the controller's exact `members` roster names the camp's
     bodies (point ids or `<camp>.<n>`) like spawn rows, so the roster
@@ -2751,7 +2763,8 @@ optional fields:
 - `deck`: a huge mount others stand on rides a native `movers` row
   (G16) with a `follow` driver on one spawn of this species. The deck
   says whether riders on it keep its momentum (`carry`) and its
-  `clearance` (headroom, 0.5 to 20 m), and its mover's driver says the
+  `clearance` (0.5 to 20 m: how far above the deck a jumping rider
+  still rides with it), and its mover's driver says the
   same;
 - `saddles`: the items that fit it, each adding `speed` (a share of
   each gait, up to 2).
@@ -2889,9 +2902,26 @@ it refuses world conditions, fails and goals rather than skip them:
   one before. A quest is in one chapter at most.
 - `collections`: `finds` (flags) and the `rewards` at rising counts
   (flags set, coins).
+- `guides` (Wave 2): a quest's actor that leads each player along a
+  `path` of points while the quest's `step` is theirs and `when`
+  holds: a declared `species` (and `variant`), drawn on that player's
+  page only (no combat, aim or map target). It stands at the first
+  point once the player comes within `first` m, waits facing them until
+  they are within `near` m of it (or `past` m nearer the last point
+  than it is), trots `trot` seconds toward the next point (`motion`:
+  its trot speed and turn rates), is gone `gone` seconds and stands at
+  that point; past the last point it is done. It makes its `sound` as
+  it goes. Its `appear` (the first time it stands) and `done` each set
+  flags and show a `toast` to that player. It vanishes when the step or
+  `when` ends and starts over from the first point.
+- an `achievements` row's `compendium` (Wave 2): `id`, a `ui/compendium`
+  row, and `reached` (`seen` or `taken`). The row's `event` is counted
+  once (its `count` is 1) the moment every entry of that compendium has
+  reached the state; a taken entry has been seen.
 
 Every flag a row names is declared. A world condition reads a
-declared day clock, water body, weather channel and page layer, and a
+declared day clock (except a guide's `night`, which reads its
+player's page's sky), water body, weather channel and page layer, and a
 level band starts at or below `player/levels`' top, and a weather
 band sits inside its channel's range. A happening id is apart from
 every quest id. Its logic runs on a decision row bound to it
@@ -2948,14 +2978,23 @@ step is never attached. The rest is not a view: creatures that are
 combat targets, a timed harvest and first sightings are G8 population
 rows, and a quest's actors, achievement and live water level are quest
 table rows. A flock's calls are view sounds: the rows declare the cues
-(`sounds`) and a frame proposes none up to `sounds.capacity` sound
-records, each playing its cue once, at a world point or unplaced,
+(`sounds`) and a frame proposes none up to `sounds.capacity` plus
+any `worldFields.capacity` records (one pool either id may spend, see
+below), each sound playing its cue once, at a world point or unplaced,
 with a gain
 (SCRIPT-ABI, "Header and region directory"). A batch may write two
 per-instance attributes (`attributes`, one or two, not beside
 `attribute`), so a posed draw's two pose attributes move in one batch. A
 program lands up to 512 channels (HA16; 256 before), so a module can
-write two visual fields of every slot of four 32-slot pools.
+write two visual fields of every slot of four 32-slot pools. A
+program with `worldFields` `{capacity}` (HA7, Wave 2: 1 to 64) may
+write the shard's `script` world fields (`look.fields`) with
+`view.worldField` (106) command records, each setting, raising or
+lowering one channel's cells in a disc, which then relax back to rest.
+`sounds` and `worldFields` share one record pool: their capacities
+summed, records of either id, all fitting in `budget.ioBytes`
+(SCRIPT-ABI, "Header and region directory"). The engine page's wiring
+of `worldFields` is still to come.
 Deprecated with no migration (`views.ambient-life`,
 `views.quest-views`): a shard writes its rows and module when it
 rebuilds, and the kinds, the file family and their readers go once no

@@ -6,7 +6,8 @@
  * - **world conditions** (`world` on every condition): the one world-phase read (`night`, or day `phase`s), weather
  *   bands, water depth, indoor, height (as a spawn reads them, HA15), plus the world water's level (`tide`), whether
  *   the player is `mounted`, their `level` band, the `world/pages` `layers` they stand on and whether an encounter is
- *   `fighting` them. A condition no longer reads flags only.
+ *   `fighting` them. A condition no longer reads flags only. A guide's `when` reads only `night` of the world (its
+ *   player's page reads no other world part).
  * - **a step's goal**: `need` events of a `kind` (kill, collect, talk, reach, interact, or a named event a WASM row
  *   signals) matching `match`, maybe only in tagged places, counted from when the step begins; it raises `sets`.
  * - **a step's fail**: a condition, a time limit, or both; the flags a failure sets, and whether the step is tried
@@ -21,6 +22,9 @@
  * - **collections**: finds (flags) and what a count of them pays.
  * - **events**: the quest events a WASM row signals (its `signal` command, in the `signals` catalogue after the
  *   movers' ends) and an `event` goal counts.
+ * - **guides**: a quest's actor that leads each player along a path while a step of the quest is theirs (Wave 2): a
+ *   declared species, woken near its first point, waiting for the player, trotting on, gone a moment and standing at
+ *   the next point, raising flags as it first appears and as it reaches the end.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -168,6 +172,36 @@ type Collection = {
   finds: string[]
   rewards: CollectionReward[]
 }
+/** HA19 (Wave 2): what a guide's moment raises for the player it walks for: flags, and a line shown to them. */
+type GuideMoment = { sets?: string[]; toast?: string }
+/** HA19 (Wave 2): a quest's actor that leads each player along `path` while the quest's `step` is theirs and `when`
+ *  holds. It wakes at the first point as the player comes within `first` m, waits there facing them until they are
+ *  within `near` m of it (or `past` m nearer the last point than it is), trots `trot` seconds toward the next point,
+ *  is gone `gone` seconds, and stands at that point; past the last it is done. It vanishes when the step or `when`
+ *  ends, and starts over from the first point. Presentation on each player's page: no combat, aim or map target. */
+type Guide = {
+  id: string
+  quest: string
+  step: string
+  when?: QuestCondition
+  species: string
+  variant?: string
+  path: [number, number][]
+  first: number
+  near: number
+  past: number
+  trot: number
+  gone: number
+  motion: {
+    trotSpeed: number
+    trotTurn: number
+    faceTurn: number
+    stopTurn: number
+  }
+  sound?: string
+  appear?: GuideMoment
+  done?: GuideMoment
+}
 /** HA19: the lists the table gains. */
 type QuestTable = {
   events?: string[]
@@ -175,6 +209,7 @@ type QuestTable = {
   boards?: Board[]
   chapters?: Chapter[]
   collections?: Collection[]
+  guides?: Guide[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -202,6 +237,10 @@ const MAX_BEACON = 30_000
 const MAX_SECONDS = 86_400
 const MAX_EVERY = 604_800
 const MIN_EVERY = 60
+const MAX_PATH = 256
+const MAX_PAUSE = 600
+const MAX_SPEED = 80
+const MAX_TURN = 50
 
 const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
@@ -485,6 +524,62 @@ const CollectionSchema: GenericSchema<Collection> = pipe(
   ),
 )
 
+const GuideMomentSchema: GenericSchema<GuideMoment> = pipe(
+  strictObject({
+    sets: exactOptional(idList(MAX_FLAGS)),
+    toast: exactOptional(text),
+  }),
+  check(
+    (row: GuideMoment): boolean =>
+      row.sets !== undefined || row.toast !== undefined,
+    'a guide moment raises a flag or shows a line',
+  ),
+)
+
+/** HA19 (Wave 2): what a guide's `when` reads of the world: a guide is drawn on its player's page, which reads the night
+ *  (its sky's night past half) and no other world part. */
+const GUIDE_WORLD: ReadonlySet<string> = new Set(['night'])
+function guideWorldReadable(row: Readonly<Guide>): boolean {
+  return Object.keys(row.when?.world ?? {}).every((key: string): boolean =>
+    GUIDE_WORLD.has(key),
+  )
+}
+
+/** HA19 (Wave 2): a guide; its `when` uses `quests.ts`'s condition. */
+const guideOf = (
+  condition: GenericSchema<QuestCondition>,
+): GenericSchema<Guide> =>
+  pipe(
+    strictObject({
+      id: ref,
+      quest: ref,
+      step: ref,
+      when: exactOptional(readingOf(condition)),
+      species: ref,
+      variant: exactOptional(ref),
+      path: pipe(
+        array(tuple([coord, coord])),
+        minLength(ONE),
+        maxLength(MAX_PATH),
+      ),
+      first: between(NONE, MAX_RANGE),
+      near: between(NONE, MAX_RANGE),
+      past: between(NONE, MAX_RANGE),
+      trot: between(NONE, MAX_PAUSE),
+      gone: between(NONE, MAX_PAUSE),
+      motion: strictObject({
+        trotSpeed: between(NONE, MAX_SPEED),
+        trotTurn: between(NONE, MAX_TURN),
+        faceTurn: between(NONE, MAX_TURN),
+        stopTurn: between(NONE, MAX_TURN),
+      }),
+      sound: exactOptional(ref),
+      appear: exactOptional(GuideMomentSchema),
+      done: exactOptional(GuideMomentSchema),
+    }),
+    check(guideWorldReadable, 'a guide reads only the night of the world'),
+  )
+
 /** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
 function questTableEntries(
   condition: GenericSchema<QuestCondition>,
@@ -495,6 +590,7 @@ function questTableEntries(
     boards: exactOptional(rowsOf(BoardSchema, MAX_ROWS)),
     chapters: exactOptional(rowsOf(ChapterSchema, MAX_ROWS)),
     collections: exactOptional(rowsOf(CollectionSchema, MAX_ROWS)),
+    guides: exactOptional(rowsOf(guideOf(condition), MAX_ROWS)),
   }
 }
 
@@ -511,7 +607,7 @@ type QuestTableData = Readonly<QuestTable> &
     flags: readonly string[]
     quests: readonly Readonly<{
       id: string
-      steps: readonly TableStep[]
+      steps: readonly (TableStep & Readonly<{ id: string }>)[]
     }>[]
     triggers: readonly Readonly<{ kind: string; flag: string }>[]
   }>
@@ -555,11 +651,28 @@ function outcomeFlags(row: Readonly<Outcome> | undefined): string[] {
   return [...(row?.sets ?? []), ...(row?.clears ?? [])]
 }
 
-/** The flags a happening, a collection and a step's fail name. */
+/** The flags a guide's moments raise. */
+function guideSets(guides: readonly Readonly<Guide>[] | undefined): string[] {
+  const moments = (guides ?? []).flatMap(
+    (row: Readonly<Guide>): (GuideMoment | undefined)[] => [
+      row.appear,
+      row.done,
+    ],
+  )
+  return moments.flatMap(
+    (row: Readonly<GuideMoment> | undefined): string[] => row?.sets ?? [],
+  )
+}
+
+/** The flags a happening, a collection, a guide and a step's fail name. */
 function tableFlags(data: QuestTableData): string[] {
   const happenings = data.happenings ?? []
   const collections = data.collections ?? []
   return [
+    ...guideSets(data.guides),
+    ...(data.guides ?? []).flatMap((row: Readonly<Guide>): string[] =>
+      conditionFlags(row.when),
+    ),
     ...happenings
       .flatMap((row: Readonly<Happening>): (Outcome | undefined)[] => [
         row.outcome?.won,
@@ -656,9 +769,10 @@ function chapterChecks(
   ]
 }
 
-/** The flags the table's other rows write: triggers, fails, outcomes and collection rewards. */
+/** The flags the table's other rows write: triggers, fails, outcomes, collection rewards and guides. */
 function writtenFlags(data: QuestTableData): string[] {
   return [
+    ...guideSets(data.guides),
     ...data.triggers.map((row: Readonly<{ flag: string }>): string => row.flag),
     ...data.quests
       .flatMap(
@@ -705,6 +819,18 @@ function ownedFlagsHold(data: QuestTableData): boolean {
   )
 }
 
+/** A guide names a declared quest and one of its steps. */
+function guideStep(data: QuestTableData, row: Readonly<Guide>): boolean {
+  return data.quests.some(
+    (quest: QuestTableData['quests'][number]): boolean =>
+      quest.id === row.quest &&
+      quest.steps.some(
+        (step: QuestTableData['quests'][number]['steps'][number]): boolean =>
+          step.id === row.step,
+      ),
+  )
+}
+
 /** HA19's rules inside `quests/quests`: declared flags, offers and chapter quests that exist, ids apart from quests. */
 function questTableRules(data: QuestTableData): string[] {
   const flags = new Set(data.flags)
@@ -741,6 +867,12 @@ function questTableRules(data: QuestTableData): string[] {
     [
       ownedFlagsHold(data),
       'goal and active flags are each one row’s own, written by nothing else',
+    ],
+    [
+      (data.guides ?? []).every((row: Readonly<Guide>): boolean =>
+        guideStep(data, row),
+      ),
+      'a guide walks a step of a declared quest',
     ],
   ]
   return failing(checks)
@@ -856,6 +988,8 @@ interface QuestTableContext {
   readonly movers: ReadonlySet<string>
   /** HA9: the `world/weather` rows with a climate by id, with the states, cells and strikes a trigger may name. */
   readonly weather: ReadonlyMap<string, WeatherNames>
+  /** `ui/compendium` row ids (an achievement's `compendium`). */
+  readonly compendiums: ReadonlySet<string>
 }
 
 /** Codex HA19 r1: a weather band sits inside its channel's own range. */
@@ -1010,6 +1144,40 @@ function weatherTriggerErrors(
       ]
 }
 
+/** A sense trigger and a guide (HA19 Wave 2) name a declared species; an achievement counts a declared compendium. */
+function referenceErrors(
+  table: Readonly<{
+    triggers?: readonly Readonly<{ kind: string; species?: string }>[]
+    guides?: readonly Readonly<Guide>[]
+    achievements?: readonly Readonly<{ compendium?: { id: string } }>[]
+  }>,
+  context: QuestTableContext,
+): string[] {
+  return failing([
+    [
+      (table.triggers ?? []).every(
+        (row: Readonly<{ kind: string; species?: string }>): boolean =>
+          row.species === undefined || context.species.has(row.species),
+      ),
+      'a sense trigger names a declared species',
+    ],
+    [
+      (table.guides ?? []).every((row: Readonly<Guide>): boolean =>
+        context.species.has(row.species),
+      ),
+      'a guide is a declared species',
+    ],
+    [
+      (table.achievements ?? []).every(
+        (row: Readonly<{ compendium?: { id: string } }>): boolean =>
+          row.compendium === undefined ||
+          context.compendiums.has(row.compendium.id),
+      ),
+      'an achievement counts a declared compendium',
+    ],
+  ])
+}
+
 /** HA19's cross-section rules: world conditions read what the file declares; happenings stand on declared tags and
  *  layers; a sense trigger names a declared species. */
 function questTableShardRules(
@@ -1022,6 +1190,7 @@ function questTableShardRules(
   ) as QuestTable & {
     triggers?: readonly Readonly<{ kind: string; species?: string }>[]
     quests?: readonly Readonly<{ steps: readonly TableStep[] }>[]
+    achievements?: readonly Readonly<{ compendium?: { id: string } }>[]
   }
   const happeningTags = (table.happenings ?? []).flatMap(
     (row: Readonly<Happening>): string[] => row.tags ?? [],
@@ -1030,8 +1199,9 @@ function questTableShardRules(
     (row: Readonly<Happening>): string[] => row.scope?.layers ?? [],
   )
   const errors = [
-    ...worldConditions(data).flatMap((world: QuestWorld): string[] =>
-      worldErrors(world, context),
+    // A guide's night is its player's page's sky (its `when` reads no other world part), so it needs no day clock
+    ...worldConditions({ ...table, guides: undefined }).flatMap(
+      (world: QuestWorld): string[] => worldErrors(world, context),
     ),
     ...(tags === undefined ||
     happeningTags.every((tag: string): boolean => tags.has(tag))
@@ -1052,12 +1222,7 @@ function questTableShardRules(
       : ['a happening scope names declared page layers']),
     ...goalErrors(table.quests ?? [], context),
     ...eventErrors(table.events ?? [], context.movers),
-    ...((table.triggers ?? []).every(
-      (row: Readonly<{ kind: string; species?: string }>): boolean =>
-        row.species === undefined || context.species.has(row.species),
-    )
-      ? []
-      : ['a sense trigger names a declared species']),
+    ...referenceErrors(table, context),
     ...weatherTriggerErrors(table.triggers ?? [], context.weather),
   ]
   return [...new Set(errors)]
@@ -1082,6 +1247,8 @@ export type {
   Board,
   Chapter,
   Collection,
+  Guide,
+  GuideMoment,
   Happening,
   QuestCondition,
   QuestTable,

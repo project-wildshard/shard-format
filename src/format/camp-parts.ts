@@ -614,8 +614,31 @@ function limbPoseErrors(
   )
 }
 
+/** HOST-AUDIT Wave 2: the creature roster in creation order. Each camp's bodies come right after the row its
+ *  `standsAfter` names, in camp order; a camp naming none stands before every row, as since 0.100. */
+function campRosterOrder<Row extends Readonly<{ id: string }>>(
+  rows: readonly Row[],
+  camps: readonly Readonly<{ id: string; standsAfter?: string }>[],
+  bodiesOf: (camp: string) => readonly Row[],
+): Row[] {
+  const after = (id?: string): Row[] =>
+    camps
+      .filter(
+        (camp: Readonly<{ standsAfter?: string }>): boolean =>
+          camp.standsAfter === id,
+      )
+      .flatMap((camp: Readonly<{ id: string }>): readonly Row[] =>
+        bodiesOf(camp.id),
+      )
+  return [
+    ...after(),
+    ...rows.flatMap((row: Row): Row[] => [row, ...after(row.id)]),
+  ]
+}
+
 export {
   always,
+  campRosterOrder,
   BodyScheduleSchema,
   SCHEDULE_STATES_ONCE,
   CAMP_PART_ENTRIES,
