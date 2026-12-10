@@ -41,6 +41,10 @@ Section `actors/creatures`, `{ creatures: {...} }` (`population.ts`,
   `members` roster names the points' bodies, and `shelter.models` (library rows that shelter as a `roof` or
   `crown`) with `spread` (with models alone, `tags: []`).
 - `limbPoses`: the limb pose service for the species it names.
+- `schedule` (`{ states, scripted? }`): the body scheduler. Bodies
+  think on the distance bands; a driven or scripted body (when
+  `scripted`) or one in a listed state thinks every frame. It replaces
+  a roster file's `hunt.bands`.
 - a decision row bound `{camp: id}` runs once per body of the camp;
   one row per camp, and that camp has `brain: null`.
 

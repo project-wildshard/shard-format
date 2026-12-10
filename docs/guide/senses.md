@@ -35,6 +35,9 @@ by stance, `reveal`), and HA20 adds `alert`, `lose`, `behind`,
 - `safe`: tagged volumes foes never enter (`bar`) or are pushed out
   of (`push`, m/s), with a `grace` and `layers`.
 - `talk.grace`: nothing damages the player while a talk line plays.
+- `crouchDisc`: the touch crouch disc (`icon`, `label`): pressed it
+  toggles crouch, shown while the player may crouch, lit while
+  crouched. Needs a crouch cover row or a `stance` row.
 
 The engine emits `senses.noticed`, `senses.seen` and `senses.lost`; a
 decision row subscribes to them and a `quests/quests` `sense` trigger
@@ -42,7 +45,8 @@ raises a flag.
 
 Refusals: cover that hides neither a crouched nor a still player, an
 `event` noise with no `event` (or an event on another kind), a `push`
-volume with no speed (or a speed on a `bar`), an id twice in a list.
+volume with no speed (or a speed on a `bar`), an id twice in a list,
+a `crouchDisc` with no crouch cover row and no `stance` row.
 Admission adds: every tag and layer named is declared, and a volume
 cover row and a safe row have a `world/tags` volume carrying one of
 their tags.
@@ -61,6 +65,7 @@ world.senses({
   ambush: { damage: 2, crit: 0.25 },
   safe: [{ id: 'camp', tags: ['safe-camp'], mode: 'push', push: 4, grace: 3 }],
   talk: { grace: true },
+  crouchDisc: { icon: 'C', label: 'Crouch' },
 });
 ```
 
@@ -79,7 +84,8 @@ world.senses({
   "noise": [{ "id": "shot", "from": "shot", "radius": 60, "fade": 2 }],
   "ambush": { "damage": 2, "crit": 0.25 },
   "safe": [{ "id": "camp", "tags": ["safe-camp"], "mode": "push", "push": 4, "grace": 3 }],
-  "talk": { "grace": true }
+  "talk": { "grace": true },
+  "crouchDisc": { "icon": "C", "label": "Crouch" }
 }
 ```
 
@@ -87,4 +93,6 @@ world.senses({
 
 None yet: no pin declares `actors/senses`. HA20's planned first user
 is Nalati, whose sneaking moves here from the deprecated
-`player/stealth` section and `stealth.entry` kind.
+`player/stealth` section. Its `stealth.entry` row stays (the night,
+riding and the shot's reactions) and from 0.102.0 needs no
+`player/stealth`.

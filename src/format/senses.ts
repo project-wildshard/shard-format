@@ -44,6 +44,8 @@ const MAX_DAMAGE = 10
 const MAX_PUSH = 50
 /** A world field's last channel (RGBA). */
 const MAX_CHANNEL = 3
+const MAX_ICON = 64
+const MAX_LABEL = 256
 
 const COVER_KINDS = ['field', 'shadow', 'volume'] as const
 /** Mounted and aboard never hide; a cover row may also refuse these. */
@@ -81,6 +83,9 @@ type SafeRow = {
   grace?: number
   layers?: string[]
 }
+/** HA20: the touch crouch disc the page draws: pressed it toggles crouch; shown while the player may crouch, lit while
+ *  crouched. */
+type CrouchDisc = { icon: string; label: string }
 type Senses = {
   version: typeof FIRST_VERSION
   cover?: CoverRow[]
@@ -91,6 +96,7 @@ type Senses = {
   ambush?: { damage: number; crit: number }
   safe?: SafeRow[]
   talk?: { grace: boolean }
+  crouchDisc?: CrouchDisc
 }
 
 const between = (least: number, most: number): GenericSchema<number> =>
@@ -210,7 +216,15 @@ const SafeSchema: GenericSchema<SafeRow> = pipe(
   ),
 )
 
-const SensesShape: GenericSchema<Senses, Senses> = strictObject({
+/** A section whose senses read a crouch: a cover row that hides a crouched player, or a `stance` row. */
+function readsCrouch(senses: Readonly<Senses>): boolean {
+  return (
+    senses.stance !== undefined ||
+    (senses.cover ?? []).some((row: Readonly<CoverRow>): boolean => row.crouch)
+  )
+}
+
+const SensesFields: GenericSchema<Senses, Senses> = strictObject({
   version: literal(FIRST_VERSION),
   cover: exactOptional(rowsOf(CoverSchema, 'id')),
   stance: exactOptional(
@@ -227,7 +241,23 @@ const SensesShape: GenericSchema<Senses, Senses> = strictObject({
   safe: exactOptional(rowsOf(SafeSchema, 'id')),
   // Codex HA20 r1: while a talk line plays, nothing damages the player
   talk: exactOptional(strictObject({ grace: boolean() })),
+  // HA20: the touch crouch disc the old stealth rows drew
+  crouchDisc: exactOptional(
+    strictObject({
+      icon: pipe(string(), minLength(ONE), maxLength(MAX_ICON)),
+      label: pipe(string(), maxLength(MAX_LABEL)),
+    }),
+  ),
 })
+
+const SensesShape: GenericSchema<Senses, Senses> = pipe(
+  SensesFields,
+  check(
+    (senses: Senses): boolean =>
+      senses.crouchDisc === undefined || readsCrouch(senses),
+    'a crouch disc needs a crouch: a cover row that hides a crouched player, or a stance row',
+  ),
+)
 
 /** The `actors/senses` section. Its shape is the schema itself, so the format lock walks every field and bound (Codex
  *  HA20 r2). */
@@ -262,4 +292,4 @@ export {
   SAFE_MODES,
   SensesSchema,
 }
-export type { CoverRow, NoiseRow, SafeRow, Senses }
+export type { CoverRow, CrouchDisc, NoiseRow, SafeRow, Senses }

@@ -18,12 +18,17 @@
  *   its bodies stand there.
  * - **limb poses** (`limbPoses` on the section): the native limb pose service as its own row, posing the bodies of the
  *   species it names near a player, which only a one-zone roster could install.
+ * - **the body scheduler** (`schedule` on the section): every creature body thinks on the distance bands (its think
+ *   rate falls with the distance to the nearest player), except a driven body, a scripted body (when `scripted`) or a
+ *   body in one of `states`, which thinks every frame; a hidden body is absent. A population roster file's
+ *   `hunt.bands` did this, so a shard of camps can drop its roster file.
  *
  * Every draw a body makes stays in its order (place, variant, yaw, seed), a given point value replacing the drawn one,
  * and a scale range draws last: a camp without these parts stands exactly the bodies it stood. Metres, radians.
  */
 import {
   array,
+  boolean,
   check,
   exactOptional,
   finite,
@@ -67,6 +72,7 @@ const MAX_POSE_SPECIES = 32
 const MAX_POSE_ROWS = 8
 const MAX_POSED = 1024
 const MAX_NEAR = 500
+const MAX_SCHEDULE_STATES = 32
 const ID = /^[a-z][a-z0-9.:-]*$/u
 /** The group kinds a camp's own `group` word names. */
 const GROUP_FAMILY: Readonly<Record<string, string>> = {
@@ -88,6 +94,8 @@ type CampPoint = {
   id?: string
 }
 type ShelterModels = { kinds: ShelterKind[]; share?: number }
+/** HA15: the population body scheduler (`schedule` on `actors/creatures`). */
+type BodySchedule = { states: string[]; scripted?: boolean }
 
 function bounded(least: number, most: number): GenericSchema<number, number> {
   return pipe(number(), finite(), minValue(least), maxValue(most))
@@ -252,6 +260,20 @@ const LimbPosesSchema: GenericSchema<LimbPoseRowInput[], LimbPoseRow[]> = pipe(
     'a limb pose row reads its collision bake and holds every clip its blend names',
   ),
 )
+
+/** HA15: the body scheduler: the states whose bodies think every frame, each once, and whether a scripted body does. */
+const BodyScheduleSchema: GenericSchema<BodySchedule, BodySchedule> =
+  strictObject({
+    states: pipe(
+      array(refSchema),
+      maxLength(MAX_SCHEDULE_STATES),
+      check(
+        (states: string[]): boolean => new Set(states).size === states.length,
+        'each state once',
+      ),
+    ),
+    scripted: exactOptional(boolean()),
+  })
 
 /** What a camp holds that these rules read. */
 type CampParts = {
@@ -563,6 +585,7 @@ function limbPoseErrors(
 
 export {
   always,
+  BodyScheduleSchema,
   CAMP_PART_ENTRIES,
   CampPointSchema,
   CampRankSchema,
@@ -580,6 +603,7 @@ export {
   sheltersOf,
 }
 export type {
+  BodySchedule,
   CampPartContext,
   CampParts,
   CampPoint,

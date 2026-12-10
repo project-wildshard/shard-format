@@ -3,6 +3,7 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import {
+  BodyScheduleSchema,
   LimbPosesSchema,
   campBodyIds,
   campBodyRows,
@@ -11,6 +12,7 @@ import {
   campSizeRows,
   limbPoseErrors,
 } from './camp-parts.ts'
+import { CreaturesSchema } from './creatures.ts'
 import { campBindingErrors } from './decision-camp.ts'
 import {
   DecisionScriptsSchema,
@@ -636,4 +638,31 @@ test('Codex HA15 r3: an empty when stands always; spawn-script slots are their o
   expect(
     safeParse(DecisionScriptsSchema, [...rows.slice(0, 8), group(8)]).success,
   ).toBe(false)
+})
+
+test('HA15: the body scheduler names its every-frame states once each, and a scripted flag', (): void => {
+  const ok = (value: unknown): boolean =>
+    safeParse(BodyScheduleSchema, value).success
+  expect(ok({ states: ['stalk', 'charge'], scripted: true })).toBe(true)
+  expect(ok({ states: [] })).toBe(true)
+  expect(ok({ states: ['stalk', 'stalk'] })).toBe(false)
+  expect(ok({ states: [''] })).toBe(false)
+  expect(ok({ states: ['x'.repeat(129)] })).toBe(false)
+  expect(
+    ok({ states: Array.from({ length: 33 }, (_, i) => `s${String(i)}`) }),
+  ).toBe(false)
+  expect(ok({ states: [], scripted: 'yes' })).toBe(false)
+  expect(ok({ states: [], every: 2 })).toBe(false)
+  expect(ok({ scripted: true })).toBe(false)
+  // It rides actors/creatures beside the camps, and is optional there
+  const creatures = { brains: [], spawns: [] }
+  expect(safeParse(CreaturesSchema, creatures).success).toBe(true)
+  const scheduled = safeParse(CreaturesSchema, {
+    ...creatures,
+    schedule: { states: ['sidestep'], scripted: true },
+  })
+  expect(scheduled.success).toBe(true)
+  expect(scheduled.output).toMatchObject({
+    schedule: { states: ['sidestep'], scripted: true },
+  })
 })

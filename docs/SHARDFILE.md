@@ -2462,6 +2462,14 @@ how far they chase. Metres, seconds.
   shapes a roster's `limbPose` carried). A row's collision bake reads
   on its 60 Hz clock and its clip table holds every clip its blend
   names.
+- `schedule` (0.102.0, on the section): the population body scheduler,
+  `{ states, scripted? }`. Every creature body thinks on the engine's
+  distance bands (its think rate falls with the distance to the
+  nearest player), except a driven body, a scripted body (when
+  `scripted`) or a body in one of `states` (up to 32 ids, each once),
+  which thinks every frame; a hidden body is absent. A population
+  roster file's `hunt.bands` did this, so a shard of camps can drop
+  its roster file.
 - a decision row's `binding: {camp: id}` (`decision-camp.ts`) runs once
   per standing body of a declared camp, self that body, with
   actor-scoped state only. One row binds a camp, and the camp then
@@ -2629,6 +2637,11 @@ world's half. Metres and seconds.
   Shelter from weather is a page's `indoor` cover.) A safe volume is a motion barrier the
   creature host enforces, not a sense.
 - `talk.grace`: nothing damages the player while a talk line plays.
+- `crouchDisc` (0.102.0): the touch crouch disc the page draws,
+  `{ icon, label }` (icon 1 to 64 characters, label up to 256).
+  Pressed it toggles crouch; it shows while the player may crouch and
+  is lit while crouched. It needs a crouch to toggle: a cover row with
+  `crouch: true` or a `stance` row.
 
 Each tag and layer a row names must be declared. A volume cover row
 and a safe row need a `world/tags` volume that carries one of their
@@ -2640,7 +2653,9 @@ only, as are the world reads `worldLight`, `waterLevel`,
 `weatherShare` and `night`, ids 27 to 30) and a
 `quests/quests` `sense` trigger raises a flag on them. Deprecated with
 no migration: `senses.stealth` (the `player/stealth` section and the
-`stealth.entry` kind).
+`stealth.entry` kind). From 0.102.0 a `stealth.entry` row requires no
+`player/stealth`: a senses shard keeps the row for the night, riding
+and the shot's reactions, and the old stealth host stands down.
 
 ### Mounts (the species `mount`, HOST-AUDIT HA17, G9)
 

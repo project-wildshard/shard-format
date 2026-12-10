@@ -248,6 +248,45 @@ test('ha-engine questions: no tame.calm or safe weather (no meaning), ambush.cri
   expect(worldSenses({ ambush: { damage: 2, crit: 0.25 } })).toBe(true)
 })
 
+test('HA20: a touch crouch disc needs a crouch to toggle', (): void => {
+  const disc = { icon: '⤓', label: 'Crouch' }
+  expect(worldSenses({ crouchDisc: disc })).toBe(true)
+  expect(worldSenses({ crouchDisc: { icon: '⤓', label: '' } })).toBe(true)
+  expect(worldSenses({ crouchDisc: { icon: '', label: 'Crouch' } })).toBe(false)
+  expect(worldSenses({ crouchDisc: { icon: 'x'.repeat(65), label: '' } })).toBe(
+    false,
+  )
+  expect(
+    worldSenses({ crouchDisc: { icon: '⤓', label: 'x'.repeat(257) } }),
+  ).toBe(false)
+  expect(worldSenses({ crouchDisc: { ...disc, spot: 'up0' } })).toBe(false)
+})
+
+test('HA20: a crouch disc is refused where nothing reads a crouch', (): void => {
+  const disc = { icon: '⤓', label: 'Crouch' }
+  // No stance row and no crouch cover: nothing reads a crouch, so the disc is refused
+  const { stance: _stance, cover, ...rest } = SENSES
+  const still = cover!.filter((row): boolean => !row.crouch)
+  expect(
+    safeParse(SensesSchema, { ...rest, cover: still, crouchDisc: disc })
+      .success,
+  ).toBe(false)
+  expect(safeParse(SensesSchema, { ...rest, cover: still }).success).toBe(true)
+  // A stance row alone reads a crouch
+  expect(
+    safeParse(SensesSchema, {
+      ...rest,
+      cover: still,
+      stance: { crouch: 0.5, sprint: 1.5 },
+      crouchDisc: disc,
+    }).success,
+  ).toBe(true)
+  // A crouch cover row alone reads one too
+  expect(
+    safeParse(SensesSchema, { ...rest, cover, crouchDisc: disc }).success,
+  ).toBe(true)
+})
+
 // HOST-AUDIT HA17: the deck rides a follow mover on one body of its own species, with the deck's carry and clearance
 type BodyShard = Parameters<typeof shardBodyRules>[0]
 const FOLLOW = {

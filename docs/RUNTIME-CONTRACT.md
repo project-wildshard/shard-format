@@ -70,7 +70,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `actors/moves` | `wildshard:actors/moves@1` | plain value | `ActorMoveRunner` (server), `parseActorMoves` (shard-format) | 6 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `actors/npcs` | `wildshard:actors/npcs@1` | root `questNpcs` | `installDeclaredQuestHost` (server) | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
 | `actors/return-scripts` | `wildshard:actors/return-scripts@1` | plain value | `ReturnProgram` (both), `parseDecisionScripts` (shard-format) | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
-| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
+| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down. | — |
 | `actors/spawn-scripts` | `wildshard:actors/spawn-scripts@1` | plain value | `SpawnScript` (server), `parseSpawnScript` (shard-format) | nalati-grasslands, pine-hollow |
 | `actors/spawns` | `wildshard:actors/spawns@1` | root `runtime.spawns` | `installDeclaredBrains` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
 | `actors/species` | `wildshard:actors/species@1` | root `rows.species` | `speciesResolver` (server), `clientSpeciesLooks` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
@@ -98,7 +98,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) | far-reach, sunscar-dunes |
 | `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) | driftwood-isle |
 | `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) | driftwood-isle |
-| `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
+| `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down. | — |
 | `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. | — |
 | `player/stealth` | `wildshard:player/stealth@1` | plain value | `StealthController` (page), `StealthRowsSchema` (shard-format) | nalati-grasslands |
 | `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) | far-reach, nine-dragon-stack, sunscar-dunes |
@@ -135,7 +135,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
-| `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
+| `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down. | — |
 | `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. | pine-hollow |
 | `world/props` | `wildshard:world/props@1` | root `props` | `propColliderDescriptors` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/scenes` | `wildshard:world/scenes@1` | plain value | `installWorldScenes` (page) | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
@@ -252,7 +252,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | driftwood-isle |
 | `riding.session` | view | — | `installClientRiding` | — | nalati-grasslands |
 | `state.adventure` | both | `saves` | `installClientAdventurePersistence` | — | nalati-grasslands |
-| `stealth.entry` | both | `stealth` | `installClientStealthEntry`, `prepareClientStealthEntry` | `player/stealth` | nalati-grasslands |
+| `stealth.entry` | both | `stealth` | `installClientStealthEntry`, `prepareClientStealthEntry` | — | nalati-grasslands |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `taming.entry` | view | — | `installTamingEntry` | — | nalati-grasslands |
 | `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — | nalati-grasslands |

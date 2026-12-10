@@ -123,11 +123,11 @@
     },
     "models/library": {
       "hosts": [],
-      "note": "HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
+      "note": "HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down."
     },
     "actors/senses": {
       "hosts": [],
-      "note": "HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
+      "note": "HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down."
     },
     "player/levels": {
       "hosts": [],
@@ -135,13 +135,14 @@
     },
     "world/pages": {
       "hosts": [],
-      "note": "HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them."
+      "note": "HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down."
     },
     "models/island-library": {
       "hosts": ["page IslandLibrary"]
     },
     "player/stealth": {
-      "hosts": ["page StealthController", "shard-format StealthRowsSchema"]
+      "hosts": ["page StealthController", "shard-format StealthRowsSchema"],
+      "note": "HOST-AUDIT HA20: read by a `stealth.entry` row only on a product with no `actors/senses`; a senses shard keeps its `stealth.entry` (night, riding, shot reactions) with no `player/stealth`, so the kind requires no section."
     },
     "quests/directors": {
       "hosts": ["both DirectorStageLane"]
@@ -430,7 +431,7 @@
     },
     "stealth.entry": {
       "page": ["installClientStealthEntry", "prepareClientStealthEntry"],
-      "reads": ["player/stealth"]
+      "reads": []
     },
     "strings.register": {
       "page": ["levelRegistrations.strings"],

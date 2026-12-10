@@ -558,6 +558,8 @@
   "./creatures#CreaturesSchema.population?.windup": {"type":"strict_object","expects":"Object"},
   "./creatures#CreaturesSchema.population?.windup.min": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:a3662f77fd5fd06c"}]},
   "./creatures#CreaturesSchema.population?.windup.min>0": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=3","requirement":3}]},
+  "./creatures#CreaturesSchema.schedule": {"type":"exact_optional","expects":"Object"},
+  "./creatures#CreaturesSchema.schedule?": {"ref":"./campParts#BodyScheduleSchema"},
   "./creatures#CreaturesSchema.spawns": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=10000","requirement":10000}]},
   "./creatures#CreaturesSchema.spawns[]": {"type":"strict_object","expects":"Object"},
   "./creatures#CreaturesSchema.spawns[].at": {"type":"tuple","expects":"Array"},
