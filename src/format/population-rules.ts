@@ -17,7 +17,7 @@ import { campBindingErrors } from './decision-camp.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { campCapacity, populationRules } from './population.ts'
 import { copyIds } from './spawn-copies.ts'
-import { weatherLookInputs } from './weather-climate.ts'
+import { WEATHER_CHANNELS, weatherLookInputs } from './weather-climate.ts'
 
 import type { CampPartContext } from './camp-parts.ts'
 import type { PlaceTags } from './place-tags.ts'
@@ -97,8 +97,20 @@ function channelsOf(
         )
       : [],
   )
+  // A weather program row (`program`, no `states`) drives the built-in five as plainly as a states row does (its initial
+  // holds all five, weatherProgram.ts), so a camp or quest band may read them (HOST-AUDIT HA15: a rain shelter on a
+  // programmed sky was refused "weather channel rain is not declared").
+  const programmed = rows.some(
+    (row: unknown): boolean =>
+      typeof row === 'object' && row !== null && 'program' in row,
+  )
+  const inputs = weatherLookInputs(rows)
+  const names =
+    inputs.length === NONE && programmed
+      ? WEATHER_CHANNELS.map((name: string): string => `${LOOK_PREFIX}${name}`)
+      : inputs
   return new Map(
-    weatherLookInputs(rows).map(
+    names.map(
       (input: string): [string, readonly [number, number]] => {
         const id = input.slice(LOOK_PREFIX.length)
         return [id, ranges.get(id) ?? [NONE, ONE]]
