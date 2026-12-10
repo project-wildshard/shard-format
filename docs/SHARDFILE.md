@@ -2261,12 +2261,16 @@ overrides `style.screen`) and `look.colour-functions` (graph materials
 or a lighting grade).
 From 0.110 a toon shard may drop its lighting row: `look/toon`'s
 `lighting` is optional when `look/look` `style.lighting` is the `toon`
-preset (the engine admits the preset under an id of its own and keeps
-the sea level and cloud clock), and the `held/arms` look's `lighting`
-and a `streamed-cover` stage's `lighting` are optional when there is a
-look light to follow (`look/toon`'s own or the preset); they then
-follow it. Admission refuses each by name otherwise
-(`toon-lighting-rules.ts`).
+preset. The engine admits the preset under an id of its own, one per
+shard, and starts its sea level at -10000 (no sea until a water
+surface writes one) and its cloud clock at 0, whatever an old row
+said. The `held/arms` look's `lighting` and a `streamed-cover` stage's
+`lighting` are optional when there is a look light to follow
+(`look/toon`'s own or the preset); they then follow it, and once
+`look/toon` names none they follow the preset even if they name a row.
+Admission refuses each by name otherwise (`toon-lighting-rules.ts`;
+the headless worker's projection, which carries the plans without the
+look, is not judged again).
 
 ### One model library (`models/library`, HOST-AUDIT HA11, G6)
 

@@ -1,7 +1,9 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
+import { outputFixture } from '../test/helpers/output-fixture.ts'
 import { ToonArmsLookSchema } from './heldArms.ts'
+import { shardfileRules } from './shardSchema.ts'
 import { StreamedCoverSchema } from './streamedCover.ts'
 import { toonLightingRules } from './toon-lighting-rules.ts'
 import { ToonLookSchema } from './toonLook.ts'
@@ -85,4 +87,30 @@ test('HA7: a look, arms or cover naming no lighting, with no light to follow, is
     ['client/plan', plan('fixture.day')],
   ])
   expect(toonLightingRules(own, {})).toEqual([])
+})
+
+test('HA7: the headless projection, plans only, is not judged again', (): void => {
+  const projection = new Map<string, unknown>([
+    ['client/plan', plan()],
+    ['server/plan', plan()],
+  ])
+  expect(toonLightingRules(projection, {})).toEqual([])
+  const full = new Map<string, unknown>([
+    ['server/plan', plan()],
+    ['ui/strings', {}],
+  ])
+  expect(toonLightingRules(full, {})).toEqual([
+    `server/plan world.assembly stage cover names no lighting, ${FOLLOW}`,
+  ])
+})
+
+test('HA7: shard admission runs the rule', (): void => {
+  const source = outputFixture()
+  const sections = new Map<string, unknown>([['look/toon', {}]])
+  expect(shardfileRules(source, sections)).toContain(LOOK)
+  const styled = {
+    ...source,
+    look: { ...source.look, style: { lighting: { preset: 'toon' as const } } },
+  }
+  expect(shardfileRules(styled, sections)).not.toContain(LOOK)
 })

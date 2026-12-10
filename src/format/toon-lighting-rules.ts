@@ -5,6 +5,7 @@
  * stage that name none follow the look's: its own when it names one, else the preset. These rules hold that the light
  * they read is there.
  */
+import { HEADLESS_CONTEXT_SECTIONS } from './headless-sections.ts'
 
 const PLANS = ['client/plan', 'server/plan'] as const
 const FOLLOW =
@@ -41,17 +42,29 @@ function unlitCovers(plan: unknown): string[] {
     .map((stage: unknown): string => String(fieldOf(stage, 'id')))
 }
 
+/** Whether the sections are the headless worker's projection: its plans without the look they follow, which the
+ *  full shard was judged with (Codex HA7 r1). */
+function headless(sections: ReadonlyMap<string, unknown>): boolean {
+  const context = new Set<string>(HEADLESS_CONTEXT_SECTIONS)
+  return [...sections.keys()].every((name: string): boolean =>
+    context.has(name),
+  )
+}
+
 /** The held arms and covers that name no lighting, when there is no look light for them to follow. */
 function followerErrors(
   sections: ReadonlyMap<string, unknown> | undefined,
 ): string[] {
-  const arms = fieldOf(sections?.get('held/arms'), 'look')
+  if (sections === undefined || headless(sections)) {
+    return []
+  }
+  const arms = fieldOf(sections.get('held/arms'), 'look')
   const unlitArms =
     arms !== undefined && fieldOf(arms, 'lighting') === undefined
   return [
     ...(unlitArms ? [`held/arms look names no lighting, ${FOLLOW}`] : []),
     ...PLANS.flatMap((plan: string): string[] =>
-      unlitCovers(sections?.get(plan)).map(
+      unlitCovers(sections.get(plan)).map(
         (id: string): string =>
           `${plan} world.assembly stage ${id} names no lighting, ${FOLLOW}`,
       ),

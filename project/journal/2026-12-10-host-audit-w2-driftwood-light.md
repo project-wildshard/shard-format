@@ -17,3 +17,11 @@ every old row wrote.
 
 The rule sits in its own file and its own line in `shardSchema.ts`, away from
 w2-generic's hunks, so the integrate lane's merge stays clean.
+
+Codex round 1 (read-only): three MUSTs, two SHOULDs. The headless worker reruns the shard
+rules on its projection, the plans without the look, so a cover following a look that names
+its own was refused there: follower checks now skip that projection (the full shard was
+judged). The other two MUSTs were engine-side (a preset-only cover looked up an id nothing
+admitted; one preset id was page-wide across shards), fixed on engine main. The SHOULDs: the
+tests now go through `shardfileRules` and cover `server/plan`, and the docs say the preset
+starts its sea level at -10000 and cloud clock at 0 whatever an old row said.
