@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.106.0 (2026-12-10)
+
+- Decision rows (ABI 2) give a camp's herd a wander goal: camp.goal(camp, x, z, r); r 0 lets go.
+- Decision rows (ABI 2) move a grouped camp's centre: camp.centre(camp, x, z).
+- A camp is named among a row's spawns aliases; every existing handle keeps its number.
+- Decision rows (ABI 2) read a weather channel now (overcast, rain, wet, wind, fog; 0 to 1).
+
 ## v0.105.0 (2026-12-10)
 
 - Every `quests/quests` trigger kind takes `toast`: a line shown to the player whose flag it raises, as it rises.
