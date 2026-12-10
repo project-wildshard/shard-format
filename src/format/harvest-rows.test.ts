@@ -169,7 +169,9 @@ test('build-only look metadata refuses gameplay harvest declarations', (): void 
   expect((): unknown =>
     parse(SpeciesLookBookSchema, {
       ...valid,
-      rows: [{ ...look, metadata: { ...metadata, harvestTime: { seconds: 1 } } }],
+      rows: [
+        { ...look, metadata: { ...metadata, harvestTime: { seconds: 1 } } },
+      ],
     }),
   ).toThrow('harvestTime')
 })

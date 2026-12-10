@@ -96,3 +96,8 @@ Codex round 3 (the last): round 2 resolved but for the admission test, which now
 was on the channel cap: a reader before this one refuses 257 to 512 channels. That is every additive field's story (a
 pinned engine reads its own format and refuses what it does not know), so a shard uses them once its engine pins this
 format: the forest's rows stay held until then.
+
+The push gate's lint ratchet refused the series as first written (a namespace import, untyped arrows, a function past
+ten statements, unformatted files): the tests are split in two (timed harvest; attach and channels) and typed, the
+"needs drops" rule is its own function, and the attach rule is one more clause of the step check (no new function,
+the same breaks entry).

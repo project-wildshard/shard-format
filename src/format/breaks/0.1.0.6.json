@@ -1251,7 +1251,7 @@
     },
     {
       "path": "./worldScenes#WorldScenesSchema",
-      "noFileChange": "HOST-AUDIT HA16 adds one section check (an attached step is not explorer-only) over the new optional step field attach; no existing file carries attach, so every file that met the old checks meets the new ones. The other checks are unchanged and only shift position in the pipe"
+      "noFileChange": "HOST-AUDIT HA16 adds one clause to the section's step check (an attached step is not explorer-only) over the new optional step field attach; no existing file carries attach, so every file that met the old check meets the new one"
     }
   ]
 }

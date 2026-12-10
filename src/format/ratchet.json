@@ -4654,7 +4654,7 @@
    "eslint(curly)": 3,
    "eslint(id-length)": 1,
    "eslint(max-lines)": 1,
-   "eslint(no-magic-numbers)": 44,
+   "eslint(no-magic-numbers)": 43,
    "eslint(no-nested-ternary)": 1,
    "eslint(sort-vars)": 1,
    "import(exports-last)": 7,

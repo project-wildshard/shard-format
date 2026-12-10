@@ -149,9 +149,9 @@ export const WorldScenesSchema: v.GenericSchema<unknown, ParsedWorldScenes> = v.
     && (row.lateMaterials === undefined || unique(row.lateMaterials) && row.lateMaterials.every(hint => row.materials.some(source => source.id === hint.id && (source.kind === 'source' || source.kind === 'surface'))))
     && row.libraries.every(entry => entry.kind === 'models' || entry.kind === 'baked' || entry.kind === 'slabs' || (entry.kind === 'owned' || entry.kind === 'whole' ? unique(entry.models) : poolParts(entry.files) && poolChannels(entry.files) && unique(entry.painted) && entry.painted.every(model => entry.files.some(file => file.parts.includes(model.geometry)))))
     && row.steps.every(entry => entry.registry.every(piece => piece.active === undefined || piece.mode === undefined) && (entry.scene === undefined) !== (entry.variants === undefined) && (entry.repeat === undefined || unique(entry.repeat))
-      && (entry.lights === undefined || unique(entry.lights)) && (entry.collectMaterials === undefined || new Set(entry.collectMaterials).size === entry.collectMaterials.length)), 'Unique scene identities and exactly one recipe source'),
-  // HOST-AUDIT HA16: an attached step is a piece of the played world, never an explorer-only one
-  v.check(row => row.steps.every(entry => entry.attach === undefined || entry.load === undefined), 'An attached scene step is not explorer-only'),
+      && (entry.lights === undefined || unique(entry.lights)) && (entry.collectMaterials === undefined || new Set(entry.collectMaterials).size === entry.collectMaterials.length)
+      // HOST-AUDIT HA16: an attached step is a piece of the played world, never an explorer-only one
+      && (entry.attach === undefined || entry.load === undefined)), 'Unique scene identities and exactly one recipe source'),
   v.check(row => row.libraries.every(entry => entry.kind !== 'slabs' || row.libraries.some(source => source.kind === 'whole' && source.load === 'refine'
     && source.id === entry.of && entry.keys.every(key => key.sources.every(sourceId => source.models.some(model => model.id === sourceId))))), 'Slabs cover declared fine whole models'),
   v.check(row => row.libraries.every(entry => entry.kind !== 'whole' || !('storage' in entry) || row.libraries.some(slabs => slabs.kind === 'slabs'

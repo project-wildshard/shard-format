@@ -78,11 +78,19 @@ interface HarvestTime {
   keep?: boolean
 }
 const MOST_HOLD_SECONDS = 60
-const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject({
-  seconds: pipe(number(), finite(), gtValue(0), maxValue(MOST_HOLD_SECONDS)),
-  tool: exactOptional(boolean()),
-  keep: exactOptional(boolean()),
-})
+const NO_SECONDS = 0
+const HarvestTimeSchema: GenericSchema<HarvestTime, HarvestTime> = strictObject(
+  {
+    seconds: pipe(
+      number(),
+      finite(),
+      gtValue(NO_SECONDS),
+      maxValue(MOST_HOLD_SECONDS),
+    ),
+    tool: exactOptional(boolean()),
+    keep: exactOptional(boolean()),
+  },
+)
 
 interface HarvestSpecies {
   readonly id: string
@@ -96,21 +104,30 @@ interface HarvestSpecies {
   }>[]
 }
 
+/** HOST-AUDIT HA16: a harvest time needs drops to give. */
+function harvestTimeRules(row: Readonly<HarvestSpecies>): string[] {
+  const timeless =
+    row.harvestTime === undefined ||
+    (row.harvest ?? []).some((): boolean => true)
+  return timeless
+    ? []
+    : [`species ${row.id}: a harvest time needs harvest drops`]
+}
+
 /** Row admission checks variants; full shard admission additionally checks the pack catalogue. */
 function harvestSpeciesRules(
   species: readonly HarvestSpecies[],
   items?: ReadonlySet<string>,
 ): string[] {
-  const errors: string[] = []
+  const errors: string[] = species.flatMap(
+    (row: Readonly<HarvestSpecies>): string[] => harvestTimeRules(row),
+  )
   for (const row of species) {
     const known = new Set(
       [...row.variants, ...(row.spawnOnly ?? [])].map(
         (variant: Readonly<{ id: string }>): string => variant.id,
       ),
     )
-    if (row.harvestTime !== undefined && (row.harvest ?? []).length === 0) {
-      errors.push(`species ${row.id}: a harvest time needs harvest drops`)
-    }
     for (const entry of row.harvest ?? []) {
       if (items !== undefined && !items.has(entry.item)) {
         errors.push(`species ${row.id}: unknown harvest item ${entry.item}`)
