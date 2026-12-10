@@ -54,3 +54,11 @@ HA18's host delete once Nalati's room and open arenas are encounter rows.
   clock: the format admits `night` only with one.
 - NIT: the core-action test now checks that `ammo.next` and `mode.toggle` are owned under any namespace, so it can't
   pass through the dotted-name fallback.
+
+## Push held by the engine typecheck gate
+
+`pnpm check` ends with `engine-typecheck.mjs`, which typechecks engine `origin/main` against this format. Engine main
+still reads a spawn's `when.time` by its type, so this branch can't be pushed yet; every earlier step of the check
+passed. The fix is on the engine side: `plan/w3-engine-bridge` (628957bb3) reads the old `time` through a cast, with
+no change in behaviour. Once that is on engine main, this branch pushes as is. Codex round 2 found nothing more than a
+doc pointer, which W3-DELETES.md now answers.
