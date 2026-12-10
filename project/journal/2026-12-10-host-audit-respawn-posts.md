@@ -17,3 +17,8 @@ Codex review, round 1 (read-only): the source parse now runs the post check too;
 and SHARDFILE.md said every encounter's `respawn` becomes a post. Its sea `waves` findings went with that half: a sea
 says its swell beside `waves: false` today (the flag's deprecation counts `waves: true`), so making `waves` optional
 waits for the D step, which deletes the field.
+
+Codex review, round 2 (read-only): a post outside `respawn`'s `[-250, 250]` bounds was admitted, then failed the
+engine's reparse; two posts naming one encounter let post order choose the retry. Both are refused now. The rule runs
+twice on a product that ships its waypoints (source parse and assembly); a refusal stops at the first, so no double
+message.

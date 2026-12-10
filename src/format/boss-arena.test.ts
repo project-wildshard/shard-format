@@ -535,3 +535,26 @@ test('HOST-AUDIT HA29: a post naming another encounter does not count', (): void
     ),
   ).toHaveLength(1)
 })
+
+test('HOST-AUDIT HA29 (Codex r2): one post per encounter, inside the respawn bounds', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  const shard = { encounters: [posted] }
+  const post = {
+    id: 'retry',
+    kind: 'respawn',
+    at: [0, 2, 20],
+    yaw: 0,
+    encounter: FIGHT['id'],
+  }
+  const rules = (rows: readonly unknown[]): string[] =>
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([['world/waypoints', { posts: rows }]]),
+    )
+  expect(rules([post, { ...post, id: 'again' }])).toEqual([
+    `encounter ${String(FIGHT['id'])}: 2 world/waypoints respawn posts name it, one may`,
+  ])
+  expect(rules([{ ...post, at: [251, 2, 20] }])).toEqual([
+    `encounter ${String(FIGHT['id'])}: its respawn post retry lies outside an encounter's respawn bounds`,
+  ])
+})

@@ -9,6 +9,7 @@ import { safeParse } from 'valibot'
 import { volumeTagsOf } from './body-rules.ts'
 import { encounterFightRules } from './boss-arena.ts'
 import { CreatureStrikesSchema } from './creatures.ts'
+import { EncountersSchema } from './encounters.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { idsOf, tagsOf } from './population-rules.ts'
 import { readScenePages } from './scene-pages.ts'
@@ -129,21 +130,36 @@ function wholeProductRespawnRules(
   sections: ReadonlyMap<string, unknown>,
 ): string[] {
   const posts: unknown = fieldOf(sections.get('world/waypoints'), 'posts')
-  const named = new Set(
-    (Array.isArray(posts) ? posts : []).flatMap((post: unknown): string[] => {
-      const encounter = fieldOf(post, 'encounter')
-      return fieldOf(post, 'kind') === 'respawn' &&
-        typeof encounter === 'string'
-        ? [encounter]
-        : []
-    }),
-  )
+  const respawns: readonly unknown[] = (
+    Array.isArray(posts) ? posts : []
+  ).filter((post: unknown): boolean => fieldOf(post, 'kind') === 'respawn')
   return shard.encounters
-    .filter((row): boolean => row.respawn === undefined && !named.has(row.id))
-    .map(
-      (row): string =>
-        `encounter ${row.id} names no respawn: a world/waypoints respawn post names it`,
-    )
+    .filter((row): boolean => row.respawn === undefined)
+    .flatMap((row): string[] => {
+      const named = respawns.filter(
+        (post: unknown): boolean => fieldOf(post, 'encounter') === row.id,
+      )
+      const [post, second] = named
+      if (post === undefined) {
+        return [
+          `encounter ${row.id} names no respawn: a world/waypoints respawn post names it`,
+        ]
+      }
+      // Codex r2: the engine takes the first post, so a second would make the order matter
+      if (second !== undefined) {
+        return [
+          `encounter ${row.id}: ${String(named.length)} world/waypoints respawn posts name it, one may`,
+        ]
+      }
+      // Codex r2: the post stands in for `respawn` (the engine writes it there and parses the row again), so it keeps
+      // the field's bounds
+      const respawn = { at: fieldOf(post, 'at'), yaw: fieldOf(post, 'yaw') }
+      return safeParse(EncountersSchema, [{ ...row, respawn }]).success
+        ? []
+        : [
+            `encounter ${row.id}: its respawn post ${String(fieldOf(post, 'id'))} lies outside an encounter's respawn bounds`,
+          ]
+    })
 }
 
 /** HA18's rules over a whole file. */
