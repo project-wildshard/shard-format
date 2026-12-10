@@ -18,11 +18,10 @@ import {
   string,
 } from 'valibot'
 
-import type { GenericSchema } from 'valibot'
-
 import { FOOTSTEP_SURFACES } from './footstep-surfaces.ts'
 
 import type { FootstepSurface } from './footstep-surfaces.ts'
+import type { GenericSchema } from 'valibot'
 
 /** Ordered deterministic drops; an omitted selector matches every admitted variant. */
 interface HarvestDrop {
