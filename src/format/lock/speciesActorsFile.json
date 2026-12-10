@@ -232,8 +232,6 @@
   "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.flight?.diveRate": {"ref":"./populationRoster#NativePopulationRowsSchema.hunt?.fight.attackers?>0"},
   "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.flight?.lockRange": {"type":"exact_optional","expects":"number"},
   "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.flight?.lockRange?": {"ref":"./populationRoster#NativePopulationRowsSchema.hunt?.fight.attackers?>0"},
-  "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.harvestTime": {"type":"exact_optional","expects":"Object"},
-  "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.harvestTime?": {"ref":"./harvestRows#HarvestTimeSchema"},
   "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.id": {"ref":"./populationRoster#NativePopulationRowsSchema.hunt?.bands.legacyKinds?[]"},
   "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.kind": {"ref":"./populationRoster#NativePopulationRowsSchema.hunt?.bands.legacyKinds?[]"},
   "./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].metadata.label": {"ref":"./creatureLayers#CreatureTemperamentSchema.tuning?|0.stalk?.roar"},

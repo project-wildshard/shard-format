@@ -37,6 +37,8 @@ test('a shard admits a species harvest time through its rows and the older speci
   shard.rows.species.push(structuredClone(species))
   shard.items.catalogue = [...(shard.items.catalogue ?? []), { id: 'own.trophy', label: 'Own trophy', icon: 'star', travels: true }]
   expect(parseShardfile(shard).rows.species.at(-1)?.harvestTime).toEqual({ seconds: 1.5, tool: true, keep: true })
+  // a tool needs no held equipment section: no section rule names the time or the tool
+  expect(shardfileRules(shard, new Map()).filter(error => /harvest|held/u.test(error))).toEqual([])
   expect(readSpecies({ id: species.id, kind: species.kind, label: species.label, variants: species.variants, harvest: species.harvest, harvestTime: { seconds: 2 } }).harvestTime).toEqual({ seconds: 2 })
   const timeless = structuredClone(shard)
   const last = timeless.rows.species.at(-1)
