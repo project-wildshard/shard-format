@@ -90,3 +90,9 @@ rows, the older species contract, the drops rule, a refused time), which also pu
 Codex round 2: round 1 resolved; the species lookbook's metadata now omits `harvestTime` as it omits `harvest`. Then one
 more: a view program lands up to 512 channels (was 256). The forest's ravens dim and fade a skinned carcass through two
 visual fields on each slot of four 32-slot pools, 256 channels before the draw's glow.
+
+Codex round 3 (the last): round 2 resolved but for the admission test, which now assembles an output whose
+`actors/species` section carries a timed harvest with a tool and no held equipment (and refuses zero seconds). Its MUST
+was on the channel cap: a reader before this one refuses 257 to 512 channels. That is every additive field's story (a
+pinned engine reads its own format and refuses what it does not know), so a shard uses them once its engine pins this
+format: the forest's rows stay held until then.

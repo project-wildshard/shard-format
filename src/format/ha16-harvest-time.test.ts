@@ -2,7 +2,10 @@ import { expect, test } from 'vitest'
 import * as v from 'valibot'
 import { HarvestTimeSchema, harvestSpeciesRules } from './harvest-rows.ts'
 import { WorldScenesSchema } from './worldScenes.ts'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { outputFixture } from '../test/helpers/output-fixture.ts'
+import { assembleOutputShardfile, parseOutputIndex } from './outputIndex.ts'
 import { parseShardfile, shardfileRules } from './shardSchema.ts'
 import { readSpecies } from './speciesPrograms.ts'
 
@@ -56,4 +59,28 @@ test('a view program lands up to 512 channels', async () => {
     channels: Array.from({ length: channels }, (_row: unknown, at: number) => ({ kind: 'look', look: 'fixture-look', param: `p${String(at)}` })) })
   expect(v.safeParse(ViewProgramSchema, program(512)).issues?.map(issue => issue.message)).toBeUndefined()
   expect(v.safeParse(ViewProgramSchema, program(513)).success).toBe(false)
+})
+
+test('an output whose actors/species section carries a timed harvest with a tool assembles, with no held equipment', () => {
+  const root = fileURLToPath(new URL('../test/fixtures/cli-fixture/', import.meta.url))
+  const read = (file: string): unknown => JSON.parse(readFileSync(root + file, 'utf8'))
+  const index = parseOutputIndex(read('shard.json'))
+  const sections = new Map<string, unknown>(index.sections.map(entry => [entry.name, read(entry.path)]))
+  expect(sections.has('held/equipment')).toBe(false)
+  const timed = (time: unknown): ReadonlyMap<string, unknown> => {
+    const out = new Map(sections)
+    const species = { id: 'fixture.creature', kind: 'own.label', label: 'Fixture', aggressive: false, lockable: true,
+      dims: { bodyY: 1, bodyHalfLen: 0.5, bodyRadius: 0.3, headRadius: 0.3, legLen: 0.5, feet: [], halfWidth: 0.4 },
+      variants: [{ id: 'plain', label: 'Plain', rarity: 'common', weight: 1, scale: [1, 1], hp: 25, mods: { speed: 1, chargeDist: 1, damageTaken: 1, chargeDamage: 0, relentless: false } }],
+      harvest: [{ item: 'own.trophy', count: 1 }], harvestTime: time }
+    out.set('actors/species', { rows: { species: [species] } })
+    const items = structuredClone(out.get('combat/items')) as { items: { catalogue?: unknown[] } }
+    items.items.catalogue = [...(items.items.catalogue ?? []), { id: 'own.trophy', label: 'Own trophy', icon: 'star', travels: true }]
+    out.set('combat/items', items)
+    return out
+  }
+  const shard = assembleOutputShardfile(index, timed({ seconds: 1.5, tool: true, keep: true }))
+  expect(shard.rows.species[0]?.harvestTime).toEqual({ seconds: 1.5, tool: true, keep: true })
+  expect(shardfileRules(shard, timed({ seconds: 1.5, tool: true, keep: true }))).toEqual([])
+  expect((): unknown => assembleOutputShardfile(index, timed({ seconds: 0 }))).toThrow()
 })
