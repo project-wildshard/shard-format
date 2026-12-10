@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { after, describe, it } from 'node:test'
@@ -101,5 +101,39 @@ describe('corpus usage scope', (): void => {
       /a --only run never writes it/u,
     )
     assert.deepEqual(seen, [])
+  })
+})
+
+describe('corpus usage after a failed original', (): void => {
+  it('writes no usage record when an original could not be judged', async (): Promise<void> => {
+    const pins = path.join(scratch, 'one-pin.json')
+    const usage = path.join(scratch, 'failed-usage.json')
+    const hash = 'a'.repeat(64)
+    writeFileSync(
+      pins,
+      JSON.stringify({
+        shards: [{ slug: 'fixture', hash, bytes: 1, revision: 1 }],
+      }),
+    )
+    const base = recording([])
+    const failing = async (
+      input: unknown,
+      // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- fetch's own signature
+      options?: FetchInit,
+    ): Promise<Response> =>
+      String(input).includes(hash)
+        ? await Promise.resolve(new Response('', { status: 503 }))
+        : await base(String(input), options)
+    const code = await corpusCommand({
+      api: API,
+      cache: path.join(scratch, 'failed'),
+      usage,
+      pins,
+      candidate: undefined,
+      only: undefined,
+      fetch: failing,
+    })
+    assert.notEqual(code, 0)
+    assert.equal(existsSync(usage), false)
   })
 })

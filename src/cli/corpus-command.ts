@@ -131,10 +131,11 @@ async function corpusCommand(input: Readonly<CorpusArgs>): Promise<number> {
   const { rows, validator } = await corpusRows(args, set)
   process.stdout.write(`${corpusReport(rows)}\n`)
   const drift = args.only === undefined ? await storeDrift(args, set) : NONE
-  if (args.usage !== undefined) {
+  const blocking = gateBlocking(rows)
+  // FE13: a run that could not judge every original would read their users as none, so it writes no record
+  if (args.usage !== undefined && blocking === NONE) {
     await writeUsage(args.usage, corpusUsage(rows, validator, new Date()))
   }
-  const blocking = gateBlocking(rows)
   const drifted = args.strictStore === true && drift > NONE
   return blocking > NONE || drifted ? EXIT_INVALID : EXIT_OK
 }

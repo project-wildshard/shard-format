@@ -46,3 +46,11 @@ clear a HA16 deletion, so they close here:
   gate refuses a deletion the record has no users for and never judged.
 - `corpus --only ... --usage` wrote a scoped record in the same shape
   as a full one. A `--only` run now refuses `--usage`.
+
+## Codex round 3
+
+One more: `corpus --usage` wrote its record before it counted failed
+originals, so a pinned download that returned 503 left a fresh record
+with the rule judged and no users. A run with any blocking original
+now writes no record (the old one ages out of the gate's 24 hours).
+Three rounds done; nothing open.
