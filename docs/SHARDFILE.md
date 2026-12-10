@@ -1710,6 +1710,10 @@ without them runs as before.
   in; a phase clock's is its hour (its day share mapped to 6 to 18,
   the rest to 18 to 6) read as dawn 4.5 to 7, day 7 to 16.5, golden
   16.5 to 18, dusk 18 to 19.75, else night (the engine's `dayClock`).
+- A forest-weather painted sky (`sky`) may leave out its `clock`
+  (HA6): the engine then runs that sky on this row's clock, so the
+  page and the world keep one day (`pauseOnPin` here keeps a pinned
+  light preset paused, as the page clock's did).
 - `mode`: `running` (the default), `fixed` (held at `start`) or
   `scripted` (moves only when a script sets or eases it). `rate` scales
   the schedule (0 freezes), `ease` is the seconds a forced time takes
