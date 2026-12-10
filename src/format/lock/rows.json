@@ -412,6 +412,8 @@
   "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].probe?.radius": {"ref":"./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].emit[].fields[][1]"},
   "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].probe?.x": {"ref":"./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].emit[].fields[][1]"},
   "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].probe?.z": {"ref":"./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].emit[].fields[][1]"},
+  "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].program": {"type":"exact_optional","expects":"string"},
+  "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].program?": {"ref":"./rows#RowsSchema>2.weather[]|0.climate?>3.program?.inputs?{k}"},
   "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].random": {"type":"boolean","expects":"boolean"},
   "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].signal": {"ref":"./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].emit[].event"},
   "./rows#RowsSchema>2.weather[]|0.climate?>3.program?.steps[].when": {"type":"exact_optional","expects":"(string | number)"},

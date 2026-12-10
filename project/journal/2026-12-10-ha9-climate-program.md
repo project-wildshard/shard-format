@@ -21,3 +21,6 @@ on the row, which a page reads. They are server data, so they moved
 into the program file. The push gate also wanted the breaks file to
 name the two new optional fields, and the lint ratchet wanted names
 for the new numbers.
+
+Later: a step may name one of its file's other programs, so the
+shard's older storm module keeps its signals.

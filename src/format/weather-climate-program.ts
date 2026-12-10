@@ -15,6 +15,8 @@
  *   command), `register.<id>` or `phaseT`.
  * - a step with `random` draws on the climate chain's own stream, the one its state lengths come from, so a program's
  *   draws and the chain's keep one order.
+ * - a step calls the file's decision program, or with `program` one of the file's other named `programs` (a shard's
+ *   older module keeps its signals where they are).
  * - the program `file` (a server file) holds the decision program, and may hold `points` (x, z, top) and `shelters`
  *   (circles and a margin): a `probe` lends the step up to eight points round a centre, nearest first, and the lead
  *   player is `sheltered` inside a circle. They stay on the server, never in the rows a page reads.
@@ -83,6 +85,7 @@ type ClimateMoment = (typeof MOMENTS)[number]
 type ClimateRef = string | number
 type ClimateProgramStep = {
   on: ClimateMoment
+  program?: string
   signal: string
   when?: ClimateRef
   random: boolean
@@ -113,6 +116,7 @@ const ref: GenericSchema<ClimateRef, ClimateRef> = union([
 const StepSchema: GenericSchema<ClimateProgramStep, ClimateProgramStep> =
   strictObject({
     on: picklist(MOMENTS),
+    program: exactOptional(name),
     signal: id,
     when: exactOptional(ref),
     random: boolean(),

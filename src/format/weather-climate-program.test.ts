@@ -29,6 +29,7 @@ const PROGRAM = {
     },
     {
       on: 'beat',
+      program: 'storm',
       signal: 'bolt',
       when: 'register.nextBolt',
       random: true,
