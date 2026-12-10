@@ -56,6 +56,10 @@ function appended(base: ReadonlyMap<string, number>, names: readonly string[]): 
   }
   return all;
 }
+/** `spawns` with each camp id it does not already name (a camp a script's group shares) appended after it. */
+function campsAfter(spawns: ReadonlyMap<string, number>, camps: readonly { readonly id: string }[]): ReadonlyMap<string, number> {
+  return appended(spawns, camps.map(camp => camp.id).filter(id => !spawns.has(id)));
+}
 /** Declared group membership, shared by compilation, native reads and scenario fixtures. */
 export function decisionSpawnGroups(source: Pick<Shardfile, 'creatures'>, scripts: readonly DecisionScriptRow[] = []): ReadonlyMap<string, readonly string[]> {
   const groups = new Map<string, readonly string[]>(source.creatures.groups.map(group => [group.id, group.members]));
@@ -81,7 +85,9 @@ export function buildDecisionRegistries(source: Pick<Shardfile, 'creatures' | 'r
     fields: new Map(source.state.shared.filter(row => row.type !== 'string' && row.privacy === 'public').map(row => [row.name, row.id])),
     flags: catalogue(source.quests.flags), zones: catalogue(source.quests.triggers.filter(row => row.kind === 'region').map(row => row.id)),
     cues: catalogue(source.audio.cues.map(row => row.id)), channels: catalogue((source.clientChannels ?? []).map(row => row.id)),
-    targets: catalogue(source.targets.interactions.map(row => row.id)), spawns: catalogue([...actors, ...decisionSpawnGroups(source, scripts).keys()]),
+    targets: catalogue(source.targets.interactions.map(row => row.id)),
+    // HOST-AUDIT HA15: a camp is its bodies' spawn group; camps follow the actors and groups, which keep their handles
+    spawns: campsAfter(catalogue([...actors, ...decisionSpawnGroups(source, scripts).keys()]), source.creatures.camps ?? []),
     spots: catalogue(worldTargets?.spots.map(row => row.id) ?? []),
     facts: catalogue(source.ledger.map(row => row.fact)), rewards: catalogue(source.ledger.map(row => row.fact)),
     // HOST-AUDIT HA19: the quest events a row signals for an `event` goal follow the movers' ends, which keep their handles

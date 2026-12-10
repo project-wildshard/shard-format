@@ -97,3 +97,31 @@ test('HA9: a weather row’s states, cells and strikes follow the rows in the we
     ['storm', 7],
   ])
 })
+
+// HOST-AUDIT HA15: a camp is its bodies' spawn group, named after the actors and groups, which keep their handles
+test('a row names a camp among its spawns, after every actor and group', () => {
+  const source = {
+    creatures: {
+      spawns: [{ id: 'wolf' }],
+      groups: [{ id: 'pack', members: ['wolf'] }],
+      camps: [{ id: 'herd.b' }, { id: 'pack' }, { id: 'herd.a' }],
+    },
+    rows: { strikes: [], weather: [] },
+    state: { shared: [] },
+    quests: { flags: [], triggers: [] },
+    audio: { cues: [] },
+    targets: { interactions: [] },
+    ledger: [],
+    clientChannels: [],
+    movers: [],
+  }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a partial fixture: only the sections spawns read
+  const spawns = buildDecisionRegistries(source as never, []).spawns
+  // a camp a group already names (pack) is that group's handle
+  expect([...(spawns ?? [])]).toEqual([
+    ['pack', 1],
+    ['wolf', 2],
+    ['herd.a', 3],
+    ['herd.b', 4],
+  ])
+})

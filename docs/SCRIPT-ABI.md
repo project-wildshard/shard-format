@@ -417,6 +417,8 @@ commands stage. A command record is region 10's
 | 26 | `root(player, seconds)` | roots a seat |
 | 27 | `ability(actor, strike)` | picks a brain's next ability |
 | 28 | `actorChannel(actor, index, v)` | sets actor channel 0–3 to 0–1 |
+| 29 | `camp.goal(camp, x, z, r)` | a camp's wander goal; r 0 lets go |
+| 30 | `camp.centre(camp, x, z)` | stands a camp's group centre |
 | 100–105 | `view.*` | never: a sim row refuses them |
 
 Body commands are `body.spawn` 17, `body.teleport` 18, `collider.enabled`

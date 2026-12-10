@@ -1,4 +1,5 @@
 import {
+  CAMP_COMMANDS,
   SENSE_EVENTS,
   WEATHER_EVENTS,
   WORLD_READS,
@@ -184,7 +185,8 @@ export const SCRIPT_COMMANDS: Readonly<
     'view.sound': 103
     'view.visible': 104
     'view.field': 105
-  } & typeof CREATURE_COMMANDS
+  } & typeof CREATURE_COMMANDS &
+    typeof CAMP_COMMANDS
 > = Object.freeze({
   move: 1,
   strike: 2,
@@ -209,6 +211,7 @@ export const SCRIPT_COMMANDS: Readonly<
   'body.visible': 21,
   'body.retire': 22,
   ...CREATURE_COMMANDS,
+  ...CAMP_COMMANDS,
   'view.channel': 100,
   'view.clip': 101,
   'view.vfx': 102,

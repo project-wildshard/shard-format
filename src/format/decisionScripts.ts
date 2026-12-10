@@ -4,7 +4,7 @@ import { happeningBindingRules, happeningId, happeningReferenceErrors } from './
 import { campBindingRules, campReferenceErrors } from './decision-camp.ts';
 import { isJsonData } from './json.ts';
 import { SCRIPT_COMMANDS, SCRIPT_EVENTS, SCRIPT_LISTS, SCRIPT_READS } from './script-abi-ids.ts';
-import { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts';
+import { CAMP_COMMANDS, SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS } from './script-abi-world.ts';
 import { SCRIPT_LIMITS } from './scriptLimits.ts';
 import { SCRIPT_SIDES, VIEW_WRITES_GAMEPLAY, isViewCommand } from './script-sides.ts';
 
@@ -21,7 +21,7 @@ const hitTag = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)+$/
 const hitTags = v.pipe(v.record(local, hitTag), v.check((value: Readonly<Record<string, string>>): boolean => Object.keys(value).length <= HIT_TAGS, 'at most 16 hit tags'));
 const aliases = v.pipe(v.record(local, id), v.check(value => Object.keys(value).length <= 256, 'bounded script id map'));
 const unique = (values: readonly unknown[]): boolean => new Set(values).size === values.length;
-const readNames: ("x" | "y" | "z" | "yaw" | "hpShare" | "alive" | "field" | "distance" | "nearestPlayer" | "flag" | "timerLeft" | "random" | "actorInZone" | "playersInZone" | "moving" | "strikeState" | "playerFlag" | "spawnGroupAlive" | "bearing" | "bodyX" | "bodyY" | "bodyZ" | "bodyAlive" | "bodyYaw" | "bodyVisible" | "playerIntent" | "worldLight" | "waterLevel" | "weatherShare" | "night" | "actorsInZone" | "playersWithin" | "groundHeight" | "nearestWalkable" | "path" | "radial" | "declaredFloor")[] = [...keys(SCRIPT_READS), ...keys(SCRIPT_LISTS)];
+const readNames: ("x" | "y" | "z" | "yaw" | "hpShare" | "alive" | "field" | "distance" | "nearestPlayer" | "flag" | "timerLeft" | "random" | "actorInZone" | "playersInZone" | "moving" | "strikeState" | "playerFlag" | "spawnGroupAlive" | "bearing" | "bodyX" | "bodyY" | "bodyZ" | "bodyAlive" | "bodyYaw" | "bodyVisible" | "playerIntent" | "worldLight" | "waterLevel" | "weatherShare" | "night" | "weatherChannel" | "actorsInZone" | "playersWithin" | "groundHeight" | "nearestWalkable" | "path" | "radial" | "declaredFloor")[] = [...keys(SCRIPT_READS), ...keys(SCRIPT_LISTS)];
 const state = v.strictObject({ name: local, type: v.picklist(['bool', 'i32', 'f64']), default: v.union([v.boolean(), finite]),
   scope: v.picklist(['binding', 'actor', 'player']), min: v.exactOptional(finite), max: v.exactOptional(finite) });
 /** Named ids that must resolve in another platform section. Timers are binding-local names. */
@@ -101,7 +101,7 @@ export function decisionScriptRowRules(script: DecisionScriptRow): string[] {
     errors.push('a brain hook names its creature and leaves move, strike and stop to the brain');
   }
   // Codex HA20 r2: the world reads and senses events are ABI 2 operations; HA9's weather events too
-  if (script.abi !== '2.0' && (script.on.some((name): boolean => name in SENSE_EVENTS || name in WEATHER_EVENTS) || script.reads.some((name): boolean => name in WORLD_READS))) { errors.push('world reads and senses events are ABI 2 rows'); }
+  if (script.abi !== '2.0' && (script.on.some((name): boolean => name in SENSE_EVENTS || name in WEATHER_EVENTS) || script.reads.some((name): boolean => name in WORLD_READS) || script.commands.some((name): boolean => name in CAMP_COMMANDS))) { errors.push('world reads, camp commands and senses events are ABI 2 rows'); }
   if (script.tags !== undefined && !validNames(Object.keys(script.tags))) { errors.push('unique nonreserved generated binding names'); }
   errors.push(...happeningBindingRules(script), ...campBindingRules(script));
   if (script.on.some(name => SCRIPT_EVENTS[name] >= 30) || script.commands.some(name => SCRIPT_COMMANDS[name] >= 100)) errors.push('simulation script uses only simulation ops');

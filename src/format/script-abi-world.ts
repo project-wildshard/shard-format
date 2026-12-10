@@ -11,6 +11,12 @@
  *   state) changes, and `weather:strike` [weather row, strike, x, z] where a climate strike falls. Every handle is in
  *   the `weather` catalogue (`decisionBindings.ts`: the rows, then their states, cells and strikes), so a row's
  *   `weather` aliases name them and `weatherShare` reads a state.
+ * - HA15 (G8), a camp's group from a shard row (one zone's rules over its herds, in its WASM): the read
+ *   `weatherChannel` [channel] a weather channel's value now (0 to 1; the index into `WEATHER_CHANNELS`: overcast,
+ *   rain, wet, wind, fog), the command `camp.goal` [camp, x, z, r] gives every body of the camp a wander goal (its brain
+ *   walks within r of x, z the next times it wanders; r 0 lets go) and `camp.centre` [camp, x, z] stands its group's
+ *   centre there (where a straggler walks back to and a fallen body returns). A camp is named in the row's `spawns`
+ *   aliases (its id is its bodies' spawn group); neither command moves a body or holds its brain.
  */
 const SENSE_EVENTS = {
   'senses.noticed': 21,
@@ -26,6 +32,11 @@ const WORLD_READS = {
   waterLevel: 28,
   weatherShare: 29,
   night: 30,
+  weatherChannel: 31,
+} as const
+const CAMP_COMMANDS = {
+  'camp.goal': 29,
+  'camp.centre': 30,
 } as const
 
-export { SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS }
+export { CAMP_COMMANDS, SENSE_EVENTS, WEATHER_EVENTS, WORLD_READS }

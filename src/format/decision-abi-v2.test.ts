@@ -7,7 +7,7 @@ import {
   decisionScriptRules,
   parseDecisionScripts,
 } from './decisionScripts.ts'
-import { SCRIPT_EVENTS } from './script-abi-ids.ts'
+import { SCRIPT_COMMANDS, SCRIPT_EVENTS, SCRIPT_READS } from './script-abi-ids.ts'
 import { SCRIPT_V2_REVISIONS } from './scriptAdmissionV2.ts'
 import {
   decisionMemoryPreparationPages,
@@ -106,6 +106,15 @@ it('takes world reads and senses events only on an ABI 2 row', (): void => {
   expect(parses(world)).toBe(true)
   expect(parses({ ...world, abi: '1.0' })).toBe(false)
   expect(parses({ ...ROW, abi: '1.0', reads: ['waterLevel'] })).toBe(false)
+})
+
+// HOST-AUDIT HA15: a shard's own rules over its camps (the weather channel read, the camp goal and centre commands)
+it('takes the weather channel read and the camp commands only on an ABI 2 row, on their own ids', (): void => {
+  expect([SCRIPT_READS.weatherChannel, SCRIPT_COMMANDS['camp.goal'], SCRIPT_COMMANDS['camp.centre']]).toEqual([31, 29, 30])
+  const camp = { ...ROW, reads: ['weatherChannel'], commands: ['camp.goal', 'camp.centre'] }
+  expect(parses(camp)).toBe(true)
+  expect(parses({ ...camp, abi: '1.0', reads: [] })).toBe(false)
+  expect(parses({ ...camp, abi: '1.0', commands: [] })).toBe(false)
 })
 
 // HOST-AUDIT HA9: the climate's events, ids 24 and 25, so a shard's WASM hears the weather

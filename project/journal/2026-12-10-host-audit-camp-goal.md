@@ -1,0 +1,23 @@
+# HOST-AUDIT HA15: a shard's rows can steer its camps (2026-12-10)
+
+Lane ha-engine3. A zone moving its herds onto camps loses its old shelter program's tuning: which
+tree (height and crown cover over distance), rain on above one share and off below another, a 90 s
+hold near home, a spot off the trunk, the herd centre moved under the tree, its saved state. None of
+that is a camp field and none should be (one zone's rules). The rule says it goes in the zone's own
+WASM, but a decision row had nothing to write it with: no command reached a camp or a body's wander
+goal, and no read gave a weather channel on a programmed sky.
+
+So three ids, all additive, all ABI 2 only (new logic is v2):
+
+- read `weatherChannel` 31 [channel]: overcast, rain, wet, wind, fog (WEATHER_CHANNELS order), 0 to 1.
+- command `camp.goal` 29 [camp, x, z, r]: every body of the camp wanders to within r of x, z; r 0
+  lets go. Never a steer: a goal-holding body still flees.
+- command `camp.centre` 30 [camp, x, z]: the camp's group centre stands there (stragglers walk back
+  to it, a fallen body returns at it).
+
+A camp is named the way a row already names a spawn group: in its `spawns` aliases. The catalogue
+appends camp ids after every actor and group, so no handle moves; a camp id a group already names is
+that group's handle. No new alias namespace, so the sdk's generated glue needs nothing new beyond the
+ids.
+
+Engine reads these once it pins this format (held until then, ha-engine pins).

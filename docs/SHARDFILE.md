@@ -2465,6 +2465,16 @@ how far they chase. Metres, seconds.
     under the `slots` left when every earlier camp with no `when`
     stands its `count.min`). A camp without points keeps the old
     rule.
+  - a shard's own rules over a camp (one zone's shelter tuning, say)
+    are an ABI 2 decision row naming the camp in its `spawns` aliases
+    (a camp is its bodies' spawn group): `camp.goal` [camp, x, z, r]
+    gives every body of the camp a wander goal (its brain walks
+    within r of x, z each time it wanders; r 0 lets go) and
+    `camp.centre` [camp, x, z] stands its group's centre there (a
+    camp with a `group`). The read `weatherChannel` [channel] is a
+    weather channel's value now (0 overcast, 1 rain, 2 wet, 3 wind,
+    4 fog). Neither command moves a body or holds its brain: a
+    goal-holding body still flees.
 - `limbPoses` (up to 8, on the section): the native limb pose service
   as its own row: `id`, the `species` it poses (each species in one
   row), `limit` bodies at once, `near` metres from a player, the
