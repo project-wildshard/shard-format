@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { boundOf, wholeProductScriptRules } from './boss-arena-rules.ts'
+import {
+  boundOf,
+  wholeProductRespawnRules,
+  wholeProductScriptRules,
+} from './boss-arena-rules.ts'
 import { encounterFightRules } from './boss-arena.ts'
 import { DecisionScriptsSchema } from './decisionScripts.ts'
 import { deprecationsUsed } from './deprecations.ts'
@@ -482,4 +486,52 @@ test('Codex HA18 r2: a whole product with no sim/scripts binds no scripted fight
   expect(
     wholeProductScriptRules(shard as never, new Map([['sim/scripts', []]])),
   ).toEqual([])
+})
+
+test('HOST-AUDIT HA29: an encounter may name no respawn, when a whole product posts one for it', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  expect(safeParse(EncountersSchema, [posted]).success).toBe(true)
+  const shard = { encounters: [posted, FIGHT] }
+  const post = {
+    id: 'retry',
+    kind: 'respawn',
+    at: [0, 2, 20],
+    yaw: 0,
+    encounter: FIGHT['id'],
+  }
+  expect(wholeProductRespawnRules(shard as never, new Map())).toEqual([
+    `encounter ${String(FIGHT['id'])} names no respawn: a world/waypoints respawn post names it`,
+  ])
+  expect(
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([['world/waypoints', { posts: [post] }]]),
+    ),
+  ).toEqual([])
+  expect(
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([
+        ['world/waypoints', { posts: [{ ...post, kind: 'checkpoint' }] }],
+      ]),
+    ),
+  ).toHaveLength(1)
+})
+
+test('HOST-AUDIT HA29: a post naming another encounter does not count', (): void => {
+  const { respawn: _respawn, ...posted } = FIGHT
+  const shard = { encounters: [posted] }
+  const other = {
+    id: 'other',
+    kind: 'respawn',
+    at: [0, 2, 20],
+    yaw: 0,
+    encounter: 'den',
+  }
+  expect(
+    wholeProductRespawnRules(
+      shard as never,
+      new Map([['world/waypoints', { posts: [other] }]]),
+    ),
+  ).toHaveLength(1)
 })

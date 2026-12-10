@@ -122,6 +122,30 @@ function wholeProductScriptRules(
         )
 }
 
+/** HOST-AUDIT HA29: an encounter that names no `respawn` retries at the `world/waypoints` respawn post naming it, so a
+ *  whole product that ships one carries that post. */
+function wholeProductRespawnRules(
+  shard: Readonly<Pick<Shardfile, 'encounters'>>,
+  sections: ReadonlyMap<string, unknown>,
+): string[] {
+  const posts: unknown = fieldOf(sections.get('world/waypoints'), 'posts')
+  const named = new Set(
+    (Array.isArray(posts) ? posts : []).flatMap((post: unknown): string[] => {
+      const encounter = fieldOf(post, 'encounter')
+      return fieldOf(post, 'kind') === 'respawn' &&
+        typeof encounter === 'string'
+        ? [encounter]
+        : []
+    }),
+  )
+  return shard.encounters
+    .filter((row): boolean => row.respawn === undefined && !named.has(row.id))
+    .map(
+      (row): string =>
+        `encounter ${row.id} names no respawn: a world/waypoints respawn post names it`,
+    )
+}
+
 /** HA18's rules over a whole file. */
 function shardEncounterFightRules(
   shard: Readonly<Shardfile>,
@@ -145,4 +169,9 @@ function shardEncounterFightRules(
   })
 }
 
-export { boundOf, shardEncounterFightRules, wholeProductScriptRules }
+export {
+  boundOf,
+  shardEncounterFightRules,
+  wholeProductRespawnRules,
+  wholeProductScriptRules,
+}
