@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.110.0 (2026-12-10)
+
+- Camps can stand after a named row and run their own AI stream; an encounter's respawn is optional and it can write wake and won flags.
+- View puffs, view rows that write world fields, scenes and directors by any id, quest guides and a compendium achievement.
+- Mounts gain stride, roads, thrown, dismount side and spook fields; UI panels read the quest book and kit glyphs need no atlas.
+- Weather climate programs and eased channels; a look's day and light sit on world/days rows, a toon look's light on its style.
+- A held painted clock migrates as a fixed day (ha6-held-day); held.ranged-feel is deprecated.
+
 ## v0.109.0 (2026-12-10)
 
 - A camp's `keepAway` (near, far, places): calm, unseen bodies near a player drift to free unseen places, out of a walker's way.
