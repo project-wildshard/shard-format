@@ -14,7 +14,6 @@
   "./format-chain#ha10-sea-swell": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha11-model-library": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha14-item-templates": {"affects":[],"to":"0.1.0.6","touches":"data"},
-  "./format-chain#ha15-spawn-night": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha18-arena-reset": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha28-hud-rows": {"affects":[],"to":"0.1.0.6","touches":"data"},
   "./format-chain#ha29-spawn-posts": {"affects":[],"to":"0.1.0.6","touches":"data"},

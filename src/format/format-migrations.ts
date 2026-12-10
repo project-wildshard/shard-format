@@ -25,7 +25,6 @@ import {
 } from './format-migration-manifest.ts'
 import { modelLibrary } from './format-migration-models.ts'
 import { spawnPosts } from './format-migration-places.ts'
-import { spawnNight } from './format-migration-population.ts'
 import {
   dropRuntimeTrust,
   schemaSource,
@@ -99,7 +98,6 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   lookStyle,
   modelLibrary,
   weatherClimate,
-  spawnNight,
   arenaReset,
   skyLeftovers,
 ]

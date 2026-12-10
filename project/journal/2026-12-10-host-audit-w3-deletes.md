@@ -24,3 +24,10 @@ Two things I tripped on:
 
 The engine still uses `bolt.cycle` and `hover` as its own action ids (`InputService` aliases the generic names to
 them). Renaming those is engine-only work for HA28, not a format delete.
+
+## F2: HA15's spawn `time`
+
+A spawn row's `when.time` goes, with the `ha15-spawn-night` repair, its step fixture and goldens, and the
+`creatures.spawn-time` deprecation. No kept original or engine pin carries it, and no sdk or shard source writes it.
+Day or night is `when.night` (or `phase`). The population test now checks that `time` is refused. The engine's
+reader drops its `time` clause in the same wave (engine `plan/w3-engine`).

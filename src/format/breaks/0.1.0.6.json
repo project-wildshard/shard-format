@@ -1424,6 +1424,14 @@
     {
       "path": "./uiWidgets#WidgetsSchema[]|=verbs.verbs[].action|0|",
       "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./creatures#CreaturesSchema.spawns[].when.time",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA15 D, G8): a spawn row's when.time goes with its ha15-spawn-night repair and the creatures.spawn-time deprecation, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, and no sharddev or shard source writes it; day or night is when.night or when.phase"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.creatures.spawns[].when.time",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA15 D, G8): a spawn row's when.time goes with its ha15-spawn-night repair and the creatures.spawn-time deprecation, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, and no sharddev or shard source writes it; day or night is when.night or when.phase"
     }
   ]
 }

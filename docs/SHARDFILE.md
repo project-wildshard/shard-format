@@ -2485,7 +2485,7 @@ The `creatures` section (`population.ts`, `@wildshard/format/population`)
 says who lives where, when they come out, how many attack at once and
 how far they chase. Metres, seconds.
 
-- `when` on a spawn row or a camp, beside `quest`, `time` and `wave`:
+- `when` on a spawn row or a camp, beside `quest` and `wave`:
   `night` (the `world/days` clock's night, the one world-phase read)
   or `phase` (some of `dawn`, `day`, `golden`, `dusk`, `night`), never
   both; `weather` (up to 8 bands on a channel, built-in or a declared
@@ -2493,8 +2493,8 @@ how far they chase. Metres, seconds.
   the built-in five); `water` (a depth band under
   the surface, 0 to 500, needs a `world/water` body); `indoor` (under
   roof cover); `height` (a band on the ground's height); `flags`
-  (declared quest flags `set` and `clear`, never one in both). `time`
-  stays until HA15's D step; `night` must agree with it.
+  (declared quest flags `set` and `clear`, never one in both). The
+  old `time` (day or night) is gone (HOST-AUDIT Wave 3).
 - `population` (one per file): `seed` (the population's random seed),
   `slots` (most live bodies, inside the entity budget), `windup.min`
   (HD40, required: the fixed least wind-up, over 0 and at most 3 s,
@@ -2630,12 +2630,9 @@ Camps need a `population` row (its least wind-up, HD40), and the
 least bodies of the camps with no `when` fit its `slots`. Ids a camp
 takes from another section (a volume, variant, mover, brain or
 strike) are any short name that section declares.
-Migration `ha15-spawn-night` (same-version repair at 0.1.0.6) writes
-`night` beside each spawn row's `time` (true for `night`), when the
-file has a `world/days` clock row, the row has neither `night` nor
-`phase`, the section still admits and the file still fits the source
-cap. Deprecated: `creatures.spawn-time`
-(mended), and with no migration `population.files` (the named or
+HOST-AUDIT Wave 3 deleted a spawn row's `time` and its
+`ha15-spawn-night` repair once no kept original or engine pin carried
+it. Deprecated, with no migration: `population.files` (the named or
 server population files: rosters, elites, shelter, wildlife, habitat,
 placement, returns, creature looks and poses, which a declared `population` and `camps`
 replace) and `population.wildlife` (the client plan feature).
