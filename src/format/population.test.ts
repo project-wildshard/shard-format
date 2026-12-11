@@ -139,7 +139,9 @@ test('a camp, the population and its attack budget admit; each rule refuses its 
   expect(camp({ moves: ['burrow', 'breach'] })).toBe(true)
   expect(camp({ respawn: { after: 0.5, scope: 'body' } })).toBe(false)
   // HA15: a camp's return fades as a spawn row's `respawnWhen.fade`, 0 to 60 s
-  expect(camp({ respawn: { after: 45, scope: 'body', away: 30, fade: 1.5 } })).toBe(true)
+  expect(
+    camp({ respawn: { after: 45, scope: 'body', away: 30, fade: 1.5 } }),
+  ).toBe(true)
   expect(camp({ respawn: { after: 45, scope: 'body', fade: 61 } })).toBe(false)
   expect(camp({ respawn: { after: 45, scope: 'body', fade: -1 } })).toBe(false)
   const leash = (value: Json): boolean => safeParse(LeashSchema, value).success
