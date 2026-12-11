@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.111.0 (2026-12-10)
+
+- Old names deleted (HOST-AUDIT Wave 3): the `bolt.cycle` and `hover` actions, a spawn's `when.time`, an arena's `bounds`.
+- The `population.shelter` host is gone: a camp's `shelter` is the herd shelter now.
+- `rifle` and `tusk` are engine glyphs, so an item may name either icon without its own.
+- `wildshard check` and data rooms read `world/waypoints`, posts, pages, senses, levels, library and scenes headless.
+- A camp's return may `fade`; the bag-tabs repair keeps every tab a bag names.
+
 ## v0.110.0 (2026-12-10)
 
 - Camps can stand after a named row and run their own AI stream; an encounter's respawn is optional and it can write wake and won flags.
