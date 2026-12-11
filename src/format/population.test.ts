@@ -1,14 +1,9 @@
-// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/prefer-readonly-parameter-types, max-lines-per-function, max-statements, import/max-dependencies, unicorn/consistent-function-scoping, unicorn/no-null, max-lines -- a test: rows read from JSON, copies edited, a brain or strike of null as the format writes it
-import { readFileSync } from 'node:fs'
-
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/prefer-readonly-parameter-types, max-lines-per-function, max-statements, unicorn/consistent-function-scoping, unicorn/no-null, max-lines -- a test: rows read from JSON, copies edited, a brain or strike of null as the format writes it
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { SHARDFILE_ADMISSION_LIMITS } from './admissionLimits.ts'
 import { CreaturesSchema } from './creatures.ts'
 import { deprecationsUsed } from './deprecations.ts'
-import { fitsSourceBytes } from './format-migration-fit.ts'
-import { spawnNight } from './format-migration-population.ts'
 import { campBudgetErrors } from './population-rules.ts'
 import {
   AttackBudgetSchema,
@@ -17,27 +12,10 @@ import {
   PopulationSchema,
   populationRules,
 } from './population.ts'
-import { validationSourceBytes } from './validationReceipt.ts'
 
-import type { MigratingShard } from './format-migrations.ts'
 import type { Camp, PopulationContext } from './population.ts'
 
 type Json = Record<string, unknown>
-
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('../../corpus/format-steps/ha15-spawn-night.json', import.meta.url),
-    'utf8',
-  ),
-) as { before: { index: Json; sections: Json }; after: { sections: Json } }
-
-function shardOf(sections: Json, index: Json = {}): MigratingShard {
-  return {
-    index: structuredClone(index),
-    sections: new Map(Object.entries(structuredClone(sections))),
-    mounts: new Map(),
-  }
-}
 
 const PACK: Camp = {
   id: 'ridge-wolves',
@@ -249,6 +227,14 @@ test('the creatures section takes camps, a population, leashes and the new condi
   expect(
     safeParse(CreaturesSchema, { ...creatures, camps: [PACK, PACK] }).success,
   ).toBe(false)
+  // HOST-AUDIT Wave 3 deleted the old `when.time`: day or night is `night` or `phase` now
+  const [warden] = creatures.spawns
+  expect(
+    safeParse(CreaturesSchema, {
+      ...creatures,
+      spawns: [{ ...warden, when: { time: 'night' } }],
+    }).success,
+  ).toBe(false)
 })
 
 test('a camp and a condition name only what the file declares', (): void => {
@@ -275,16 +261,14 @@ test('a camp and a condition name only what the file declares', (): void => {
         { ...PACK, id: 'den-wolves', area: { kind: 'volume', volume: 'cave' } },
       ],
       spawns: [
-        { id: 'owl', when: { time: 'night', night: false } },
-        { id: 'lark', when: { time: 'day', phase: ['day'] } },
+        { id: 'owl', when: { night: false } },
+        { id: 'lark', when: { phase: ['day'] } },
       ],
     },
     { ...CONTEXT, days: false, water: false },
   )
   expect(errors).toEqual([
-    'creature spawn owl: time and night disagree',
     'creature spawn owl: a night or phase condition needs a world/days clock',
-    'creature spawn lark: a condition names time or phases, not both',
     'creature spawn lark: a night or phase condition needs a world/days clock',
     'camp boss: wyrm has no variant grey',
     'camp boss: a flying camp needs a species with flight',
@@ -307,61 +291,19 @@ test('a camp and a condition name only what the file declares', (): void => {
   ])
 })
 
-test('HA15: a spawn row’s time becomes night beside it; twice is once; a file the format refuses is left alone', (): void => {
-  const shard = shardOf(fixture.before.sections, fixture.before.index)
-  expect(spawnNight.repairs?.(shard)).toBe(true)
-  spawnNight.apply(shard)
-  expect(shard.sections.get('actors/creatures')).toEqual(
-    fixture.after.sections['actors/creatures'],
-  )
-  expect(spawnNight.repairs?.(shard)).toBe(false)
-  const broken = structuredClone(fixture.before.sections) as Json
-  ;(broken['actors/creatures'] as Json)['creatures'] = {
-    ...((broken['actors/creatures'] as Json)['creatures'] as Json),
-    extra: true,
-  }
-  expect(spawnNight.repairs?.(shardOf(broken))).toBe(false)
-  // Codex HA15 r1: with no world/days clock a file keeps `time` (a host clock, or day), never a `night` it would refuse
-  const clockless = structuredClone(fixture.before.sections) as Json
-  delete clockless['world/days']
-  expect(spawnNight.repairs?.(shardOf(clockless))).toBe(false)
-  // Ten bytes under the cap before the step; the two `night` fields it writes take it past
-  const used = [...Object.values(fixture.before.sections), { text: '' }].reduce(
-    (sum: number, value: unknown): number =>
-      sum + validationSourceBytes(value).length,
-    0,
-  )
-  const huge = shardOf({
-    ...fixture.before.sections,
-    filler: {
-      text: 'x'.repeat(SHARDFILE_ADMISSION_LIMITS.sourceBytes - used - 10),
-    },
-  })
-  expect(
-    fitsSourceBytes(
-      huge,
-      'actors/creatures',
-      fixture.before.sections['actors/creatures'],
-    ),
-  ).toBe(true)
-  expect(spawnNight.repairs?.(huge)).toBe(false)
-})
-
-test('HA15 deprecations: the time condition, the population files and the wildlife kind', (): void => {
+test('HA15 deprecations: the population files and the wildlife kind', (): void => {
   const used = deprecationsUsed({
     index: {
       files: [{ name: 'actors/roster.json' }],
       admission: { server: [{ name: 'server/habitat.json' }] },
     },
     sections: new Map<string, unknown>([
-      ...Object.entries(fixture.before.sections),
       [
         'client/plan',
         { features: [{ kind: 'population.wildlife', file: 'a' }] },
       ],
     ]),
   }).map((row: Readonly<{ id: string }>): string => row.id)
-  expect(used).toContain('creatures.spawn-time')
   expect(used).toContain('population.files')
   expect(used).toContain('population.wildlife')
 })

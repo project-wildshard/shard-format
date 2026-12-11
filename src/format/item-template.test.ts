@@ -656,17 +656,17 @@ test('HA14: the field-less ranged feel kind is counted once, in either plan; the
 })
 
 test('S81: an item, find or quest icon may be an atlas cell, and an atlas cell is no fixed icon name', (): void => {
-  expect(safeParse(CatalogueIconSchema, 'wilds:tusk').success).toBe(true)
-  expect(safeParse(CatalogueIconSchema, 'tusk').success).toBe(true)
-  expect(safeParse(CatalogueIconSchema, 'Wilds:tusk').success).toBe(false)
+  expect(safeParse(CatalogueIconSchema, 'wilds:shell').success).toBe(true)
+  expect(safeParse(CatalogueIconSchema, 'shell').success).toBe(true)
+  expect(safeParse(CatalogueIconSchema, 'Wilds:shell').success).toBe(false)
   expect(safeParse(CatalogueIconSchema, 'unknown').success).toBe(false)
   const used = (icon: string): string[] =>
     deprecationsUsed({
       index: {},
       sections: new Map([['quests/quests', { rows: [{ icon }] }]]),
     }).map((row: Readonly<{ id: string }>): string => row.id)
-  expect(used('wilds:tusk')).not.toContain('items.icon-names')
-  expect(used('tusk')).toContain('items.icon-names')
+  expect(used('wilds:shell')).not.toContain('items.icon-names')
+  expect(used('shell')).toContain('items.icon-names')
 })
 
 test('HA28: the kit glyphs every shard draws need no atlas', (): void => {
@@ -675,7 +675,15 @@ test('HA28: the kit glyphs every shard draws need no atlas', (): void => {
       index: {},
       sections: new Map([['combat/items', { rows: [{ ui: { icon } }] }]]),
     }).map((row: Readonly<{ id: string }>): string => row.id)
-  for (const icon of ['sword', 'meat', 'hide', 'lever', 'glyph']) {
+  for (const icon of [
+    'sword',
+    'meat',
+    'hide',
+    'lever',
+    'glyph',
+    'rifle',
+    'tusk',
+  ]) {
     expect(safeParse(CatalogueIconSchema, icon).success).toBe(true)
     expect(safeParse(IconRefSchema, icon).success).toBe(true)
     expect(used(icon)).not.toContain('items.icon-names')

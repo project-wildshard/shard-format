@@ -30,6 +30,19 @@ const golden = JSON.parse(
   readFileSync(new URL('small-laws.golden.json', import.meta.url), 'utf8'),
 ) as Golden
 
+/** The sections the list gained after the golden was frozen (HS6, H18, HOST-AUDIT Wave 3), in order. */
+const LATER_SECTIONS = [
+  'client/plan',
+  'server/plan',
+  'sim/reads',
+  'world/waypoints',
+  'world/pages',
+  'actors/senses',
+  'player/levels',
+  'models/library',
+  'world/scenes',
+]
+
 describe('small laws match the engine', () => {
   it('lists the same headless sections and admits the same products', () => {
     expect(HEADLESS_CONTEXT_SECTIONS).toEqual([
@@ -37,9 +50,7 @@ describe('small laws match the engine', () => {
       'world/vehicles',
       'world/tags',
       ...golden.sectionNames.slice(8),
-      'client/plan',
-      'server/plan',
-      'sim/reads',
+      ...LATER_SECTIONS,
     ])
     const product = (
       pairs: readonly (readonly [string, unknown])[],

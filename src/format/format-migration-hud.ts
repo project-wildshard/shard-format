@@ -1,24 +1,22 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types, eslint/max-lines -- a step edits the shard it is handed, in place; the steps and the words they replace read as one
 /**
- * HOST-AUDIT HA28 (G25, J486): the HUD and UI as `ui/ui` rows. Two steps:
+ * HOST-AUDIT HA28 (G25, J486): the HUD and UI as `ui/ui` rows.
  *
  * - `ha28-hud-rows` writes rows for what the level manifest said with fixed engine words: `hud.dayBadge` (the sun and
  *   moon on the map's rim) becomes a `readout` of the clock in the `mini` slot, and `bag.tabs` (the engine's fixed bag
- *   tabs) become `tab` rows in their order. It fills, never moves: the manifest keeps both until HA28's delete step
+ *   tabs) becomes a `tab` row for every tab the fixed bag draws, in its order (`tabRows`). It fills, never moves: the manifest keeps both until HA28's delete step
  *   (D), so an engine that still reads them draws what it did. It adds `ui/ui` (and its index row) when a file has
  *   none, and writes only rows the format admits.
- * - `ha28-action-names` renames the two core input actions named for one weapon and one mode: `bolt.cycle` becomes
- *   `ammo.next` and `hover` becomes `mode.toggle`, wherever an input declaration, an item context or an item's touch
- *   verbs name them. A rename moves (one action has one id); the engine binds both names until the delete step.
+ * - `ha28-action-names` (`bolt.cycle` to `ammo.next`, `hover` to `mode.toggle`) is deleted (HOST-AUDIT Wave 3): no kept
+ *   original or engine pin names either old action, and the format admits only the generic names.
  *
- * Both are same-version repairs at 0.1.0.6. A one-shard `quests/panels.json` is a named file the chain does not reach;
+ * It is a same-version repair at 0.1.0.6. A one-shard `quests/panels.json` is a named file the chain does not reach;
  * its panels become `panel` rows when its shard rebuilds.
  */
 import { safeParse } from 'valibot'
 
 import { fitsSourceBytes } from './format-migration-fit.ts'
-import { CatalogueIconSchema, ItemsSchema } from './items.ts'
-import { PlumbingSchema } from './plumbing.ts'
+import { CatalogueIconSchema } from './items.ts'
 import { ENGINE_GLYPHS, atlasCellOf } from './ui-icons.ts'
 import { WidgetsSchema } from './ui-widgets.ts'
 
@@ -30,17 +28,10 @@ const CURRENT = '0.1.0.6'
 const LEVEL = 'ui/level'
 const UI = 'ui/ui'
 const ITEMS = 'combat/items'
-const PLUMBING = 'sim/plumbing'
 const SCHEMA = `wildshard:${UI}@1`
 const NONE = 0
-const ONE = 1
 const DAY_ID = 'hud.day'
 const TAB_PREFIX = 'tab.'
-/** The core actions HA28 renames, old to new (S82). */
-const RENAMED: ReadonlyMap<string, string> = new Map([
-  ['bolt.cycle', 'ammo.next'],
-  ['hover', 'mode.toggle'],
-])
 
 function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -79,23 +70,18 @@ function dayRows(manifest: Readonly<JsonRecord>): JsonRecord[] {
     : []
 }
 
-/** The legacy tab ids the engine took for its panels. */
-const TAB_ALIASES: ReadonlyMap<string, string> = new Map([
-  ['inventory', 'pack'],
-  ['achievements', 'feats'],
-])
-type LegacyTab = readonly [string, number, boolean]
-/** The engine's bag tabs in its order: the map and gear always, the rest only when `bag.tabs` names them. */
+type BagTab = readonly [string, number]
 /** The engine spaced its bag tabs' orders by ten. */
 const TAB_STEP = 10
 const THIRD = 3
 const FOURTH = 4
-const LEGACY_TABS: readonly LegacyTab[] = [
-  ['map', NONE, false],
-  ['gear', TAB_STEP, false],
-  ['finds', TAB_STEP + TAB_STEP, true],
-  ['pack', TAB_STEP * THIRD, true],
-  ['feats', TAB_STEP * FOURTH, true],
+/** Every tab the engine's fixed bag draws, in its order. */
+const BAG_TABS: readonly BagTab[] = [
+  ['map', NONE],
+  ['gear', TAB_STEP],
+  ['finds', TAB_STEP + TAB_STEP],
+  ['pack', TAB_STEP * THIRD],
+  ['feats', TAB_STEP * FOURTH],
 ]
 
 /** What a file's `ui/ui` already holds: its row ids and the panels its tabs open. */
@@ -104,42 +90,27 @@ interface UiHas {
   readonly tabbed: ReadonlySet<unknown>
 }
 
-/** Whether the old pack had room: the engine showed it only with slots. */
-function packHasSlots(bag: unknown): boolean {
-  const pack = isRecord(bag) ? bag['pack'] : undefined
-  const slots = isRecord(pack) ? pack['slots'] : undefined
-  return typeof slots === 'number' && slots > NONE
-}
-
-/** The tab rows `bag.tabs` meant: a filter on the engine's own tabs, which keep their order (the pack only with
- *  slots; a panel already tabbed or an id already taken is left out). */
+/** The tab rows that keep the bar `bag.tabs` stood for: one per tab of the engine's fixed bag, at its order (a panel
+ *  already tabbed or an id already taken is left out). Revision 2: every tab, whatever `bag.tabs` names. A grid page
+ *  boots a shell manifest without `bag`, so the fixed bag never filtered by `bag.tabs` there and drew each tab its data
+ *  fills (the pack with slots, the feats with rows, the finds with a view); declared rows show only the panels they
+ *  open, so a row each keeps that bar, and the engine still hides a tab with nothing in it. Revision 1 wrote only the
+ *  named tabs and dropped a pack the bag drew. */
 function tabRows(manifest: Readonly<JsonRecord>, has: UiHas): JsonRecord[] {
   const { bag } = manifest
   const { tabs } = isRecord(bag) ? bag : { tabs: undefined }
   if (!Array.isArray(tabs)) {
     return []
   }
-  const named = new Set(
-    tabs.flatMap((name: unknown): string[] =>
-      typeof name === 'string' ? [TAB_ALIASES.get(name) ?? name] : [],
-    ),
+  return BAG_TABS.map(([panel, order]: BagTab): JsonRecord => ({
+    kind: 'tab',
+    id: `${TAB_PREFIX}${panel}`,
+    panel,
+    order,
+  })).filter(
+    (row: JsonRecord): boolean =>
+      !has.ids.has(row['id']) && !has.tabbed.has(row['panel']),
   )
-  if (!packHasSlots(bag)) {
-    named.delete('pack')
-  }
-  return LEGACY_TABS.filter(
-    ([panel, , optional]: LegacyTab): boolean => !optional || named.has(panel),
-  )
-    .map(([panel, order]: LegacyTab): JsonRecord => ({
-      kind: 'tab',
-      id: `${TAB_PREFIX}${panel}`,
-      panel,
-      order,
-    }))
-    .filter(
-      (row: JsonRecord): boolean =>
-        !has.ids.has(row['id']) && !has.tabbed.has(row['panel']),
-    )
 }
 
 /** The ids of a file's `ui/ui` rows and the panels its tabs open. */
@@ -219,42 +190,7 @@ const hudRowsStep: FormatMigration = {
   },
   repairs: (shard: MigratingShard): boolean =>
     Array.isArray(shard.index['sections']) && hudRows(shard) !== undefined,
-}
-
-/** `action` under `names`' new name, or as it was. */
-function renamed(action: unknown, names: ReadonlyMap<string, string>): unknown {
-  return typeof action === 'string' ? (names.get(action) ?? action) : action
-}
-
-/** A copy of `value` with every input action renamed where an action goes: an `action` field, the entries of an
- *  `actions` or `blocks` list, and the `id` of an `actions` list's rows. Nothing else changes. */
-function renameActions(
-  value: unknown,
-  names: ReadonlyMap<string, string>,
-  key = '',
-): unknown {
-  if (Array.isArray(value)) {
-    const listed = key === 'actions' || key === 'blocks'
-    return value.map((entry: unknown): unknown =>
-      listed && !isRecord(entry)
-        ? renamed(entry, names)
-        : renameActions(entry, names, listed ? 'listed' : ''),
-    )
-  }
-  if (!isRecord(value)) {
-    return value
-  }
-  return Object.fromEntries(
-    Object.entries(value).map(
-      ([field, entry]: [string, unknown]): [string, unknown] => {
-        const named = field === 'action' || (key === 'listed' && field === 'id')
-        return [
-          field,
-          named ? renamed(entry, names) : renameActions(entry, names, field),
-        ]
-      },
-    ),
-  )
+  revision: 2,
 }
 
 /** The parts of `combat/items` that say a hunter's eye: each context's extra and each equipment. */
@@ -271,162 +207,6 @@ function itemActionParts(items: JsonRecord): JsonRecord[] {
     },
   )
   return [...extras, ...equipment]
-}
-
-/** A copy of `section` with the actions under `field` renamed; `undefined` when nothing changes. */
-function renamedField(
-  section: unknown,
-  field: string,
-  names: ReadonlyMap<string, string>,
-): JsonRecord | undefined {
-  if (!isRecord(section) || section[field] === undefined) {
-    return undefined
-  }
-  const value = renameActions(section[field], names, field)
-  return JSON.stringify(value) === JSON.stringify(section[field])
-    ? undefined
-    : { ...section, [field]: value }
-}
-
-/** A section that names input actions: how to rename them in a copy and whether the format admits the copy. */
-interface Renamer {
-  readonly name: string
-  readonly rename: (
-    section: unknown,
-    names: ReadonlyMap<string, string>,
-  ) => JsonRecord | undefined
-  readonly admits: (section: Readonly<JsonRecord>) => boolean
-}
-/** Items (a tool's action, a context's actions, an equipment's verbs), input declarations and a mode's verbs. */
-const RENAMERS: readonly Renamer[] = [
-  {
-    name: ITEMS,
-    rename: (
-      section: unknown,
-      names: ReadonlyMap<string, string>,
-    ): JsonRecord | undefined => renamedField(section, 'items', names),
-    admits: (section: Readonly<JsonRecord>): boolean =>
-      safeParse(ItemsSchema, section['items']).success,
-  },
-  {
-    name: PLUMBING,
-    rename: (
-      section: unknown,
-      names: ReadonlyMap<string, string>,
-    ): JsonRecord | undefined => {
-      const plumbing = isRecord(section)
-        ? renamedField(section['plumbing'], 'input', names)
-        : undefined
-      return plumbing === undefined || !isRecord(section)
-        ? undefined
-        : { ...section, plumbing }
-    },
-    admits: (section: Readonly<JsonRecord>): boolean =>
-      safeParse(PlumbingSchema, section['plumbing']).success,
-  },
-  {
-    name: UI,
-    rename: (
-      section: unknown,
-      names: ReadonlyMap<string, string>,
-    ): JsonRecord | undefined => {
-      const widgets = isRecord(section) ? section['widgets'] : undefined
-      if (!isRecord(section) || !Array.isArray(widgets)) {
-        return undefined
-      }
-      // Only a mode's verbs name actions; a panel's text may say an action's name as words
-      const next = widgets.map((row: unknown): unknown =>
-        isRecord(row) && row['kind'] === 'verbs'
-          ? (renamedField(row, 'verbs', names) ?? row)
-          : row,
-      )
-      return JSON.stringify(next) === JSON.stringify(widgets)
-        ? undefined
-        : { ...section, widgets: next }
-    },
-    admits: (section: Readonly<JsonRecord>): boolean =>
-      safeParse(WidgetsSchema, section['widgets']).success,
-  },
-]
-
-/** The sections one rename changes; `undefined` when any of them would be refused or burst the byte cap: all or none,
- *  so a tool and its input declaration keep one name. */
-function renameOnce(
-  shard: Readonly<{
-    index: Readonly<Record<string, unknown>>
-    sections: ReadonlyMap<string, unknown>
-  }>,
-  names: ReadonlyMap<string, string>,
-): [string, JsonRecord][] | undefined {
-  const changed = RENAMERS.flatMap(
-    (renamer: Renamer): [string, JsonRecord, Renamer][] => {
-      const next = renamer.rename(shard.sections.get(renamer.name), names)
-      return next === undefined ? [] : [[renamer.name, next, renamer]]
-    },
-  )
-  const lands = changed.every(
-    ([name, next, renamer]: [string, JsonRecord, Renamer]): boolean =>
-      renamer.admits(next) && fitsSourceBytes(shard, name, next),
-  )
-  return lands
-    ? changed.map(
-        ([name, next]: [string, JsonRecord, Renamer]): [string, JsonRecord] => [
-          name,
-          next,
-        ],
-      )
-    : undefined
-}
-
-/** Joining the chain: every renamed section together still fits the byte cap (checked once, with all of them). */
-function allFit(
-  shard: Readonly<MigratingShard>,
-  sections: ReadonlyMap<string, unknown>,
-  written: ReadonlyMap<string, JsonRecord>,
-): boolean {
-  const last: [string, JsonRecord] | undefined = [...written].at(-ONE)
-  if (last === undefined) {
-    return true
-  }
-  const [name, section] = last
-  return fitsSourceBytes({ index: shard.index, sections }, name, section)
-}
-
-/** The renamed sections this step writes: one old name at a time, in order (a collision holds back only its own
- *  name). */
-function renamedSections(
-  shard: Readonly<MigratingShard>,
-): Map<string, JsonRecord> {
-  const sections = new Map(shard.sections)
-  const written = new Map<string, JsonRecord>()
-  for (const pair of RENAMED) {
-    for (const [name, section] of renameOnce(
-      { index: shard.index, sections },
-      new Map([pair]),
-    ) ?? []) {
-      sections.set(name, section)
-      written.set(name, section)
-    }
-  }
-  return allFit(shard, sections, written)
-    ? written
-    : new Map<string, JsonRecord>()
-}
-
-/** HA28: the two core actions named for a weapon and a mode take their generic names. In the chain since engine main
- *  binds both names (engine 77922cb38), so a renamed file still binds. */
-const actionNames: FormatMigration = {
-  id: 'ha28-action-names',
-  to: CURRENT,
-  touches: 'data',
-  affects: [],
-  apply: (shard: MigratingShard): void => {
-    for (const [name, section] of renamedSections(shard)) {
-      shard.sections.set(name, section)
-    }
-  },
-  repairs: (shard: MigratingShard): boolean =>
-    renamedSections(shard).size > NONE,
 }
 
 /** A deprecated HUD word: where it is and whether a file carries it. */
@@ -451,18 +231,6 @@ function manifestHas(
   const manifest = isRecord(section) ? section['manifest'] : undefined
   const part = isRecord(manifest) ? manifest[key] : undefined
   return isRecord(part) && part[field] !== undefined
-}
-
-/** Whether an item, an input declaration or a mode's verbs still names `action` where an action goes. */
-function namesAction(
-  shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-  action: string,
-): boolean {
-  const probe = new Map([[action, `${action}.renamed`]])
-  return RENAMERS.some(
-    (renamer: Renamer): boolean =>
-      renamer.rename(shard.sections.get(renamer.name), probe) !== undefined,
-  )
 }
 
 /** Whether the index names `quests/panels.json`. */
@@ -545,28 +313,6 @@ const HUD_DEPRECATIONS: readonly HudDeprecation[] = [
     ): boolean => manifestHas(shard, 'bag', 'tabs'),
   },
   {
-    id: 'input.bolt-cycle',
-    path: 'the core input action bolt.cycle (HOST-AUDIT HA28, S82)',
-    since: CURRENT,
-    replacement:
-      'ammo.next (engine binds both names; the ha28-action-names repair renames it)',
-    migration: 'ha28-action-names',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => namesAction(shard, 'bolt.cycle'),
-  },
-  {
-    id: 'input.hover',
-    path: 'the core input action hover (HOST-AUDIT HA28, S82)',
-    since: CURRENT,
-    replacement:
-      'mode.toggle (engine binds both names; the ha28-action-names repair renames it)',
-    migration: 'ha28-action-names',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => namesAction(shard, 'hover'),
-  },
-  {
     id: 'ui.quest-panels',
     path: 'the quests/panels.json named file (HOST-AUDIT HA28, S83)',
     since: CURRENT,
@@ -599,4 +345,4 @@ const HUD_DEPRECATIONS: readonly HudDeprecation[] = [
   },
 ]
 
-export { HUD_DEPRECATIONS, actionNames, hudRowsStep }
+export { HUD_DEPRECATIONS, hudRowsStep }

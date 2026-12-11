@@ -8,11 +8,9 @@ import { expect, test } from 'vitest'
 import { SHARDFILE_ADMISSION_LIMITS } from './admissionLimits.ts'
 import { readJson, readSections, record } from './format-migrate-inventory.ts'
 import { migrateShardfile } from './format-migrate.ts'
-import { arenaReset } from './format-migration-boss.ts'
 import { daySky } from './format-migration-day.ts'
 import { fitsSourceBytes } from './format-migration-fit.ts'
 import { spawnPosts } from './format-migration-places.ts'
-import { spawnNight } from './format-migration-population.ts'
 import { seaSwell } from './format-migration-water.ts'
 import { FORMAT_MIGRATIONS } from './format-migrations.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
@@ -365,8 +363,6 @@ test.each([
   ['ha6-day-sky', daySky],
   ['ha10-sea-swell', seaSwell],
   ['ha29-spawn-posts', spawnPosts],
-  ['ha15-spawn-night', spawnNight],
-  ['ha18-arena-reset', arenaReset],
 ])(
   '%s writes nothing when its growth would pass the cap (Codex fit r1)',
   (id: string, step: FormatMigration): void => {

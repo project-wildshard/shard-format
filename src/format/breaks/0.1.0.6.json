@@ -1336,6 +1336,114 @@
     {
       "path": "./weatherClimate#WeatherClimateShapeSchema.channels[]",
       "noFileChange": "HOST-AUDIT HA9 Wave 2: a weather channel gains optional easing ('linear') and field; the new check refuses only a channel naming easing: 'linear' with no ease, a field no file has carried before, so every admitted file still admits and reads the same"
+    },
+    {
+      "path": "./inputDeclarations#InputActionSchema|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./inputDeclarations#InputExtraSchema>2.actions[].id|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./inputDeclarations#InputExtraSchema>2.blocks|1[]|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./inputDeclarations#InputExtraSchema>2.describe[].actions[]|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./inputDeclarations#InputExtraSchema>2.verbs.verb.1.action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./inputDeclarations#InputExtraSchema>2.verbs.verb.2.action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./itemTemplate#TouchVerbsSchema[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./items#ItemEquipmentSchema.ui.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./items#ItemsSchema>2.rows[]|=tool.equipment.ui.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./items#ItemsSchema>2.rows[]|=weapon.equipment.ui.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./plumbing#PlumbingSchema>2.input[].actions[].id|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./plumbing#PlumbingSchema>2.input[].blocks|1[]|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./plumbing#PlumbingSchema>2.input[].describe[].actions[]|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./plumbing#PlumbingSchema>2.input[].touch.action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./plumbing#PlumbingSchema>2.input[].verbs.verb.1.action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./plumbing#PlumbingSchema>2.input[].verbs.verb.2.action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./riding#ClientRidingSessionSchema>2.preset.controls>2.describe[].actions[]|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./riding#PageRidingPresetSchema.controls>2.describe[].actions[]|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./sceneSources#SceneModelSourceSchema>2.held[].recipe.equipment.ui.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.widgets[]|=verbs.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./uiWidgets#ModeVerbsSchema.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./uiWidgets#WidgetsSchema[]|=verbs.verbs[].action|0|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA28 D, S82): the core input actions bolt.cycle and hover go with their ha28-action-names repair and their deprecations input.bolt-cycle and input.hover, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin names either where an input action goes; a dotted bolt.cycle still parses as a namespaced author action, so only hover can now be refused, and no file names it"
+    },
+    {
+      "path": "./creatures#CreaturesSchema.spawns[].when.time",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA15 D, G8): a spawn row's when.time goes with its ha15-spawn-night repair and the creatures.spawn-time deprecation, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, and no sharddev or shard source writes it; day or night is when.night or when.phase"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.creatures.spawns[].when.time",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA15 D, G8): a spawn row's when.time goes with its ha15-spawn-night repair and the creatures.spawn-time deprecation, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, and no sharddev or shard source writes it; day or night is when.night or when.phase"
+    },
+    {
+      "path": "./bossArena#RESET_OF",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA18 D, G10): an encounter arena's bounds goes with its ha18-arena-reset repair, the encounters.arena-bounds deprecation and the RESET_OF table the repair read, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, no sharddev, shard or engine source imports RESET_OF, and the leash is arena.reset"
+    },
+    {
+      "path": "./encounters#EncountersSchema[].arena.bounds",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA18 D, G10): an encounter arena's bounds goes with its ha18-arena-reset repair, the encounters.arena-bounds deprecation and the RESET_OF table the repair read, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, no sharddev, shard or engine source imports RESET_OF, and the leash is arena.reset"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].arena.bounds",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA18 D, G10): an encounter arena's bounds goes with its ha18-arena-reset repair, the encounters.arena-bounds deprecation and the RESET_OF table the repair read, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, no sharddev, shard or engine source imports RESET_OF, and the leash is arena.reset"
     }
   ]
 }

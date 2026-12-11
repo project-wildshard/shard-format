@@ -21,24 +21,24 @@ test('OF28c: each spawn condition parses; a row without one parses byte-identica
     JSON.stringify(plain),
   )
   const all =
-    '{"quest":{"id":"wolves","stage":2},"time":"night","wave":{"set":"den","index":3}}'
+    '{"quest":{"id":"wolves","stage":2},"night":true,"wave":{"set":"den","index":3}}'
   expect(parse(CreaturesSchema, rows(all)).spawns[0]?.when).toEqual({
     quest: { id: 'wolves', stage: 2 },
-    time: 'night',
+    night: true,
     wave: { set: 'den', index: 3 },
   })
   expect(
-    parse(CreaturesSchema, rows('{"time":"day"}')).spawns[0]?.when,
-  ).toEqual({ time: 'day' })
+    parse(CreaturesSchema, rows('{"night":false}')).spawns[0]?.when,
+  ).toEqual({ night: false })
 })
 
-test('OF28c: an unknown condition or time refuses with a named error; bad stages and waves refuse', (): void => {
+test('OF28c: an unknown condition or the old time refuses with a named error; bad stages and waves refuse', (): void => {
   expect((): unknown =>
     parse(CreaturesSchema, rows('{"season":"rain"}')),
   ).toThrow('unknown spawn condition')
   expect((): unknown =>
-    parse(CreaturesSchema, rows('{"time":"dusk"}')),
-  ).toThrow('unknown spawn time')
+    parse(CreaturesSchema, rows('{"time":"night"}')),
+  ).toThrow('unknown spawn condition')
   for (const bad of [
     '{"quest":{"id":"wolves"}}',
     '{"quest":{"id":"wolves","stage":-1}}',

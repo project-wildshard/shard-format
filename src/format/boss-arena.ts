@@ -7,7 +7,7 @@
  *   (a `world/pages` interior or cave page), a `mover` (the arena rides a native `world/movers` row; `at` is in its
  *   frame) or a `route` (the arena's centre travels declared `world/tags` points). `reset` is the leash: `left` resets the fight
  *   when every contender has left the arena, `drawn` when the boss is drawn out past `leash` metres (its radius when
- *   none). It replaces `bounds` (`room` is `left`, `open` is `drawn`).
+ *   none). HOST-AUDIT Wave 3 deleted the old `bounds` it replaced (`room` was `left`, `open` was `drawn`).
  * - **resume** after a wipe: `full` (the boss returns whole), `phase` (back to the threshold of the phase it reached)
  *   or `keep` (its wounds and phase held for `keep` seconds, then whole).
  * - **persist**: what the world's save keeps of the fight between restarts, its `wounds` (with its phase) and its
@@ -336,19 +336,8 @@ const KIND_FIELD: Readonly<
   route: 'route',
 }
 
-/** The leash each old `bounds` meant: `room` is `left`, `open` is `drawn` (the repair writes the same). */
-const RESET_OF: Readonly<
-  Record<'room' | 'open', (typeof ARENA_RESETS)[number]>
-> = {
-  room: 'left',
-  open: 'drawn',
-}
-
-/** Whether an arena carries exactly its kind's field, tags only as a volume, a leash only when it is drawn, and a reset
- *  that agrees with its old `bounds` (Codex HA18 r1). */
-function arenaPlaceHolds(
-  arena: ArenaPlace & { radius: number; bounds?: 'room' | 'open' },
-): boolean {
+/** Whether an arena carries exactly its kind's field, tags only as a volume and a leash only when it is drawn. */
+function arenaPlaceHolds(arena: ArenaPlace & { radius: number }): boolean {
   const kind = arena.kind ?? 'volume'
   const own = kind === 'volume' ? undefined : KIND_FIELD[kind]
   const fieldsHold = (['page', 'mover', 'route'] as const).every(
@@ -359,17 +348,13 @@ function arenaPlaceHolds(
   const leashHolds =
     arena.leash === undefined ||
     (arena.reset === 'drawn' && arena.leash >= arena.radius)
-  const resetAgrees =
-    arena.bounds === undefined ||
-    arena.reset === undefined ||
-    RESET_OF[arena.bounds] === arena.reset
-  return fieldsHold && tagsHold && leashHolds && resetAgrees
+  return fieldsHold && tagsHold && leashHolds
 }
 
 /** Whether an encounter's arena holds together (`arenaPlaceHolds`). */
 function encounterArenaHolds(
   row: Readonly<{
-    arena: ArenaPlace & { radius: number; bounds?: 'room' | 'open' }
+    arena: ArenaPlace & { radius: number }
   }>,
 ): boolean {
   return arenaPlaceHolds(row.arena)
@@ -549,7 +534,6 @@ export {
   MODIFIER_KEYS,
   PERSISTED,
   PHASE_FIGHT_ENTRIES,
-  RESET_OF,
   RESUME_MODES,
   arenaPlaceHolds,
   encounterArenaHolds,

@@ -21,7 +21,7 @@ import { CampsSchema, LeashSchema, PopulationSchema, SPAWN_CONDITION_PARTS, cond
 import type { Camp, Leash, Population, SpawnConditionParts } from './population.ts';
 import type { StrikePartEntries, StrikeParts } from './item-template.ts';
 /** One creature spawn row; input and output differ only in the home they carry. */
-interface CreatureSpawnRow<Home> { tags?: string[]; place?: string; hold?: { field: string; until: string }; perchBody?: string; group?: string; rank?: 'veteran' | 'elite' | 'champion' | 'legendary'; count?: { per: number; max: number }; when?: { quest?: { id: string; stage: number }; time?: 'day' | 'night'; wave?: { set: string; index: number } } & SpawnConditionParts; leash?: Leash; phaseOffset?: number | undefined; respawn?: number | undefined; respawnWhen?: CreatureRespawnWhen; home?: Home | undefined; id: string; species: string; variant: string; brain: (string) | null; strike: (string) | null; seed: number; scale: number; at: [number, number, number]; yaw: number; }
+interface CreatureSpawnRow<Home> { tags?: string[]; place?: string; hold?: { field: string; until: string }; perchBody?: string; group?: string; rank?: 'veteran' | 'elite' | 'champion' | 'legendary'; count?: { per: number; max: number }; when?: { quest?: { id: string; stage: number }; wave?: { set: string; index: number } } & SpawnConditionParts; leash?: Leash; phaseOffset?: number | undefined; respawn?: number | undefined; respawnWhen?: CreatureRespawnWhen; home?: Home | undefined; id: string; species: string; variant: string; brain: (string) | null; strike: (string) | null; seed: number; scale: number; at: [number, number, number]; yaw: number; }
 
 const ID_LENGTH = 128;
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.:-]*$/u), v.maxLength(ID_LENGTH));
@@ -98,14 +98,13 @@ const LEAST_PER_ROW = 1;
 const FIRST_STAGE = 0;
 const countPart = v.pipe(finite, v.integer(), v.minValue(LEAST_PER_ROW), v.maxValue(MOST_PER_ROW));
 const count = v.strictObject({ per: countPart, max: v.pipe(countPart, v.minValue(FIRST_GROWN)) });
-/** OF28c: when a row lives. `quest`: from that stage on; `time`: only by day or by night; `wave`: wave `index` of a `set`,
- * after the wave before it in that set has fallen. Respawn timers (`respawn`) and group mix (`group`) stay their own fields. */
+/** OF28c: when a row lives. `quest`: from that stage on; `wave`: wave `index` of a `set`, after the wave before it in that
+ * set has fallen; day or night is the world-phase read (`night`, `phases`; HA15 Wave 3 deleted the old `time`). Respawn timers (`respawn`) and group mix (`group`) stay their own fields. */
 const stage = v.pipe(finite, v.integer(), v.minValue(FIRST_STAGE), v.maxValue(LAST_STAGE));
 const questWhen = v.strictObject({ id, stage });
 const waveWhen = v.strictObject({ set: id, index: countPart });
-const timeWhen = v.picklist(['day', 'night'], 'unknown spawn time');
 // HA15 (G8): the world-phase read, weather, water depth, roof cover, height and flags join a quest stage and a wave
-const when = v.pipe(v.strictObject({ quest: v.exactOptional(questWhen), time: v.exactOptional(timeWhen), wave: v.exactOptional(waveWhen), ...SPAWN_CONDITION_PARTS }, 'unknown spawn condition'), v.check(conditionCoherent, 'a condition names night or phases, not both'));
+const when = v.pipe(v.strictObject({ quest: v.exactOptional(questWhen), wave: v.exactOptional(waveWhen), ...SPAWN_CONDITION_PARTS }, 'unknown spawn condition'), v.check(conditionCoherent, 'a condition names night or phases, not both'));
 // OF19b: the body's memory `field` reads 1 until the quest flag `until` is set (a runtime plan's population `holds` row)
 const hold = v.strictObject({ field: memoryKey, until: id });
 /** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
