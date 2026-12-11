@@ -418,7 +418,7 @@ test('ha28-hud-rows adds ui/ui to a file without one, and skips what it cannot s
     (skipped.sections.get('ui/ui') as Json).widgets.map(
       (row: Json): string => row.id,
     ),
-  ).toStrictEqual(['tab.gear', 'tab.pack', 'tab.feats'])
+  ).toStrictEqual(['tab.gear', 'tab.finds', 'tab.pack', 'tab.feats'])
   expect(hudRowsStep.repairs?.(skipped)).toBe(false)
   const broken = migrating({
     index: {},
@@ -430,6 +430,47 @@ test('ha28-hud-rows adds ui/ui to a file without one, and skips what it cannot s
   expect((): void => {
     hudRowsStep.apply(broken)
   }).not.toThrow()
+})
+
+test('ha28-hud-rows revision 2: every tab the fixed bag draws, whatever bag.tabs names', (): void => {
+  // A grid page boots a shell manifest without `bag`: its fixed bag drew every tab its data filled, `bag.tabs` or not
+  // (a two-tab manifest's bag still drew the pack). Revision 1's rows named only the listed tabs and lost the pack.
+  const two = structuredClone(HUD.before) as Json
+  two.sections['ui/level'].manifest.bag = {
+    tabs: ['map', 'gear'],
+    pack: { slots: 0 },
+  }
+  const fresh = migrating(two)
+  hudRowsStep.apply(fresh)
+  const ids = (shard: MigratingShard): string[] =>
+    (shard.sections.get('ui/ui') as Json).widgets
+      .filter((row: Json): boolean => row.kind === 'tab')
+      .map((row: Json): string => `${row.id}@${String(row.order)}`)
+  expect(ids(fresh)).toStrictEqual([
+    'tab.map@0',
+    'tab.gear@10',
+    'tab.finds@20',
+    'tab.pack@30',
+    'tab.feats@40',
+  ])
+  // A copy revision 1 repaired (the map and gear rows) is queued again and gains the rest, after its own rows.
+  const once = structuredClone(two)
+  once.sections['ui/ui'].widgets = [
+    { kind: 'tab', id: 'tab.map', panel: 'map', order: 0 },
+    { kind: 'tab', id: 'tab.gear', panel: 'gear', order: 10 },
+  ]
+  const old = migrating(once)
+  expect(hudRowsStep.repairs?.(old)).toBe(true)
+  hudRowsStep.apply(old)
+  expect(ids(old)).toStrictEqual([
+    'tab.map@0',
+    'tab.gear@10',
+    'tab.finds@20',
+    'tab.pack@30',
+    'tab.feats@40',
+  ])
+  expect(hudRowsStep.repairs?.(old)).toBe(false)
+  expect(hudRowsStep.revision).toBe(2)
 })
 
 test('the replaced words are counted as deprecated', (): void => {
@@ -623,7 +664,7 @@ test('the fixed icon names are deprecated; inline icon markup is not one of them
   expect(used('<svg viewBox="0 0 24 24"/>')).not.toContain('items.icon-names')
 })
 
-test('legacy bag tabs filter the engine tabs in its order; a banner names a strings key; panel text keeps its words', (): void => {
+test('legacy bag tabs become every engine tab in its order; a banner names a strings key; panel text keeps its words', (): void => {
   const shard = migrating(HUD.before)
   ;(shard.sections.get('ui/level') as Json).manifest.bag.tabs = [
     'inventory',
@@ -641,6 +682,7 @@ test('legacy bag tabs filter the engine tabs in its order; a banner names a stri
     ['gear', 10],
     ['finds', 20],
     ['pack', 30],
+    ['feats', 40],
   ])
   expect(
     admits([
@@ -661,7 +703,7 @@ test('legacy bag tabs filter the engine tabs in its order; a banner names a stri
   expect(admits([panel])).toBe(true)
 })
 
-test('the bag fill keeps an empty pack out, adds beside an authored tab, and lands the day alone when the tabs burst', (): void => {
+test('the bag fill writes an empty pack too, adds beside an authored tab, and lands the day alone when the tabs burst', (): void => {
   const empty = migrating(HUD.before)
   const level = (shard: Json): Json => shard.sections.get('ui/level').manifest
   level(empty).bag = { tabs: ['pack'], pack: { slots: 0 } }
@@ -671,7 +713,7 @@ test('the bag fill keeps an empty pack out, adds beside an authored tab, and lan
     (empty.sections.get('ui/ui') as Json).widgets.map(
       (row: Json): string => row.panel,
     ),
-  ).toStrictEqual(['map', 'gear'])
+  ).toStrictEqual(['map', 'gear', 'finds', 'pack', 'feats'])
 
   const authored = migrating(HUD.before)
   level(authored).bag = { tabs: ['pack'], pack: { slots: 7 } }
@@ -689,7 +731,15 @@ test('the bag fill keeps an empty pack out, adds beside an authored tab, and lan
     (authored.sections.get('ui/ui') as Json).widgets.map(
       (row: Json): string => row.id,
     ),
-  ).toStrictEqual(['board', 'tab.board', 'tab.map', 'tab.gear', 'tab.pack'])
+  ).toStrictEqual([
+    'board',
+    'tab.board',
+    'tab.map',
+    'tab.gear',
+    'tab.finds',
+    'tab.pack',
+    'tab.feats',
+  ])
 
   const full = migrating(HUD.before)
   level(full).bag = { tabs: [], pack: { slots: 1 } }

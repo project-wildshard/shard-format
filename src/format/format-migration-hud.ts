@@ -4,7 +4,7 @@
  *
  * - `ha28-hud-rows` writes rows for what the level manifest said with fixed engine words: `hud.dayBadge` (the sun and
  *   moon on the map's rim) becomes a `readout` of the clock in the `mini` slot, and `bag.tabs` (the engine's fixed bag
- *   tabs) become `tab` rows in their order. It fills, never moves: the manifest keeps both until HA28's delete step
+ *   tabs) becomes a `tab` row for every tab the fixed bag draws, in its order (`tabRows`). It fills, never moves: the manifest keeps both until HA28's delete step
  *   (D), so an engine that still reads them draws what it did. It adds `ui/ui` (and its index row) when a file has
  *   none, and writes only rows the format admits.
  * - `ha28-action-names` (`bolt.cycle` to `ammo.next`, `hover` to `mode.toggle`) is deleted (HOST-AUDIT Wave 3): no kept
@@ -70,23 +70,18 @@ function dayRows(manifest: Readonly<JsonRecord>): JsonRecord[] {
     : []
 }
 
-/** The legacy tab ids the engine took for its panels. */
-const TAB_ALIASES: ReadonlyMap<string, string> = new Map([
-  ['inventory', 'pack'],
-  ['achievements', 'feats'],
-])
-type LegacyTab = readonly [string, number, boolean]
-/** The engine's bag tabs in its order: the map and gear always, the rest only when `bag.tabs` names them. */
+type BagTab = readonly [string, number]
 /** The engine spaced its bag tabs' orders by ten. */
 const TAB_STEP = 10
 const THIRD = 3
 const FOURTH = 4
-const LEGACY_TABS: readonly LegacyTab[] = [
-  ['map', NONE, false],
-  ['gear', TAB_STEP, false],
-  ['finds', TAB_STEP + TAB_STEP, true],
-  ['pack', TAB_STEP * THIRD, true],
-  ['feats', TAB_STEP * FOURTH, true],
+/** Every tab the engine's fixed bag draws, in its order. */
+const BAG_TABS: readonly BagTab[] = [
+  ['map', NONE],
+  ['gear', TAB_STEP],
+  ['finds', TAB_STEP + TAB_STEP],
+  ['pack', TAB_STEP * THIRD],
+  ['feats', TAB_STEP * FOURTH],
 ]
 
 /** What a file's `ui/ui` already holds: its row ids and the panels its tabs open. */
@@ -95,42 +90,27 @@ interface UiHas {
   readonly tabbed: ReadonlySet<unknown>
 }
 
-/** Whether the old pack had room: the engine showed it only with slots. */
-function packHasSlots(bag: unknown): boolean {
-  const pack = isRecord(bag) ? bag['pack'] : undefined
-  const slots = isRecord(pack) ? pack['slots'] : undefined
-  return typeof slots === 'number' && slots > NONE
-}
-
-/** The tab rows `bag.tabs` meant: a filter on the engine's own tabs, which keep their order (the pack only with
- *  slots; a panel already tabbed or an id already taken is left out). */
+/** The tab rows that keep the bar `bag.tabs` stood for: one per tab of the engine's fixed bag, at its order (a panel
+ *  already tabbed or an id already taken is left out). Revision 2: every tab, whatever `bag.tabs` names. A grid page
+ *  boots a shell manifest without `bag`, so the fixed bag never filtered by `bag.tabs` there and drew each tab its data
+ *  fills (the pack with slots, the feats with rows, the finds with a view); declared rows show only the panels they
+ *  open, so a row each keeps that bar, and the engine still hides a tab with nothing in it. Revision 1 wrote only the
+ *  named tabs and dropped a pack the bag drew. */
 function tabRows(manifest: Readonly<JsonRecord>, has: UiHas): JsonRecord[] {
   const { bag } = manifest
   const { tabs } = isRecord(bag) ? bag : { tabs: undefined }
   if (!Array.isArray(tabs)) {
     return []
   }
-  const named = new Set(
-    tabs.flatMap((name: unknown): string[] =>
-      typeof name === 'string' ? [TAB_ALIASES.get(name) ?? name] : [],
-    ),
+  return BAG_TABS.map(([panel, order]: BagTab): JsonRecord => ({
+    kind: 'tab',
+    id: `${TAB_PREFIX}${panel}`,
+    panel,
+    order,
+  })).filter(
+    (row: JsonRecord): boolean =>
+      !has.ids.has(row['id']) && !has.tabbed.has(row['panel']),
   )
-  if (!packHasSlots(bag)) {
-    named.delete('pack')
-  }
-  return LEGACY_TABS.filter(
-    ([panel, , optional]: LegacyTab): boolean => !optional || named.has(panel),
-  )
-    .map(([panel, order]: LegacyTab): JsonRecord => ({
-      kind: 'tab',
-      id: `${TAB_PREFIX}${panel}`,
-      panel,
-      order,
-    }))
-    .filter(
-      (row: JsonRecord): boolean =>
-        !has.ids.has(row['id']) && !has.tabbed.has(row['panel']),
-    )
 }
 
 /** The ids of a file's `ui/ui` rows and the panels its tabs open. */
@@ -210,6 +190,7 @@ const hudRowsStep: FormatMigration = {
   },
   repairs: (shard: MigratingShard): boolean =>
     Array.isArray(shard.index['sections']) && hudRows(shard) !== undefined,
+  revision: 2,
 }
 
 /** The parts of `combat/items` that say a hunter's eye: each context's extra and each equipment. */
