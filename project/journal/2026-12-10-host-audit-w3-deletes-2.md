@@ -38,3 +38,8 @@ The engine-side test that holds the list to its readers rides `plan/w3-engine` (
 The push gate's format ratchet caught two things the commit lane doesn't: `item-template.test.ts` wanted oxfmt (the
 `src/format` tree is formatted by the ratchet's own config, not `pnpm format`), and the small-laws list test went over
 max-lines-per-function. Its later sections are a named constant now.
+
+## The shelter commit hadn't met the push gate yet
+
+`plan/w3-format-shelter` was built while engine main still blocked it, so its first real `pnpm check` came tonight.
+That run found the runtime contract page still saying 42 native hosts, and its test pinning that count. Both say 41.
