@@ -62,3 +62,13 @@ still reads a spawn's `when.time` by its type, so this branch can't be pushed ye
 passed. The fix is on the engine side: `plan/w3-engine-bridge` (628957bb3) reads the old `time` through a cast, with
 no change in behaviour. Once that is on engine main, this branch pushes as is. Codex round 2 found nothing more than a
 doc pointer, which W3-DELETES.md now answers.
+
+## HA9: the `population.shelter` host row
+
+The native assembly's `population.shelter` host goes, from both the plan row schema and the population primitive. No
+kept original, engine pin or production head plans it or ships `actors/shelter.json`, and Pine's rain shelter is its
+own decision row now (`shelterRain.as`). It's on its own branch, `plan/w3-format-shelter`, stacked on `plan/w3-format`.
+Engine main still has a `case 'population.shelter'`, which would fail format's push gate. So the engine's shelter host
+(`nativeAssemblyHosts.ts`, `nativeAssembly.ts`, `population/shelter.ts`) has to leave engine main first. The
+`actors/shelter.json` family and the `./herdShelter` export stay for now: the export is public, so dropping it is a
+separate break.

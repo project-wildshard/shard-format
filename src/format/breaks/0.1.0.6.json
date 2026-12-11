@@ -1444,6 +1444,10 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[].arena.bounds",
       "noFileChange": "HOST-AUDIT Wave 3 (HA18 D, G10): an encounter arena's bounds goes with its ha18-arena-reset repair, the encounters.arena-bounds deprecation and the RESET_OF table the repair read, at zero users: FE13 (corpus/usage.json, 29 kept originals and 27 engine pins, 2026-12-10) shows no kept original or engine pin carries it, no sharddev, shard or engine source imports RESET_OF, and the leash is arena.reset"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.host|",
+      "noFileChange": "HOST-AUDIT Wave 3 (HA9, lane w3-deletes) deletes the population.shelter native host row at zero users: no kept original, engine pin or production head plans it or ships actors/shelter.json (corpus/usage.json and the 27 production heads, 2026-12-10); Pine's rain shelter is its own decision row (shelterRain.as) and every camp shard declares camps"
     }
   ]
 }
