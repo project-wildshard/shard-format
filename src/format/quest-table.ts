@@ -25,6 +25,8 @@
  * - **guides**: a quest's actor that leads each player along a path while a step of the quest is theirs (Wave 2): a
  *   declared species, woken near its first point, waiting for the player, trotting on, gone a moment and standing at
  *   the next point, raising flags as it first appears and as it reaches the end.
+ * - **place guides**: the page's pointer toward the nearest place its player has not found yet (HA19): while they stand
+ *   still or wander finding nothing new, the page lends a view program a request toward it (a flock flies there).
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -202,6 +204,20 @@ type Guide = {
   appear?: GuideMoment
   done?: GuideMoment
 }
+/** HA19: a place guide. While its player moves slower than `idleSpeed` m/s for `idle` seconds, or wanders `wander`
+ *  seconds finding no new place, it asks toward the nearest place on the page they have not found yet; `cooldown`
+ *  seconds pass between two asks, and `retry` seconds after one nothing could answer. Only while the player stands at
+ *  or below `below` m, when it says. Each ask is lent to the page's view programs as `quest.placeGuides.<id>`
+ *  (`requests`, and the asked place's `x` and `z`). Presentation on each player's page: it sets no flag. */
+type PlaceGuide = {
+  id: string
+  wander: number
+  idle: number
+  idleSpeed: number
+  cooldown: number
+  retry: number
+  below?: number
+}
 /** HA19: the lists the table gains. */
 type QuestTable = {
   events?: string[]
@@ -210,6 +226,7 @@ type QuestTable = {
   chapters?: Chapter[]
   collections?: Collection[]
   guides?: Guide[]
+  placeGuides?: PlaceGuide[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -580,6 +597,17 @@ const guideOf = (
     check(guideWorldReadable, 'a guide reads only the night of the world'),
   )
 
+/** HA19: a place guide (`PlaceGuide`). */
+const PlaceGuideSchema: GenericSchema<PlaceGuide> = strictObject({
+  id: ref,
+  wander: between(NONE, MAX_SECONDS),
+  idle: between(NONE, MAX_SECONDS),
+  idleSpeed: between(NONE, MAX_SPEED),
+  cooldown: between(NONE, MAX_SECONDS),
+  retry: between(NONE, MAX_SECONDS),
+  below: exactOptional(between(-MAX_TIDE, MAX_BEACON)),
+})
+
 /** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
 function questTableEntries(
   condition: GenericSchema<QuestCondition>,
@@ -591,6 +619,7 @@ function questTableEntries(
     chapters: exactOptional(rowsOf(ChapterSchema, MAX_ROWS)),
     collections: exactOptional(rowsOf(CollectionSchema, MAX_ROWS)),
     guides: exactOptional(rowsOf(guideOf(condition), MAX_ROWS)),
+    placeGuides: exactOptional(rowsOf(PlaceGuideSchema, MAX_ROWS)),
   }
 }
 

@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { WIRE_CELL } from './wireLimits.ts';
-import { BOSS_PARTS, MARKER_PARTS, uiRowRules } from './ui-widgets.ts';
-import type { Binding, StateBinding } from './ui-widgets.ts';
+import { BOSS_PARTS, CARD_LINE, MARKER_PARTS, PANEL_PARTS, uiRowRules } from './ui-widgets.ts';
+import type { Binding, BossPanelCue, StateBinding } from './ui-widgets.ts';
 
 const CELL_ABOVE = WIRE_CELL.above, CELL_BELOW = WIRE_CELL.below, CHUNK_HALF = WIRE_CELL.half;
 
@@ -20,7 +20,8 @@ const counter = v.pipe(v.strictObject({ kind: v.literal('counter'), id, label, b
 const bagPanel = v.strictObject({ kind: v.literal('bagPanel'), id,
   tab: v.strictObject({ id, title: label, icon: v.picklist(ICONS), order: v.pipe(natural, v.maxValue(999)) }),
   order: v.pipe(natural, v.maxValue(999)), paragraphs: v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(1024))), v.minLength(1), v.maxLength(16)) });
-const bossPanel = v.strictObject({ kind: v.literal('bossPanel'), id, encounter: id, name: label, title: label, retry: label, ...BOSS_PARTS });
+// HOST-AUDIT HA19: a panel's card lines may be empty; it may show no captions, hold no weapons and say its moments (ui-widgets.ts)
+const bossPanel = v.strictObject({ kind: v.literal('bossPanel'), id, encounter: id, name: label, title: CARD_LINE, retry: CARD_LINE, ...BOSS_PARTS, ...PANEL_PARTS });
 const relabel = v.strictObject({ kind: v.literal('relabel'), id, spot: v.picklist(SPOTS), label, icon: v.nullable(v.picklist(ICONS)) });
 /** The declared UI kinds of shardfile v0: plain data the platform draws in its own HUD style and slots. */
 // HOST-AUDIT HA28 (G25): the engine-drawn widgets, tabs, settings, themes and atlases are `widgets` rows (ui-widgets.ts)
@@ -90,6 +91,9 @@ export type ShardUi = (({
     retry: string;
     phases?: number[];
     sub?: Binding;
+    captions?: boolean;
+    lock?: boolean;
+    on?: { summoned?: BossPanelCue; won?: BossPanelCue };
 }) | ({
     kind: 'relabel';
     id: string;

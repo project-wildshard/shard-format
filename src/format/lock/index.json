@@ -774,6 +774,7 @@
   "./uiStrings#parseUiStrings": "function: behaviour, not a shape (its schema inputs are locked)",
   "./uiWidgets#BOSS_PARTS": "not plain data: a class instance or a record holding functions",
   "./uiWidgets#MARKER_PARTS": "not plain data: a class instance or a record holding functions",
+  "./uiWidgets#PANEL_PARTS": "not plain data: a class instance or a record holding functions",
   "./uiWidgets#UI_WIDGETS": "not plain data: a class instance or a record holding functions",
   "./uiWidgets#iconRefRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./uiWidgets#uiRowRules": "function: behaviour, not a shape (its schema inputs are locked)",

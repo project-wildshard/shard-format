@@ -978,6 +978,49 @@ const BOSS_PARTS: BossPartEntries = {
   sub: exactOptional(BindingSchema),
 }
 
+/** HOST-AUDIT HA19: a boss panel's card line (its title, its retry), which may be empty: a card with no line. */
+const CARD_LINE: GenericSchema<string> = pipe(string(), maxLength(MAX_TEXT))
+const STINGS = ['pickup', 'death', 'chunk', 'dawn'] as const
+/** HOST-AUDIT HA19: what one boss panel moment says on the page: a toast, a quest sting and the combat score (0 to 1). */
+type BossPanelCue = {
+  toast?: string
+  sting?: (typeof STINGS)[number]
+  combat?: number
+}
+const sting = picklist(STINGS)
+const panelCue = pipe(
+  strictObject({
+    toast: exactOptional(text),
+    sting: exactOptional(sting),
+    combat: exactOptional(fraction),
+  }),
+  check(
+    (cue: Readonly<BossPanelCue>): boolean => Object.keys(cue).length > NONE,
+    'a panel cue says something',
+  ),
+)
+/** HOST-AUDIT HA19: a boss panel may show no phase captions (`captions: false`), hold no weapons through its intro
+ *  (`lock: false`), and say its fight's two moments on the page (`on`): `summoned`, a quest arms the dormant fight, and
+ *  `won`. Each is heard as it happens in view, never off a save. */
+type PanelPartEntries = {
+  readonly captions: ExactOptionalSchema<GenericSchema<boolean>, undefined>
+  readonly lock: ExactOptionalSchema<GenericSchema<boolean>, undefined>
+  readonly on: ExactOptionalSchema<
+    GenericSchema<{ summoned?: BossPanelCue; won?: BossPanelCue }>,
+    undefined
+  >
+}
+const PANEL_PARTS: PanelPartEntries = {
+  captions: exactOptional(boolean()),
+  lock: exactOptional(boolean()),
+  on: exactOptional(
+    strictObject({
+      summoned: exactOptional(panelCue),
+      won: exactOptional(panelCue),
+    }),
+  ),
+}
+
 /** A row of `ui/ui` as `uiRowRules` reads it: a widget, or one of the old kinds with its new parts. */
 type UiRow =
   | Readonly<UiWidget>
@@ -1127,6 +1170,8 @@ export {
   WidgetsSchema,
   widgetRules,
   BOSS_PARTS,
+  CARD_LINE,
+  PANEL_PARTS,
   BindingSchema,
   MARKER_PARTS,
   uiRowRules,
@@ -1158,7 +1203,9 @@ export type {
   WidgetContext,
   WidgetDeclarations,
   Badge,
+  BossPanelCue,
   BossPartEntries,
+  PanelPartEntries,
   MarkerPartEntries,
   UiRow,
   Banner,

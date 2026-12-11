@@ -2,6 +2,7 @@
   "./uiWidgets#BadgeSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|3"},
   "./uiWidgets#BannerSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|7"},
   "./uiWidgets#BindingSchema": {"ref":"./shardSchema#ShardfileSchema>2.ui?[]|3.sub?"},
+  "./uiWidgets#CARD_LINE": {"ref":"./shardSchema#ShardfileSchema>2.ui?[]|3.retry"},
   "./uiWidgets#ChipSchema": {"ref":"./shardSchema#ShardfileSchema>2.widgets?[]|2"},
   "./uiWidgets#ENGINE_PANELS": ["map","gear","finds","pack","feats","journal","shop"],
   "./uiWidgets#ENGINE_READS": ["player.health","player.health.max","player.stamina","player.stamina.max","player.breath","player.breath.max","progress.level","progress.xp","progress.xp.next","clock.hour","clock.day","clock.phase","weather.state","weather.intensity","water.level","place.name","place.layer","quest.step","quest.count","quest.count.max","target.name","target.rank","target.health","target.health.max","boss.name","boss.health","boss.phase","boss.stagger","boss.shield","ammo.count","ammo.max","ammo.reserve","activity.timer","activity.score","activity.laps","activity.wave","activity.waves"],
