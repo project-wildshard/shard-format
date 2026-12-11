@@ -24,6 +24,18 @@ export const HEADLESS_CONTEXT_SECTIONS = [
   'server/plan',
   // WASM-HOST H18: what the sim reads of a body or a slot, which the server runs as project modules.
   'sim/reads',
+  // HOST-AUDIT Wave 3: what a data cell's creatures, fights and players read from these sections, so the check's report
+  // world and a production data cell stand what a native world stands from its product. An encounter's respawn post.
+  'world/waypoints',
+  // The scene pages (a spawn's world, a quest's world, the senses' cover, an arena, a mount's indoors).
+  'world/pages',
+  // HOST-AUDIT HA20: the world's senses (cover, noise, ambush).
+  'actors/senses',
+  // HOST-AUDIT HA30: the levels the player's XP owner reads.
+  'player/levels',
+  // HOST-AUDIT HA11, HA15: placed library rows (their colliders, a camp's tagged shelter).
+  'models/library',
+  'world/scenes',
 ] as const
 
 /** Explicit admitted decision/move context crossing the worker boundary; no ABI is inferred from bytes. */

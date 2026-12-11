@@ -40,6 +40,12 @@ describe('small laws match the engine', () => {
       'client/plan',
       'server/plan',
       'sim/reads',
+      'world/waypoints',
+      'world/pages',
+      'actors/senses',
+      'player/levels',
+      'models/library',
+      'world/scenes',
     ])
     const product = (
       pairs: readonly (readonly [string, unknown])[],

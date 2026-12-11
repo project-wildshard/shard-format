@@ -14,3 +14,23 @@ fixed name beyond the glyphs.
 Measured on the production catalogue at 00:02Z (27 heads plus the kept release files, 31 originals) with this branch
 linked: `items.icon-names` is down to Driftwood r16 and r20, Pine r21 and r25, Nalati r14, each naming its own nouns,
 which their generators have to move to atlas cells. No original fails.
+
+## The headless list was missing six sections
+
+Engine 92bead779 made the report world read an encounter's respawn post from the sections it is given. But
+`wildshard check` gives it only the sections on `HEADLESS_CONTEXT_SECTIONS`, and `world/waypoints` wasn't there, so
+Dunes' check still refused with its respawn switch on. The respawn-report lane tested the one-line fix.
+
+I audited the rest of the list against what the engine reads off the sections it's handed. The bigger finding: it's not
+only the check. A production data cell (`openDataCell`, any shard with no native world: Brasscap, Mossgate, Dunes, Far
+Reach, Glowfen, Mirror Salt, Nine Dragon, the plots) opens with no sections and narrows its product by this same list
+(`folderHeadlessSections`). Native worlds read their whole product, so they never noticed. Six names were read and
+never carried: `world/waypoints` (posts), `world/pages` (spawn and quest worlds, senses cover, arenas, mount cover),
+`actors/senses`, `player/levels` (HA30's XP owner), `models/library` and `world/scenes` (placed colliders, a camp's
+shelter). All six join.
+
+What this changes today: nothing a current head plays. No production head ships `world/pages`, `actors/senses`,
+`player/levels` or `models/library`. Far, Nine and Dunes ship `world/scenes`, but with no library a scene places no
+collider and no camp shelters on it. Every row that has a post still names its own respawn. What it fixes is the next
+data-cell upload that uses any of these, which would otherwise have played without them on the server and in the check.
+The engine-side test that holds the list to its readers rides `plan/w3-engine` (it needs this list).
