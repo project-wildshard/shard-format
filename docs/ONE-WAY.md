@@ -54,9 +54,9 @@ for its five counters.
 | products.rows-without-look | 0 (0) | done |
 | products.repeated-manifest-fields | 7 (12) | FP47 |
 | products.single-shard-server-hosts | 15 (41) | HOST-AUDIT, below |
-| products.single-shard-page-features | 29 (30) | HOST-AUDIT, below |
+| products.single-shard-page-features | 27 (30) | HOST-AUDIT, below |
 | products.single-shard-sections | 16 (new) | HOST-AUDIT, below |
-| products.single-shard-file-families | 68 (new) | HOST-AUDIT, below |
+| products.single-shard-file-families | 67 (new) | HOST-AUDIT, below |
 | format.zone-noun-names | 7 (new) | HOST-AUDIT, below |
 | corpus.rows-without-look | 0 (0) | done |
 | corpus.repeated-manifest-fields | 9 (11) | FP47 |
@@ -107,10 +107,22 @@ on every run (`host-audit <counter>: <count> (ceiling <n>)`).
 | Counter | Ceiling | What counts |
 |---|---:|---|
 | products.single-shard-server-hosts | 15 | a server host one shard names |
-| products.single-shard-page-features | 29 | a `client/plan` kind |
+| products.single-shard-page-features | 27 | a `client/plan` kind |
 | products.single-shard-sections | 16 | a `sections/<name>.json` |
-| products.single-shard-file-families | 68 | a registered family |
+| products.single-shard-file-families | 67 | a registered family |
 | format.zone-noun-names | 7 | a format name with a zone noun |
+
+On engine `bc7d86bdc` (the Wave 3 pin: Pine r26 and Driftwood r20
+pinned) the page count is 27 (`page.life` and `world.ambient-life`
+left with HA16) and the family count 67 (`actors/shelter` left with
+HA15), so the ceilings dropped to them (HA24, 2026-12-11).
+
+`node src/tools/ha24-report.ts [<engine checkout>] [--fresh <dir>]` is
+HA24's done-when, measured: every one-user name left with the row that
+removes it (`ha24-rows.ts`), the KEEP candidates apart, the template
+(`mossgate`, which `wildshard new` copies) using no name of its own,
+and with `--fresh` a built shard folder adding no name the pins lack.
+It exits 0 only when all hold.
 
 - **Users** are the engine pins (`test/pins/shardfiles.json`, 27 shards
   at engine `9712e7a90`), read from each pinned shard file: its
