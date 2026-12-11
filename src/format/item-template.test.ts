@@ -675,7 +675,15 @@ test('HA28: the kit glyphs every shard draws need no atlas', (): void => {
       index: {},
       sections: new Map([['combat/items', { rows: [{ ui: { icon } }] }]]),
     }).map((row: Readonly<{ id: string }>): string => row.id)
-  for (const icon of ['sword', 'meat', 'hide', 'lever', 'glyph', 'rifle', 'tusk']) {
+  for (const icon of [
+    'sword',
+    'meat',
+    'hide',
+    'lever',
+    'glyph',
+    'rifle',
+    'tusk',
+  ]) {
     expect(safeParse(CatalogueIconSchema, icon).success).toBe(true)
     expect(safeParse(IconRefSchema, icon).success).toBe(true)
     expect(used(icon)).not.toContain('items.icon-names')

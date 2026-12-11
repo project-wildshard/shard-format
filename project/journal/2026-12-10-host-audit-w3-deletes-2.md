@@ -34,3 +34,7 @@ What this changes today: nothing a current head plays. No production head ships 
 collider and no camp shelters on it. Every row that has a post still names its own respawn. What it fixes is the next
 data-cell upload that uses any of these, which would otherwise have played without them on the server and in the check.
 The engine-side test that holds the list to its readers rides `plan/w3-engine` (it needs this list).
+
+The push gate's format ratchet caught two things the commit lane doesn't: `item-template.test.ts` wanted oxfmt (the
+`src/format` tree is formatted by the ratchet's own config, not `pnpm format`), and the small-laws list test went over
+max-lines-per-function. Its later sections are a named constant now.
