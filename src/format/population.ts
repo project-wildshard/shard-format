@@ -89,6 +89,8 @@ const MAX_FLAGS = 16
 const MAX_DEPTH = 500
 const MAX_HEIGHT = 2000
 const MAX_AWAY = 250
+/** A return's longest fade, as a spawn row's `respawnWhen.fade` (creatures.ts). */
+const MAX_RESPAWN_FADE = 60
 const MAX_SEED = 4_294_967_295
 const MAX_CHANNEL = 100_000
 /** Coordinates in the cell's frame (the 500 m cube), or a mover's when the camp rides one. */
@@ -158,6 +160,9 @@ type CampRespawn = {
   spread?: number
   away?: number
   unseen?: true
+  /** HOST-AUDIT HA15: seconds the fallen body fades once the return's conditions hold, before the new one stands (a
+   *  spawn row's `respawnWhen.fade`, 0 to 60). */
+  fade?: number
 }
 type Camp = {
   id: string
@@ -518,6 +523,7 @@ const CampRespawnSchema: GenericSchema<CampRespawn, CampRespawn> = strictObject(
     spread: exactOptional(seconds),
     away: exactOptional(bounded(NONE, MAX_AWAY)),
     unseen: exactOptional(literal(true)),
+    fade: exactOptional(bounded(NONE, MAX_RESPAWN_FADE)),
   },
 )
 

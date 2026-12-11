@@ -2529,7 +2529,8 @@ how far they chase. Metres, seconds.
   `quest` names a declared quest and a stage it has), `respawn`
   (`after` at least 1 s, per `body` or the
   whole `camp`, `spread`, `away` the least distance from a player,
-  `unseen`), a `leash`, a `seed`, `moves` and `tags`.
+  `unseen`, `fade` 0 to 60 s for the fallen body to fade once the rest
+  holds, as a spawn row's `respawnWhen.fade`), a `leash`, a `seed`, `moves` and `tags`.
 - `moves`: `walk`, `fly` (needs a species with `flight`), `swim`,
   `burrow` and `breach` (G15: under ground and out of it as a
   movement mode, not an attack; the engine's E step reads them).

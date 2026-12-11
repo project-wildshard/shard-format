@@ -321,6 +321,8 @@
   "./creatures#CreaturesSchema.camps?[].respawn?.after>0": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=3600","requirement":3600}]},
   "./creatures#CreaturesSchema.camps?[].respawn?.away": {"type":"exact_optional","expects":"number"},
   "./creatures#CreaturesSchema.camps?[].respawn?.away?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=250","requirement":250}]},
+  "./creatures#CreaturesSchema.camps?[].respawn?.fade": {"type":"exact_optional","expects":"number"},
+  "./creatures#CreaturesSchema.camps?[].respawn?.fade?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"},{"kind":"validation","type":"min_value","expects":">=0","requirement":0},{"kind":"validation","type":"max_value","expects":"<=60","requirement":60}]},
   "./creatures#CreaturesSchema.camps?[].respawn?.scope": {"type":"picklist","expects":"(\"body\" | \"camp\")"},
   "./creatures#CreaturesSchema.camps?[].respawn?.scope|": ["body","camp"],
   "./creatures#CreaturesSchema.camps?[].respawn?.spread": {"type":"exact_optional","expects":"number"},
