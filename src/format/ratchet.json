@@ -4879,17 +4879,17 @@
    "unicorn(max-nested-calls)": 34
   },
   "src/format/worldPhysics.ts": {
-   "eslint(id-length)": 22,
-   "eslint(no-magic-numbers)": 28,
+   "eslint(id-length)": 19,
+   "eslint(no-magic-numbers)": 25,
    "import(consistent-type-specifier-style)": 3,
    "import(exports-last)": 4,
    "import(group-exports)": 5,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 5,
+   "typescript(explicit-function-return-type)": 4,
    "typescript(prefer-readonly-parameter-types)": 3,
    "unicorn(filename-case)": 1,
    "unicorn(max-nested-calls)": 21,
-   "unicorn(numeric-separators-style)": 2
+   "unicorn(numeric-separators-style)": 1
   },
   "src/format/worldSceneBatch.ts": {
    "eslint(id-length)": 1,

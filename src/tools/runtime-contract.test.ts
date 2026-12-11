@@ -57,7 +57,7 @@ describe('docs/RUNTIME-CONTRACT.md', (): void => {
 
 describe('runtime contract lists', (): void => {
   it('reads every list it publishes', (): void => {
-    assert.equal(sectionNames().length, 85)
+    assert.equal(sectionNames().length, 86)
     assert.equal(clientPlanKinds().length, 56)
     assert.equal(nativeAssemblyHosts().length, 41)
     assert.deepEqual(runtimePlanKinds(), ['held-melee'])

@@ -240,6 +240,10 @@
     "world/navigation": {
       "hosts": ["page installProductNavigation"]
     },
+    "world/native-collision": {
+      "hosts": [],
+      "note": "HOST-AUDIT HA11: a native world's collision bake (floor and solids), read by its server world's bake (bake.rows names it)."
+    },
     "world/physics": {
       "hosts": [],
       "note": "Handed to the runtime's explicitly imported native host."

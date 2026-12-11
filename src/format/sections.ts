@@ -36,6 +36,7 @@ import type { CreatureStrikes } from './creatures.ts';
 import type { ActorMoves } from './actorMoves.ts';
 import type { DecisionScriptRow } from './decisionScripts.ts';
 import type { WorldPhysics } from './worldPhysics.ts';
+import type { NativeCollision } from './native-collision.ts';
 import type { WorldTargets } from './worldTargets.ts';
 import type { NativeRuntimePlanData } from './nativeRuntimePlan.ts';
 
@@ -104,6 +105,8 @@ export interface PlatformSections {
   'world/spawn': Pick<Shardfile, 'spawn'>;
   /** new (P2b): common raw native physics, read alongside owner metadata */
   'world/physics': WorldPhysics;
+  /** HOST-AUDIT HA11 (G6): a native world's collision bake, its floor and solids (native-collision.ts) */
+  'world/native-collision': NativeCollision;
   /** new (KA6): immutable strike targets and named movement/perch points. */
   'world/targets': WorldTargets;
   'world/scenes': WorldScenesSection;

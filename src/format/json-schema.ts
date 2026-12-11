@@ -179,6 +179,7 @@ import {
   QuestTraderSchema,
   PosedLibrarySchema,
 } from './namedJsonContracts.ts'
+import { NativeCollisionSchema } from './native-collision.ts'
 import { NativeGroundSchema } from './nativeGround.ts'
 import { NativeGroundFileSchema } from './nativePhysics.ts'
 import {
@@ -713,6 +714,7 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'skinLayers.SkinPoseLayer': SkinPoseLayerSchema,
   'presentation.Presentation': PresentationSchema,
   'meshCollision.MeshCollision': MeshCollisionSchema,
+  'native-collision.NativeCollision': NativeCollisionSchema,
   'scripts.ScriptBindings': ScriptBindingsSchema,
   'actorMoves.ActorMoves': ActorMovesSchema,
   'decisionScripts.DecisionScripts': DecisionScriptsSchema,
