@@ -3,11 +3,11 @@ import { isJsonData } from './json.ts';
 
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9-]+)*$/u), v.maxLength(128));
 const text = v.pipe(v.string(), v.minLength(1), v.maxLength(512));
-const coreActions = ['attack', 'reload', 'aim', 'heavy', 'hover', 'lock', 'jump', 'swap', 'swap.next', 'swap.prev', 'swap.ui', 'bolt.cycle',
+const coreActions = ['attack', 'reload', 'aim', 'heavy', 'lock', 'jump', 'swap', 'swap.next', 'swap.prev', 'swap.ui',
   'crouch', 'crouch.hold', 'sprint', 'use', 'move', 'look', 'move.forward', 'move.back', 'move.left', 'move.right', 'dodge',
   'pause', 'map', 'journal', 'note', 'confirm', 'back', 'nav.left', 'nav.right', 'tab', 'dive', 'surface',
   'fly.up', 'fly.down', 'fly.boost', 'pane.1', 'pane.2', 'pane.3', 'skip', 'focus', 'quickNote', 'help',
-  // HOST-AUDIT HA28 (S82): the generic names for `bolt.cycle` (the next ammo kind) and `hover` (the held movement mode)
+  // HOST-AUDIT HA28 (S82): the next ammo kind and the held movement mode, by their generic names (Wave 3 deleted the old)
   'ammo.next', 'mode.toggle'] as const;
 /** Engine actions or namespaced author actions; namespace ownership is checked by the enclosing section. */
 export const InputActionSchema: v.UnionSchema<readonly [v.GenericSchema<(typeof coreActions)[number], (typeof coreActions)[number]>, v.CustomSchema<`${string}.${string}`, v.ErrorMessage<v.CustomIssue> | undefined>], undefined> = v.union([v.picklist(coreActions), v.custom<`${string}.${string}`>(value =>

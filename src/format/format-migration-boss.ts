@@ -1,93 +1,18 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /**
- * HOST-AUDIT HA18 (G10, J486): boss, arena, tells. An encounter arena's `bounds` (`room`, `open`) is read as the
- * leash `reset` (`left`, `drawn`). It fills, never moves: `bounds` stays beside `reset` until HA18's delete step (D),
- * since the engine reads `bounds` until E reads `reset`. A same-version repair: it writes what format 0.1.0.6 admits
- * and runs on any file whose arenas still lack it.
+ * HOST-AUDIT HA18 (G10, J486): boss, arena, tells. An encounter arena's leash is its `reset`; Wave 3 deleted the old
+ * `bounds` with its `ha18-arena-reset` repair once no kept original or engine pin carried it.
  *
  * The one-zone boss hosts, page kinds and files (a room arena, an open-ground arena, timed encounters, elite entries,
  * a boss on its ground, a wake boss, roaming combat) hold one zone's fight in named files and programs a data step
  * cannot turn into rows. They are deprecated with no migration: the zone writes encounter rows and its fight's WASM
  * when it rebuilds (Z), and the D step deletes the words.
  */
-import { safeParse } from 'valibot'
-
-import { RESET_OF } from './boss-arena.ts'
-import { EncountersSchema } from './encounters.ts'
-import { fitsSourceBytes } from './format-migration-fit.ts'
 import { pageWord } from './scene-page-deprecations.ts'
-
-import type { FormatMigration, MigratingShard } from './format-migrations.ts'
 
 type JsonRecord = Record<string, unknown>
 
-const CURRENT = '0.1.0.6'
-const SECTION = 'combat/encounters'
-const RESETS: Readonly<Record<string, string>> = RESET_OF
-
 function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/** The encounter rows of a `combat/encounters` section value. */
-function encountersOf(section: unknown): unknown[] {
-  const rows = isRecord(section) ? section['encounters'] : undefined
-  return Array.isArray(rows) ? rows : []
-}
-
-/** An encounter's arena, when it has one. */
-function arenaOf(encounter: unknown): JsonRecord | undefined {
-  const arena = isRecord(encounter) ? encounter['arena'] : undefined
-  return isRecord(arena) ? arena : undefined
-}
-
-/** Whether an arena still names only `bounds`. */
-function needsReset(encounter: unknown): boolean {
-  const arena = arenaOf(encounter)
-  return (
-    arena !== undefined &&
-    typeof arena['bounds'] === 'string' &&
-    Object.hasOwn(RESETS, arena['bounds']) &&
-    arena['reset'] === undefined
-  )
-}
-
-/** The section with each `bounds` read as `reset` beside it, when it still admits and fits the source byte cap;
- *  undefined when there is nothing to write. */
-function filledSection(shard: Readonly<MigratingShard>): unknown {
-  const section = shard.sections.get(SECTION)
-  if (!encountersOf(section).some((row: unknown): boolean => needsReset(row))) {
-    return undefined
-  }
-  const next: unknown = structuredClone(section)
-  for (const row of encountersOf(next)) {
-    const arena = arenaOf(row)
-    if (needsReset(row) && arena !== undefined) {
-      arena['reset'] = RESETS[String(arena['bounds'])]
-    }
-  }
-  const rows = isRecord(next) ? next['encounters'] : undefined
-  return safeParse(EncountersSchema, rows).success &&
-    fitsSourceBytes(shard, SECTION, next)
-    ? next
-    : undefined
-}
-
-/** HA18: an arena's `bounds` read as its leash `reset`. */
-const arenaReset: FormatMigration = {
-  id: 'ha18-arena-reset',
-  to: CURRENT,
-  touches: 'data',
-  // The engine reads `bounds` until E reads `reset`: the cook's preparation stays good
-  affects: [],
-  apply: (shard: MigratingShard): void => {
-    const next = filledSection(shard)
-    if (next !== undefined) {
-      shard.sections.set(SECTION, next)
-    }
-  },
-  repairs: (shard: Readonly<MigratingShard>): boolean =>
-    filledSection(shard) !== undefined,
 }
 
 /** Whether a server family section stands a host of these names. */
@@ -142,20 +67,6 @@ const FIGHT_ROWS =
 
 /** HA18: the words the fight fields replace (deleted at HA18's delete step). */
 const BOSS_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
-  {
-    id: 'encounters.arena-bounds',
-    path: 'combat/encounters encounters[].arena.bounds (HOST-AUDIT HA18, G10)',
-    since: CURRENT,
-    replacement:
-      'arena.reset: left (was room) or drawn (was open), with a leash',
-    migration: 'ha18-arena-reset',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean =>
-      encountersOf(shard.sections.get(SECTION)).some(
-        (row: unknown): boolean => arenaOf(row)?.['bounds'] !== undefined,
-      ),
-  },
   bossWord('boss.arena-hosts', {
     kinds: ['arena-room.entry'],
     files: ['combat/room-entry.json'],
@@ -184,4 +95,4 @@ const BOSS_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
 ]
 
-export { BOSS_DEPRECATIONS, arenaReset }
+export { BOSS_DEPRECATIONS }

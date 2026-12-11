@@ -1,4 +1,3 @@
-import { arenaReset } from './format-migration-boss.ts'
 import { heldDay } from './format-migration-day-held.ts'
 import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
@@ -15,7 +14,7 @@ import {
   saveRevisionName,
 } from './format-migration-envelope.ts'
 import { homesToMembers } from './format-migration-homes.ts'
-import { actionNames, hudRowsStep } from './format-migration-hud.ts'
+import { hudRowsStep } from './format-migration-hud.ts'
 import { itemTemplates } from './format-migration-items.ts'
 import { journalGlyphImages } from './format-migration-journal.ts'
 import {
@@ -25,7 +24,6 @@ import {
 } from './format-migration-manifest.ts'
 import { modelLibrary } from './format-migration-models.ts'
 import { spawnPosts } from './format-migration-places.ts'
-import { spawnNight } from './format-migration-population.ts'
 import {
   dropRuntimeTrust,
   schemaSource,
@@ -96,12 +94,9 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   spawnPosts,
   itemTemplates,
   hudRowsStep,
-  actionNames,
   lookStyle,
   modelLibrary,
   weatherClimate,
-  spawnNight,
-  arenaReset,
   skyLeftovers,
 ]
 

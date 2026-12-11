@@ -221,8 +221,8 @@ Declared UI (`@wildshard/shard-format/ui`, SF7f) is plain data the platform draw
 the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 characters
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
 `map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup. The
-kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110)
-are engine names for item icons and `ui/ui` widgets, not for the declared UI
+kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110),
+`rifle` and `tusk` (0.111) are engine names for item icons and `ui/ui` widgets, not for the declared UI
 contract here.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
@@ -2180,20 +2180,18 @@ slots), in the engine's order (0, 10, 20, 30, 40); a panel already
 tabbed or an id already taken is left out, and when the day readout
 and the tabs do not fit together, whichever fits alone lands; it
 fills, never moves (the manifest keeps both until the D step).
-`ha28-action-names` (in the chain since engine main binds both
-names) renames `bolt.cycle` to
-`ammo.next` and `hover` to `mode.toggle` wherever an input
-declaration, an item (a tool's action, a context, touch verbs) or a
-mode's `verbs` row names them, one old name at a time and in every
-section or none; a name whose new one is taken stays. Deprecated: `hud.day-badge`,
-`bag.tabs` (each mended by `ha28-hud-rows`), `input.bolt-cycle` and
-`input.hover` (each mended by `ha28-action-names`), and with no
+The core input actions are `ammo.next` and `mode.toggle`;
+HOST-AUDIT Wave 3 deleted their old names `bolt.cycle` and `hover`
+with the `ha28-action-names` step that renamed them, once no kept
+original or engine pin named either. Deprecated: `hud.day-badge`,
+`bag.tabs` (each mended by `ha28-hud-rows`), and with no
 migration `ui.quest-panels` (`quests/panels.json`,
 its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
 nouns, cells of a shard atlas now; since 0.110 the kit's generic
 `sword`, `meat`, `hide`, `lever` and `glyph` are engine glyphs, drawn
-for every shard as before, and no longer deprecated).
+for every shard as before, and no longer deprecated; since 0.111 so are
+`rifle` and `tusk`).
 
 ### One look style (`look/look` `look.style`, `look.fields`, HOST-AUDIT HA7, G5; G27 and G30 designed)
 
@@ -2488,7 +2486,7 @@ The `creatures` section (`population.ts`, `@wildshard/format/population`)
 says who lives where, when they come out, how many attack at once and
 how far they chase. Metres, seconds.
 
-- `when` on a spawn row or a camp, beside `quest`, `time` and `wave`:
+- `when` on a spawn row or a camp, beside `quest` and `wave`:
   `night` (the `world/days` clock's night, the one world-phase read)
   or `phase` (some of `dawn`, `day`, `golden`, `dusk`, `night`), never
   both; `weather` (up to 8 bands on a channel, built-in or a declared
@@ -2496,8 +2494,10 @@ how far they chase. Metres, seconds.
   the built-in five); `water` (a depth band under
   the surface, 0 to 500, needs a `world/water` body); `indoor` (under
   roof cover); `height` (a band on the ground's height); `flags`
-  (declared quest flags `set` and `clear`, never one in both). `time`
-  stays until HA15's D step; `night` must agree with it.
+  (declared quest flags `set` and `clear`, never one in both). The
+  old `time` (day or night) is gone (HOST-AUDIT Wave 3); `night` and
+  `phase` need a `world/days` clock row, even where a native host
+  stands the clock, so a file moving off `time` declares its day.
 - `population` (one per file): `seed` (the population's random seed),
   `slots` (most live bodies, inside the entity budget), `windup.min`
   (HD40, required: the fixed least wind-up, over 0 and at most 3 s,
@@ -2634,12 +2634,9 @@ Camps need a `population` row (its least wind-up, HD40), and the
 least bodies of the camps with no `when` fit its `slots`. Ids a camp
 takes from another section (a volume, variant, mover, brain or
 strike) are any short name that section declares.
-Migration `ha15-spawn-night` (same-version repair at 0.1.0.6) writes
-`night` beside each spawn row's `time` (true for `night`), when the
-file has a `world/days` clock row, the row has neither `night` nor
-`phase`, the section still admits and the file still fits the source
-cap. Deprecated: `creatures.spawn-time`
-(mended), and with no migration `population.files` (the named or
+HOST-AUDIT Wave 3 deleted a spawn row's `time` and its
+`ha15-spawn-night` repair once no kept original or engine pin carried
+it. Deprecated, with no migration: `population.files` (the named or
 server population files: rosters, elites, shelter, wildlife, habitat,
 placement, returns, creature looks and poses, which a declared `population` and `camps`
 replace) and `population.wildlife` (the client plan feature).
@@ -2877,9 +2874,9 @@ and seconds.
   hazard's are carried by a declared volume; a mover is native.
 - `arena.reset`: the leash. `left` resets the fight when every
   contender has left the arena; `drawn` resets it when the boss is
-  drawn past `leash` metres (its radius when none). It replaces
-  `bounds` (`room` is `left`, `open` is `drawn`); both together must
-  agree.
+  drawn past `leash` metres (its radius when none). HOST-AUDIT Wave 3
+  deleted the old `bounds` it replaced (`room` was `left`, `open` was
+  `drawn`).
 - `resume` after a wipe: `full` (the boss returns whole), `phase`
   (back to the threshold of the phase it reached) or `keep` (its
   wounds and phase held for `keep` seconds).
@@ -2912,9 +2909,8 @@ out of the light, a forced storm) is the zone's WASM on the
 encounter's decision row. Its ABI reads `worldLight`, `waterLevel`,
 `weatherShare` and `night` (read ids 27 to 30). Poise, openings, dodge
 windows and finishers are the strike and species `rules` HA14 reserved
-(HD34). The repair `ha18-arena-reset` writes `reset` beside `bounds`.
-Deprecated: `encounters.arena-bounds` (mended), and, with no
-migration, `boss.arena-hosts` (`boss.arena`, `boss.open-arena`,
+(HD34). Wave 3 deleted `bounds` with its `ha18-arena-reset` repair.
+Deprecated, with no migration: `boss.arena-hosts` (`boss.arena`, `boss.open-arena`,
 `arena-room.entry`), `boss.ground` (with the wake-boss and roaming
 files), `boss.timed` (`timed.encounters`, now a `scripted` row) and
 `boss.elite-entries`

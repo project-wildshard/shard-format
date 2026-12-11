@@ -1,6 +1,4 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-unsafe-type-assertion, typescript/non-nullable-type-assertion-style, eslint/max-lines, eslint/max-lines-per-function, import/max-dependencies, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
-import { readFileSync } from 'node:fs'
-
+// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-unsafe-type-assertion, typescript/non-nullable-type-assertion-style, eslint/max-lines, eslint/max-lines-per-function, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
@@ -13,21 +11,12 @@ import { encounterFightRules } from './boss-arena.ts'
 import { DecisionScriptsSchema } from './decisionScripts.ts'
 import { deprecationsUsed } from './deprecations.ts'
 import { EncountersSchema, encounterRules } from './encounters.ts'
-import { arenaReset } from './format-migration-boss.ts'
 import { derivePrimitives } from './primitives.ts'
 import { SCRIPT_EVENTS, SCRIPT_READS } from './script-abi-ids.ts'
 
 import type { EncounterFightContext } from './boss-arena.ts'
-import type { MigratingShard } from './format-migrations.ts'
 
 type Json = Record<string, unknown>
-
-const fixture = JSON.parse(
-  readFileSync(
-    new URL('../../corpus/format-steps/ha18-arena-reset.json', import.meta.url),
-    'utf8',
-  ),
-) as { before: { index: Json; sections: Json }; after: { sections: Json } }
 
 const BASE: Json = {
   id: 'warden',
@@ -129,14 +118,6 @@ const CONTEXT: EncounterFightContext = {
 
 function parses(row: Json): boolean {
   return safeParse(EncountersSchema, [row]).success
-}
-
-function shardOf(sections: Json, index: Json = {}): MigratingShard {
-  return {
-    index: structuredClone(index),
-    sections: new Map(Object.entries(structuredClone(sections))),
-    mounts: new Map(),
-  }
 }
 
 test('HA18: an encounter takes arena kinds, resume, persist, grace, windup, hazards, phase moves and modifiers', (): void => {
@@ -246,11 +227,12 @@ test('HA18: an arena carries only its kind’s field; resume, hazards and modifi
       ...BASE,
       modifiers: { rows: [{ id: 'x', label: 'X' }], pick: 1, key: 'run' },
     },
-    // Codex HA18 r1: a reset that disagrees with the old bounds
+    // HOST-AUDIT Wave 3: the old bounds is gone, beside a reset or alone
     {
       ...BASE,
-      arena: { at: [0, 0, 0], radius: 20, bounds: 'room', reset: 'drawn' },
+      arena: { at: [0, 0, 0], radius: 20, bounds: 'room', reset: 'left' },
     },
+    { ...BASE, arena: { at: [0, 0, 0], radius: 20, bounds: 'open' } },
     // HD40: a modifier never shortens a wind-up
     {
       ...BASE,
@@ -329,19 +311,7 @@ test('HA18: the fight names declared strikes, movers, tags and interior pages; i
   expect(encounterRules([FIGHT as never], ['warden-body'], [])).toEqual([])
 })
 
-test('HA18: bounds becomes reset beside it; twice is once; the arena primitive still switches on', (): void => {
-  const shard = shardOf(fixture.before.sections, fixture.before.index)
-  expect(arenaReset.repairs?.(shard)).toBe(true)
-  arenaReset.apply(shard)
-  expect(shard.sections.get('combat/encounters')).toEqual(
-    fixture.after.sections['combat/encounters'],
-  )
-  expect(arenaReset.repairs?.(shard)).toBe(false)
-  const broken = structuredClone(fixture.before.sections)
-  ;((broken['combat/encounters'] as Json)['encounters'] as Json[]).push({
-    id: 'bad',
-  })
-  expect(arenaReset.repairs?.(shardOf(broken))).toBe(false)
+test('HA18: a reset arena still switches the arena primitive on', (): void => {
   const reset = {
     encounters: [
       { ...BASE, arena: { at: [0, 0, 0], radius: 20, reset: 'left' } },
@@ -362,18 +332,7 @@ function used(sections: Json, index: Json = {}): string[] {
   }).map((row: Readonly<{ id: string }>): string => row.id)
 }
 
-test('HA18 deprecations: bounds is mended; the one-zone boss hosts and kinds are named', (): void => {
-  const encounters = {
-    encounters: [
-      { ...BASE, arena: { at: [0, 0, 0], radius: 20, bounds: 'room' } },
-    ],
-  }
-  expect(used({ 'combat/encounters': encounters })).toContain(
-    'encounters.arena-bounds',
-  )
-  expect(used({ 'combat/encounters': { encounters: [FIGHT] } })).not.toContain(
-    'encounters.arena-bounds',
-  )
+test('HA18 deprecations: the one-zone boss hosts and kinds are named', (): void => {
   expect(
     used({
       'server/boss': { version: 1, hosts: [{ host: 'boss.open-arena' }] },
