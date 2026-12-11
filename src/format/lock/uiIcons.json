@@ -1,5 +1,5 @@
 {
   "./uiIcons#AtlasCellSchema": {"ref":"./catalogueEconomy#CatalogueEconomyRegistrationSchema.goods[].icon|0"},
-  "./uiIcons#ENGINE_GLYPHS": ["lock","check","poi","you","map","pack","star","book","heart","pin","laurel","sword","meat","hide","lever","glyph"],
+  "./uiIcons#ENGINE_GLYPHS": ["lock","check","poi","you","map","pack","star","book","heart","pin","laurel","sword","meat","hide","lever","glyph","rifle","tusk"],
   "./uiIcons#IconRefSchema": {"ref":"./itemTemplate#ItemSlotsSchema[].icon?"}
 }

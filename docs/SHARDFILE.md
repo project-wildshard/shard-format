@@ -221,8 +221,8 @@ Declared UI (`@wildshard/shard-format/ui`, SF7f) is plain data the platform draw
 the shared HUD's own style and slots; a shard ships no DOM. Labels are 1–128 characters
 and render as text only; icons are engine icon ids (`lock`, `check`, `poi`, `you`,
 `map`, `pack`, `star`, `book`, `heart`, `pin`, `laurel`), never markup. The
-kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110)
-are engine names for item icons and `ui/ui` widgets, not for the declared UI
+kit's generic item glyphs `sword`, `meat`, `hide`, `lever` and `glyph` (0.110),
+`rifle` and `tusk` (0.111) are engine names for item icons and `ui/ui` widgets, not for the declared UI
 contract here.
 `marker {id, label, at: [x, y, z]}` pins a label over a cell-local point inside the cell.
 `counter {id, label, band: band.2–band.5, order 0–999, min < max, field}` is a meter row
@@ -2190,7 +2190,8 @@ its panels become `panel` rows), `items.hunters-eye` (a `setting`
 row) and `items.icon-names` (the item icon names that are one zone's
 nouns, cells of a shard atlas now; since 0.110 the kit's generic
 `sword`, `meat`, `hide`, `lever` and `glyph` are engine glyphs, drawn
-for every shard as before, and no longer deprecated).
+for every shard as before, and no longer deprecated; since 0.111 so are
+`rifle` and `tusk`).
 
 ### One look style (`look/look` `look.style`, `look.fields`, HOST-AUDIT HA7, G5; G27 and G30 designed)
 
