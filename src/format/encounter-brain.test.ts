@@ -1,0 +1,299 @@
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, eslint/max-statements, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
+import { safeParse } from 'valibot'
+import { expect, test } from 'vitest'
+
+import { encounterFightRules } from './boss-arena.ts'
+import {
+  BRAIN_ENTRIES,
+  BRAIN_FIELDS,
+  BRAIN_VERBS,
+  brainChannels,
+  brainFields,
+} from './encounter-brain.ts'
+import { EncountersSchema } from './encounters.ts'
+
+import type { EncounterFightContext } from './boss-arena.ts'
+
+type Json = Record<string, unknown>
+
+const PHASE: Json = {
+  at: 1,
+  name: 'one',
+  caption: 'It wakes',
+  speed: 3,
+  stopDistance: 2,
+  turnRate: 4,
+}
+const BRAIN: Json = {
+  program: 'fight-law',
+  think: 0.1,
+  memory: [
+    { field: 'mode', initial: 0 },
+    { field: 'comboCd', initial: 1.5 },
+  ],
+  verbs: 12,
+  marks: ['act', 'strike'],
+  views: ['boss.glow', 'hazard.sweep'],
+  lines: ['It roars.'],
+  strikes: ['cut-a', 'cut-b'],
+}
+const FLOOR: Json = {
+  at: [0, 0, 0],
+  half: 9,
+  cells: 48,
+  material: 'sand',
+  publish: 15,
+  raised: [
+    { shape: 'box', at: [0, -3], half: [1.2, 2], height: 0.6 },
+    { shape: 'log', from: [-4, 2], to: [-1, 5], radius: 0.3 },
+  ],
+}
+const RING: Json = {
+  id: 'ring',
+  shape: 'ring',
+  drive: 'brain',
+  strike: 'shock',
+  band: 0.6,
+  jump: 0.8,
+  push: { speed: 9, seconds: 0.25 },
+  once: true,
+  damage: 18,
+}
+const SWEEP: Json = {
+  id: 'sweep',
+  shape: 'disc',
+  drive: 'brain',
+  strike: 'beam',
+  every: 0.5,
+  damage: 12,
+}
+const POUR: Json = {
+  id: 'pour',
+  shape: 'disc',
+  drive: 'brain',
+  strike: 'grit',
+  chance: 2.5,
+  damage: 6,
+}
+const FIGHT: Json = {
+  id: 'king',
+  entity: 'king-body',
+  kind: 'boss',
+  panel: null,
+  name: 'King',
+  title: 'The King',
+  retry: 'Try again',
+  start: 'spawned',
+  arena: { at: [0, 0, 0], radius: 12, reset: 'left' },
+  intro: 4.2,
+  introShort: 1.4,
+  phases: [PHASE, { ...PHASE, at: 0.6, name: 'two' }],
+  hazards: [RING, SWEEP, POUR],
+  brain: BRAIN,
+  floor: FLOOR,
+}
+const CONTEXT: EncounterFightContext = {
+  strikes: new Set(['cut-a', 'cut-b', 'shock', 'beam', 'grit']),
+  movers: new Set(),
+  pages: undefined,
+  tags: undefined,
+  points: undefined,
+  volumeTags: undefined,
+  windup: undefined,
+  bound: undefined,
+}
+
+function parses(row: Json): boolean {
+  return safeParse(EncountersSchema, [row]).success
+}
+function brain(extra: Json): Json {
+  return { ...FIGHT, brain: { ...BRAIN, ...extra } }
+}
+function floor(extra: Json): Json {
+  return { ...FIGHT, floor: { ...FLOOR, ...extra } }
+}
+function withHazard(hazard: Json): Json {
+  return { ...FIGHT, hazards: [hazard] }
+}
+function programRules(program: unknown): string[] {
+  const programs = new Map<string, unknown>()
+  if (program !== null) {
+    programs.set('fight-law', program)
+  }
+  return encounterFightRules([FIGHT as never], {
+    ...CONTEXT,
+    programs: programs as never,
+  })
+}
+function slotName(_none: unknown, index: number): string {
+  return `s${String(index)}`
+}
+function sized(slots: number): Json {
+  const memory = Array.from({ length: slots }, slotName).map(
+    (field: string): Json => ({ field, initial: 0 }),
+  )
+  const marks = Array.from({ length: 32 }, slotName)
+  return { ...BRAIN, verbs: 24, marks, memory }
+}
+
+test('HA18 (0.113): an encounter takes an in-step brain, a deformable floor and driven hazards', (): void => {
+  expect(parses(FIGHT)).toBe(true)
+  expect(encounterFightRules([FIGHT as never], CONTEXT)).toEqual([])
+  const { brain: _brain, floor: _floor, hazards: _hazards, ...plain } = FIGHT
+  expect(parses(plain)).toBe(true)
+  expect(parses({ ...FIGHT, hazards: undefined })).toBe(false)
+  const { hazards: _drop, ...noHazards } = FIGHT
+  expect(parses(noHazards)).toBe(true)
+  const { raised: _raised, ...flatFloor } = FLOOR
+  expect(parses({ ...FIGHT, floor: flatFloor })).toBe(true)
+  expect(parses({ ...FIGHT, brain: { ...BRAIN, think: 1 / 60 } })).toBe(true)
+})
+
+test('HA18 (0.113) named breaks: a driven hazard holds together', (): void => {
+  const { brain: _brain, ...brainless } = FIGHT
+  // Only a fight with a brain has driven hazards
+  expect(parses(brainless)).toBe(false)
+  // A phase never starts a driven hazard: its brain places it
+  expect(
+    parses({
+      ...FIGHT,
+      phases: [PHASE, { ...PHASE, at: 0.6, name: 'two', hazards: ['ring'] }],
+    }),
+  ).toBe(false)
+  // The brain places it: no at, radius, inner, tags or lasts
+  expect(parses(withHazard({ ...SWEEP, at: [0, 0, 0] }))).toBe(false)
+  expect(parses(withHazard({ ...SWEEP, radius: 2 }))).toBe(false)
+  expect(parses(withHazard({ ...SWEEP, lasts: 4 }))).toBe(false)
+  expect(parses(withHazard({ ...RING, inner: 1 }))).toBe(false)
+  expect(parses(withHazard({ ...SWEEP, shape: 'volume', tags: ['pit'] }))).toBe(
+    false,
+  )
+  // It names its damage
+  const { damage: _damage, ...harmless } = POUR
+  expect(parses(withHazard(harmless))).toBe(false)
+  // A ring has its band, a disc none
+  const { band: _band, ...bandless } = RING
+  expect(parses(withHazard(bandless))).toBe(false)
+  expect(parses(withHazard({ ...SWEEP, band: 1 }))).toBe(false)
+  // Exactly one contact rule
+  expect(parses(withHazard({ ...RING, every: 1 }))).toBe(false)
+  expect(parses(withHazard({ ...POUR, once: true }))).toBe(false)
+  const { chance: _chance, ...ruleless } = POUR
+  expect(parses(withHazard(ruleless))).toBe(false)
+  expect(parses(withHazard({ ...RING, drive: 'phase' }))).toBe(false)
+})
+
+test('HA18 (0.113) named breaks: a clocked hazard keeps its every and takes no driven field', (): void => {
+  const clocked: Json = {
+    id: 'fire',
+    shape: 'disc',
+    at: [0, 0, 0],
+    radius: 3,
+    strike: 'shock',
+    every: 2,
+  }
+  const { brain: _brain, floor: _floor, ...plain } = withHazard(clocked)
+  expect(parses(plain)).toBe(true)
+  const { every: _every, ...everyless } = clocked
+  expect(parses({ ...plain, hazards: [everyless] })).toBe(false)
+  for (const extra of [
+    { jump: 1 },
+    { push: { speed: 2, seconds: 0.2 } },
+    { once: true },
+    { chance: 1 },
+    { damage: 3 },
+  ]) {
+    expect(parses({ ...plain, hazards: [{ ...clocked, ...extra }] })).toBe(
+      false,
+    )
+  }
+})
+
+test('HA18 (0.113) named breaks: a brain and a floor hold together', (): void => {
+  expect(parses(brain({ think: 0.105 }))).toBe(false)
+  expect(parses(brain({ think: 0 }))).toBe(false)
+  expect(parses(brain({ memory: [] }))).toBe(false)
+  expect(
+    parses(
+      brain({
+        memory: [
+          { field: 'mode', initial: 0 },
+          { field: 'mode', initial: 1 },
+        ],
+      }),
+    ),
+  ).toBe(false)
+  expect(parses(brain({ marks: ['act', 'act'] }))).toBe(false)
+  expect(parses(brain({ views: ['glow', 'glow'] }))).toBe(false)
+  expect(parses(brain({ verbs: 0 }))).toBe(false)
+  expect(parses(brain({ verbs: 25 }))).toBe(false)
+  expect(parses(brain({ program: '' }))).toBe(false)
+  expect(parses(brain({ extra: 1 }))).toBe(false)
+  expect(parses(floor({ cells: 1 }))).toBe(false)
+  expect(parses(floor({ cells: 257 }))).toBe(false)
+  expect(parses(floor({ cells: 4.5 }))).toBe(false)
+  expect(parses(floor({ raised: [] }))).toBe(false)
+  expect(
+    parses(
+      floor({
+        raised: [{ shape: 'log', from: [1, 1], to: [1, 1], radius: 0.3 }],
+      }),
+    ),
+  ).toBe(false)
+  expect(
+    parses(floor({ raised: [{ shape: 'box', at: [0, 0], half: [1, 1] }] })),
+  ).toBe(false)
+})
+
+test('HA18 (0.113): a brain names declared strike rows', (): void => {
+  const context: EncounterFightContext = {
+    ...CONTEXT,
+    strikes: new Set(['shock', 'beam', 'grit', 'cut-a']),
+  }
+  expect(encounterFightRules([FIGHT as never], context)).toEqual([
+    'encounter king brain strike cut-b',
+  ])
+})
+
+test('HA18 (0.113): a brain names a return script that takes its entries, fields and channels', (): void => {
+  const brainRow = BRAIN as never
+  const row = {
+    fields: brainFields(brainRow),
+    signals: Object.keys(BRAIN_ENTRIES),
+    channels: brainChannels(brainRow),
+    outputCapacity: 128,
+  }
+  expect(programRules(row)).toEqual([])
+  expect(programRules(null)).toEqual([
+    'encounter king brain program fight-law is a declared return script',
+  ])
+  expect(programRules({ ...row, signals: ['think'] })).toEqual([
+    'encounter king brain program takes every brain entry as a signal',
+  ])
+  const channels = row.channels.slice(1)
+  expect(programRules({ ...row, channels })).toEqual([
+    "encounter king brain program declares the brain's fields and channels",
+  ])
+  expect(programRules({ ...row, outputCapacity: 64 })).toEqual([
+    "encounter king brain program's output capacity holds its memory and verbs",
+  ])
+})
+
+test('HA18 (0.113): the brain ABI ids are distinct and fit the projection frame', (): void => {
+  for (const table of [BRAIN_ENTRIES, BRAIN_VERBS]) {
+    const ids = Object.values(table)
+    expect(new Set(ids).size).toBe(ids.length)
+  }
+  expect(new Set(BRAIN_FIELDS).size).toBe(BRAIN_FIELDS.length)
+  const fits = sized(100) as never
+  for (const names of [brainFields(fits), brainChannels(fits)]) {
+    expect(new Set(names).size).toBe(names.length)
+    expect(names.length).toBeLessThanOrEqual(256)
+  }
+  const roomy = brain(sized(100))
+  const crowded = brain(sized(128))
+  expect(parses(roomy)).toBe(true)
+  // 128 memory slots and 24 verbs name 272 channels: past the frame
+  expect(parses(crowded)).toBe(false)
+  expect(Math.max(...Object.values(BRAIN_VERBS))).toBeLessThan(100)
+})

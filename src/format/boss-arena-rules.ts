@@ -14,6 +14,7 @@ import { PlaceTagsSchema } from './place-tags.ts'
 import { idsOf, tagsOf } from './population-rules.ts'
 import { readScenePages } from './scene-pages.ts'
 
+import type { BrainProgram } from './encounter-brain.ts'
 import type { ScenePage } from './scene-pages.ts'
 import type { Shardfile } from './shardSchema.ts'
 
@@ -108,6 +109,49 @@ function boundOf(
   return bound
 }
 
+/** HA18 (0.113): one `actors/return-scripts` row's id and its v2 projection's names, if it has an id. */
+function programOf(row: unknown): [string, BrainProgram] | undefined {
+  const id = fieldOf(fieldOf(row, 'script'), 'id')
+  const projection = fieldOf(row, 'v2')
+  const names = (key: string): string[] => {
+    const list = fieldOf(projection, key)
+    return Array.isArray(list)
+      ? list.filter((name: unknown): name is string => typeof name === 'string')
+      : []
+  }
+  const capacity = fieldOf(projection, 'outputCapacity')
+  if (typeof id !== 'string') {
+    return undefined
+  }
+  return [
+    id,
+    {
+      fields: names('fields'),
+      signals: names('signals'),
+      channels: names('channels'),
+      ...(typeof capacity === 'number' ? { outputCapacity: capacity } : {}),
+    },
+  ]
+}
+
+/** HA18 (0.113): the `actors/return-scripts` rows a brain may name, by id, with their v2 projection's names. */
+function programsOf(
+  sections: ReadonlyMap<string, unknown> | undefined,
+): ReadonlyMap<string, BrainProgram> | undefined {
+  const rows: unknown = sections?.get('actors/return-scripts')
+  if (!Array.isArray(rows)) {
+    return undefined
+  }
+  const programs = new Map<string, BrainProgram>()
+  for (const row of rows) {
+    const entry = programOf(row)
+    if (entry !== undefined) {
+      programs.set(...entry)
+    }
+  }
+  return programs
+}
+
 /** Codex HA18 r2: a whole product holds every section it ships, so one with no `sim/scripts` binds no fight. */
 function wholeProductScriptRules(
   shard: Readonly<Pick<Shardfile, 'encounters'>>,
@@ -196,6 +240,7 @@ function shardEncounterFightRules(
     tags: tagsOf(sections),
     windup: shard.creatures.population?.windup.min,
     bound: boundOf(sections),
+    programs: programsOf(sections),
   })
 }
 

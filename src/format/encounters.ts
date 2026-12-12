@@ -7,8 +7,10 @@ import {
   encounterArenaHolds,
   encounterFightHolds,
 } from './boss-arena.ts'
+import { BRAIN_FIGHT_ENTRIES } from './encounter-brain.ts'
 
 import type { ArenaPlace, EncounterFight, PhaseFight } from './boss-arena.ts'
+import type { BrainFight } from './encounter-brain.ts'
 
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.:-]*$/u), v.maxLength(128))
 const label = v.pipe(v.string(), v.minLength(1), v.maxLength(128))
@@ -99,6 +101,8 @@ const encounter = v.pipe(
     respawn: v.exactOptional(retryPlace),
     phases: v.pipe(v.array(phase), v.minLength(1), v.maxLength(16)),
     ...ENCOUNTER_FIGHT_ENTRIES,
+    // HOST-AUDIT HA18 (0.113): an in-step brain and a deformable floor (encounter-brain.ts)
+    ...BRAIN_FIGHT_ENTRIES,
   }),
   v.check((e): boolean => {
     let last = Number.POSITIVE_INFINITY
@@ -124,7 +128,7 @@ const encounter = v.pipe(
   ),
   v.check<ShardEncounters[number], string>(
     encounterFightHolds,
-    'a phase starts only the encounter’s own hazards',
+    'a phase starts only the encounter’s own clocked hazards, and only a fight with a brain has driven ones',
   ),
 )
 /** Elite/boss phase tables with checkpoints/retry, neutral steering data and declared panel references. */
@@ -174,34 +178,35 @@ export function encounterRules(
 
 /** Admitted data contracts, independent of validator implementation metadata. */
 export type ShardEncountersInput = ShardEncounters
-export type ShardEncounters = (EncounterFight & {
-  id: string
-  entity: string
-  kind: 'elite' | 'boss'
-  panel: string | null
-  name: string
-  title: string
-  retry: string
-  start?: (typeof BOSS_STARTS)[number]
-  capExempt?: true
-  arena: {
-    at: [number, number, number]
-    radius: number
-  } & ArenaPlace
-  intro: number
-  introShort: number
-  /** HOST-AUDIT HA29: absent, the fight retries at the `world/waypoints` respawn post that names it. */
-  respawn?: {
-    at: [number, number, number]
-    yaw: number
-  }
-  phases: ({
-    at: number
+export type ShardEncounters = (EncounterFight &
+  BrainFight & {
+    id: string
+    entity: string
+    kind: 'elite' | 'boss'
+    panel: string | null
     name: string
-    caption: string
-    speed: number
-    stopDistance: number
-    turnRate: number
-    adds?: string[]
-  } & PhaseFight)[]
-})[]
+    title: string
+    retry: string
+    start?: (typeof BOSS_STARTS)[number]
+    capExempt?: true
+    arena: {
+      at: [number, number, number]
+      radius: number
+    } & ArenaPlace
+    intro: number
+    introShort: number
+    /** HOST-AUDIT HA29: absent, the fight retries at the `world/waypoints` respawn post that names it. */
+    respawn?: {
+      at: [number, number, number]
+      yaw: number
+    }
+    phases: ({
+      at: number
+      name: string
+      caption: string
+      speed: number
+      stopDistance: number
+      turnRate: number
+      adds?: string[]
+    } & PhaseFight)[]
+  })[]

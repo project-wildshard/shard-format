@@ -466,6 +466,7 @@
     "./playerLevels": "./src/format/player-levels.ts",
     "./senses": "./src/format/senses.ts",
     "./bossArena": "./src/format/boss-arena.ts",
+    "./encounterBrain": "./src/format/encounter-brain.ts",
     "./questTable": "./src/format/quest-table.ts",
     "./vehicle-lift": "./src/format/vehicle-lift.ts",
     "./worldUpdates": "./src/format/worldUpdates.ts",

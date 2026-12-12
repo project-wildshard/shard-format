@@ -15,7 +15,9 @@
  * - **grace**: seconds after the fight starts in which the boss takes no damage (an intro).
  * - **windup**: this fight's least wind-up for its strikes, at or above the population's (HD40): a floor per tier.
  * - **hazards**: a disc, a ring or a tag volume in the arena that strikes with a declared strike every so often; a
- *   phase switches hazards on and they last to the fight's end (or `lasts` seconds). Contact stays native.
+ *   phase switches hazards on and they last to the fight's end (or `lasts` seconds). Contact stays native. A
+ *   `drive: 'brain'` hazard (0.113) is a disc or ring the encounter's in-step brain moves and grows each step
+ *   (encounter-brain.ts), with a ring's band, a jump clearance, a push, and once, every or chance contact.
  * - **phases** name the strikes the boss uses from then on (`moves`) and the hazards they start.
  * - **modifiers**: rules a fight can carry (more health, more damage, faster), `pick` of them chosen per `key`: the
  *   platform's `daily` or `weekly` reset key, or each `run`. A modifier never shortens a wind-up.
@@ -52,6 +54,9 @@ import {
   tuple,
 } from 'valibot'
 
+import { brainProgramErrors, brainStrikeErrors } from './encounter-brain.ts'
+
+import type { Brain, BrainProgram } from './encounter-brain.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const ARENA_KINDS = ['volume', 'interior', 'mover', 'route'] as const
@@ -77,6 +82,8 @@ type ArenaPlace = {
   leash?: number
 }
 type Resume = { mode: (typeof RESUME_MODES)[number]; keep?: number }
+/** HA18 (0.113): a driven hazard's push away from its centre on contact. */
+type HazardPush = { speed: number; seconds: number }
 type Hazard = {
   id: string
   shape: (typeof HAZARD_SHAPES)[number]
@@ -85,8 +92,15 @@ type Hazard = {
   inner?: number
   tags?: string[]
   strike: string
-  every: number
+  every?: number
   lasts?: number
+  drive?: 'brain'
+  band?: number
+  jump?: number
+  push?: HazardPush
+  once?: true
+  chance?: number
+  damage?: number
 }
 type Modifier = {
   id: string
@@ -150,6 +164,10 @@ const MAX_HAZARDS = 16
 const MAX_MODIFIERS = 32
 const MIN_SCALE = 0.1
 const MAX_SCALE = 10
+const MAX_JUMP = 20
+const MIN_CHANCE = 0.01
+const MAX_CHANCE = 120
+const MAX_DAMAGE = 100_000
 
 const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
@@ -213,8 +231,52 @@ const PersistSchema: GenericSchema<(typeof PERSISTED)[number][]> = pipe(
   ),
 )
 
+/** The fields only a driven hazard takes. */
+const DRIVEN_ONLY = [
+  'band',
+  'jump',
+  'push',
+  'once',
+  'chance',
+  'damage',
+] as const
+
+/**
+ * HA18 (0.113): a driven hazard is a disc or a ring the brain places each step, so it has no `at`, `radius`, `inner`,
+ * `tags` or `lasts`; it names the `damage` its contact deals; a ring has its contact `band`; it touches by exactly one rule: `every` (a cooldown), `once` (once
+ * per arming) or `chance` (per second).
+ */
+function drivenHazardHolds(row: Hazard): boolean {
+  const rules = [row.every, row.once, row.chance].filter(
+    (rule: number | true | undefined): boolean => rule !== undefined,
+  )
+  return (
+    row.shape !== 'volume' &&
+    row.at === undefined &&
+    row.radius === undefined &&
+    row.inner === undefined &&
+    row.tags === undefined &&
+    row.lasts === undefined &&
+    (row.band !== undefined) === (row.shape === 'ring') &&
+    row.damage !== undefined &&
+    rules.length === ONE
+  )
+}
+
 /** The fields each hazard shape takes: a disc its radius, a ring its radius and inner edge, a volume its tags. */
 function hazardShapeHolds(row: Hazard): boolean {
+  if (row.drive === 'brain') {
+    return drivenHazardHolds(row)
+  }
+  if (
+    row.every === undefined ||
+    DRIVEN_ONLY.some(
+      (field: (typeof DRIVEN_ONLY)[number]): boolean =>
+        row[field] !== undefined,
+    )
+  ) {
+    return false
+  }
   if (row.shape === 'volume') {
     return (
       row.tags !== undefined &&
@@ -241,12 +303,25 @@ const HazardSchema: GenericSchema<Hazard> = pipe(
     inner: exactOptional(between(NONE, MAX_RANGE)),
     tags: exactOptional(idList(MAX_TAGS)),
     strike: ref,
-    every: between(MIN_SCALE, MAX_EVERY),
+    // HA18 (0.113): optional for a driven hazard, which may touch `once` or by `chance` instead
+    every: exactOptional(between(MIN_SCALE, MAX_EVERY)),
     lasts: exactOptional(between(MIN_SCALE, MAX_KEEP)),
+    drive: exactOptional(literal('brain')),
+    band: exactOptional(between(MIN_SCALE, MAX_RANGE)),
+    jump: exactOptional(between(NONE, MAX_JUMP)),
+    push: exactOptional(
+      strictObject({
+        speed: between(NONE, MAX_SPEED),
+        seconds: between(NONE, MAX_SCALE),
+      }),
+    ),
+    once: exactOptional(literal(true)),
+    chance: exactOptional(between(MIN_CHANCE, MAX_CHANCE)),
+    damage: exactOptional(between(NONE, MAX_DAMAGE)),
   }),
   check(
     hazardShapeHolds,
-    'a hazard has its shape’s fields and no others (a ring’s inner edge inside its radius)',
+    'a hazard has its shape’s fields and no others (a ring’s inner edge inside its radius; a driven hazard is a disc or a ring the brain places, touching by one rule: every, once or chance)',
   ),
 )
 
@@ -360,16 +435,28 @@ function encounterArenaHolds(
   return arenaPlaceHolds(row.arena)
 }
 
-/** Whether each phase starts only the encounter's own hazards. */
+/**
+ * Whether each phase starts only the encounter's own hazards; HA18 (0.113): never a driven one (its brain places it),
+ * and a driven hazard only on an encounter with a brain.
+ */
 function encounterFightHolds(
   row: Readonly<EncounterFight> &
-    Readonly<{ phases: readonly Readonly<PhaseFight>[] }>,
+    Readonly<{ phases: readonly Readonly<PhaseFight>[]; brain?: object }>,
 ): boolean {
-  const hazards = new Set(
-    (row.hazards ?? []).map((hazard: Readonly<Hazard>): string => hazard.id),
+  const all = row.hazards ?? []
+  const clocked = new Set(
+    all
+      .filter((hazard: Readonly<Hazard>): boolean => hazard.drive === undefined)
+      .map((hazard: Readonly<Hazard>): string => hazard.id),
   )
-  return row.phases.every((phase: Readonly<PhaseFight>): boolean =>
-    (phase.hazards ?? []).every((id: string): boolean => hazards.has(id)),
+  const drivenHold =
+    row.brain !== undefined ||
+    all.every((hazard: Readonly<Hazard>): boolean => hazard.drive === undefined)
+  return (
+    drivenHold &&
+    row.phases.every((phase: Readonly<PhaseFight>): boolean =>
+      (phase.hazards ?? []).every((id: string): boolean => clocked.has(id)),
+    )
   )
 }
 
@@ -392,6 +479,8 @@ interface EncounterFightContext {
   /** The actor ids the `sim/scripts` decision rows bound to each encounter name, or undefined when the section is
    *  not in hand. */
   readonly bound: ReadonlyMap<string, ReadonlySet<string>> | undefined
+  /** HA18 (0.113): `actors/return-scripts` rows by id, the programs a brain names; absent when not in hand. */
+  readonly programs?: ReadonlyMap<string, BrainProgram> | undefined
 }
 
 type FightRow = Readonly<{
@@ -400,7 +489,8 @@ type FightRow = Readonly<{
   arena: Readonly<ArenaPlace>
   phases: readonly Readonly<PhaseFight>[]
 }> &
-  Readonly<EncounterFight>
+  Readonly<EncounterFight> &
+  Readonly<{ brain?: Readonly<Brain> }>
 
 /** The undeclared names among `names`, as errors; none when the set is unknown (no sections). */
 function undeclared(
@@ -505,6 +595,8 @@ function fightErrors(row: FightRow, context: EncounterFightContext): string[] {
     ...errors,
     ...placeErrors(row, context),
     ...windupErrors(row, context),
+    ...brainStrikeErrors(where, row.brain, context.strikes),
+    ...brainProgramErrors(where, row.brain, context.programs),
     ...(unbound
       ? [
           `${where} is scripted: a sim/scripts decision row binds it and names its actor`,
@@ -546,6 +638,7 @@ export type {
   EncounterFlags,
   EncounterFightContext,
   Hazard,
+  HazardPush,
   Modifier,
   Modifiers,
   PhaseFight,

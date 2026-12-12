@@ -1,0 +1,34 @@
+# The King's three missing pieces, as format (HA18, lane king-full)
+
+Jake said do the King's full board, so his modes leave the engine for
+Nalati's own WASM. The old law does five things the decision host can't:
+it steers every step, lands cuts in the step the attack crosses its hit
+point, weighs each hit by where it landed, draws from the `ai` stream
+every other brain shares, and owns a sand floor and moving rings and a
+beam. So the format gains three generic pieces, all optional on a
+`combat/encounters` row:
+
+- `brain`: an in-step encounter brain, called by the encounter itself
+  with lifecycle entries (`reset`, `intro`, `begin`, `phase`,
+  `victory`, `update`) and the body's three (`think`, `act`, `hit`).
+  The first draft rode the elite script's numeric host; reading it
+  settled that it can't carry the King (32 inputs, 16 state slots, a
+  round per query miss that would draw the `ai` stream too often). So
+  the brain names an `actors/return-scripts` program and rides the
+  return projection's v2 frame: memory and inputs are fields, memory's
+  new values and the verbs are channels, and the borrowed RNG bank lends
+  the shared Mulberry32 stream so his draws land in program order.
+  Memory is host columns, so saves stay engine. `brainProgramErrors`
+  checks the program row declares all of it, with output room for every
+  memory slot and six channels a verb.
+- `floor`: a square heightfield the brain piles and drains, raised by
+  boxes and logs lying on it. The King's plinth, pedestal step and fallen
+  beams are exactly that, so his floor heights stay equal by
+  construction.
+- `drive: 'brain'` on a hazard: the brain moves and grows a disc or ring
+  each step; contact stays native (band, jump clearance, push, once,
+  every or chance). `every` went optional only for these, which is the
+  one review the gate names; no old file changes meaning.
+
+Engine reads `row.every` as a number in `phases.ts`, so the engine half
+lands first with a guard that typechecks on both formats.

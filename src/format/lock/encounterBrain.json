@@ -1,0 +1,5 @@
+{
+  "./encounterBrain#BRAIN_ENTRIES": {"act":8,"begin":3,"clamp":11,"guard":10,"hit":9,"intro":2,"phase":4,"reset":1,"think":7,"update":6,"victory":5},
+  "./encounterBrain#BRAIN_FIELDS": ["arg","flag","dt","stage","present","bodyX","bodyY","bodyZ","bodyYaw","hp","maxHp","alive","hidden","attackPhase","scale","headX","headY","headZ","playerX","playerY","playerZ","floorBody","floorPlayer","hitX","hitY","hitZ","addsAlive"],
+  "./encounterBrain#BRAIN_VERBS": {"add":11,"again":24,"attack":2,"body":28,"cancel":3,"clear":18,"contact":13,"dash":16,"drain":19,"focus":25,"hazard":14,"hazardOff":15,"hidden":23,"hp":7,"line":10,"look":8,"mark":4,"more":30,"multiplier":22,"pile":17,"place":6,"position":29,"ready":27,"retire":12,"seal":20,"shield":26,"steer":1,"view":9,"wound":21,"yaw":5}
+}

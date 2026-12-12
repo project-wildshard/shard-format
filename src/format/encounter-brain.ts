@@ -1,0 +1,531 @@
+// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/consistent-type-definitions, eslint/no-magic-numbers, unicorn/max-nested-calls, eslint/max-lines -- valibot check callbacks take its mutable output rows and nothing here writes them; the ABI tables are their numbers; schemas nest; the three pieces and their ABI read as one
+/**
+ * HOST-AUDIT HA18 (format 0.113): what a fight needs when its law steers every step. Three generic pieces on a
+ * `combat/encounters` row, each additive (a row without them reads as before):
+ *
+ * - **brain**: an in-step encounter brain. The zone's WASM module, called by the encounter inside the fixed step for
+ *   its own body: `think` on its cadence with the time since the last think, `act` every step, `hit` synchronously
+ *   from the encounter's damage answer, and the fight's lifecycle (`reset`, `intro`, `begin`, `phase`, `victory`,
+ *   `update`). Its verbs land in the same step, in the order it wrote them; its random draws are the host's shared
+ *   creature stream (the one every other brain draws), lent for the call, so moving a fight's law into a brain leaves
+ *   every later draw where it was. Its `memory` is the fight's numeric continuation: host columns, saved with the
+ *   encounter and rewound with it. The transport is a return projection's v2 frame (the brain's `program` is an
+ *   `actors/return-scripts` row): the entry is the signal, the inputs and memory are fields, the memory's new values
+ *   and the verbs are channels, the stream is the borrowed RNG bank.
+ * - **floor**: a deformable floor. A square heightfield over the arena that a brain piles, drains and clears, raised
+ *   by fixed shapes lying on it (a box, a log), walked on (the engine's height patch) and published to the page. The
+ *   walkable height it answers is the `floorBody` and `floorPlayer` fields and the projection's `groundHeight`.
+ * - **driven hazards** (boss-arena.ts `drive: 'brain'`): a disc or ring the brain moves and grows each step (its
+ *   `hazard` verb), whose contact stays native: a ring's band, a jump clearance over the floor, a push away from its
+ *   centre, one contact per arming, a cooldown or a chance per second (from the same shared stream).
+ *
+ * What the fight decides (modes, clocks, attack choice, hazard timing, weak points) is the zone's WASM; contact,
+ * movement, physics, the floor, saves and the encounter's phases, checkpoints and retries stay the engine's.
+ */
+import {
+  array,
+  check,
+  exactOptional,
+  finite,
+  integer,
+  literal,
+  maxLength,
+  maxValue,
+  minLength,
+  minValue,
+  number,
+  pipe,
+  regex,
+  strictObject,
+  string,
+  tuple,
+  union,
+} from 'valibot'
+
+import type { ExactOptionalSchema, GenericSchema } from 'valibot'
+
+const NONE = 0
+const ONE = 1
+const MAX_ID = 128
+const MAX_LABEL = 200
+const MAX_MEMORY = 128
+const MAX_VERBS = 24
+const MAX_ADDS = 16
+const VERB_ARGS = 5
+const MAX_OUTPUTS = 128
+// A return projection row names at most this many fields and as many channels
+const MAX_NAMES = 256
+const DEFAULT_OUTPUTS = 32
+const MAX_MARKS = 32
+const MAX_VIEWS = 64
+const MAX_LINES = 32
+const MAX_STRIKES = 16
+const MAX_RAISED = 32
+const MIN_CELLS = 2
+const MAX_CELLS = 256
+const MAX_HALF = 64
+const MAX_HEIGHT = 32
+const MAX_PUBLISH = 60
+const CELL_HALF = 250
+const BOUND = 1e6
+const STEP = 1 / 60
+
+type Raised =
+  | {
+      shape: 'box'
+      at: [number, number]
+      half: [number, number]
+      height: number
+    }
+  | {
+      shape: 'log'
+      from: [number, number]
+      to: [number, number]
+      radius: number
+    }
+/** HA18 (0.113): a deformable floor: a square heightfield centred on `at`, `half` metres each way in `cells` cells. */
+type Floor = {
+  at: [number, number, number]
+  half: number
+  cells: number
+  material: string
+  publish: number
+  raised?: Raised[]
+}
+/** HA18 (0.113): an in-step encounter brain's declaration. */
+type Brain = {
+  program: string
+  think: number
+  verbs: number
+  memory: { field: string; initial: number }[]
+  marks: string[]
+  views: string[]
+  lines: string[]
+  strikes: string[]
+}
+/** What an encounter row gains. */
+type BrainFight = { brain?: Brain; floor?: Floor }
+
+type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
+type BrainFightEntries = {
+  readonly [Key in keyof BrainFight]-?: Optional<NonNullable<BrainFight[Key]>>
+}
+
+const between = (least: number, most: number): GenericSchema<number> =>
+  pipe(number(), finite(), minValue(least), maxValue(most))
+const count = (least: number, most: number): GenericSchema<number> =>
+  pipe(number(), integer(), minValue(least), maxValue(most))
+const value = between(-BOUND, BOUND)
+const coord = between(-CELL_HALF, CELL_HALF)
+const flat: GenericSchema<[number, number]> = tuple([coord, coord])
+const ref = pipe(string(), minLength(ONE), maxLength(MAX_ID))
+const name = pipe(string(), regex(/^[a-z][a-zA-Z0-9_.-]*$/u), maxLength(MAX_ID))
+const label = pipe(string(), minLength(ONE), maxLength(MAX_LABEL))
+const MIN_SIZE = 0.01
+const positive = between(MIN_SIZE, MAX_HEIGHT)
+
+/** A list, each entry once. */
+function uniqueList<Item extends string>(
+  item: GenericSchema<Item>,
+  least: number,
+  most: number,
+): GenericSchema<Item[]> {
+  return pipe(
+    array(item),
+    minLength(least),
+    maxLength(most),
+    check(
+      (rows: Item[]): boolean => new Set(rows).size === rows.length,
+      'each entry once',
+    ),
+  )
+}
+
+const RaisedSchema: GenericSchema<Raised> = union([
+  strictObject({
+    shape: literal('box'),
+    at: flat,
+    half: tuple([positive, positive]),
+    height: between(NONE, MAX_HEIGHT),
+  }),
+  strictObject({
+    shape: literal('log'),
+    from: flat,
+    to: flat,
+    radius: positive,
+  }),
+])
+
+/** A log has length: its ends apart. */
+function raisedHolds(row: Raised): boolean {
+  return (
+    row.shape === 'box' ||
+    row.from[0] !== row.to[0] ||
+    row.from[1] !== row.to[1]
+  )
+}
+
+const FloorSchema: GenericSchema<Floor> = strictObject({
+  at: tuple([coord, coord, coord]),
+  half: between(ONE, MAX_HALF),
+  cells: count(MIN_CELLS, MAX_CELLS),
+  material: ref,
+  // How often (Hz) a changed floor is published to the page and the walkable patch
+  publish: between(ONE, MAX_PUBLISH),
+  raised: exactOptional(
+    pipe(
+      array(
+        pipe(RaisedSchema, check(raisedHolds, 'a log’s two ends stand apart')),
+      ),
+      minLength(ONE),
+      maxLength(MAX_RAISED),
+    ),
+  ),
+})
+
+/**
+ * The brain's entries: the first input names which one the host is calling. `think` carries the seconds since the
+ * last think; `hit` carries the hit point and must answer one `multiplier` verb (no answer is a refusal: no damage).
+ */
+const BRAIN_ENTRIES: Readonly<{
+  reset: 1
+  intro: 2
+  begin: 3
+  phase: 4
+  victory: 5
+  update: 6
+  think: 7
+  act: 8
+  hit: 9
+  guard: 10
+  clamp: 11
+}> = Object.freeze({
+  reset: 1,
+  intro: 2,
+  begin: 3,
+  phase: 4,
+  victory: 5,
+  update: 6,
+  think: 7,
+  act: 8,
+  hit: 9,
+  // The encounter's invulnerability on (`arg` 1) or off (0): an intro, a beat
+  guard: 10,
+  // The encounter clamps the body's health to a checkpoint's share (`arg`)
+  clamp: 11,
+})
+
+/**
+ * The fields each call carries, after the brain's memory fields (each named for its slot): the entry's `arg` (the
+ * phase for `reset`, `begin` and `phase`; the intro clock; the fight's clock for `update`; the share for `clamp`; 1 or
+ * 0 for `guard`), its `flag` (`short` for `intro`, `fighting` for `update`), the step's `dt`, the `again` `stage`,
+ * `present` (1 when the encounter has its body; the body fields are 0 without it), the body (world metres), its head, the target, the floor's walkable height under each (the arena's own off the floor),
+ * a hit's point, then `mark.i` (the body's memory marks) and `add.h.alive`, `add.h.hidden` per add slot. The random
+ * draws are the borrowed bank's: the encounter lends the host's shared creature stream (a Mulberry32 state) for the
+ * call and takes back what the module advanced it to, so the draws land in program order. A ground height the frame
+ * lacks is the projection's `groundHeight` query.
+ */
+const BRAIN_FIELDS: readonly string[] = Object.freeze([
+  'arg',
+  'flag',
+  'dt',
+  'stage',
+  'present',
+  'bodyX',
+  'bodyY',
+  'bodyZ',
+  'bodyYaw',
+  'hp',
+  'maxHp',
+  'alive',
+  'hidden',
+  'attackPhase',
+  'scale',
+  'headX',
+  'headY',
+  'headZ',
+  'playerX',
+  'playerY',
+  'playerZ',
+  'floorBody',
+  'floorPlayer',
+  'hitX',
+  'hitY',
+  'hitZ',
+  'addsAlive',
+])
+
+/** The memory slots' names. */
+function memoryNames(brain: Readonly<Brain>): string[] {
+  return brain.memory.map(
+    (slot: Readonly<{ field: string }>): string => slot.field,
+  )
+}
+
+/** A brain's whole field list: its memory, the call's fields, its marks and the add slots. */
+function brainFields(brain: Readonly<Brain>): string[] {
+  const adds: string[] = []
+  for (let slot = NONE; slot < MAX_ADDS; slot += ONE) {
+    adds.push(`add.${String(slot)}.alive`, `add.${String(slot)}.hidden`)
+  }
+  return [
+    ...memoryNames(brain),
+    ...BRAIN_FIELDS,
+    ...brain.marks.map(
+      (_mark: string, index: number): string => `mark.${String(index)}`,
+    ),
+    ...adds,
+  ]
+}
+
+/** A brain's whole channel list: a memory slot's new value by its name, then each verb's id and five arguments. */
+function brainChannels(brain: Readonly<Brain>): string[] {
+  const verbs: string[] = []
+  for (let index = NONE; index < brain.verbs; index += ONE) {
+    verbs.push(`verb.${String(index)}`)
+    for (let arg = ONE; arg <= VERB_ARGS; arg += ONE) {
+      verbs.push(`verb.${String(index)}.${String(arg)}`)
+    }
+  }
+  return [...memoryNames(brain), ...verbs]
+}
+
+const BrainSchema: GenericSchema<Brain> = pipe(
+  strictObject({
+    // The `actors/return-scripts` row whose module the encounter calls (a v2 project module; brainProgramErrors)
+    program: ref,
+    // Seconds between thinks: a whole number of fixed steps, from every step to once a second
+    think: between(STEP, ONE),
+    // The most verbs one call writes (each takes six channels: `verb.i` and `verb.i.1` to `verb.i.5`)
+    verbs: count(ONE, MAX_VERBS),
+    memory: pipe(
+      array(strictObject({ field: name, initial: value })),
+      minLength(ONE),
+      maxLength(MAX_MEMORY),
+    ),
+    // The body's memory marks the brain writes (its animation reads them), by index
+    marks: uniqueList(name, NONE, MAX_MARKS),
+    // The views the brain calls on the page, by index
+    views: uniqueList(name, NONE, MAX_VIEWS),
+    // The feed lines it speaks, by index
+    lines: pipe(array(label), maxLength(MAX_LINES)),
+    // The strike rows its `contact` verb resolves from its body, by index
+    strikes: uniqueList(ref, NONE, MAX_STRIKES),
+  }),
+  check(
+    (row: Brain): boolean =>
+      new Set(row.memory.map((slot: { field: string }): string => slot.field))
+        .size === row.memory.length,
+    'each memory field once',
+  ),
+  check(
+    (row: Brain): boolean =>
+      brainFields(row).length <= MAX_NAMES &&
+      brainChannels(row).length <= MAX_NAMES,
+    'a brain fits a projection frame: 256 fields and 256 channels',
+  ),
+  check(
+    (row: Brain): boolean =>
+      Math.abs(row.think / STEP - Math.round(row.think / STEP)) < 1e-9,
+    'a think cadence is a whole number of fixed steps',
+  ),
+)
+
+/** HA18 (0.113): the brain and floor fields, spread into an encounter row. */
+const BRAIN_FIGHT_ENTRIES: BrainFightEntries = {
+  brain: exactOptional(BrainSchema),
+  floor: exactOptional(FloorSchema),
+}
+
+/**
+ * The brain's verbs, applied in the order written, in the step of the call. Verb `i` is channel `verb.i` (its id) and its
+ * arguments `verb.i.1` to `verb.i.5`; the first unwritten `verb.i` ends the list. `contact` resolves the indexed strike from the body and, on a hit, hurts the
+ * target for its damage and shoves it; `hazard` places a driven hazard this step; `wound` strikes the body itself.
+ */
+const BRAIN_VERBS: Readonly<{
+  steer: 1
+  attack: 2
+  cancel: 3
+  mark: 4
+  yaw: 5
+  place: 6
+  hp: 7
+  look: 8
+  view: 9
+  line: 10
+  add: 11
+  retire: 12
+  contact: 13
+  hazard: 14
+  hazardOff: 15
+  dash: 16
+  pile: 17
+  clear: 18
+  drain: 19
+  seal: 20
+  wound: 21
+  multiplier: 22
+  hidden: 23
+  again: 24
+  focus: 25
+  shield: 26
+  ready: 27
+  body: 28
+  position: 29
+  more: 30
+}> = Object.freeze({
+  // [yaw, speed, turn]
+  steer: 1,
+  // [seconds]
+  attack: 2,
+  // []
+  cancel: 3,
+  // [mark index, value]
+  mark: 4,
+  // [yaw]
+  yaw: 5,
+  // [x, z, yaw]
+  place: 6,
+  // [hp]: set it (a lock holds it, a clamp sets it)
+  hp: 7,
+  // [weight, 1 to look at the target now]
+  look: 8,
+  // [view index, how many numbers (0 to 8), the first three]: a page view is called with exactly that many
+  view: 9,
+  // [line index]
+  line: 10,
+  // [add spot, x, z, yaw]: its handle is the count of adds stood before it
+  add: 11,
+  // [add handle, or -1 for the body; 1 to forget a hidden add without retiring it]
+  retire: 12,
+  // [strike index, damage, shove speed]
+  contact: 13,
+  // [hazard index, x, z, radius]
+  hazard: 14,
+  // [hazard index, 1 to re-arm a once hazard]
+  hazardOff: 15,
+  // [x speed, z speed, seconds]: the target's dash
+  dash: 16,
+  // [x, z, radius, rise, cap]: arena-local, on the floor
+  pile: 17,
+  // []
+  clear: 18,
+  // [dt, rate]
+  drain: 19,
+  // [0 | 1]
+  seal: 20,
+  // [damage]: at the body's head, from above
+  wound: 21,
+  // [k]: the hit entry's answer
+  multiplier: 22,
+  // [0 | 1]
+  hidden: 23,
+  // [stage]: apply what this call wrote, then call the same entry again with `stage` in its input, so a host
+  // effect that draws the shared stream (a body standing) falls between the brain's own draws as the law had it
+  again: 24,
+  // [x, y, z]: where the intro's camera looks (else the body's head)
+  focus: 25,
+  // [0 | 1]: the fight's bar shimmers as shielded, until the next
+  shield: 26,
+  // [floor height]: the body is shown and footed there (a reset)
+  ready: 27,
+  // [x, z]: stand the body there if it is missing or fallen (a fallen one retires first), and bind it to the
+  // brain; the host's own spawn, so a reset calls it, then `again`, before its draws
+  body: 28,
+  // [x, z]: the body's x and z written, nothing else (a bound)
+  position: 29,
+  // [up to five numbers]: the numbers past the third of the view written just before it
+  more: 30,
+})
+
+/** What a brain's program row declares, as the cross-section check reads it. */
+type BrainProgram = Readonly<{
+  fields: readonly string[]
+  signals: readonly string[]
+  channels: readonly string[]
+  outputCapacity?: number
+}>
+
+/** Whether every wanted name is declared. */
+function declares(
+  declared: readonly string[],
+  wanted: readonly string[],
+): boolean {
+  const names = new Set(declared)
+  return wanted.every((entry: string): boolean => names.has(entry))
+}
+
+/** Whether one call's outputs (one per channel write) hold every memory slot and each verb's six channels. */
+function roomErrors(
+  where: string,
+  brain: Readonly<Brain>,
+  row: BrainProgram,
+): string[] {
+  const room = Math.min(
+    MAX_OUTPUTS,
+    brain.memory.length + brain.verbs * (ONE + VERB_ARGS),
+  )
+  return (row.outputCapacity ?? DEFAULT_OUTPUTS) < room
+    ? [`${where} brain program's output capacity holds its memory and verbs`]
+    : []
+}
+
+/**
+ * Whether a brain's program row (an `actors/return-scripts` v2 project row) takes every entry as a signal, every
+ * field and every channel, with room in one call's outputs (one per channel write) for its memory and its verbs'
+ * six channels each (up to the frame's 128).
+ */
+function brainProgramErrors(
+  where: string,
+  brain: Readonly<Brain> | undefined,
+  programs: ReadonlyMap<string, BrainProgram> | undefined,
+): string[] {
+  if (brain === undefined || programs === undefined) {
+    return []
+  }
+  const row = programs.get(brain.program)
+  if (row === undefined) {
+    return [
+      `${where} brain program ${brain.program} is a declared return script`,
+    ]
+  }
+  const signals = declares(row.signals, Object.keys(BRAIN_ENTRIES))
+  const names =
+    declares(row.fields, brainFields(brain)) &&
+    declares(row.channels, brainChannels(brain))
+  return [
+    ...(signals
+      ? []
+      : [`${where} brain program takes every brain entry as a signal`]),
+    ...(names
+      ? []
+      : [`${where} brain program declares the brain's fields and channels`]),
+    ...roomErrors(where, brain, row),
+  ]
+}
+
+/** Whether a brain names no more strikes than the file has rows for (cross-section). */
+function brainStrikeErrors(
+  where: string,
+  brain: Readonly<Brain> | undefined,
+  strikes: ReadonlySet<string> | undefined,
+): string[] {
+  if (brain === undefined || strikes === undefined) {
+    return []
+  }
+  return brain.strikes
+    .filter((id: string): boolean => !strikes.has(id))
+    .map((id: string): string => `${where} brain strike ${id}`)
+}
+
+export {
+  BRAIN_ENTRIES,
+  BRAIN_FIELDS,
+  BRAIN_FIGHT_ENTRIES,
+  BRAIN_VERBS,
+  brainChannels,
+  brainFields,
+  brainProgramErrors,
+  brainStrikeErrors,
+}
+export type { Brain, BrainFight, BrainProgram, Floor, Raised }

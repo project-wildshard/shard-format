@@ -113,6 +113,7 @@ module keeps lives in host-owned columns outside its memory (H3, H7).
 | `actors/return-scripts` | project | return projections, `ReturnProgram` |
 | `sim/reads` | project | sim reads, `installSimReads` |
 | `view/modules` | view | view programs, `ViewLane` |
+| `combat/encounters` `brain` | in-step | encounter brains (0.113) |
 
 A group step (H4) is a return projection row that declares `groups`: its
 host borrows the same module for its group calls. Each kind has its own
@@ -662,6 +663,54 @@ identity, physics, damage and retirement; no shard TypeScript is accepted.
 See engine `server/game/population/spawnScript.ts`,
 `server/game/population/scriptStrikes.ts` and
 [elite admission](../src/format/eliteFeature.ts).
+
+## In-step encounter brains (`combat/encounters` `brain`, 0.113)
+
+HOST-AUDIT HA18. A fight whose law steers every step (a cut that lands on
+the step its attack crosses the hit point, a hit weighed by where it
+landed) can't run on a decision row, which the host calls at 10 Hz and
+applies on the next step. An encounter row may name a `brain` instead: a
+module the encounter calls inside the fixed step for its own body
+([encounter-brain.ts](../src/format/encounter-brain.ts)).
+
+- **Transport.** A return projection's v2 frame: the brain's `program`
+  is an `actors/return-scripts` row. The entry is the signal; the
+  `memory` slots and the call's inputs (`BRAIN_FIELDS`: the body, its
+  head, the target, the floor under each, the hit point, the marks, the
+  add slots) are fields; a memory slot's new value is the channel of its
+  name, and verb `i` is channels `verb.i` and `verb.i.1` to `verb.i.5`
+  (`BRAIN_VERBS`, at most 24 a call). `brainFields` and `brainChannels`
+  list what the row must declare; a brain whose names pass the frame's
+  256 fields or 256 channels is refused. A `view` verb names how many
+  numbers the page view is called with (a `more` verb after it carries
+  those past the third); `present` says whether the body stands. Not the numeric `ScriptHost` an elite script uses: its
+  32 inputs, 16 state slots and all-misses rounds can't carry a fight's
+  memory or keep its draws in order.
+- **Entries** (`BRAIN_ENTRIES`): `reset`, `intro`, `begin`, `phase`,
+  `victory` and `update` from the encounter's own lifecycle; `think` on
+  the row's cadence with the seconds since the last; `act` every step;
+  `hit` from the encounter's damage answer, which writes one
+  `multiplier` verb (none is a refusal: no damage).
+- **Same step.** Verbs apply in the order written, before the step goes
+  on. A `contact` verb resolves the indexed strike from the body and, on
+  a hit, hurts and shoves the target.
+- **Random.** The borrowed RNG bank lends the host's shared creature
+  stream (a Mulberry32 state, the one every other brain draws) for the
+  call and takes back what the module advanced it to, so a law moved
+  into a brain draws in program order and leaves every later draw where
+  it was.
+- **State.** `memory` is host columns, saved with the encounter's
+  continuation and rewound with it; the module's own memory is restored
+  before every call.
+- **Floor and hazards.** A `floor` is a deformable heightfield the
+  `pile`, `drain` and `clear` verbs change and the floor fields read;
+  a `drive: 'brain'` hazard is placed each step by the `hazard` verb,
+  its contact native (a ring's band, a jump clearance, a push; once,
+  every or by chance). A burn on the encounter's own body is the
+  brain's `wound` verb, under its own clock and guard.
+- **Long entries.** An entry that writes more than one call holds ends
+  with `again`: the host applies what it wrote and calls the same entry
+  with the next `stage`, so the split falls where the law has no draw.
 
 ## Sim reads (`sim/reads`, WASM-HOST H18)
 
