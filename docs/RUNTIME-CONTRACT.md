@@ -134,6 +134,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `world/native-collision` | `wildshard:world/native-collision@1` | plain value | none: HOST-AUDIT HA11: a native world's collision bake (floor and solids), read by its server world's bake (bake.rows names it). | — |
 | `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
 | `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. | pine-hollow |

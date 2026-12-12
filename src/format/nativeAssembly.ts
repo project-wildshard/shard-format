@@ -22,7 +22,7 @@ export type NativeAssemblyFeature =
   | { host: 'ammunition'; step: string; refill: string } | { host: 'boss.ground'; encounter: NativeAssemblyRead; binding: unknown }
   | { host: 'quest.composition'; rows: NativeAssemblyRead; spots: NativeAssemblyRead; counters: NativeAssemblyRead; document?: NativeAssemblyRead; table?: NativeAssemblyRead;
     contracts?: NativeAssemblyRead; props?: NativeAssemblyRead; readSpots?: boolean; nativeFeats?: boolean; barter?: boolean; director?: boolean | string; restoring?: boolean }
-  | { host: 'quest.chapter'; id: string; rows: NativeAssemblyRead; wake: NativeAssemblyRead; reward: unknown; population?: string }
+  | { host: 'quest.chapter'; id: string; rows: NativeAssemblyRead; wake?: NativeAssemblyRead; reward: unknown; population?: string }
   | { host: 'quest.kill-steps'; rows: NativeAssemblyRead; counters: NativeAssemblyRead }
   | { host: 'weather.program'; program: NativeAssemblyRead } | { host: 'weather.native'; program: NativeAssemblyRead; shelters: NativeAssemblyRead; rows: NativeAssemblyRead }
   | { host: 'population.environment' | 'population.roster' | 'riding.groups'; rows: NativeAssemblyRead }
@@ -97,8 +97,9 @@ const QUEST_HOST_ROWS = [
     // HOST-AUDIT HA22: `true` reads `directors/main.json`; a file name reads that director
     director: directorChoice }),
   // ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight; `population` named the retired mixed population and
-  // stays optional only for writers that still send it
-  v.strictObject({ host: v.literal('quest.chapter'), id: key, rows: read, wake: read, reward: v.unknown(), population: v.exactOptional(key) }),
+  // stays optional only for writers that still send it. HOST-AUDIT HA19: a chapter whose fight names its own `flags` (wake
+  // and win) and whose page draws the fight's `ui` boss panel needs no wake row
+  v.strictObject({ host: v.literal('quest.chapter'), id: key, rows: read, wake: v.exactOptional(read), reward: v.unknown(), population: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('quest.kill-steps'), rows: read, counters: read }),
   v.strictObject({ host: v.literal('quest.body-scripts') }),
 ] as const;

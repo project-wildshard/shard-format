@@ -224,6 +224,7 @@
     "./memoryGates.json": "./src/format/memoryGates.json",
     "./runtime-hosts.json": "./src/tools/runtime-hosts.json",
     "./meshCollision": "./src/format/meshCollision.ts",
+    "./nativeCollision": "./src/format/native-collision.ts",
     "./meshCollisionAssets": "./src/format/meshCollisionAssets.ts",
     "./meshCollisionBytes": "./src/format/meshCollisionBytes.ts",
     "./meshEntryways": "./src/format/meshEntryways.ts",

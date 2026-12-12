@@ -91,7 +91,8 @@ const QUEST_HOST_ROWS = [
     host: literal('quest.chapter'),
     id: key,
     rows: read,
-    wake: read,
+    // HOST-AUDIT HA19: none for a chapter whose fight names its own `flags` and whose page draws its `ui` boss panel
+    wake: exactOptional(read),
     reward: unknown(),
     population: exactOptional(key),
   }),

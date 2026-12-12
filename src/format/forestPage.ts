@@ -10,6 +10,11 @@ const floor = v.strictObject({ ...point, hw: n, hd: n, rot: n }), tier = v.pickl
 const place: v.GenericSchema<GroundPlacementInput, GroundPlacement> = v.strictObject({ ...point, nx: n, ny: n, nz: n, rot: n, scale: n, r: n, g: n, b: n,
   /** the instance matrix; absent, the reader composes it from the facts (`groundPlacementMatrix`, iPhone downloads I2) */
   matrix: v.exactOptional(v.pipe(v.array(n), v.length(16))) });
+const groundCells = v.strictObject({ size: n, pad: n, extraFar: n });
+const groundKind = v.strictObject({ id, geometry: id, model: id, name: id });
+const ground = v.strictObject({ appearance: id, layout: id, sources: v.array(id), kinds: v.pipe(v.array(groundKind), v.maxLength(6)), far: id, shadow: id, cells: groundCells });
+/** HOST-AUDIT HA12: a page with no floor cover names its lanterns' appearance book itself. */
+const lanternsNamed = (row: { readonly ground?: unknown; readonly lanterns: { readonly appearance?: string } }): boolean => row.ground !== undefined || row.lanterns.appearance !== undefined;
 /** Client-only forest cover and living settlements, with native resources by id. */
 export const ForestPageSchema: v.GenericSchema<ForestPageRowsInput, ForestPageRows> = v.pipe(v.unknown(), v.check(isJsonData, 'Forest page requires JSON rows'), v.strictObject({
   water: PageWaterBindingSchema, treeLooks: v.pipe(v.array(v.strictObject({ look: id, band: v.picklist(['trunk', 'cards', 'twigs', 'far']), fade: id, viewer: id })), v.maxLength(4)),
@@ -17,8 +22,9 @@ export const ForestPageSchema: v.GenericSchema<ForestPageRowsInput, ForestPageRo
   streams: v.strictObject({ group: id, water: id, spray: id }),
   sliceMs: v.pipe(n, v.minValue(1), v.maxValue(100)),
   /** G748: beyond the render ring the entered cell draws its own near view for its occupied tiles (game/shardfile/farStandIn) */
-  farStandIn: v.exactOptional(v.literal(true)), ground: v.strictObject({ appearance: id, layout: id, sources: v.array(id), kinds: v.pipe(v.array(v.strictObject({ id, geometry: id, model: id, name: id })), v.maxLength(6)),
-    far: id, shadow: id, cells: v.strictObject({ size: n, pad: n, extraFar: n }) }),
+  /** HOST-AUDIT HA12: absent, the page draws no floor cover of its own (the shard places it as `world/scenes` placements of
+   *  `models/library` rows) */
+  farStandIn: v.exactOptional(v.literal(true)), ground: v.exactOptional(ground),
   buildings: v.strictObject({ id, root: id, shells: id, life: BuildingLifeLookSchema,
     shared: id, shadow: id, sites: id,
     late: v.exactOptional(v.strictObject({ at: v.tuple([n, n]), materials: v.pipe(v.array(id), v.maxLength(128), v.check(rows => new Set(rows).size === rows.length)) })),
@@ -27,10 +33,13 @@ export const ForestPageSchema: v.GenericSchema<ForestPageRowsInput, ForestPageRo
     hearth: id, sunParam: id, lampsParam: id, shadeParam: id, nightShade: n, sightSlack: n,
     material: id, save: id, floors: v.pipe(v.array(floor), v.maxLength(128)), firePits: v.pipe(v.array(v.strictObject(point)), v.maxLength(16)),
   }), props: v.pipe(v.array(id), v.maxLength(3)),
-  lanterns: v.strictObject({ texture: id, color: n, size: n, order: n, range: n, day: n, flicker: v.tuple([n, n, n, n]),
+  /** `appearance`: the cover appearance book holding `texture` (the floor cover's, when the page has one) */
+  lanterns: v.strictObject({ appearance: v.exactOptional(id), texture: id, color: n, size: n, order: n, range: n, day: n, flicker: v.tuple([n, n, n, n]),
     light: v.strictObject({ color: n, intensity: n, distance: n, decay: n }), rows: v.pipe(v.array(v.strictObject({ id, at: v.tuple([n, n, n]) })), v.maxLength(16)) }),
   landmarks: v.pipe(v.array(v.union([v.strictObject({ place: id, tier: v.exactOptional(tier) }), v.strictObject({ object: id, tier: v.exactOptional(tier) })])), v.maxLength(48)),
-}));
+}),
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- valibot's output row
+v.check((row): boolean => lanternsNamed(row), 'Forest page lanterns name their appearance when the page has no ground'));
 
 /** Layout counts remain independently admitted and bounded across all kinds. */
 const groundCounts = (row: { readonly counts: readonly number[]; readonly layout: Readonly<Record<string, readonly unknown[]>> }): boolean => {
@@ -112,7 +121,7 @@ interface ForestPageRowsFields {
     };
     sliceMs: number;
     farStandIn?: true;
-    ground: {
+    ground?: {
         appearance: string;
         layout: string;
         sources: (string)[];
@@ -178,6 +187,7 @@ interface ForestPageRowsFields {
     };
     props: (string)[];
     lanterns: {
+        appearance?: string;
         texture: string;
         color: number;
         size: number;

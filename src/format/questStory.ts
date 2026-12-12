@@ -9,9 +9,10 @@ const positive = v.pipe(finite, v.minValue(0));
 // Live markers and discovery name authored frames; readers admit their owners.
 const at: v.StrictObjectSchema<{ readonly poi: v.GenericSchema<AdventurePlaceAtInput['poi'], AdventurePlaceAt['poi']>; readonly x: v.GenericSchema<AdventurePlaceAtInput['x'], AdventurePlaceAt['x']>; readonly z: v.GenericSchema<AdventurePlaceAtInput['z'], AdventurePlaceAt['z']>; readonly anchor: v.ExactOptionalSchema<v.GenericSchema<Exclude<AdventurePlaceAtInput['anchor'], undefined>, Exclude<AdventurePlaceAt['anchor'], undefined>>, undefined>; }, undefined> = v.strictObject({ poi: text, x: finite, z: finite, anchor: v.exactOptional(text) });
 /** Original discovery catalogue; anchors resolve against the live placed world. */
-export const AdventureContentSchema: v.StrictObjectSchema<{ readonly places: v.SchemaWithPipe<readonly [v.ArraySchema<v.GenericSchema<AdventureContentInput['places'][number], AdventureContent['places'][number]> & { readonly entries: { readonly at: typeof at } }, undefined>, v.MaxLengthAction<AdventureContent['places'], 64, undefined>]>; readonly guide: v.GenericSchema<AdventureContentInput['guide'], AdventureContent['guide']>; readonly glassCount: v.GenericSchema<AdventureContentInput['glassCount'], AdventureContent['glassCount']>; readonly shardFlags: v.GenericSchema<AdventureContentInput['shardFlags'], AdventureContent['shardFlags']>; }, undefined> = v.strictObject({
+export const AdventureContentSchema: v.StrictObjectSchema<{ readonly places: v.SchemaWithPipe<readonly [v.ArraySchema<v.GenericSchema<AdventureContentInput['places'][number], AdventureContent['places'][number]> & { readonly entries: { readonly at: typeof at } }, undefined>, v.MaxLengthAction<AdventureContent['places'], 64, undefined>]>; readonly guide: v.ExactOptionalSchema<v.GenericSchema<Exclude<AdventureContentInput['guide'], undefined>, Exclude<AdventureContent['guide'], undefined>>, undefined>; readonly glassCount: v.GenericSchema<AdventureContentInput['glassCount'], AdventureContent['glassCount']>; readonly shardFlags: v.GenericSchema<AdventureContentInput['shardFlags'], AdventureContent['shardFlags']>; }, undefined> = v.strictObject({
   places: v.pipe(v.array(v.strictObject({ id: text, label: text, completeLabel: text, at, r: positive })), v.maxLength(64)),
-  guide: v.strictObject({ wander: positive, idle: positive, idleSpeed: positive, cooldown: positive, retry: positive }),
+  // HOST-AUDIT HA19: none where the quest table's `placeGuides` row is the guide
+  guide: v.exactOptional(v.strictObject({ wander: positive, idle: positive, idleSpeed: positive, cooldown: positive, retry: positive })),
   glassCount: v.pipe(positive, v.safeInteger()), shardFlags: v.pipe(v.array(text), v.maxLength(32)),
 });
 /** Immutable discovery rows; flags and clocks retain their existing owners. */
@@ -106,7 +107,7 @@ interface AdventureContentInputFields {
         at: AdventurePlaceAtInput;
         r: number;
     })[];
-    guide: {
+    guide?: {
         wander: number;
         idle: number;
         idleSpeed: number;
@@ -125,7 +126,7 @@ interface AdventureContentFields {
         at: AdventurePlaceAt;
         r: number;
     })[];
-    guide: {
+    guide?: {
         wander: number;
         idle: number;
         idleSpeed: number;

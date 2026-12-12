@@ -14,7 +14,17 @@ const chain = v.strictObject({ segments: v.pipe(v.array(v.strictObject({ x: coor
 /** Physics owns the primitive; an admitted script owns its pose/activation. All colliders are numeric, local boxes. */
 /** HA8 (G12): a placed row's optional tags, declared in `world/tags`. */
 const placeTags = v.exactOptional(PlaceTagListSchema);
-export const MoversSchema: v.GenericSchema<MoverDataInput, MoverData> = v.pipe(v.array(v.strictObject({ id: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.-]*$/u), v.maxLength(128)), entity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(0x7fffffff)), module: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u)), execution: v.exactOptional(v.literal('native')), kind: v.picklist(['platform', 'chain', 'static', 'channel']), at: vector, euler, enabled: v.boolean(), boxes: v.pipe(v.array(box), v.maxLength(128)), chain: v.exactOptional(chain), track: v.exactOptional(MoverTrackSchema), trigger: v.exactOptional(MoverTriggerSchema), driver: v.exactOptional(MoverDriverSchema), carry: v.exactOptional(MoverCarrySchema), atEnd: v.exactOptional(MoverAtEndSchema), restoreFrom: v.exactOptional(MoverRestoreFromSchema), tags: placeTags, input: v.pipe(v.array(v.pipe(finite, v.minValue(-10000), v.maxValue(10000))), v.maxLength(96)) })), v.maxLength(32));
+/** HOST-AUDIT HA13 (G1): the drawn owner a client poses from this mover, where a one-zone `world.movers` plan row bound it
+ *  by mover id: a construction-owned scene object (its euler order, whether it shows only while enabled, and a mooring
+ *  look's cleats) or a scene chain. */
+const OWNER_MAX = 256;
+const ownerId = v.pipe(v.string(), v.nonEmpty(), v.maxLength(OWNER_MAX));
+const order = v.exactOptional(v.picklist(['XYZ', 'YXZ'])), visibility = v.exactOptional(v.literal('enabled'));
+const moor = v.exactOptional(v.strictObject({ look: ownerId, water: finite, cleats: v.tuple([finite, finite]) }));
+const objectOwner = v.strictObject({ kind: v.literal('object'), owner: ownerId, order, visibility, moor });
+const chainOwner = v.strictObject({ kind: v.literal('chain'), owner: ownerId });
+const view = v.exactOptional(v.variant('kind', [objectOwner, chainOwner]));
+export const MoversSchema: v.GenericSchema<MoverDataInput, MoverData> = v.pipe(v.array(v.strictObject({ id: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.-]*$/u), v.maxLength(128)), entity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(0x7fffffff)), module: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u)), execution: v.exactOptional(v.literal('native')), kind: v.picklist(['platform', 'chain', 'static', 'channel']), at: vector, euler, enabled: v.boolean(), boxes: v.pipe(v.array(box), v.maxLength(128)), chain: v.exactOptional(chain), track: v.exactOptional(MoverTrackSchema), trigger: v.exactOptional(MoverTriggerSchema), driver: v.exactOptional(MoverDriverSchema), carry: v.exactOptional(MoverCarrySchema), atEnd: v.exactOptional(MoverAtEndSchema), restoreFrom: v.exactOptional(MoverRestoreFromSchema), tags: placeTags, view, input: v.pipe(v.array(v.pipe(finite, v.minValue(-10000), v.maxValue(10000))), v.maxLength(96)) })), v.maxLength(32));
 /** Validated mover declarations; no render object, collision callback or authored TypeScript occurs in the format. */
 
 /** Existing root envelope, also traversed by client feature schema admission. */
@@ -28,6 +38,8 @@ export function parseMovers(input: unknown): MoverData {
     if (m.kind === 'chain' ? m.chain === undefined || m.boxes.length > 0 : m.chain !== undefined || (m.kind === 'channel' ? m.boxes.length > 0 : m.boxes.length === 0)) throw new Error('Mover primitive shape');
     if (m.execution === 'native' && (m.driver === undefined || m.trigger === undefined)) throw new Error('Native mover requires admitted motion');
     if (m.kind === 'channel' && m.driver?.kind !== 'track' && m.carry === undefined) throw new Error('Channel mover requires its declared track');
+    // HOST-AUDIT HA13: a chain's drawn owner is a scene chain, and only a chain's
+    if (m.view !== undefined && (m.view.kind === 'chain') !== (m.kind === 'chain')) { throw new Error('Mover view kind differs from its primitive'); }
     if (m.carry !== undefined && (m.execution !== 'native' || m.kind !== 'channel' || (m.driver?.kind !== 'steer' && (m.driver?.kind !== 'winch' || m.driver.mode !== 'ride' || m.driver.return !== 'command' || m.driver.gate)))) { throw new Error('Carry requires an admitted native command path'); }
     if (m.driver?.kind === 'steer' && (m.carry === undefined || m.execution !== 'native')) { throw new Error('A steer driver is a native carry'); }
     // HOST-AUDIT HA17: a follow driver is a native platform; its body poses it, so nothing else ends or restores it
@@ -74,6 +86,10 @@ export function moverBake(slug: string, value: unknown): MoverBake {
 }
 
 /** Admitted data contracts, independent of validator implementation metadata. */
+/** HOST-AUDIT HA13: a mover's drawn owner (`view`). */
+type MoverView =
+  | { kind: 'object'; owner: string; order?: 'XYZ' | 'YXZ'; visibility?: 'enabled'; moor?: { look: string; water: number; cleats: [number, number] } }
+  | { kind: 'chain'; owner: string };
 export type MoverDataInput = ({
     id: string;
     entity: number;
@@ -129,6 +145,7 @@ export type MoverDataInput = ({
     atEnd?: v.InferInput<typeof MoverAtEndSchema>;
     restoreFrom?: v.InferInput<typeof MoverRestoreFromSchema>;
     tags?: (string)[];
+    view?: MoverView;
     input: (number)[];
 })[];
 export type MoverData = ({
@@ -186,6 +203,7 @@ export type MoverData = ({
     atEnd?: v.InferOutput<typeof MoverAtEndSchema>;
     restoreFrom?: v.InferOutput<typeof MoverRestoreFromSchema>;
     tags?: (string)[];
+    view?: MoverView;
     input: (number)[];
 })[];
 interface WorldMoversRowsInputFields {

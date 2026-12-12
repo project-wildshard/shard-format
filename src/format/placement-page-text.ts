@@ -159,10 +159,20 @@ function poseOk(value: unknown): boolean {
 const tierPairOk = strictShape({ desktop: distanceOk, phone: distanceOk }, {})
 const tierNumberOk = (value: unknown): boolean =>
   distanceOk(value) || tierPairOk(value)
+// HOST-AUDIT HA12: a celled cull's square (at least a metre) and its pad
+const CELL_MIN = 1
+const cellsOk = strictShape(
+  {
+    pad: distanceOk,
+    size: (value: unknown): boolean => finiteOk(value) && value >= CELL_MIN,
+  },
+  {},
+)
 const cullOk = strictShape(
   {},
   {
     bounds: oneOf('sphere', 'box'),
+    cells: cellsOk,
     far: tierNumberOk,
     flat: boolOk,
     from: oneOf('origin', 'bounds'),

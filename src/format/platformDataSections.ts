@@ -32,6 +32,8 @@ import { ActorMovesSchema, type ActorMoves } from './actorMoves.ts';
 import { DecisionScriptsSchema, type DecisionScripts } from './decisionScripts.ts';
 import { UiStringsSchema, type UiStrings } from './uiStrings.ts';
 import { WorldPhysicsSchema, type WorldPhysics } from './worldPhysics.ts';
+import { NativeCollisionSchema } from './native-collision.ts';
+import type { NativeCollision } from './native-collision.ts';
 import { WorldTargetsSchema, type WorldTargets } from './worldTargets.ts';
 import { WorldMoversSchema } from './movers.ts';
 import { SimModulesSchema } from './numeric-frame-v2.ts';
@@ -93,6 +95,7 @@ export interface PlatformDataSections {
   'sim/bodies': DeclaredBodyOpsRows;
   'ui/strings': UiStrings;
   'world/physics': WorldPhysics;
+  'world/native-collision': NativeCollision;
   'world/targets': WorldTargets;
   'world/scenes': WorldScenesSection;
   'world/trees': TreeSetRows;
@@ -143,6 +146,7 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'sim/bodies': { schema: DeclaredBodyOpsSchema },
   'ui/strings': { schema: UiStringsSchema },
   'world/physics': { schema: WorldPhysicsSchema },
+  'world/native-collision': { schema: NativeCollisionSchema },
   'world/targets': { schema: WorldTargetsSchema },
   'world/scenes': { schema: WorldScenesSchema },
   'world/trees': { schema: TreeSetSchema },

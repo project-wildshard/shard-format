@@ -83,6 +83,7 @@ const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   "sim/bodies": true,
   "ui/strings": true,
   "world/physics": true,
+  "world/native-collision": true,
   "world/targets": true,
   "world/scenes": true,
   "world/trees": true,

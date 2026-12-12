@@ -10,11 +10,16 @@ const pose = v.union([v.strictObject({ ...at, matrix: v.pipe(v.array(finite), v.
   v.strictObject({ ...at, yxz: v.strictObject({ yaw: finite, yawAtan2: v.exactOptional(v.tuple([finite, finite])), scale: finite, pitch: v.exactOptional(finite), roll: v.exactOptional(finite) }) })]);
 const distance = v.pipe(finite, v.minValue(0));
 const tierNumber = v.union([distance, v.strictObject({ phone: distance, desktop: distance })]);
+/** HOST-AUDIT HA12: instanced copies bucketed once into `size`-metre squares, each tested whole (its ground square and
+ *  `pad` metres of a copy's reach) before its copies by their own range: a forest floor's ~22 000 small copies */
+const CELL_MIN = 1;
+const PAD_MIN = 0;
+const cells = v.strictObject({ size: v.pipe(finite, v.minValue(CELL_MIN)), pad: v.pipe(finite, v.minValue(PAD_MIN)) });
 const cull = v.strictObject({ far: v.exactOptional(tierNumber), keepNear: v.exactOptional(finite),
   minAngular: v.exactOptional(tierNumber), view: v.exactOptional(v.literal('forest')),
   flat: v.exactOptional(v.boolean()), from: v.exactOptional(v.picklist(['origin', 'bounds'])),
   lodBy: v.exactOptional(v.picklist(['copy', 'set'])), bounds: v.exactOptional(v.picklist(['sphere', 'box'])), frustum: v.exactOptional(v.boolean()),
-  radiusBias: v.exactOptional(finite), step: v.exactOptional(v.pipe(finite, v.minValue(0))) });
+  radiusBias: v.exactOptional(finite), step: v.exactOptional(v.pipe(finite, v.minValue(0))), cells: v.exactOptional(cells) });
 /** Deferred named placements use the same model/LOD/cull owner as ordinary placed models. */
 export const WorldScenePlacementSchema: v.StrictObjectSchema<{ readonly id: v.GenericSchema<WorldScenePlacementRowInput['id'], WorldScenePlacementRow['id']>; readonly tier: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['tier'], undefined>, Exclude<WorldScenePlacementRow['tier'], undefined>>, undefined>; readonly model: v.GenericSchema<WorldScenePlacementRowInput['model'], WorldScenePlacementRow['model']>; readonly batch: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['batch'], undefined>, Exclude<WorldScenePlacementRow['batch'], undefined>>, undefined>; readonly draw: v.GenericSchema<WorldScenePlacementRowInput['draw'], WorldScenePlacementRow['draw']>; readonly name: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['name'], undefined>, Exclude<WorldScenePlacementRow['name'], undefined>>, undefined>; readonly drawnInto: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['drawnInto'], undefined>, Exclude<WorldScenePlacementRow['drawnInto'], undefined>>, undefined>; readonly poses: v.GenericSchema<WorldScenePlacementRowInput['poses'], WorldScenePlacementRow['poses']>; readonly cull: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['cull'], undefined>, Exclude<WorldScenePlacementRow['cull'], undefined>>, undefined>; readonly sortObjects: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['sortObjects'], undefined>, Exclude<WorldScenePlacementRow['sortObjects'], undefined>>, undefined>; readonly colliders: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['colliders'], undefined>, Exclude<WorldScenePlacementRow['colliders'], undefined>>, undefined>; readonly piece: v.ExactOptionalSchema<v.GenericSchema<Exclude<WorldScenePlacementRowInput['piece'], undefined>, Exclude<WorldScenePlacementRow['piece'], undefined>>, undefined>; }, undefined> = v.strictObject({ id, tier: v.exactOptional(v.picklist(['phone', 'desktop'])), model: id, batch: v.exactOptional(id), draw: v.picklist(['single', 'instanced', 'batched', 'merged']),
   // the drawn name (the budget ruler's lanes, the GPU ruler's groups, the instance culler's LOD names): the placed object's
@@ -108,6 +113,10 @@ interface WorldScenePlacementRowFields {
         frustum?: boolean;
         radiusBias?: number;
         step?: number;
+        cells?: {
+            size: number;
+            pad: number;
+        };
     };
     sortObjects?: boolean;
     colliders?: (unknown)[];

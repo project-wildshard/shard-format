@@ -69,3 +69,16 @@ test('viewRay is a post input: a world direction for sky detail, refused on a me
   const refused = validateGraph(mesh);
   expect(refused.ok).toBe(false);
 });
+
+// HOST-AUDIT HA12: Pine's undergrowth tints its back-light by the key light in its ambient stage (where `sunColour`
+// can't run) and fades around the player; both were params its cover field wrote each frame
+test('keyLightColour and viewerPosition are inputs in every mesh place, the ambient stage included', (): void => {
+  const lit = { version: 1, kind: 'material', model: 'standard',
+    nodes: { sun: { op: 'sunColour' }, key: { op: 'keyLightColour' }, irr: { op: 'irradiance' }, amb: { op: 'mul', in: ['irr', 'key'] },
+      viewer: { op: 'viewerPosition' }, origin: { op: 'objectOrigin' }, gap: { op: 'sub', in: ['origin', 'viewer'] },
+      far: { op: 'length', in: ['gap'] }, fade: { op: 'smoothstep', in: [40, 60, 'far'] },
+      local: { op: 'positionLocal' }, offset: { op: 'mul', in: ['local', 'fade'] }, white: { op: 'const', value: [1, 1, 1] } },
+    stages: { 'vertex.offset': { offset: 'offset' }, surface: { colour: 'white' }, lighting: { sun: 'sun', ambient: 'amb' } } };
+  const admitted = validateGraph(lit);
+  expect(admitted.ok ? [] : admitted.errors).toEqual([]);
+});

@@ -138,7 +138,9 @@ interface SkyPhoto {
   width?: number
   height?: number
   horizon?: [number, number, number]
-  /** The unpacked image (`file` is the packed key when the texels are given, else this image itself). */
+  /** The unpacked image (`file` is the packed key when the texels are given, else this image itself). A packed photo
+   *  may leave it and `gain` out: a shard that ships only its packed keys names no unpacked image, and every page then
+   *  draws the packed keys. Named, both must be in the shard's mounts (the art check). */
   image?: string
   /** The unpacked image's gain map, when it has one. */
   gain?: string

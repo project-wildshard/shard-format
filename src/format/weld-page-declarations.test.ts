@@ -30,7 +30,7 @@ export const fog:boolean|undefined=material.fog;
 export const authored:WorldSceneDistanceRowsInput={knob:'view.range'};
 export const admitted:WorldSceneDistanceRows={knob:'view.range',multiply:1,add:0};
 declare const forest:ForestPageRows;
-export const size:number=forest.ground.cells.size;
+export const size:number|undefined=forest.ground?.cells.size;
 declare const entry:EliteEntryRows;
 export const version:1=entry.version;
 export const firstColumn:'playerCrouched'=ELITE_BODY_COLUMNS[0].name;

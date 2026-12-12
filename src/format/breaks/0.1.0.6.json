@@ -1448,6 +1448,18 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.host|",
       "noFileChange": "HOST-AUDIT Wave 3 (HA9, lane w3-deletes) deletes the population.shelter native host row at zero users: no kept original, engine pin or production head plans it or ships actors/shelter.json (corpus/usage.json and the 27 production heads, 2026-12-10); Pine's rain shelter is its own decision row (shelterRain.as) and every camp shard declares camps"
+    },
+    {
+      "path": "./worldPhysics#WorldPhysicsSchema>2|=piece.ground",
+      "noFileChange": "HOST-AUDIT HA11 (lane f112): the native floor's square check is the same rule (rows equal cols), its source moved to native-collision.ts so world/collision's bake and world/physics share one floor schema; every file world/physics admitted before it admits now"
+    },
+    {
+      "path": "./worldPhysics#WorldPhysicsSchema>2|=tagged.ground",
+      "noFileChange": "HOST-AUDIT HA11 (lane f112): the native floor's square check is the same rule (rows equal cols), its source moved to native-collision.ts so world/collision's bake and world/physics share one floor schema; every file world/physics admitted before it admits now"
+    },
+    {
+      "path": "./forestPage#ForestPageSchema",
+      "noFileChange": "HOST-AUDIT HA12: the forest page's whole-row check only admits more: `ground` becomes optional, and a page without it must name `lanterns.appearance` (a new optional field); every existing page carries `ground` and passes as before"
     }
   ]
 }

@@ -363,6 +363,8 @@ export interface GraphOpSpec {
 const VIEW_RAY_COST = 8;
 /** An input op's arity, both ends */
 const NO_INPUTS = 0;
+/** An engine input read by reference: no instructions of its own */
+const FREE_INPUT = 0;
 /** the lighting stage's places (fragment work, like the surface) */
 const LIT: readonly GraphPlace[] = ['sun', 'ambient', 'grade'];
 const FRAG: readonly GraphPlace[] = ['fragment', 'outline', 'post', ...LIT];
@@ -408,6 +410,11 @@ export const GRAPH_OPS: Readonly<Record<string, GraphOpSpec>> = {
   fogColour: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3' },
   atmosphereSunDirection: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3' },
   atmosphereSunColour: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3' },
+  // HOST-AUDIT HA12: the sky rig's key light colour (the sun's, or the moon's at night) before its intensity, as the day
+  // moves it, in any place (an ambient stage's back-light tint reads it where `sunColour` can't run), and the frame's
+  // viewer (world metres): the player, or Explore's free camera, that view-dependent cover fades around
+  keyLightColour: { arity: [NO_INPUTS, NO_INPUTS], rule: 'input', cost: FREE_INPUT, type: 'vec3' },
+  viewerPosition: { arity: [NO_INPUTS, NO_INPUTS], rule: 'input', cost: FREE_INPUT, type: 'vec3' },
   skyLightDirection: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3', places: MESH },
   skyLightColour: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3', places: MESH },
   instanceHash: { arity: [0, 0], rule: 'input', cost: 4, type: 'float', places: MESH },

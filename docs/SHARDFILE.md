@@ -2703,7 +2703,18 @@ cannot read, so they are deprecated with no migration:
   which ground pages, their scenes, scatter and shadow flags replace;
 - `pages.page-movers`: `world.bind-sets` and `world.movers`.
 
-`world/physics` stays: a server world still points to it. The rope
+`world/physics` stays while a server world still points to it. Its
+floor and solids have a generic home in `world/native-collision`
+(HA11, `native-collision.ts`): `world/physics`'s `version`, `rig`,
+`provenance`, floor `ground` and `solids` (shapes 1, 2, 6, 9 by
+`piece` provenance, 1, 2, 9 by `tagged`) in install order, with no
+`actors` or `herds`. Its dormant `parked` bodies ride there for one
+wave until HA15 moves them to declared spawns. It is a platform data
+section, not a field of `world/collision`: `world/collision` is a
+manifest section, and a forest's thousands of solids pass the
+manifest's 100,000-node and 2 MB caps (and every page's preflight would
+walk them). A server world's `bake.rows` reads it as
+`{ section: 'world/native-collision' }`, beside its `terrain`. The rope
 stages (S34) stay named-file content until the movers row (G16) takes
 them.
 
