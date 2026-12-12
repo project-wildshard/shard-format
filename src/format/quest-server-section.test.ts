@@ -11,7 +11,6 @@ const chapter = {
   host: 'quest.chapter',
   id: 'driftwood.finale',
   rows: { file: 'quests/chapter-director.json' },
-  wake: { file: 'quests/wake-boss.json' },
   reward: 'driftwood.reward',
 }
 const kills = {
