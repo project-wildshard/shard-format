@@ -97,7 +97,6 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
     kinds: ['world.forest-page'],
     files: [
       'world/forest-page.json',
-      'world/floor.json',
       'world/building-sites.json',
     ],
     replacement:

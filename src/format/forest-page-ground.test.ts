@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import { ForestPageSchema } from './forestPage.ts'
 
-// HOST-AUDIT HA12: a forest page may leave its floor cover out (the shard places it as `world/scenes` placements of
-// `models/library` rows); its lanterns then name the appearance book their glow texture is in.
+// HOST-AUDIT HA12 (D): a forest page draws no floor cover of its own (the shard places it as `world/scenes` placements);
+// its lanterns name the appearance book their glow texture is in, and `world/floor.json` is no family.
 const page = {
   water: {
     object: 'pond',
@@ -75,23 +75,20 @@ const page = {
   landmarks: [],
 }
 const { ground: _unused, ...bare } = page
+const named = { ...bare, lanterns: { ...bare.lanterns, appearance: 'look/cover-appearance.json' } }
 
-describe('forest page floor cover (HA12)', (): void => {
-  it("admits a page with its ground, its lanterns reading the ground's appearance", (): void => {
-    expect(safeParse(ForestPageSchema, page).success).toBe(true)
+describe('forest page floor cover (HA12, deleted)', (): void => {
+  it('refuses a page that names a ground', (): void => {
+    expect(safeParse(ForestPageSchema, { ...named, ground: page.ground }).success).toBe(false)
   })
-  it('refuses a page with no ground whose lanterns name no appearance', (): void => {
-    const parsed = safeParse(ForestPageSchema, bare)
-    expect(parsed.issues?.map((issue): string => issue.message)).toEqual([
-      'Forest page lanterns name their appearance when the page has no ground',
-    ])
+  it('refuses a page whose lanterns name no appearance', (): void => {
+    expect(safeParse(ForestPageSchema, bare).success).toBe(false)
   })
-  it('admits a page with no ground whose lanterns name their appearance', (): void => {
-    const parsed = safeParse(ForestPageSchema, {
-      ...bare,
-      lanterns: { ...bare.lanterns, appearance: 'look/cover-appearance.json' },
-    })
-    expect(parsed.success).toBe(true)
-    expect(parsed.success && parsed.output.ground).toBe(undefined)
+  it('admits a page whose lanterns name their appearance', (): void => {
+    expect(safeParse(ForestPageSchema, named).success).toBe(true)
+  })
+  it('no longer registers the floor layout family', async (): Promise<void> => {
+    const { registeredJsonContract } = await import('./registeredJson.ts')
+    expect(registeredJsonContract('world/floor.json')).toBeUndefined()
   })
 })

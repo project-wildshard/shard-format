@@ -1952,6 +1952,30 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[]",
       "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): an encounter's checks gain the King's optional brain module, boss spawn, floor (with its sunk log) and in-step hazards rows (f95b570b..bb8949e8), and lose the respawn rule with the respawn field (HA29 D, whose step ha29-spawn-posts lifts it into a post); a row that passed and names no respawn still passes."
+    },
+    {
+      "path": "./forestPage#ForestGroundLayoutSchema",
+      "noFileChange": "HOST-AUDIT HA12 D: the forest page's own floor cover (ground, world/floor.json and its layout reader) goes once its one user, Pine, uploads its floor build (WS_HA_PORTS=floor: world/scenes placements, no ground) as pin and production head; no kept upload names it then (J486's gate)"
+    },
+    {
+      "path": "./forestPage#forestGroundLayoutSteps",
+      "noFileChange": "HOST-AUDIT HA12 D: the forest page's own floor cover (ground, world/floor.json and its layout reader) goes once its one user, Pine, uploads its floor build (WS_HA_PORTS=floor: world/scenes placements, no ground) as pin and production head; no kept upload names it then (J486's gate)"
+    },
+    {
+      "path": "./forestPage#ForestPageSchema>2.ground",
+      "noFileChange": "HOST-AUDIT HA12 D: the forest page's own floor cover (ground, world/floor.json and its layout reader) goes once its one user, Pine, uploads its floor build (WS_HA_PORTS=floor: world/scenes placements, no ground) as pin and production head; no kept upload names it then (J486's gate)"
+    },
+    {
+      "path": "./forestPage#ForestPageSchema>2.lanterns.appearance",
+      "noFileChange": "HOST-AUDIT HA12 D: the forest page's own floor cover (ground, world/floor.json and its layout reader) goes once its one user, Pine, uploads its floor build (WS_HA_PORTS=floor: world/scenes placements, no ground) as pin and production head; no kept upload names it then (J486's gate); with no ground, lanterns name their appearance book (format 0.112 already required it when ground was absent)"
+    },
+    {
+      "path": "./forestPage#ForestPageSchema>2.buildings.light.count>0>0",
+      "noFileChange": "HOST-AUDIT HA12 D: the gate's walk of a shared schema moved, not the rule: buildings.light.count was and is a non-negative integer of at most 4 (the removed ground layout used the same count schema first)"
+    },
+    {
+      "path": "./deprecations#pages.biome-page",
+      "noFileChange": "HOST-AUDIT HA12 D: the forest page's own floor cover (ground, world/floor.json and its layout reader) goes once its one user, Pine, uploads its floor build (WS_HA_PORTS=floor: world/scenes placements, no ground) as pin and production head; no kept upload names it then (J486's gate); the deprecation word drops the deleted file from its list"
     }
   ]
 }

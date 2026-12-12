@@ -17,8 +17,6 @@ const contracts = [
     "name": "forestPage",
     "aliases": [
       "ForestPageRows",
-      "ForestGroundLayoutInput",
-      "ForestGroundLayout",
       "LivingPageInputRowsInput",
       "LivingPageInputRows",
       "LivingPageSitesRows"
@@ -243,7 +241,7 @@ export const typed${index}:Any${index}=false;`);
    index++;
   }
  }
- expect(index).toBe(131);
+ expect(index).toBe(129);
  let source=declarations.join('\n');
  const options:ts.CompilerOptions={strict:true,exactOptionalPropertyTypes:true,noUncheckedIndexedAccess:true,
   target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,

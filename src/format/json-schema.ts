@@ -117,7 +117,6 @@ import {
 } from './flyers.ts'
 import { ForestNativeInputsSchema } from './forestNativeInputs.ts'
 import {
-  ForestGroundLayoutSchema,
   ForestPageSchema,
   LivingPageSitesSchema,
 } from './forestPage.ts'
@@ -581,7 +580,6 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'forestPage.LivingPageSites': LivingPageSitesSchema,
   'fixedDraws.FixedDrawRows': FixedDrawRowsSchema,
   'forestPage.ForestPage': ForestPageSchema,
-  'forestPage.ForestGroundLayout': ForestGroundLayoutSchema,
   'caveInterior.CaveFile': CaveFileSchema,
   'caveInterior.CaveInterior': CaveInteriorSchema,
   'streamedCover.CoverComposition': CoverCompositionSchema,

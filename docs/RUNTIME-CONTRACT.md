@@ -447,7 +447,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^world\/dressing-pages\/1\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | nalati-grasslands |
 | `^world\/dressing-phone\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | nalati-grasslands |
 | `^world\/dressing-desktop\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | nalati-grasslands |
-| `^world\/floor\.json$` | `@wildshard/format/forestPage#ForestGroundLayoutSchema` | pine-hollow |
 | `^world\/crag-cave\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` | pine-hollow |
 | `^world\/cave-interior\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | pine-hollow |
 | `^world\/forest-page\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | pine-hollow |

@@ -10,7 +10,7 @@ import { WaterWorldSchema } from './waterWorld.ts';
 import { currentSchemaSource } from './schema-source.ts';
 import { ForestNativeInputsSchema } from './forestNativeInputs.ts';
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
-import { ForestGroundLayoutSchema, ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
+import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
 import { SceneScatterPageSchema, SceneDressingSchema } from './sceneDressing.ts';
 import { PopulationHabitatSchema, PopulationFieldSchema } from './populationEnvironment.ts';
 import { FindsCatalogueSchema } from './findsCatalogue.ts';
@@ -241,8 +241,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   { pattern: /^world\/dressing-desktop\.json$/u, schema: SceneDressingSchema,
     source: '@wildshard/format/sceneDressing#SceneDressingSchema', reader: 'src/game/shardfile/sceneDressing.ts' },
   // G1004: exact approved one-user documents; native owners and bytes stay original.
-  { pattern: /^world\/floor\.json$/u, schema: ForestGroundLayoutSchema,
-    source: '@wildshard/format/forestPage#ForestGroundLayoutSchema', reader: 'src/game/looks/forestGroundInputs.ts' },
   { pattern: /^world\/crag-cave\.json$/u, schema: CaveFileSchema,
     source: '@wildshard/format/caveInterior#CaveFileSchema', reader: 'src/game/shardfile/caveInterior.ts' },
   { pattern: /^world\/cave-interior\.json$/u, schema: CaveInteriorSchema,

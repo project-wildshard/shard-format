@@ -41,7 +41,7 @@ import { CoverCompositionSchema } from './streamedCover.ts';
 import { PopulationFieldSchema, PopulationHabitatSchema } from './populationEnvironment.ts';
 import { SceneDressingSchema, SceneScatterPageSchema } from './sceneDressing.ts';
 import { FixedDrawRowsSchema } from './fixedDraws.ts';
-import { ForestGroundLayoutSchema, ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
+import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
 import * as v from 'valibot';
 import { NativePopulationRowsSchema, parseNativePopulationRows, TamingPoseFileSchema } from './populationRoster.ts';
@@ -167,7 +167,6 @@ export interface RegisteredJsonContracts {
   readonly 'people/cards.json':{readonly schema:typeof KitFigureCardsSchema;readonly source:'@wildshard/format/questFigures#KitFigureCardsSchema'};
   readonly 'quests/persistence.json':{readonly schema:typeof AdventurePersistenceSchema;readonly source:'@wildshard/format/namedJsonContracts#AdventurePersistenceSchema'};
   readonly 'world/forest-page.json':{readonly schema:typeof ForestPageSchema;readonly source:'@wildshard/format/forestPage#ForestPageSchema'};
-  readonly 'world/floor.json':{readonly schema:typeof ForestGroundLayoutSchema;readonly source:'@wildshard/format/forestPage#ForestGroundLayoutSchema'};
   readonly 'world/crag-cave.json':{readonly schema:typeof CaveFileSchema;readonly source:'@wildshard/format/caveInterior#CaveFileSchema'};
   readonly 'world/cave-interior.json':{readonly schema:typeof CaveInteriorSchema;readonly source:'@wildshard/format/caveInterior#CaveInteriorSchema'};
   readonly 'actors/shelter.json':{readonly schema:typeof PopulationShelterSchema;readonly source:'@wildshard/format/herdShelter#PopulationShelterSchema'};
@@ -285,7 +284,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'people/cards.json':{schema:KitFigureCardsSchema,source:'@wildshard/format/questFigures#KitFigureCardsSchema'},
   'quests/persistence.json':{schema:AdventurePersistenceSchema,source:'@wildshard/format/namedJsonContracts#AdventurePersistenceSchema'},
   'world/forest-page.json':{schema:ForestPageSchema,source:'@wildshard/format/forestPage#ForestPageSchema'},
-  'world/floor.json':{schema:ForestGroundLayoutSchema,source:'@wildshard/format/forestPage#ForestGroundLayoutSchema'},
   'world/crag-cave.json':{schema:CaveFileSchema,source:'@wildshard/format/caveInterior#CaveFileSchema'},
   'world/cave-interior.json':{schema:CaveInteriorSchema,source:'@wildshard/format/caveInterior#CaveInteriorSchema'},
   'actors/shelter.json': {schema:PopulationShelterSchema,source:'@wildshard/format/herdShelter#PopulationShelterSchema'},
@@ -503,7 +501,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/cover-composition.json':v.parse(CoverCompositionSchema,value);break;
     case 'world/meadow.json':v.parse(PopulationFieldSchema,value);break;
     case 'world/forest-page.json':v.parse(ForestPageSchema,value);break;
-    case 'world/floor.json':v.parse(ForestGroundLayoutSchema,value);break;
     case 'world/crag-cave.json':v.parse(CaveFileSchema,value);break;
     case 'world/cave-interior.json':v.parse(CaveInteriorSchema,value);break;
     case 'actors/shelter.json':parsePopulationShelter(value);break;
