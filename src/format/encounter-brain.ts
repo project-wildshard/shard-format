@@ -82,6 +82,8 @@ type Raised =
       from: [number, number]
       to: [number, number]
       radius: number
+      /** How far the log lies sunk into the floor (its top is `2 * radius - sink`); absent, 0. */
+      sink?: number
     }
 /** HA18 (0.113): a deformable floor: a square heightfield centred on `at`, `half` metres each way in `cells` cells. */
 type Floor = {
@@ -153,6 +155,7 @@ const RaisedSchema: GenericSchema<Raised> = union([
     from: flat,
     to: flat,
     radius: positive,
+    sink: exactOptional(between(NONE, MAX_HEIGHT)),
   }),
 ])
 
@@ -160,8 +163,8 @@ const RaisedSchema: GenericSchema<Raised> = union([
 function raisedHolds(row: Raised): boolean {
   return (
     row.shape === 'box' ||
-    row.from[0] !== row.to[0] ||
-    row.from[1] !== row.to[1]
+    ((row.from[0] !== row.to[0] || row.from[1] !== row.to[1]) &&
+      (row.sink ?? NONE) < row.radius)
   )
 }
 
@@ -175,7 +178,7 @@ const FloorSchema: GenericSchema<Floor> = strictObject({
   raised: exactOptional(
     pipe(
       array(
-        pipe(RaisedSchema, check(raisedHolds, 'a log’s two ends stand apart')),
+        pipe(RaisedSchema, check(raisedHolds, 'a log’s two ends stand apart, sunk less than its radius')),
       ),
       minLength(ONE),
       maxLength(MAX_RAISED),

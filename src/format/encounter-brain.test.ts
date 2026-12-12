@@ -243,6 +243,11 @@ test('HA18 (0.113) named breaks: a brain and a floor hold together', (): void =>
   expect(
     parses(floor({ raised: [{ shape: 'box', at: [0, 0], half: [1, 1] }] })),
   ).toBe(false)
+  // a log may lie sunk into the floor, less than its radius
+  const log = { shape: 'log', from: [0, 0], to: [2, 0], radius: 0.3 }
+  expect(parses(floor({ raised: [{ ...log, sink: 0.02 }] }))).toBe(true)
+  expect(parses(floor({ raised: [{ ...log, sink: 0.3 }] }))).toBe(false)
+  expect(parses(floor({ raised: [{ ...log, sink: -0.01 }] }))).toBe(false)
 })
 
 test('HA18 (0.113): a brain names declared strike rows', (): void => {

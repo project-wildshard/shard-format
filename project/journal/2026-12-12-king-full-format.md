@@ -32,3 +32,9 @@ beam. So the format gains three generic pieces, all optional on a
 
 Engine reads `row.every` as a number in `phases.ts`, so the engine half
 lands first with a guard that typechecks on both formats.
+
+Later (king-full-3): a floor's `log` takes an optional `sink`. Building
+the engine's deformable floor against the King's room showed his fallen
+beams lie 2 cm into the sand (their top is `2r - 0.02`); without the
+sink the floor under a beam answers 2 cm high and the compare drifts.
+A sink stays under the radius.
