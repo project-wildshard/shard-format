@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.112.0 (2026-12-12)
+
+- A boss panel names its parts, quest guides can be placed in the world, and a chapter whose fight names its flags needs no wake row.
+- New data section `world/native-collision`: the native floor and solids, without the physics section's actors and herds.
+- A packed sky photo (texels and horizon given) needs no unpacked image or gain map in its row.
+- Forest page `ground` is optional, scene surfaces take `lookProperties`, and a placement's cull can bucket copies into `cells`.
+- Material graphs read `keyLightColour` and `viewerPosition`; a `world/movers` row may name the view that draws it.
+
 ## v0.111.0 (2026-12-10)
 
 - Old names deleted (HOST-AUDIT Wave 3): the `bolt.cycle` and `hover` actions, a spawn's `when.time`, an arena's `bounds`.
