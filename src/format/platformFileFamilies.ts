@@ -54,7 +54,7 @@ import { AdventurePersistenceSchema, PosedLibrarySchema, QuestTraderSchema, Page
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { QuestStorySchema, ChapterStoryPresentationSchema, AdventureContentSchema } from './questStory.ts';
 import { PageLifeSchema } from './pageLife.ts';
-import { ChapterDirectorSchema, ChapterWakeSchema } from './chapterDirector.ts';
+import { ChapterDirectorSchema } from './chapterDirector.ts';
 import { QuestPageInteractionsSchema } from './questInteractions.ts';
 import { QuestServiceActionsSchema, QuestHintRowsSchema, CarriedQuestSchema } from './questSteps.ts';
 import { DirectorDocumentSchema } from './directorDocument.ts';
@@ -108,8 +108,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questStory#AdventureContentSchema', reader: 'src/game/quest/pageReads.ts' },
   { pattern: /^quests\/hints\.json$/u, schema: QuestHintRowsSchema,
     source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
-  { pattern: /^quests\/wake-boss\.json$/u, schema: ChapterWakeSchema,
-    source: '@wildshard/format/chapterDirector#ChapterWakeSchema', reader: 'src/game/quest/chapterDirector.ts' },
   { pattern: /^quests\/carried\.json$/u, schema: CarriedQuestSchema,
     source: '@wildshard/format/questSteps#CarriedQuestSchema', reader: 'src/game/quest/carriedProp.ts' },
   { pattern: /^quests\/finds\.json$/u, schema: FindsCatalogueSchema,

@@ -386,7 +386,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
 | `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
 | `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
-| `^quests\/wake-boss\.json$` | `@wildshard/format/chapterDirector#ChapterWakeSchema` | driftwood-isle |
 | `^quests\/carried\.json$` | `@wildshard/format/questSteps#CarriedQuestSchema` | nalati-grasslands |
 | `^quests\/finds\.json$` | `@wildshard/format/findsCatalogue#FindsCatalogueSchema` | nalati-grasslands |
 | `^sim\/returns\.json$` | `@wildshard/format/namedJsonContracts#PageReturnRowsSchema` | driftwood-isle |

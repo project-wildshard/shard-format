@@ -57,7 +57,7 @@ import { AchievementCounterDataSchema,parseAchievementCounterData } from './achi
 import { QuestPageCompositionSchema, ChapterViewSchema } from './questPageComposition.ts';
 import {QuestServiceActionsSchema,parseQuestServiceActions,QuestStepRowsSchema,parseQuestStepRows,QuestHintRowsSchema,parseQuestHintRows,CarriedQuestSchema,parseCarriedQuest} from './questSteps.ts';
 import { QuestStorySchema,parseQuestStory,ChapterStoryPresentationSchema,parseChapterStoryPresentation, AdventureContentSchema } from './questStory.ts';
-import { ChapterDirectorSchema,parseChapterDirector,ChapterWakeSchema,parseChapterWake } from './chapterDirector.ts';
+import { ChapterDirectorSchema,parseChapterDirector } from './chapterDirector.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { AdventurePersistenceSchema,PageReturnRowsSchema,PosedLibrarySchema,QuestTraderSchema } from './namedJsonContracts.ts';
 import { WorldScenePlacementSchema,parseWorldScenePlacement,WorldScenePlacementPageSchema,parseWorldScenePlacementPage } from './worldScenePlacement.ts';
@@ -129,7 +129,6 @@ export interface RegisteredJsonContracts {
   readonly 'sim/returns.json':{readonly schema:typeof PageReturnRowsSchema;readonly source:'@wildshard/format/namedJsonContracts#PageReturnRowsSchema'};
   readonly 'quests/steps.json':{readonly schema:typeof QuestStepRowsSchema;readonly source:'@wildshard/format/questSteps#QuestStepRowsSchema'};
   readonly 'quests/hints.json':{readonly schema:typeof QuestHintRowsSchema;readonly source:'@wildshard/format/questSteps#QuestHintRowsSchema'};
-  readonly 'quests/wake-boss.json':{readonly schema:typeof ChapterWakeSchema;readonly source:'@wildshard/format/chapterDirector#ChapterWakeSchema'};
   readonly 'world/cover-composition.json':{readonly schema:typeof CoverCompositionSchema;readonly source:'@wildshard/format/streamedCover#CoverCompositionSchema'};
   readonly 'world/meadow.json':{readonly schema:typeof PopulationFieldSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'};
   readonly 'world/dressing-desktop.json':{readonly schema:typeof SceneDressingSchema;readonly source:'@wildshard/format/sceneDressing#SceneDressingSchema'};
@@ -248,7 +247,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'sim/returns.json':{schema:PageReturnRowsSchema,source:'@wildshard/format/namedJsonContracts#PageReturnRowsSchema'},
   'quests/steps.json':{schema:QuestStepRowsSchema,source:'@wildshard/format/questSteps#QuestStepRowsSchema'},
   'quests/hints.json':{schema:QuestHintRowsSchema,source:'@wildshard/format/questSteps#QuestHintRowsSchema'},
-  'quests/wake-boss.json':{schema:ChapterWakeSchema,source:'@wildshard/format/chapterDirector#ChapterWakeSchema'},
   'world/cover-composition.json':{schema:CoverCompositionSchema,source:'@wildshard/format/streamedCover#CoverCompositionSchema'},
   'world/meadow.json':{schema:PopulationFieldSchema,source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'},
   'world/dressing-desktop.json':{schema:SceneDressingSchema,source:'@wildshard/format/sceneDressing#SceneDressingSchema'},
@@ -463,7 +461,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'quests/panels.json':parseQuestPanelCatalogue(value);break;
     case 'quests/steps.json':parseQuestStepRows(value);break;
     case 'quests/hints.json':parseQuestHintRows(value);break;
-    case 'quests/wake-boss.json':parseChapterWake(value);break;
     case 'world/dressing-desktop.json':
     case 'world/dressing-phone.json':v.parse(SceneDressingSchema,value);break;
     case 'scenes/cascade.json':

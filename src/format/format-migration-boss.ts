@@ -75,7 +75,7 @@ const BOSS_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
   bossWord('boss.ground', {
     kinds: [],
-    files: ['quests/wake-boss.json', 'combat/roaming.json'],
+    files: ['combat/roaming.json'],
     hosts: ['boss.ground'],
     replacement: FIGHT_ROWS,
   }),

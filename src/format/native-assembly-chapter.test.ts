@@ -9,7 +9,6 @@ const chapter = {
   host: 'quest.chapter',
   id: 'chapter',
   rows: { file: 'quests/chapter.json' },
-  wake: { file: 'quests/wake.json' },
   reward: 'reward',
 }
 const plan = (feature: object): object => ({
@@ -32,4 +31,14 @@ test('a quest.chapter row that still names its population is admitted', (): void
       plan({ ...chapter, population: 'driftwood.island' }),
     ).success,
   ).toBe(true)
+})
+
+// HOST-AUDIT HA18 (lane w4-deletes): the chapter wake row is deleted; the fight wakes on its own encounter `flags`
+test('a quest.chapter row naming a wake is refused', (): void => {
+  expect(
+    safeParse(
+      NativeAssemblySchema,
+      plan({ ...chapter, wake: { file: 'quests/wake-boss.json' } }),
+    ).success,
+  ).toBe(false)
 })

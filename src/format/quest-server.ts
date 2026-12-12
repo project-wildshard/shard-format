@@ -85,14 +85,12 @@ const QUEST_HOST_ROWS = [
     director: directorChoice,
     restoring: flag,
   }),
-  // ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight; `population` named the retired mixed population
-  // and stays optional only for writers that still send it
+  // HOST-AUDIT HA18 (lane w4-deletes): a chapter names no wake row; its fight wakes on its own encounter `flags`.
+  // `population` named the retired mixed population and stays optional only for writers that still send it
   strictObject({
     host: literal('quest.chapter'),
     id: key,
     rows: read,
-    // HOST-AUDIT HA19: none for a chapter whose fight names its own `flags` and whose page draws its `ui` boss panel
-    wake: exactOptional(read),
     reward: unknown(),
     population: exactOptional(key),
   }),
