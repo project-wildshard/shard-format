@@ -16,3 +16,12 @@ lock does not move.
 
 The HA17 and HA18/HA19 deletes (w4-deletes) stay out: they wait on
 uploads that stop naming the old rows (J486's gate).
+
+## Released
+
+Main 058c628 (one squash, tree equal to `plan/f112-cut`), tag v0.112.0
+at 43985ff8 (release branch `ci` 48986873433), npm 0.112.0 (publish
+run 48989255113), merged back. The push gate's engine typecheck read
+engine main 05b629240, which already reads every new field. The chain
+id does not move: `chainIdOf` is `c8e69560` (24 steps) on 0.111.0 and
+0.112.0, so the API (v0.42.3) needs no new copies.
