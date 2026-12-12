@@ -1688,6 +1688,130 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[].hazards[]",
       "noFileChange": "HOST-AUDIT HA18 (0.113): the hazard check widens: a driven hazard (drive: 'brain', with band, jump, push, once, chance, damage) is new and `every` is optional only for it; every hazard an old file carries still needs `every` and takes none of the new fields, so every file that held still holds (encounter-brain.test.ts)"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.profile",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.pose",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.poses",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.rows",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.guard",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.hooks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.mode",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.profile",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.rise",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.id",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.reward",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.rows",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.step",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.body",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.entrance",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.file",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.id",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.reward",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.herds",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.looks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.slots",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.speed",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.weather",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.actors",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.external",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.grants",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.herds",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.input",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.looks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.view",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33",
+      "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
     }
   ]
 }

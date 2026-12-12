@@ -117,7 +117,6 @@ const TABLE: readonly Primitive[] = [
       having: 'mount',
     },
     hosts: [
-      'riding.mounted',
       'riding.roster',
       'riding.groups',
       'riding.hunt',

@@ -347,7 +347,6 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `riding.environment` | nalati-grasslands |
 | `riding.groups` | nalati-grasslands |
 | `riding.hunt` | nalati-grasslands |
-| `riding.mounted` | nalati-grasslands |
 | `riding.roster` | nalati-grasslands |
 | `riding.taming` | — |
 | `riding.trample` | nalati-grasslands |

@@ -30,7 +30,7 @@ export type NativeAssemblyFeature =
   | { host: 'riding.roster' } | { host: 'riding.trample'; id: string; radius: number; strength: number; speedLimit: number }
   | { host: 'riding.environment'; wind: { x: number; z: number; strength: number }; flatten: number }
   | { host: 'riding.elites'; rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
-  | { host: 'riding.hunt'; config: NativeAssemblyRead } | { host: 'riding.mounted'; profile: NativeAssemblyRead }
+  | { host: 'riding.hunt'; config: NativeAssemblyRead }
   | { host: 'riding.taming'; rows: NativeAssemblyRead; poses: NativeAssemblyRead; pose: NativeAssemblyRead }
   | { host: 'grapple'; mode: string; profile: NativeAssemblyRead; hooks: NativeAssemblyRead; guard: string; rise?: boolean }
   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
@@ -115,7 +115,7 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('riding.roster') }), v.strictObject({ host: v.literal('riding.trample'), id: key, radius: number, strength: number, speedLimit: number }),
   v.strictObject({ host: v.literal('riding.environment'), wind: v.strictObject({ x: number, z: number, strength: number }), flatten: number }),
   v.strictObject({ host: v.literal('riding.elites'), rows: read, strikes: read, conditions, projected: number }),
-  v.strictObject({ host: v.literal('riding.hunt'), config: read }), v.strictObject({ host: v.literal('riding.mounted'), profile: read }),
+  v.strictObject({ host: v.literal('riding.hunt'), config: read }),
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),
   v.strictObject({ host: v.literal('grapple'), mode: key, profile: read, hooks: read, guard: key, rise: v.exactOptional(flag) }),
   v.strictObject({ host: v.literal('portal.ride'), step: key, rows: read }),

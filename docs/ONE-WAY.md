@@ -170,7 +170,7 @@ shard starts to use also leaves the count.
   `world.ambient-life`.
 - **HA17** (S1, S63): hosts `riding.roster`, `riding.trample`,
   `riding.environment`, `riding.groups`, `riding.elites`,
-  `riding.hunt`, `riding.mounted`, `riding.elites-ready`; kinds
+  `riding.hunt`, `riding.elites-ready`; kinds
   `riding.session`, `taming.entry`; section `server/riding`; families
   `riding/session`, `riding/mounted-figure`, `sim/taming-poses`.
 - **HA18** (S2, S5, S7, S42, S43): hosts `boss.arena`,
