@@ -63,7 +63,6 @@ import { AdventurePersistenceSchema,PageReturnRowsSchema,PosedLibrarySchema,Ques
 import { WorldScenePlacementSchema,parseWorldScenePlacement,WorldScenePlacementPageSchema,parseWorldScenePlacementPage } from './worldScenePlacement.ts';
 import { QuestPageInteractionsSchema,parseQuestPageInteractions } from './questInteractions.ts';
 import { PageLifeSchema,parsePageLife } from './pageLife.ts';
-import { EnemyPlacementsSchema } from './populationProjection.ts';
 import { PopulationShelterSchema,parsePopulationShelter } from './herdShelter.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { heldClassOf } from './item-template.ts';
@@ -82,7 +81,6 @@ function heldDocumentContractName(name:string):string|undefined{
 export interface RegisteredJsonContracts {
   readonly 'actors/sheep.json':{readonly schema:typeof SpeciesActorsFileSchema;readonly source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'};
   readonly 'poses/monkey.json':{readonly schema:typeof PerchBodyFileSchema;readonly source:'@wildshard/format/mixedPopulation#PerchBodyFileSchema'};
-  readonly 'sim/enemy-placement.json':{readonly schema:typeof EnemyPlacementsSchema;readonly source:'@wildshard/format/populationProjection#EnemyPlacementsSchema'};
   readonly 'data/physics.generated.json':{readonly schema:typeof ForestNativeInputsSchema;readonly source:'@wildshard/format/forestNativeInputs#ForestNativeInputsSchema'};
   readonly 'world/water.json':{readonly schema:typeof WaterWorldSchema;readonly source:'@wildshard/format/waterWorld#WaterWorldSchema'};
   readonly 'weapons/bow-page.json':{readonly schema:typeof HeldBowFileSchema;readonly source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'};
@@ -201,7 +199,6 @@ export interface RegisteredJsonContracts {
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
   'poses/monkey.json':{schema:PerchBodyFileSchema,source:'@wildshard/format/mixedPopulation#PerchBodyFileSchema'},
-  'sim/enemy-placement.json':{schema:EnemyPlacementsSchema,source:'@wildshard/format/populationProjection#EnemyPlacementsSchema'},
   'data/physics.generated.json':{schema:ForestNativeInputsSchema,source:'@wildshard/format/forestNativeInputs#ForestNativeInputsSchema'},
   'world/water.json':{schema:WaterWorldSchema,source:'@wildshard/format/waterWorld#WaterWorldSchema'},
   'weapons/bow-page.json':{schema:HeldBowFileSchema,source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'},
@@ -417,7 +414,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(held!==undefined){validateRegisteredJson(held,value);return;}
   switch(name){
     case 'poses/monkey.json':v.parse(PerchBodyFileSchema,value);break;
-    case 'sim/enemy-placement.json':v.parse(EnemyPlacementsSchema,value);break;
     case 'data/physics.generated.json':v.parse(ForestNativeInputsSchema,value);break;
     case 'world/water.json':v.parse(WaterWorldSchema,value);break;
     case 'weapons/bow-page.json':v.parse(HeldBowFileSchema,value);break;

@@ -1,6 +1,6 @@
 {
   "$doc": "HOST-AUDIT HA23: which engine-pinned shard uses each RUNTIME-CONTRACT name. Written by `node src/tools/contract-users.ts write`; never by hand.",
-  "engine": "a9844b3cc368dcbcb39a5cc605b5a241930f457f",
+  "engine": "440147434492261a3f25544dbceeb7317c4b468c",
   "shards": [
     "brasscap-mesa",
     "driftwood-isle",
@@ -360,7 +360,6 @@
     "held/finishes": ["nalati-grasslands", "pine-hollow"],
     "held/gear": ["pine-hollow"],
     "held/loadout": ["pine-hollow"],
-    "held/melee": ["driftwood-isle"],
     "look/colour-functions": ["nalati-grasslands"],
     "look/keyed-sky": ["pine-hollow"],
     "look/look": [
@@ -833,7 +832,8 @@
     "view/modules": [
       "driftwood-isle",
       "nalati-grasslands",
-      "nine-dragon-stack"
+      "nine-dragon-stack",
+      "pine-hollow"
     ],
     "world/collision": [
       "brasscap-mesa",
@@ -1047,6 +1047,7 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
+    "world/tags": ["pine-hollow"],
     "world/targets": [
       "brasscap-mesa",
       "driftwood-isle",
@@ -1172,6 +1173,33 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
+    "world/waypoints": [
+      "driftwood-isle",
+      "far-reach",
+      "glowfen",
+      "mirror-salt",
+      "nalati-grasslands",
+      "nine-dragon-stack",
+      "open-plot-alien-plain",
+      "open-plot-clockwork-canyon",
+      "open-plot-coral-drift",
+      "open-plot-desert-ruin",
+      "open-plot-ember-forge",
+      "open-plot-fossil-badlands",
+      "open-plot-frostline-peaks",
+      "open-plot-jungle-ziggurat",
+      "open-plot-lantern-bayou",
+      "open-plot-mosslight-ruins",
+      "open-plot-night-market",
+      "open-plot-patchwork-fairground",
+      "open-plot-saltwind-lighthouse",
+      "open-plot-sky-harbor",
+      "open-plot-sky-race",
+      "open-plot-starfall-observatory",
+      "open-plot-thin-ice",
+      "pine-hollow",
+      "sunscar-dunes"
+    ],
     "world/weather": [
       "brasscap-mesa",
       "driftwood-isle",
@@ -1229,13 +1257,7 @@
     "bag.finds": ["nalati-grasslands"],
     "boss.telegraph": ["far-reach", "sunscar-dunes"],
     "content.catalogue": ["driftwood-isle", "nalati-grasslands", "pine-hollow"],
-    "debug.expose": [
-      "driftwood-isle",
-      "far-reach",
-      "nalati-grasslands",
-      "pine-hollow",
-      "sunscar-dunes"
-    ],
+    "debug.expose": ["nalati-grasslands"],
     "elite.construct": ["nalati-grasslands"],
     "elite.entry": ["nalati-grasslands"],
     "fx.trail": ["far-reach"],
@@ -1243,13 +1265,13 @@
     "held.claims.prepare": ["driftwood-isle", "nalati-grasslands"],
     "held.cosmetics": ["nalati-grasslands"],
     "held.melee": ["far-reach", "sunscar-dunes"],
-    "held.ranged-feel": ["nalati-grasslands", "pine-hollow"],
+    "held.ranged-feel": ["nalati-grasslands"],
     "held.ranged-page": ["pine-hollow"],
     "light.emitters": ["glowfen", "sunscar-dunes"],
     "look.painterly": ["nalati-grasslands"],
     "motion.channels": ["far-reach", "sunscar-dunes"],
-    "page.life": ["pine-hollow"],
     "player.enter": ["far-reach", "sunscar-dunes"],
+    "population.wildlife": ["nalati-grasslands"],
     "portal.ride": ["nine-dragon-stack"],
     "practice.course": ["nalati-grasslands", "nine-dragon-stack"],
     "quest.chapter-view": ["nalati-grasslands"],
@@ -1258,7 +1280,6 @@
     "quest.page": ["far-reach", "sunscar-dunes"],
     "quest.reference": ["driftwood-isle"],
     "quest.spawns": ["pine-hollow"],
-    "quest.views": ["pine-hollow"],
     "quest.world": ["driftwood-isle"],
     "riding.session": ["nalati-grasslands"],
     "state.adventure": ["nalati-grasslands"],
@@ -1276,11 +1297,10 @@
     "view.program": [
       "driftwood-isle",
       "nalati-grasslands",
-      "nine-dragon-stack"
+      "nine-dragon-stack",
+      "pine-hollow"
     ],
-    "weather.fields": ["glowfen", "sunscar-dunes"],
     "weather.forest": ["nalati-grasslands", "pine-hollow"],
-    "world.ambient-life": ["driftwood-isle"],
     "world.assembly": [
       "driftwood-isle",
       "nalati-grasslands",
@@ -1359,10 +1379,8 @@
       "sunscar-dunes"
     ],
     "^actors\\/elites\\.json$": ["pine-hollow"],
-    "^actors\\/page-life\\.json$": ["driftwood-isle", "pine-hollow"],
     "^actors\\/roster\\.json$": ["pine-hollow"],
     "^actors\\/sheep\\.json$": ["nalati-grasslands"],
-    "^actors\\/shelter\\.json$": ["pine-hollow"],
     "^actors\\/wildlife\\.json$": ["nalati-grasslands"],
     "^audio\\/scene\\.json$": ["nalati-grasslands"],
     "^client\\/ranged-page\\.json$": ["pine-hollow"],
@@ -1411,7 +1429,6 @@
     "^quests\\/contracts\\.json$": ["pine-hollow"],
     "^quests\\/discovery\\.json$": ["driftwood-isle"],
     "^quests\\/finds\\.json$": ["nalati-grasslands"],
-    "^quests\\/forest-story\\.json$": ["pine-hollow"],
     "^quests\\/hints\\.json$": ["driftwood-isle"],
     "^quests\\/interaction-source\\.json$": ["driftwood-isle"],
     "^quests\\/native-spots\\.json$": ["pine-hollow"],
@@ -1430,7 +1447,6 @@
       "nalati-grasslands",
       "pine-hollow"
     ],
-    "^sim\\/enemy-placement\\.json$": ["driftwood-isle"],
     "^sim\\/population-metadata\\.json$": ["nalati-grasslands"],
     "^sim\\/returns\\.json$": ["driftwood-isle"],
     "^sim\\/taming-poses\\.json$": ["nalati-grasslands"],

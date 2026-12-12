@@ -165,7 +165,7 @@ shard starts to use also leaves the count.
   `actors/roster`, `actors/elites`,
   `actors/shelter`, `actors/sheep`, `actors/wildlife`,
   `sim/population-metadata`, `look/creature-looks`, `poses/monkey`,
-  `sim/enemy-placement`, `sim/returns`.
+  `sim/returns` (`sim/enemy-placement` deleted at Driftwood r22).
 - **HA16** (S19, S20, S38): kinds `page.life`, `quest.views`,
   `world.ambient-life`.
 - **HA17** (S1, S63): hosts `riding.roster`, `riding.trample`,

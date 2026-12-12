@@ -3,7 +3,6 @@ import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
 import { PerchBodyFileSchema } from './mixedPopulation.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
-import { EnemyPlacementsSchema } from './populationProjection.ts';
 import { HeldJianDocumentSchema } from './heldJianDocument.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } from './heldWeaponDocuments.ts';
 import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
@@ -97,8 +96,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/mixedPopulation#PerchBodyFileSchema', reader: 'src/game/population/productCreatures.ts' },
   { pattern: /^quests\/interaction-source\.json$/u, schema: QuestInteractionSourceSchema,
     source: '@wildshard/format/questInteractionSource#QuestInteractionSourceSchema', reader: 'src/game/quest/pageComposition.ts' },
-  { pattern: /^sim\/enemy-placement\.json$/u, schema: EnemyPlacementsSchema,
-    source: '@wildshard/format/populationProjection#EnemyPlacementsSchema', reader: 'src/game/shardfile/nativeAssembly.ts' },
   { pattern: /^sim\/population-metadata\.json$/u, schema: PopulationHabitatSchema,
     source: '@wildshard/format/populationEnvironment#PopulationHabitatSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
   { pattern: /^sim\/taming-poses\.json$/u, schema: TamingPoseFileSchema,
