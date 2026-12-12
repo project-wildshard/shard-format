@@ -13,7 +13,6 @@ export const NATIVE_ASSEMBLY_DATA_SCHEMA = '@wildshard/format/nativeAssembly#Nat
 export type NativeAssemblyRead = { file: string; path?: string[] } | { section: string; path?: string[] } | { value: unknown };
 /** One host's rows: what it reads and its data-only settings, in the install order the plan lists. */
 export type NativeAssemblyFeature =
-  | { host: 'quest.body-scripts' }
   | { host: 'decisions' | 'commands' | 'loadout' | 'population.elites-ready' | 'riding.elites-ready' | 'water.field' }
   | { host: 'collision'; skipOnRestore?: boolean } | { host: 'collision.pieces'; rows: NativeAssemblyRead }
   | { host: 'day.keyed-sky' } | { host: 'day.toon'; start: number; cycle: number; phases: Record<string, string> } | { host: 'day.declared'; clock: NativeAssemblyRead }
@@ -100,7 +99,6 @@ const QUEST_HOST_ROWS = [
   // stays optional only for writers that still send it
   v.strictObject({ host: v.literal('quest.chapter'), id: key, rows: read, reward: v.unknown(), population: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('quest.kill-steps'), rows: read, counters: read }),
-  v.strictObject({ host: v.literal('quest.body-scripts') }),
 ] as const;
 const feature = v.variant('host', [
   v.strictObject({ host: v.picklist(['decisions', 'commands', 'loadout', 'population.elites-ready', 'riding.elites-ready', 'water.field']) }),

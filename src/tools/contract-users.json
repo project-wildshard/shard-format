@@ -1354,7 +1354,6 @@
     "boss.ground": ["pine-hollow"],
     "boss.open-arena": ["nalati-grasslands"],
     "encounter.patrol": ["nalati-grasslands"],
-    "quest.body-scripts": ["driftwood-isle"],
     "quest.chapter": ["driftwood-isle"],
     "quest.composition": ["driftwood-isle", "pine-hollow"],
     "quest.kill-steps": ["driftwood-isle"],

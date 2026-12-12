@@ -209,7 +209,6 @@ const TABLE: readonly Primitive[] = [
     hosts: [
       'quest.chapter',
       'quest.kill-steps',
-      'quest.body-scripts',
       'quest.composition',
     ],
   },

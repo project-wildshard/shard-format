@@ -181,8 +181,8 @@ shard starts to use also leaves the count.
   (S22 names it too); zone nouns: the two `combat/titan-*` patterns.
   Not in SILLY-LIST, HA4 gives them a verdict: host `encounter.patrol`
   and section `server/patrol` (Nalati).
-- **HA19** (S21–S24, S44): hosts `quest.chapter`, `quest.kill-steps`,
-  `quest.body-scripts`; kinds `quest.spawns`, `quest.chapter-view`,
+- **HA19** (S21–S24, S44): hosts `quest.chapter`, `quest.kill-steps`;
+  kinds `quest.spawns`, `quest.chapter-view`,
   `quest.continuation`, `quest.reference`, `quest.world`, `bag.finds`;
   families `quests/runtime`, `quests/forest-story`,
   `quests/native-spots`, `quests/contracts`, `quests/discovery`,

@@ -27,7 +27,7 @@ const composition = {
 }
 const section = {
   version: 1,
-  hosts: [chapter, kills, { host: 'quest.body-scripts' }, composition],
+  hosts: [chapter, kills, composition],
 }
 /** The families `sections` switch on. */
 function on(sections: ReadonlyMap<string, unknown>): string[] {
@@ -36,7 +36,6 @@ function on(sections: ReadonlyMap<string, unknown>): string[] {
 const QUEST_HOSTS = [
   'quest.chapter',
   'quest.kill-steps',
-  'quest.body-scripts',
   'quest.composition',
 ]
 

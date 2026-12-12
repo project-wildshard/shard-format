@@ -1460,6 +1460,218 @@
     {
       "path": "./forestPage#ForestPageSchema",
       "noFileChange": "HOST-AUDIT HA12: the forest page's whole-row check only admits more: `ground` becomes optional, and a page without it must name `lanterns.appearance` (a new optional field); every existing page carries `ground` and passes as before"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|15.host",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|16.host",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|17.program",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|17.shelters",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.host",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.rows",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|19.file",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|19.host",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.host",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.id",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.id",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.radius",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.speedLimit",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.strength",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.flatten",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.wind",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.conditions",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.projected",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.rows",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.strikes",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.config",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.profile",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.pose",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.poses",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.rows",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.guard",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.hooks",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.mode",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.profile",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.rise",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.id",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.reward",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.rows",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.step",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.body",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.entrance",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.file",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.id",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.reward",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.herds",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.looks",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.slots",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.speed",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.weather",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.actors",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.external",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.grants",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.herds",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.input",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.looks",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32.view",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|17.host",
+      "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
     }
   ]
 }

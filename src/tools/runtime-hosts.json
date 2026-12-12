@@ -58,7 +58,7 @@
     },
     "server/quest": {
       "hosts": ["server prepareNativeAssembly"],
-      "note": "FORMAT-PRUNE FP16: the quest family's server hosts (`quest.chapter`, `quest.kill-steps`, `quest.body-scripts`, `quest.composition`); engine's native world stands them where its plan names no quest host."
+      "note": "FORMAT-PRUNE FP16: the quest family's server hosts (`quest.chapter`, `quest.kill-steps`, `quest.composition`); engine's native world stands them where its plan names no quest host."
     },
     "collections/displays": {
       "hosts": ["page CollectionCatalogue"]
