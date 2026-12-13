@@ -2,6 +2,8 @@
 import * as v from 'valibot';
 import { followBody, followClearance, followInput, followOffset, followYaw } from './mover-follow.ts';
 import type { MoverFollowDriverRows } from './mover-follow.ts';
+import { doorAngle, doorBar, doorFlag, doorInput, doorRearm, doorSeconds, moverWhen } from './mover-door.ts';
+import type { MoverDoorDriverRows, MoverWhenRows } from './mover-door.ts';
 
 const finite = v.pipe(v.number(), v.finite());
 const bounded = (low: number, high: number) => v.pipe(finite, v.minValue(low), v.maxValue(high));
@@ -9,13 +11,15 @@ const time = bounded(0, 3600);
 const point = v.tuple([bounded(-250, 250), bounded(-250, 250), bounded(-250, 250)]);
 const rotation = v.pipe(v.tuple([finite, finite, finite, finite]), v.check(q => Math.abs(Math.hypot(...q) - 1) < 1e-5));
 /** Fixed driver identities preserve their guest ABI and continuation across row migrations. */
-export const MOVER_DRIVER_MODULES: Readonly<{ ride: "f8f90ba2e03401910448a2af1e8b02420bc7b2e1003076bc6241d9cb0c688a22"; hinge: "1371d8959aebb567404fc8db59592b0d63f7afeb7060f0b74ea4f12389e6bafd"; waves: "9a5171bc3dd84488aae9de29ebd07fdb12dfbd2500c45cf91cf37e5bbbc712f0"; clip: "871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1"; steer: "d7ee08f609c5a350692fba79d47d5aa6bebd14d324f955a5ba20b52c603e9270"; follow: "486266aee4cc8e8b36bd6fb4997cce0a0f11054186558b8ba02aa725e1dc3a37"; }> = Object.freeze({
+export const MOVER_DRIVER_MODULES: Readonly<{ ride: "f8f90ba2e03401910448a2af1e8b02420bc7b2e1003076bc6241d9cb0c688a22"; hinge: "1371d8959aebb567404fc8db59592b0d63f7afeb7060f0b74ea4f12389e6bafd"; waves: "9a5171bc3dd84488aae9de29ebd07fdb12dfbd2500c45cf91cf37e5bbbc712f0"; clip: "871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1"; steer: "d7ee08f609c5a350692fba79d47d5aa6bebd14d324f955a5ba20b52c603e9270"; follow: "486266aee4cc8e8b36bd6fb4997cce0a0f11054186558b8ba02aa725e1dc3a37"; door: "70b9b8b8a591cb77d35b4f8438b1b5ec3687239bef0b5f959b7164984d7ac50d"; }> = Object.freeze({
   ride: 'f8f90ba2e03401910448a2af1e8b02420bc7b2e1003076bc6241d9cb0c688a22',
   hinge: '1371d8959aebb567404fc8db59592b0d63f7afeb7060f0b74ea4f12389e6bafd',
   waves: '9a5171bc3dd84488aae9de29ebd07fdb12dfbd2500c45cf91cf37e5bbbc712f0',
   clip: '871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1',
   /** Native only (SS-MS2a1): no guest module carries it; the identity is sha256 of "wildshard mover driver steer v1". */
   steer: 'd7ee08f609c5a350692fba79d47d5aa6bebd14d324f955a5ba20b52c603e9270', follow: '486266aee4cc8e8b36bd6fb4997cce0a0f11054186558b8ba02aa725e1dc3a37',
+  /** HOST-AUDIT HA12: native only, sha256 of "wildshard mover driver door v1" (mover-door.ts). */
+  door: '70b9b8b8a591cb77d35b4f8438b1b5ec3687239bef0b5f959b7164984d7ac50d',
 });
 /** Bounded real transform keys; both channels share their strictly increasing time grid. */
 export const MoverTrackSchema: v.GenericSchema<MoverTrackRowsInput, MoverTrackRows> = v.pipe(v.strictObject({
@@ -30,7 +34,8 @@ export const MoverTrackSchema: v.GenericSchema<MoverTrackRowsInput, MoverTrackRo
 /** Activation reads an actual grounded owner, explicit command, or admitted shared host field. */
 export const MoverTriggerSchema: v.GenericSchema<MoverTriggerRowsInput, MoverTriggerRows> = v.variant('kind', [
   v.strictObject({ kind: v.literal('always') }),
-  v.strictObject({ kind: v.literal('interact'), permission: v.picklist([0, 3]) }),
+  // HOST-AUDIT HA12: `when`, a flag condition a press must pass in the presser's own books (a door's, mover-door.ts)
+  v.strictObject({ kind: v.literal('interact'), permission: v.picklist([0, 3]), when: v.exactOptional(moverWhen) }),
   v.strictObject({ kind: v.literal('stand'), delay: bounded(0, 60) }),
   v.strictObject({ kind: v.literal('shared'), field: v.pipe(finite, v.integer(), v.minValue(1), v.maxValue(0x7fffffff)), equals: v.union([v.boolean(), finite]) }),
 ]);
@@ -60,6 +65,8 @@ export const MoverDriverSchema: v.GenericSchema<MoverDriverRowsInput, MoverDrive
   v.strictObject({ kind: v.literal('steer'), speed: bounded(STEER_LEAST, STEER_SPEED_MAX), turn: bounded(STEER_LEAST, STEER_TURN_MAX), boost: bounded(STEER_BOOST_MIN, STEER_BOOST_MAX), accel: bounded(STEER_LEAST, STEER_ACCEL_MAX), ground: v.boolean(), wind: v.exactOptional(steerWind) }),
   // HOST-AUDIT HA17: a native platform posed from a named body (mover-follow.ts); its identity is sha256 of "wildshard mover driver follow v1"
   v.strictObject({ kind: v.literal('follow'), body: followBody, offset: followOffset, yaw: v.exactOptional(followYaw), carry: v.boolean(), clearance: followClearance }),
+  // HOST-AUDIT HA12: a door that swings both ways, eased, its side a world flag (mover-door.ts); a new identity, the hinge's stays
+  v.strictObject({ kind: v.literal('winch'), mode: v.literal('door'), seconds: doorSeconds, angle: doorAngle, rearm: doorRearm, flag: doorFlag, bar: v.exactOptional(doorBar) }),
 ]);
 /** Stop track, activation and fixed driver before ABI lowering. */
 export const MoverMotionSchema: v.GenericSchema<MoverMotionRowsInput, MoverMotionRows> = v.strictObject({
@@ -112,6 +119,7 @@ export function lowerMoverMotion(input: unknown, rest: { at: { x: number; y: num
     return { module: MOVER_DRIVER_MODULES.steer, input: [driver.speed, driver.turn, driver.boost, driver.accel, Number(driver.ground), rest.at.x, rest.at.y, rest.at.z, rest.euler.y, ...push] };
   }
   if (driver.kind === 'follow') { return { module: MOVER_DRIVER_MODULES.follow, input: followInput(driver, trigger, track) }; }
+  if (driver.kind === 'winch' && driver.mode === 'door') { return { module: MOVER_DRIVER_MODULES.door, input: doorInput(driver, trigger, track) }; }
   if (driver.kind === 'static') {
     if (trigger.kind !== 'always' || track !== undefined) throw new Error('Static mover cannot consume a clip or interaction');
     return { module: MOVER_DRIVER_MODULES.hinge, input: [0] };
@@ -157,6 +165,7 @@ export type MoverTriggerRows = ({
 }) | ({
     kind: 'interact';
     permission: 0 | 3;
+    when?: MoverWhenRows;
 }) | ({
     kind: 'stand';
     delay: number;
@@ -232,7 +241,7 @@ export type MoverDriverRows = ({
     accel: number;
     ground: boolean;
     wind?: { toward: [number, number]; push: number };
-}) | MoverFollowDriverRows;
+}) | MoverDoorDriverRows | MoverFollowDriverRows;
 interface MoverMotionRowsInputFields {
     track?: MoverTrackRowsInput;
     trigger: MoverTriggerRowsInput;

@@ -44,6 +44,12 @@ export function parseMovers(input: unknown): MoverData {
     if (m.driver?.kind === 'steer' && (m.carry === undefined || m.execution !== 'native')) { throw new Error('A steer driver is a native carry'); }
     // HOST-AUDIT HA17: a follow driver is a native platform; its body poses it, so nothing else ends or restores it
     if (m.driver?.kind === 'follow' && (m.execution !== 'native' || m.kind !== 'platform' || m.carry !== undefined || m.atEnd !== undefined || m.restoreFrom !== undefined)) { throw new Error('A follow driver is a native platform'); }
+    // HOST-AUDIT HA12: a door is a native platform its press swings; its flag is its only end, so nothing else ends or restores it
+    const door = m.driver?.kind === 'winch' && m.driver.mode === 'door' ? m.driver : undefined;
+    if (door !== undefined && (m.execution !== 'native' || m.kind !== 'platform' || m.carry !== undefined || m.atEnd !== undefined || m.restoreFrom !== undefined)) { throw new Error('A door driver is a native platform'); }
+    // Only a door's host reads a press condition yet, and a bar needs the condition it lifts on
+    if (m.trigger?.kind === 'interact' && m.trigger.when !== undefined && door === undefined) { throw new Error('A press condition is a door\'s'); }
+    if (door?.bar !== undefined && (m.trigger?.kind !== 'interact' || m.trigger.when === undefined)) { throw new Error('A door bar needs its press condition'); }
     if (m.execution !== 'native' && m.driver?.kind === 'winch' && m.driver.mode === 'ride' && (m.driver.return !== undefined || m.driver.ease !== undefined || m.driver.snap !== undefined)) throw new Error('Guest mover cannot accept native path tuning');
     if (m.restoreFrom !== undefined && (m.atEnd?.field !== 5 || m.atEnd.equals !== 1 || m.track?.loop !== 'once'
       || !(m.driver?.kind === 'track' || m.driver?.kind === 'winch' && m.driver.mode === 'hinge'))) throw new Error('Mover restore requires an admitted one-shot endpoint');
