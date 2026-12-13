@@ -11,7 +11,7 @@ import {
   brainFields,
   brainFrame,
 } from './encounter-brain.ts'
-import { EncountersSchema } from './encounters.ts'
+import { EncountersSchema, encounterRules } from './encounters.ts'
 import { returnProjectionV2Layout } from './returnProjectionV2.ts'
 
 import type { EncounterFightContext } from './boss-arena.ts'
@@ -339,4 +339,20 @@ test("HA18 (0.113): a brain that shares its module names the module's other name
   expect(rules(own.fields.length)).toEqual([
     "encounter king brain program is compiled to its brain's frame",
   ])
+})
+
+test('HA18 (0.113): a brain-run encounter may name a runtime boss spawn', (): void => {
+  const row = { ...FIGHT, entity: 'room-king', panel: null } as never
+  expect(encounterRules([row], [], [], ['room-king'])).toEqual([])
+  expect(encounterRules([row], [], [])).toEqual(['declared encounter actor'])
+  // without a brain, a runtime boss spawn is no encounter actor
+  const { brain: _brain, hazards: _hazards, ...plain } = FIGHT
+  expect(
+    encounterRules(
+      [{ ...plain, entity: 'room-king', panel: null } as never],
+      [],
+      [],
+      ['room-king'],
+    ),
+  ).toEqual(['declared encounter actor'])
 })

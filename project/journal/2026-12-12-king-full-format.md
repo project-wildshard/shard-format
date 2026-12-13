@@ -64,3 +64,12 @@ brain's alone, so `brain.shares` names the module's other fields,
 channels and signals and its output room; `brainFrame` joins them (a
 name both read is one field) and the I/O bytes check runs on the join.
 The coordinator made the fold call with Jake away.
+
+## A brain-run encounter may name a runtime boss spawn (king-full-6)
+
+Nalati's first real build with the King's `golden-king` row was refused
+with "declared encounter actor": the King is no creature spawn, he is a
+`runtime.spawns.bosses` row the room's own entry stands. Making him a
+creature spawn would hand him to the creature host, a second owner. So an
+encounter with a brain may name a runtime boss spawn instead; without a
+brain it still may not.

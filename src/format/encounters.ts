@@ -151,15 +151,24 @@ export const EncountersSchema: v.GenericSchema<
 )
 /** Validated data-only encounter tables. */
 
-/** Full-loader references: declared actor spawn and the existing SF7f boss panel (if any). */
+/**
+ * Full-loader references: declared actor spawn and the existing SF7f boss panel (if any). HA18 (0.113): an encounter
+ * with an in-step brain may instead name a runtime boss spawn (`runtime.spawns.bosses`), the body a room's own entry
+ * stands (Nalati's Golden King), since its brain, not a spawn's creature host, runs the fight.
+ */
 export function encounterRules(
   rows: ShardEncounters,
   entities: readonly string[],
   panels: readonly { id: string; encounter: string }[],
+  bossSpawns: readonly string[] = [],
 ): string[] {
   const errors: string[] = []
   for (const row of rows) {
-    if (!entities.includes(row.entity)) errors.push('declared encounter actor')
+    const brained =
+      (row as { readonly brain?: object }).brain !== undefined &&
+      bossSpawns.includes(row.entity)
+    if (!entities.includes(row.entity) && !brained)
+      errors.push('declared encounter actor')
     if (
       row.panel !== null &&
       !panels.some(p => p.id === row.panel && p.encounter === row.id)
