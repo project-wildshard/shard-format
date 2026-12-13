@@ -488,3 +488,17 @@ test('HA18 (0.114): a brain may ask the host the ground under a point', (): void
     "encounter king brain program is compiled to its brain's frame",
   ])
 })
+
+test('HA18 (0.114): a brain whose body is posed (its own, no creature) names no actor spawn', (): void => {
+  const posed = {
+    ...FIGHT,
+    entity: 'storm-titan',
+    panel: null,
+    brain: { ...(FIGHT['brain'] as Json), ...TITAN_PIECES },
+  } as never
+  expect(encounterRules([posed], [], { panels: [] })).toEqual([])
+  // a creature-bodied brain still names a declared actor or a runtime boss spawn
+  expect(
+    encounterRules([{ ...FIGHT, entity: 'storm-titan', panel: null } as never], [], { panels: [] }),
+  ).toEqual(['declared encounter actor'])
+})
