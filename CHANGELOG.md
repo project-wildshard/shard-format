@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.114.0 (2026-12-13)
+
+- Encounter brains can run a whole open-arena fight: a posed body, tracked adds, mount, weather, field, movers and a prompt.
+- A fight run by an encounter brain names no `attack` program, and an encounter may say where its `reward` stands.
+- A brain whose body is posed (its own, not a creature) names no actor spawn.
+- The forest page's own `ground` and the `world/floor.json` family are gone; floors are `world/scenes` placements.
+- A forest page's hearth can read the `lampLevel` and `nightLevel` graph inputs, so its five hearth params are optional.
+
 ## v0.113.0 (2026-12-13)
 
 - Deletes sim/enemy-placement.json, the chapter wake, quest.body-scripts and riding.mounted.
