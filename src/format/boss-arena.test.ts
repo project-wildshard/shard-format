@@ -29,7 +29,6 @@ const BASE: Json = {
   arena: { at: [0, 0, 0], radius: 30 },
   intro: 2,
   introShort: 1,
-  respawn: { at: [0, 0, 0], yaw: 0 },
   phases: [
     {
       at: 1,
@@ -474,10 +473,16 @@ test('Codex HA18 r2: a whole product with no sim/scripts binds no scripted fight
   ).toEqual([])
 })
 
-test('HOST-AUDIT HA29: an encounter may name no respawn, when a whole product posts one for it', (): void => {
-  const { respawn: _respawn, ...posted } = FIGHT
+test('HOST-AUDIT HA29: an encounter names no respawn, and a whole product posts one for it', (): void => {
+  const posted = FIGHT
   expect(safeParse(EncountersSchema, [posted]).success).toBe(true)
-  const shard = { encounters: [posted, FIGHT] }
+  // HA29 D: the row's own `respawn` is deleted, so the format refuses it
+  expect(
+    safeParse(EncountersSchema, [
+      { ...posted, respawn: { at: [0, 0, 0], yaw: 0 } },
+    ]).success,
+  ).toBe(false)
+  const shard = { encounters: [posted] }
   const post = {
     id: 'retry',
     kind: 'respawn',
@@ -505,7 +510,7 @@ test('HOST-AUDIT HA29: an encounter may name no respawn, when a whole product po
 })
 
 test('HOST-AUDIT HA29: a post naming another encounter does not count', (): void => {
-  const { respawn: _respawn, ...posted } = FIGHT
+  const posted = FIGHT
   const shard = { encounters: [posted] }
   const other = {
     id: 'other',
@@ -523,7 +528,7 @@ test('HOST-AUDIT HA29: a post naming another encounter does not count', (): void
 })
 
 test('HOST-AUDIT HA29 (Codex r2): one post per encounter, inside the respawn bounds', (): void => {
-  const { respawn: _respawn, ...posted } = FIGHT
+  const posted = FIGHT
   const shard = { encounters: [posted] }
   const post = {
     id: 'retry',
@@ -546,7 +551,7 @@ test('HOST-AUDIT HA29 (Codex r2): one post per encounter, inside the respawn bou
 })
 
 test('HOST-AUDIT HA29 (Codex r3): a post with no yaw faces 0; a tag place resolves at run', (): void => {
-  const { respawn: _respawn, ...posted } = FIGHT
+  const posted = FIGHT
   const shard = { encounters: [posted] }
   const rules = (post: Readonly<Record<string, unknown>>): string[] =>
     wholeProductRespawnRules(

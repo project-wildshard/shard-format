@@ -1812,6 +1812,14 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|33",
       "noFileChange": "HOST-AUDIT HA17 D (lane w4-deletes-2), G9: the riding.mounted native host goes; a species row's mount rides (the declared mount, Nalati's ride switch). Its union option leaves NativeAssemblySchema's feature list, so every later option's index moves down one with its fields unchanged. Gate: no engine pin or production head may name it (Nalati r14 does today); rule 11."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].respawn",
+      "migration": "ha29-spawn-posts"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].respawn",
+      "migration": "ha29-spawn-posts"
     }
   ]
 }

@@ -362,7 +362,6 @@ test('one pass at the cap: a repair that fits only after an earlier one shrank r
 test.each([
   ['ha6-day-sky', daySky],
   ['ha10-sea-swell', seaSwell],
-  ['ha29-spawn-posts', spawnPosts],
 ])(
   '%s writes nothing when its growth would pass the cap (Codex fit r1)',
   (id: string, step: FormatMigration): void => {
@@ -398,3 +397,40 @@ test.each([
     expect([...full.sections]).toEqual(before)
   },
 )
+
+// HA29 D: past the cap the posts are not written, but the encounter rows still lose their `respawn` (the format no
+// longer admits it), which only shrinks the file
+test('ha29-spawn-posts writes no posts past the cap, and still drops each encounter respawn', (): void => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL(
+        '../../corpus/format-steps/ha29-spawn-posts.json',
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  ) as { before: { index: Json; sections: Json } }
+  const used =
+    bytesOf({ text: '' }) +
+    Object.values(fixture.before.sections).reduce(
+      (sum: number, value: unknown): number => sum + bytesOf(value),
+      0,
+    )
+  const full: MigratingShard = {
+    index: structuredClone(fixture.before.index),
+    sections: new Map(
+      Object.entries({
+        ...structuredClone(fixture.before.sections),
+        filler: { text: 'x'.repeat(CAP - used) },
+      }),
+    ),
+    mounts: new Map(),
+  }
+  expect(spawnPosts.repairs?.(full)).toBe(true)
+  spawnPosts.apply(full)
+  expect(full.sections.has('world/waypoints')).toBe(false)
+  expect(JSON.stringify(full.sections.get('combat/encounters'))).not.toContain(
+    '"respawn"',
+  )
+  expect(spawnPosts.repairs?.(full)).toBe(false)
+})

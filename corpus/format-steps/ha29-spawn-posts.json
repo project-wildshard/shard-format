@@ -85,15 +85,7 @@
     "encounters": [
      {
       "id": "sample.boss",
-      "kind": "boss",
-      "respawn": {
-       "at": [
-        2,
-        0,
-        -80
-       ],
-       "yaw": 0
-      }
+      "kind": "boss"
      }
     ]
    },

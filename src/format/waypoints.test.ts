@@ -247,8 +247,14 @@ test('HA29: the old start and encounter respawns become posts once', (): void =>
     'start',
     'sample.boss.respawn',
   ])
+  // HA29 D: every encounter row loses its `respawn`, the refused one's too, so nothing names the deleted field
+  expect(
+    fights.encounters.some((row: unknown): boolean =>
+      JSON.stringify(row).includes('"respawn"'),
+    ),
+  ).toBe(false)
   const used = deprecationsUsed({ index: {}, sections: shard.sections })
-  expect(used.map((row: { id: string }): string => row.id)).toContain(
+  expect(used.map((row: { id: string }): string => row.id)).not.toContain(
     'combat.encounter-respawn',
   )
 })

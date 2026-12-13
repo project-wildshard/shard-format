@@ -208,7 +208,6 @@ function encounterFixture(): ReturnType<typeof fixture> {
       arena: { at: [0, 0, 0], radius: 10 },
       intro: 0,
       introShort: 0,
-      respawn: { at: [1, 0, 1], yaw: 0 },
       phases: [
         {
           at: 1,

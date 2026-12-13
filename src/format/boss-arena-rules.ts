@@ -4,12 +4,20 @@
  * `world/tags` tags and an interior or cave page; a hazard a declared strike and tags; a phase declared strikes; and a
  * fight's least wind-up stands at or above the population's (HD40).
  */
-import { safeParse } from 'valibot'
+import {
+  finite,
+  maxValue,
+  minValue,
+  number,
+  pipe,
+  safeParse,
+  strictObject,
+  tuple,
+} from 'valibot'
 
 import { volumeTagsOf } from './body-rules.ts'
 import { encounterFightRules } from './boss-arena.ts'
 import { CreatureStrikesSchema } from './creatures.ts'
-import { EncountersSchema } from './encounters.ts'
 import { PlaceTagsSchema } from './place-tags.ts'
 import { idsOf, tagsOf } from './population-rules.ts'
 import { readScenePages } from './scene-pages.ts'
@@ -161,9 +169,22 @@ function wholeProductScriptRules(
 
 /** The yaw a post faces when it names none (the engine's waypoint reader). */
 const POST_YAW = 0
+const COORD_LIMIT = 250
+/** HA29 D: the bounds the deleted encounter `respawn` held (a point inside the cell, a finite yaw); the engine hands
+ *  the post's pose to the fight as its retry place, so a post at a point keeps them. */
+const coord = pipe(
+  number(),
+  finite(),
+  minValue(-COORD_LIMIT),
+  maxValue(COORD_LIMIT),
+)
+const RetryPose = strictObject({
+  at: tuple([coord, coord, coord]),
+  yaw: pipe(number(), finite()),
+})
 
-/** Codex r2/r3: a post at a point stands in for an encounter's `respawn` (the engine writes its pose there and parses
- *  the row again), so it keeps the field's bounds; a post on a `world/tags` place resolves at run. */
+/** Codex r2/r3: a post at a point is an encounter's retry place (the engine hands the fight its pose), so it keeps
+ *  the old field's bounds; a post on a `world/tags` place resolves at run. */
 function postBoundsRules(
   row: Readonly<Shardfile['encounters'][number]>,
   post: unknown,
@@ -173,7 +194,7 @@ function postBoundsRules(
     return []
   }
   const respawn = { at, yaw: fieldOf(post, 'yaw') ?? POST_YAW }
-  return safeParse(EncountersSchema, [{ ...row, respawn }]).success
+  return safeParse(RetryPose, respawn).success
     ? []
     : [
         `encounter ${row.id}: its respawn post ${String(fieldOf(post, 'id'))} lies outside an encounter's respawn bounds`,
@@ -190,26 +211,25 @@ function wholeProductRespawnRules(
   const respawns: readonly unknown[] = (
     Array.isArray(posts) ? posts : []
   ).filter((post: unknown): boolean => fieldOf(post, 'kind') === 'respawn')
-  return shard.encounters
-    .filter((row): boolean => row.respawn === undefined)
-    .flatMap((row): string[] => {
-      const named = respawns.filter(
-        (post: unknown): boolean => fieldOf(post, 'encounter') === row.id,
-      )
-      const [post, second] = named
-      if (post === undefined) {
-        return [
-          `encounter ${row.id} names no respawn: a world/waypoints respawn post names it`,
-        ]
-      }
-      // Codex r2: the engine takes the first post, so a second would make the order matter
-      if (second !== undefined) {
-        return [
-          `encounter ${row.id}: ${String(named.length)} world/waypoints respawn posts name it, one may`,
-        ]
-      }
-      return postBoundsRules(row, post)
-    })
+  // HA29 D: no encounter names its own `respawn`, so every one needs its post
+  return shard.encounters.flatMap((row): string[] => {
+    const named = respawns.filter(
+      (post: unknown): boolean => fieldOf(post, 'encounter') === row.id,
+    )
+    const [post, second] = named
+    if (post === undefined) {
+      return [
+        `encounter ${row.id} names no respawn: a world/waypoints respawn post names it`,
+      ]
+    }
+    // Codex r2: the engine takes the first post, so a second would make the order matter
+    if (second !== undefined) {
+      return [
+        `encounter ${row.id}: ${String(named.length)} world/waypoints respawn posts name it, one may`,
+      ]
+    }
+    return postBoundsRules(row, post)
+  })
 }
 
 /** HA18's rules over a whole file. */

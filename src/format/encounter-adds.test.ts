@@ -25,7 +25,6 @@ const warden = {
   arena: { at: [0, 0, 0], radius: 20 },
   intro: 1,
   introShort: 0.5,
-  respawn: { at: [0, 0, 25], yaw: 0 },
   phases: [
     {
       at: 1,

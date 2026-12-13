@@ -104,7 +104,20 @@ function postsOf(shard: Readonly<MigratingShard>): JsonRecord | undefined {
     : undefined
 }
 
-/** HA29: the old start and encounter respawns become `world/waypoints` posts. */
+/** Whether any encounter row still names its own `respawn` (deleted at HA29's D step). */
+function namesRespawn(shard: Readonly<MigratingShard>): boolean {
+  const section = shard.sections.get('combat/encounters')
+  const rows = isRecord(section) ? section['encounters'] : undefined
+  return (
+    Array.isArray(rows) &&
+    rows.some(
+      (row: unknown): boolean => isRecord(row) && row['respawn'] !== undefined,
+    )
+  )
+}
+
+/** HA29: the old start and encounter respawns become `world/waypoints` posts, and (HA29 D) the encounter rows lose
+ *  their `respawn`, which the format no longer admits; a respawn whose post the format refuses is dropped with it. */
 const spawnPosts: FormatMigration = {
   id: 'ha29-spawn-posts',
   to: CURRENT,
@@ -124,11 +137,19 @@ const spawnPosts: FormatMigration = {
         bytes: NONE,
       })
     }
+    const fights = shard.sections.get('combat/encounters')
+    const rows2 = isRecord(fights) ? fights['encounters'] : undefined
+    for (const row of Array.isArray(rows2) ? rows2 : []) {
+      if (isRecord(row)) {
+        delete row['respawn']
+      }
+    }
   },
   repairs: (shard: MigratingShard): boolean =>
-    Array.isArray(shard.index['sections']) &&
-    !shard.sections.has(SECTION) &&
-    postsOf(shard) !== undefined,
+    namesRespawn(shard) ||
+    (Array.isArray(shard.index['sections']) &&
+      !shard.sections.has(SECTION) &&
+      postsOf(shard) !== undefined),
 }
 
 /** A deprecated place word: where it is and whether a file carries it. */
@@ -143,29 +164,9 @@ interface PlaceDeprecation {
   ) => boolean
 }
 
-/** HA29: the encounter respawns the posts replace (deleted at HA29's D step). `world/spawn` is not deprecated yet:
- *  every product carries it (the format defaults it), so it goes when the SDK writes the start post instead. */
-const PLACE_DEPRECATIONS: readonly PlaceDeprecation[] = [
-  {
-    id: 'combat.encounter-respawn',
-    path: 'combat/encounters row respawn (HOST-AUDIT HA29, G21)',
-    since: CURRENT,
-    replacement: 'a world/waypoints respawn post for the encounter',
-    migration: 'ha29-spawn-posts',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => {
-      const section = shard.sections.get('combat/encounters')
-      const rows = isRecord(section) ? section['encounters'] : undefined
-      return (
-        Array.isArray(rows) &&
-        rows.some(
-          (row: unknown): boolean =>
-            isRecord(row) && row['respawn'] !== undefined,
-        )
-      )
-    },
-  },
-]
+/** HA29 D: the encounter `respawn` is deleted (no engine-pinned head names one since Brasscap r22), so no place word is
+ *  deprecated now. `world/spawn` is not deprecated yet: every product carries it (the format defaults it), so it goes when
+ *  the SDK writes the start post instead. */
+const PLACE_DEPRECATIONS: readonly PlaceDeprecation[] = []
 
 export { PLACE_DEPRECATIONS, spawnPosts }
