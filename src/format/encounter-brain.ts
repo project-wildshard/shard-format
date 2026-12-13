@@ -266,7 +266,8 @@ const BRAIN_ENTRIES: Readonly<{
   guard: 10,
   // The encounter clamps the body's health to a checkpoint's share (`arg`)
   clamp: 11,
-  // HA18 (0.114): the brain's prompt was pressed (a brain with a `prompt` only; `arg` the presser's seat, 1 mounted)
+  // HA18 (0.114): the brain's prompt was pressed (a brain with a `prompt` only; `arg` the presser's seat, 1 mounted;
+  // `flag` 1 while the encounter's reward stands untaken)
   tie: 12,
   // HA18 (0.114): the arena sealed (`arg` 1) or opened (0), after the host's own seal (a brain with a `prompt` only:
   // the prompt and the seal are the encounter's threshold)
@@ -276,7 +277,7 @@ const BRAIN_ENTRIES: Readonly<{
 /**
  * The fields each call carries, after the brain's memory fields (each named for its slot): the entry's `arg` (the
  * phase for `reset`, `begin` and `phase`; the intro clock; the fight's clock for `update`; the share for `clamp`; 1 or
- * 0 for `guard`), its `flag` (`short` for `intro`, `fighting` for `update`), the step's `dt`, the `again` `stage`,
+ * 0 for `guard`), its `flag` (`short` for `intro`, `fighting` for `update`, the reward standing for `tie`), the step's `dt`, the `again` `stage`,
  * `present` (1 when the encounter has its body; the body fields are 0 without it), the body (world metres), its head, the target, the floor's walkable height under each (the arena's own off the floor),
  * a hit's point, then `mark.i` (the body's memory marks) and `add.h.alive`, `add.h.hidden` per add slot. The random
  * draws are the borrowed bank's: the encounter lends the host's shared creature stream (a Mulberry32 state) for the
