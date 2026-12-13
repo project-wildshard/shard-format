@@ -1980,6 +1980,14 @@
     {
       "path": "./forestPage#ForestPageSchema>2.buildings",
       "noFileChange": "HOST-AUDIT HA12 cabin life (lane ha12, switch hearth): the five hearth params become optional together, so the block gains a check that admits all five or none; every existing page names all five and passes as before"
+    },
+    {
+      "path": "./encounterBrain#BRAIN_ENTRIES",
+      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's entry table gains tie (12) and seal (13), answered only by a brain with a prompt; every existing entry keeps its number, so no admitted file changes."
+    },
+    {
+      "path": "./encounterBrain#BRAIN_VERBS",
+      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's verb table gains verbs 31 to 49 (adds' marks, mount, weather, field, movers, prompt, pose, heart, strike, arm); every existing verb keeps its number, so no admitted file changes."
     }
   ]
 }
