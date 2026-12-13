@@ -539,6 +539,7 @@ const BRAIN_VERBS: Readonly<{
   pose: 46
   heart: 47
   strike: 48
+  arm: 49
 }> = Object.freeze({
   // [yaw, speed, turn]
   steer: 1,
@@ -640,6 +641,9 @@ const BRAIN_VERBS: Readonly<{
   // shape and cover let it; a `more` after it carries [line index (the target's toast), 1 to throw the target from
   // the saddle when it lands (`mount`)]
   strike: 48,
+  // [on, disarm first]: the encounter armed (on 1; disarmed first when the second is 1) or disarmed (0): a brain with a
+  // `prompt` is armed by its press, as its `tie` entry and its boundary decide (the encounter answers it itself)
+  arm: 49,
 })
 
 /**

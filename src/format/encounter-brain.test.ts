@@ -437,7 +437,8 @@ test('HA18 (0.114): the Titan\'s memory fits: 171 slots, 3 tracked adds, mount, 
     (field: string): Json => ({ field, initial: 0 }),
   )
   expect(parses(brain({ memory: over, verbs: 1, marks: [] }))).toBe(false)
-  expect(Math.max(...Object.values(BRAIN_VERBS))).toBe(48)
+  expect(Math.max(...Object.values(BRAIN_VERBS))).toBe(49)
+  expect(BRAIN_VERBS.arm).toBe(49)
   expect(BRAIN_ENTRIES.tie).toBe(12)
   expect(BRAIN_ENTRIES.seal).toBe(13)
 })
