@@ -10,5 +10,6 @@ import { WORKTREE_GLOB, worktreeWatchIgnored } from './src/scripts/.kit/worktree
 export default defineConfig({
   plugins: [viteTmpRoot()],
   server: { watch: { ignored: worktreeWatchIgnored() } },
-  test: { exclude: [...configDefaults.exclude, WORKTREE_GLOB, 'tmp/**'] },
+  // test-caps (2026-12-13): lanes share one machine; Vitest's default is cores minus one workers. TEST_CONCURRENCY raises it.
+  test: { exclude: [...configDefaults.exclude, WORKTREE_GLOB, 'tmp/**'], maxWorkers: Number(process.env.TEST_CONCURRENCY ?? 4) },
 });
