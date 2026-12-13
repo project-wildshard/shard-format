@@ -15,14 +15,17 @@ export const ForestPageSchema: v.GenericSchema<ForestPageRowsInput, ForestPageRo
   sliceMs: v.pipe(n, v.minValue(1), v.maxValue(100)),
   /** G748: beyond the render ring the entered cell draws its own near view for its occupied tiles (game/shardfile/farStandIn) */
   farStandIn: v.exactOptional(v.literal(true)),
-  buildings: v.strictObject({ id, root: id, shells: id, life: BuildingLifeLookSchema,
+  // HOST-AUDIT HA12 (cabin life): the hearth params the page writes each frame are absent when the hearth's look reads the
+  // graph inputs `keyLightColour`, `lampLevel` and `nightLevel` itself; the five come together or not at all
+  buildings: v.pipe(v.strictObject({ id, root: id, shells: id, life: BuildingLifeLookSchema,
     shared: id, shadow: id, sites: id,
     late: v.exactOptional(v.strictObject({ at: v.tuple([n, n]), materials: v.pipe(v.array(id), v.maxLength(128), v.check(rows => new Set(rows).size === rows.length)) })),
     variants: v.pipe(v.array(v.strictObject({ tier: v.picklist(['phone', 'desktop']), shadow: v.boolean(), shared: v.boolean(), ...SceneFileReferenceSchema.entries })), v.maxLength(8)),
     light: v.strictObject({ count: v.pipe(count, v.maxValue(4)), color: n, intensity: n, distance: n, decay: n }),
-    hearth: id, sunParam: id, lampsParam: id, shadeParam: id, nightShade: n, sightSlack: n,
+    hearth: v.exactOptional(id), sunParam: v.exactOptional(id), lampsParam: v.exactOptional(id), shadeParam: v.exactOptional(id), nightShade: v.exactOptional(n), sightSlack: n,
     material: id, save: id, floors: v.pipe(v.array(floor), v.maxLength(128)), firePits: v.pipe(v.array(v.strictObject(point)), v.maxLength(16)),
-  }), props: v.pipe(v.array(id), v.maxLength(3)),
+  }), v.check(row => new Set([row.hearth, row.sunParam, row.lampsParam, row.shadeParam, row.nightShade].map(value => value === undefined)).size === 1,
+    'Forest page hearth params come all together or not at all')), props: v.pipe(v.array(id), v.maxLength(3)),
   /** `appearance`: the cover appearance book holding `texture`. HOST-AUDIT HA12: the page draws no floor cover of its own
    *  (the shard places it as `world/scenes` placements) */
   lanterns: v.strictObject({ appearance: id, texture: id, color: n, size: n, order: n, range: n, day: n, flicker: v.tuple([n, n, n, n]),
@@ -81,11 +84,11 @@ interface ForestPageRowsFields {
             distance: number;
             decay: number;
         };
-        hearth: string;
-        sunParam: string;
-        lampsParam: string;
-        shadeParam: string;
-        nightShade: number;
+        hearth?: string;
+        sunParam?: string;
+        lampsParam?: string;
+        shadeParam?: string;
+        nightShade?: number;
         sightSlack: number;
         material: string;
         save: string;

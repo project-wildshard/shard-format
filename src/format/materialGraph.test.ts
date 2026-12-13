@@ -82,3 +82,15 @@ test('keyLightColour and viewerPosition are inputs in every mesh place, the ambi
   const admitted = validateGraph(lit);
   expect(admitted.ok ? [] : admitted.errors).toEqual([]);
 });
+
+// HOST-AUDIT HA12 (cabin life, `hearth`): Pine's hearth smoke read the sky's lamp curve and night as params its forest
+// page wrote each frame; as inputs, a look on generic scene rows reads them itself
+test('lampLevel and nightLevel are float inputs in every place', (): void => {
+  const smoke = { version: 1, kind: 'material', model: 'unlit',
+    nodes: { lamps: { op: 'lampLevel' }, night: { op: 'nightLevel' }, dim: { op: 'mul', in: ['night', 0.8] },
+      shade: { op: 'sub', in: [1, 'dim'] }, glow: { op: 'mul', in: ['lamps', 'shade'] }, key: { op: 'keyLightColour' },
+      colour: { op: 'mul', in: ['key', 'glow'] } },
+    stages: { surface: { colour: 'colour' } } };
+  const admitted = validateGraph(smoke);
+  expect(admitted.ok ? [] : admitted.errors).toEqual([]);
+});

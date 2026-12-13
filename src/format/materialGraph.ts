@@ -415,6 +415,10 @@ export const GRAPH_OPS: Readonly<Record<string, GraphOpSpec>> = {
   // viewer (world metres): the player, or Explore's free camera, that view-dependent cover fades around
   keyLightColour: { arity: [NO_INPUTS, NO_INPUTS], rule: 'input', cost: FREE_INPUT, type: 'vec3' },
   viewerPosition: { arity: [NO_INPUTS, NO_INPUTS], rule: 'input', cost: FREE_INPUT, type: 'vec3' },
+  // HOST-AUDIT HA12 (cabin life): the sky rig's lamp curve (0 by day, 1 when the lamps are full) and its night (0..1) as
+  // the day's clock moves them, in any place: a hearth's smoke glows by the one and dims by the other
+  lampLevel: { arity: [NO_INPUTS, NO_INPUTS], rule: 'input', cost: FREE_INPUT, type: 'float' },
+  nightLevel: { arity: [NO_INPUTS, NO_INPUTS], rule: 'input', cost: FREE_INPUT, type: 'float' },
   skyLightDirection: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3', places: MESH },
   skyLightColour: { arity: [0, 0], rule: 'input', cost: 0, type: 'vec3', places: MESH },
   instanceHash: { arity: [0, 0], rule: 'input', cost: 4, type: 'float', places: MESH },
