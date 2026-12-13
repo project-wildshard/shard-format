@@ -196,6 +196,7 @@
   "./emptyShardfile#emptyShardfile": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounterBrain#BRAIN_FIGHT_ENTRIES": "not plain data: a class instance or a record holding functions",
   "./encounterBrain#brainChannels": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./encounterBrain#brainEntries": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounterBrain#brainFields": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounterBrain#brainFrame": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounterBrain#brainProgramErrors": "function: behaviour, not a shape (its schema inputs are locked)",

@@ -8,6 +8,7 @@ import {
   BRAIN_FIELDS,
   BRAIN_VERBS,
   brainChannels,
+  brainEntries,
   brainFields,
   brainFrame,
 } from './encounter-brain.ts'
@@ -358,4 +359,76 @@ test('HA18 (0.113): a brain-run encounter may name a runtime boss spawn', (): vo
       { panels: [], bossSpawns: ['room-king'] },
     ),
   ).toEqual(['declared encounter actor'])
+})
+
+// HA18 (0.114, the Titan): the pieces a fight whose body is no creature needs, each additive
+const TITAN_PIECES: Json = {
+  body: {
+    kind: 'posed',
+    specimen: 'storm-titan',
+    pose: ['bend', 'raise', 'castL', 'rise', 'kneel'],
+    hp: 2600,
+    closed: 1.2,
+    open: 2.4,
+    lock: 90,
+  },
+  track: true,
+  mount: true,
+  weather: { strike: 'lightning', clearing: 'clearing' },
+  field: { rows: 'world/meadow.json', program: 'nalati.pasture.projection' },
+  movers: { rows: 'combat/titan-fight.json', program: 'nalati.pasture.projection', count: 3 },
+  prompt: { labels: ['Tie the strip', 'Tie it on foot', 'Tie it quiet'] },
+}
+
+test('HA18 (0.114): a brain takes a posed body, tracked adds, mount, weather, a field, movers and a prompt', (): void => {
+  expect(parses(brain(TITAN_PIECES))).toBe(true)
+  const frame = brainFrame({ ...BRAIN, ...TITAN_PIECES } as never)
+  const own = brainFrame(BRAIN as never)
+  // the pieces' fields come after the add slots: a brain without them keeps its frame (the King's module)
+  expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
+  expect(frame.fields.slice(own.fields.length, own.fields.length + 4)).toEqual(['mounted', 'storm', 'add.0.x', 'add.0.z'])
+  expect(frame.fields.length).toBe(own.fields.length + 2 + 32)
+  expect(frame.signals).toEqual([...own.signals, 'tie'])
+  expect(own.signals).not.toContain('tie')
+  expect(brainEntries(BRAIN as never)).toEqual(own.signals)
+  expect(frame.channels).toEqual(own.channels)
+})
+
+test('HA18 (0.114) named breaks: the pieces hold together', (): void => {
+  const body = TITAN_PIECES['body'] as Json
+  for (const extra of [
+    { body: { ...body, kind: 'creature' } },
+    { body: { ...body, closed: 0 } },
+    { body: { ...body, pose: ['bend', 'bend'] } },
+    { track: false },
+    { mount: 1 },
+    { weather: { strike: 'lightning' } },
+    { field: { rows: 'world/meadow.json' } },
+    { movers: { rows: 'x', program: 'y', count: 0 } },
+    { movers: { rows: 'x', program: 'y', count: 17 } },
+    { prompt: { labels: [] } },
+  ]) {
+    expect(parses(brain(extra))).toBe(false)
+  }
+})
+
+test('HA18 (0.114): the Titan\'s memory fits: 159 slots, tracked adds, mount, weather and 16 verbs', (): void => {
+  const memory = Array.from({ length: 159 }, slotName).map(
+    (field: string): Json => ({ field, initial: 0 }),
+  )
+  const titan = { ...TITAN_PIECES, memory, marks: [], verbs: 16 }
+  expect(parses(brain(titan))).toBe(true)
+  const frame = brainFrame({ ...BRAIN, ...titan } as never)
+  expect(frame.fields.length).toBe(159 + BRAIN_FIELDS.length + 32 + 2 + 32)
+  expect(frame.fields.length).toBeLessThanOrEqual(256)
+  expect(frame.channels.length).toBe(159 + 16 * 6)
+  // one more verb is past the frame's channels
+  expect(parses(brain({ ...titan, verbs: 17 }))).toBe(false)
+  // the memory's cap is 192 slots
+  const over = Array.from({ length: 193 }, slotName).map(
+    (field: string): Json => ({ field, initial: 0 }),
+  )
+  expect(parses(brain({ memory: over, verbs: 1, marks: [] }))).toBe(false)
+  expect(Math.max(...Object.values(BRAIN_VERBS))).toBe(47)
+  expect(BRAIN_ENTRIES.tie).toBe(12)
 })

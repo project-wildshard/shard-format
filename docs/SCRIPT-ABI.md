@@ -711,6 +711,16 @@ module the encounter calls inside the fixed step for its own body
 - **Long entries.** An entry that writes more than one call holds ends
   with `again`: the host applies what it wrote and calls the same entry
   with the next `stage`, so the split falls where the law has no draw.
+- **Pieces (0.114).** A fight whose body is no creature names what it
+  needs, each optional, so a brain without them keeps its frame:
+  `body: 'posed'` (a specimen posed by channel, its weak point a sphere
+  the arrows find, its health the brain's), `track` (each add's x and z
+  as fields), `mount` (the `mounted` field, `dismount`, `steed`),
+  `weather` (the `storm` field, `bolt`, `sky`), a spreading `field` and
+  wandering `movers` (rows file and stepping program, the brain lights,
+  steps and gates them), and a `prompt` (its press the `tie` entry).
+  Their fields come after the add slots; verbs 31 to 47. `memory` may
+  hold 192 slots, for a fight whose old projected laws move in whole.
 
 ## Sim reads (`sim/reads`, WASM-HOST H18)
 
