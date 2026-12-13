@@ -603,7 +603,7 @@ const BRAIN_VERBS: Readonly<{
   sky: 35,
   // [x, z]: the field's cell there is lit (`field`)
   ignite: 36,
-  // [live, dt]: the field spreads this step and, on a decision dt, senses the target (its strike, its mount slowed)
+  // [live, dt]: the field spreads on the step's seconds (live 1), senses the target on a decision dt (strike, mount)
   fieldStep: 37,
   // []: the field is put out, every burning cell burnt black
   fieldOut: 38,
@@ -611,7 +611,7 @@ const BRAIN_VERBS: Readonly<{
   fieldClear: 39,
   // [mover, shown, ease]: a mover is shown (1) or not, at an ease (`movers`)
   mover: 40,
-  // [live, dt]: the shown movers step their laws on a decision dt; one that touches the target strikes it and throws it
+  // [live, dt]: the shown movers step (live 1) and think on a decision dt; one that touches the target strikes it
   moversStep: 41,
   // [radius, label]: the prompt's reach and its label by index (`prompt`)
   prompt: 42,
@@ -623,7 +623,7 @@ const BRAIN_VERBS: Readonly<{
   toast: 45,
   // [channel, value]: a posed body's pose channel by index (`body`)
   pose: 46,
-  // [open]: the posed body's weak point open (1) or closed
+  // [open]: the posed body's weak point open (1), shut (0) or no target at all (-1: not fighting, hidden, won)
   heart: 47,
 })
 
