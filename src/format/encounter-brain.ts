@@ -251,6 +251,7 @@ const BRAIN_ENTRIES: Readonly<{
   guard: 10
   clamp: 11
   tie: 12
+  seal: 13
 }> = Object.freeze({
   reset: 1,
   intro: 2,
@@ -267,6 +268,9 @@ const BRAIN_ENTRIES: Readonly<{
   clamp: 11,
   // HA18 (0.114): the brain's prompt was pressed (a brain with a `prompt` only; `arg` the presser's seat, 1 mounted)
   tie: 12,
+  // HA18 (0.114): the arena sealed (`arg` 1) or opened (0), after the host's own seal (a brain with a `prompt` only:
+  // the prompt and the seal are the encounter's threshold)
+  seal: 13,
 })
 
 /**
@@ -340,7 +344,11 @@ function pieceFields(brain: Readonly<Brain>): string[] {
     fields.push('mounted')
   }
   if (brain.weather !== undefined) {
-    fields.push('storm')
+    fields.push('storm', 'flash')
+  }
+  if (brain.prompt !== undefined) {
+    // the encounter's state (0 dormant, 1 armed, 2 intro, 3 fight, 4 beat, 5 victory): its threshold reads it
+    fields.push('boss')
   }
   if (brain.track !== undefined) {
     for (let slot = NONE; slot < brain.track; slot += ONE) {
@@ -350,10 +358,11 @@ function pieceFields(brain: Readonly<Brain>): string[] {
   return fields
 }
 
-/** The entries a brain answers: `tie` only with a prompt. */
+/** The entries a brain answers: `tie` and `seal` only with a prompt (the encounter's threshold). */
 function brainEntries(brain: Readonly<Brain>): string[] {
   return Object.keys(BRAIN_ENTRIES).filter(
-    (entry: string): boolean => entry !== 'tie' || brain.prompt !== undefined,
+    (entry: string): boolean =>
+      (entry !== 'tie' && entry !== 'seal') || brain.prompt !== undefined,
   )
 }
 
@@ -529,6 +538,7 @@ const BRAIN_VERBS: Readonly<{
   toast: 45
   pose: 46
   heart: 47
+  strike: 48
 }> = Object.freeze({
   // [yaw, speed, turn]
   steer: 1,
@@ -626,6 +636,10 @@ const BRAIN_VERBS: Readonly<{
   pose: 46,
   // [open]: the posed body's weak point open (1), shut (0) or no target at all (-1: not fighting, hidden, won)
   heart: 47,
+  // [strike index, x, y, z, damage]: the strike row by index (`strikes`) lands on the target from that point, if its
+  // shape and cover let it; a `more` after it carries [line index (the target's toast), 1 to throw the target from
+  // the saddle when it lands (`mount`)]
+  strike: 48,
 })
 
 /**

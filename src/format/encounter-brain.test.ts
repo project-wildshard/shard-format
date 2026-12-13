@@ -386,10 +386,12 @@ test('HA18 (0.114): a brain takes a posed body, tracked adds, mount, weather, a 
   const own = brainFrame(BRAIN as never)
   // the pieces' fields come after the add slots: a brain without them keeps its frame (the King's module)
   expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
-  expect(frame.fields.slice(own.fields.length, own.fields.length + 4)).toEqual(['mounted', 'storm', 'add.0.x', 'add.0.z'])
-  expect(frame.fields.length).toBe(own.fields.length + 2 + 6)
-  expect(frame.signals).toEqual([...own.signals, 'tie'])
+  // mount, weather (storm, its flash), the threshold's encounter state, then the tracked adds' positions
+  expect(frame.fields.slice(own.fields.length, own.fields.length + 6)).toEqual(['mounted', 'storm', 'flash', 'boss', 'add.0.x', 'add.0.z'])
+  expect(frame.fields.length).toBe(own.fields.length + 4 + 6)
+  expect(frame.signals).toEqual([...own.signals, 'tie', 'seal'])
   expect(own.signals).not.toContain('tie')
+  expect(own.signals).not.toContain('seal')
   expect(brainEntries(BRAIN as never)).toEqual(own.signals)
   expect(frame.channels).toEqual(own.channels)
 })
@@ -414,26 +416,28 @@ test('HA18 (0.114) named breaks: the pieces hold together', (): void => {
   }
 })
 
-test('HA18 (0.114): the Titan\'s memory fits: 165 slots, 3 tracked adds, mount, weather and 15 verbs', (): void => {
+test('HA18 (0.114): the Titan\'s memory fits: 171 slots, 3 tracked adds, mount, weather and 14 verbs', (): void => {
   // counted from Nalati's built rows (engine titanLawBrain): life 40, clocks 66, support 1, 3 riders x 8, gate 9, the
-  // accumulators among them, pose 7, looks 4, spear 3, fire and boundary 4
-  const memory = Array.from({ length: 165 }, slotName).map(
+  // accumulators among them, pose 7, looks 4, spear 3, fire and boundary 4, and 6 slots an update carries across its
+  // `again` rounds
+  const memory = Array.from({ length: 171 }, slotName).map(
     (field: string): Json => ({ field, initial: 0 }),
   )
-  const titan = { ...TITAN_PIECES, memory, marks: [], verbs: 15 }
+  const titan = { ...TITAN_PIECES, memory, marks: [], verbs: 14 }
   expect(parses(brain(titan))).toBe(true)
   const frame = brainFrame({ ...BRAIN, ...titan } as never)
-  expect(frame.fields.length).toBe(165 + BRAIN_FIELDS.length + 32 + 2 + 6)
+  expect(frame.fields.length).toBe(171 + BRAIN_FIELDS.length + 32 + 4 + 6)
   expect(frame.fields.length).toBeLessThanOrEqual(256)
-  expect(frame.channels.length).toBe(165 + 15 * 6)
+  expect(frame.channels.length).toBe(171 + 14 * 6)
   // one more verb is past the frame's channels, and so are all sixteen add slots' positions
-  expect(parses(brain({ ...titan, verbs: 16 }))).toBe(false)
+  expect(parses(brain({ ...titan, verbs: 15 }))).toBe(false)
   expect(parses(brain({ ...titan, track: 16 }))).toBe(false)
   // the memory's cap is 192 slots
   const over = Array.from({ length: 193 }, slotName).map(
     (field: string): Json => ({ field, initial: 0 }),
   )
   expect(parses(brain({ memory: over, verbs: 1, marks: [] }))).toBe(false)
-  expect(Math.max(...Object.values(BRAIN_VERBS))).toBe(47)
+  expect(Math.max(...Object.values(BRAIN_VERBS))).toBe(48)
   expect(BRAIN_ENTRIES.tie).toBe(12)
+  expect(BRAIN_ENTRIES.seal).toBe(13)
 })
