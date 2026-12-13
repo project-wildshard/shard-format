@@ -372,7 +372,7 @@ const TITAN_PIECES: Json = {
     open: 2.4,
     lock: 90,
   },
-  track: true,
+  track: 3,
   mount: true,
   weather: { strike: 'lightning', clearing: 'clearing' },
   field: { rows: 'world/meadow.json', program: 'nalati.pasture.projection' },
@@ -387,7 +387,7 @@ test('HA18 (0.114): a brain takes a posed body, tracked adds, mount, weather, a 
   // the pieces' fields come after the add slots: a brain without them keeps its frame (the King's module)
   expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
   expect(frame.fields.slice(own.fields.length, own.fields.length + 4)).toEqual(['mounted', 'storm', 'add.0.x', 'add.0.z'])
-  expect(frame.fields.length).toBe(own.fields.length + 2 + 32)
+  expect(frame.fields.length).toBe(own.fields.length + 2 + 6)
   expect(frame.signals).toEqual([...own.signals, 'tie'])
   expect(own.signals).not.toContain('tie')
   expect(brainEntries(BRAIN as never)).toEqual(own.signals)
@@ -400,7 +400,9 @@ test('HA18 (0.114) named breaks: the pieces hold together', (): void => {
     { body: { ...body, kind: 'creature' } },
     { body: { ...body, closed: 0 } },
     { body: { ...body, pose: ['bend', 'bend'] } },
-    { track: false },
+    { track: true },
+    { track: 0 },
+    { track: 17 },
     { mount: 1 },
     { weather: { strike: 'lightning' } },
     { field: { rows: 'world/meadow.json' } },
@@ -412,18 +414,21 @@ test('HA18 (0.114) named breaks: the pieces hold together', (): void => {
   }
 })
 
-test('HA18 (0.114): the Titan\'s memory fits: 159 slots, tracked adds, mount, weather and 16 verbs', (): void => {
-  const memory = Array.from({ length: 159 }, slotName).map(
+test('HA18 (0.114): the Titan\'s memory fits: 165 slots, 3 tracked adds, mount, weather and 15 verbs', (): void => {
+  // counted from Nalati's built rows (engine titanLawBrain): life 40, clocks 66, support 1, 3 riders x 8, gate 9, the
+  // accumulators among them, pose 7, looks 4, spear 3, fire and boundary 4
+  const memory = Array.from({ length: 165 }, slotName).map(
     (field: string): Json => ({ field, initial: 0 }),
   )
-  const titan = { ...TITAN_PIECES, memory, marks: [], verbs: 16 }
+  const titan = { ...TITAN_PIECES, memory, marks: [], verbs: 15 }
   expect(parses(brain(titan))).toBe(true)
   const frame = brainFrame({ ...BRAIN, ...titan } as never)
-  expect(frame.fields.length).toBe(159 + BRAIN_FIELDS.length + 32 + 2 + 32)
+  expect(frame.fields.length).toBe(165 + BRAIN_FIELDS.length + 32 + 2 + 6)
   expect(frame.fields.length).toBeLessThanOrEqual(256)
-  expect(frame.channels.length).toBe(159 + 16 * 6)
-  // one more verb is past the frame's channels
-  expect(parses(brain({ ...titan, verbs: 17 }))).toBe(false)
+  expect(frame.channels.length).toBe(165 + 15 * 6)
+  // one more verb is past the frame's channels, and so are all sixteen add slots' positions
+  expect(parses(brain({ ...titan, verbs: 16 }))).toBe(false)
+  expect(parses(brain({ ...titan, track: 16 }))).toBe(false)
   // the memory's cap is 192 slots
   const over = Array.from({ length: 193 }, slotName).map(
     (field: string): Json => ({ field, initial: 0 }),

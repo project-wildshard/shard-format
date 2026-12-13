@@ -714,7 +714,7 @@ module the encounter calls inside the fixed step for its own body
 - **Pieces (0.114).** A fight whose body is no creature names what it
   needs, each optional, so a brain without them keeps its frame:
   `body: 'posed'` (a specimen posed by channel, its weak point a sphere
-  the arrows find, its health the brain's), `track` (each add's x and z
+  the arrows find, its health the brain's), `track` (the first n adds' x and z
   as fields), `mount` (the `mounted` field, `dismount`, `steed`),
   `weather` (the `storm` field, `bolt`, `sky`), a spreading `field` and
   wandering `movers` (rows file and stepping program, the brain lights,

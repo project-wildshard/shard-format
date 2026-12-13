@@ -111,7 +111,7 @@ type Brain = {
   strikes: string[]
   shares?: BrainShares
   body?: BrainBody
-  track?: true
+  track?: number
   mount?: true
   weather?: BrainWeather
   field?: BrainRows
@@ -342,8 +342,8 @@ function pieceFields(brain: Readonly<Brain>): string[] {
   if (brain.weather !== undefined) {
     fields.push('storm')
   }
-  if (brain.track === true) {
-    for (let slot = NONE; slot < MAX_ADDS; slot += ONE) {
+  if (brain.track !== undefined) {
+    for (let slot = NONE; slot < brain.track; slot += ONE) {
       fields.push(`add.${String(slot)}.x`, `add.${String(slot)}.z`)
     }
   }
@@ -424,8 +424,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     shares: exactOptional(SharesSchema),
     // HA18 (0.114): a body that is no creature, posed by the brain
     body: exactOptional(BodySchema),
-    // HA18 (0.114): each add slot's x and z ride the frame (`add.h.x`, `add.h.z`)
-    track: exactOptional(literal(true)),
+    // HA18 (0.114): the first `track` add slots' x and z ride the frame (`add.h.x`, `add.h.z`): a count, not all 16, since
+    // the frame is tight (the Titan's 165 memory slots leave room for his 3 riders' positions only)
+    track: exactOptional(count(ONE, MAX_ADDS)),
     // HA18 (0.114): the target's seat (`mounted`) and the `dismount` and `steed` verbs
     mount: exactOptional(literal(true)),
     weather: exactOptional(strictObject({ strike: ref, clearing: ref })),
