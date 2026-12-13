@@ -39,3 +39,14 @@ test('the existing fight composition keeps omit and programs while refusing unde
   expect(program.getSemanticDiagnostics(file).map(row => row.code)).toEqual([2339]);
   expect(program.getDeclarationDiagnostics(file).map(row => row.code)).toEqual([]);
 });
+
+// HOST-AUDIT HA18 (0.114, lane titan-11): a fight an encounter brain runs names no attack program (its module is the
+// brain's); the wind program, which its field and whirlwinds step, stays required.
+test('a fight may name no attack program; its wind program stays required', async () => {
+  const v = await import('valibot');
+  const { ArenaScriptRowsSchema } = await import('./arenaScriptRows.ts');
+  const missing = (input: unknown): string[] => (v.safeParse(ArenaScriptRowsSchema.entries.programs, input).issues ?? [])
+    .map(issue => String(issue.path?.[0]?.key ?? ''));
+  expect(missing({})).toEqual(['wind']);
+  expect(missing({ wind: {}, extra: {} })).toContain('extra');
+});

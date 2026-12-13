@@ -96,6 +96,8 @@ const encounter = v.pipe(
     arena,
     intro: duration,
     introShort: duration,
+    // HOST-AUDIT HA18 (0.114): where its reward stands, when the fight's host places none of its own (an open arena)
+    reward: v.exactOptional(v.strictObject({ at: point })),
     phases: v.pipe(v.array(phase), v.minLength(1), v.maxLength(16)),
     ...ENCOUNTER_FIGHT_ENTRIES,
     // HOST-AUDIT HA18 (0.113): an in-step brain and a deformable floor (encounter-brain.ts)
@@ -203,6 +205,10 @@ export type ShardEncounters = (EncounterFight &
     } & ArenaPlace
     intro: number
     introShort: number
+    /** HOST-AUDIT HA18 (0.114): where its reward stands, when the fight's host places none of its own. */
+    reward?: {
+      at: [number, number, number]
+    }
     phases: ({
       at: number
       name: string
