@@ -109,27 +109,19 @@ function boundOf(
   return bound
 }
 
-/** HA18 (0.113): one `actors/return-scripts` row's id and its v2 projection's names, if it has an id. */
+/** HA18 (0.113): one `actors/return-scripts` module row by its id, if it has one: its ABI, lane, pages and I/O bytes. */
 function programOf(row: unknown): [string, BrainProgram] | undefined {
-  const id = fieldOf(fieldOf(row, 'script'), 'id')
-  const projection = fieldOf(row, 'v2')
-  const names = (key: string): string[] => {
-    const list = fieldOf(projection, key)
-    return Array.isArray(list)
-      ? list.filter((name: unknown): name is string => typeof name === 'string')
-      : []
-  }
-  const capacity = fieldOf(projection, 'outputCapacity')
+  const id = fieldOf(row, 'id')
   if (typeof id !== 'string') {
     return undefined
   }
   return [
     id,
     {
-      fields: names('fields'),
-      signals: names('signals'),
-      channels: names('channels'),
-      ...(typeof capacity === 'number' ? { outputCapacity: capacity } : {}),
+      abi: fieldOf(row, 'abi'),
+      lane: fieldOf(row, 'lane'),
+      pages: fieldOf(row, 'pages'),
+      ioBytes: fieldOf(row, 'ioBytes'),
     },
   ]
 }

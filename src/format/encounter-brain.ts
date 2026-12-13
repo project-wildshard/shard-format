@@ -42,6 +42,8 @@ import {
   union,
 } from 'valibot'
 
+import { returnProjectionV2Layout } from './returnProjectionV2.ts'
+
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const NONE = 0
@@ -55,7 +57,6 @@ const VERB_ARGS = 5
 const MAX_OUTPUTS = 128
 // A return projection row names at most this many fields and as many channels
 const MAX_NAMES = 256
-const DEFAULT_OUTPUTS = 32
 const MAX_MARKS = 32
 const MAX_VIEWS = 64
 const MAX_LINES = 32
@@ -178,7 +179,13 @@ const FloorSchema: GenericSchema<Floor> = strictObject({
   raised: exactOptional(
     pipe(
       array(
-        pipe(RaisedSchema, check(raisedHolds, 'a log’s two ends stand apart, sunk less than its radius')),
+        pipe(
+          RaisedSchema,
+          check(
+            raisedHolds,
+            'a log’s two ends stand apart, sunk less than its radius',
+          ),
+        ),
       ),
       minLength(ONE),
       maxLength(MAX_RAISED),
@@ -441,42 +448,60 @@ const BRAIN_VERBS: Readonly<{
   more: 30,
 })
 
-/** What a brain's program row declares, as the cross-section check reads it. */
+/**
+ * A brain's program as a product ships it: an `actors/return-scripts` module row (no names; a v2 project module's
+ * names live in its frame). The brain fixes that frame, so the module row is all a check (and the engine) needs.
+ */
 type BrainProgram = Readonly<{
-  fields: readonly string[]
-  signals: readonly string[]
-  channels: readonly string[]
-  outputCapacity?: number
+  abi: unknown
+  lane: unknown
+  pages: unknown
+  ioBytes: unknown
 }>
 
-/** Whether every wanted name is declared. */
-function declares(
-  declared: readonly string[],
-  wanted: readonly string[],
-): boolean {
-  const names = new Set(declared)
-  return wanted.every((entry: string): boolean => names.has(entry))
-}
-
-/** Whether one call's outputs (one per channel write) hold every memory slot and each verb's six channels. */
-function roomErrors(
-  where: string,
-  brain: Readonly<Brain>,
-  row: BrainProgram,
-): string[] {
-  const room = Math.min(
+/** One call's output room: every memory slot and each verb's six channels, up to the frame's 128. */
+function brainOutputs(brain: Readonly<Brain>): number {
+  return Math.min(
     MAX_OUTPUTS,
     brain.memory.length + brain.verbs * (ONE + VERB_ARGS),
   )
-  return (row.outputCapacity ?? DEFAULT_OUTPUTS) < room
-    ? [`${where} brain program's output capacity holds its memory and verbs`]
-    : []
 }
 
 /**
- * Whether a brain's program row (an `actors/return-scripts` v2 project row) takes every entry as a signal, every
- * field and every channel, with room in one call's outputs (one per channel write) for its memory and its verbs'
- * six channels each (up to the frame's 128).
+ * A brain's projection frame: its fields (`brainFields`), the entries as signals, its channels
+ * (`brainChannels`) and its output room (a projection numbers each list in code-unit order). The module a brain
+ * names is compiled to exactly this frame; the engine stands the program from it and the module row.
+ */
+function brainFrame(brain: Readonly<Brain>): {
+  fields: string[]
+  signals: string[]
+  channels: string[]
+  outputCapacity: number
+} {
+  return {
+    fields: brainFields(brain),
+    signals: Object.keys(BRAIN_ENTRIES),
+    channels: brainChannels(brain),
+    outputCapacity: brainOutputs(brain),
+  }
+}
+
+/** The I/O bytes of a brain's frame at a module's pages, if it fits them. */
+function frameBytes(brain: Readonly<Brain>, pages: number): number | undefined {
+  try {
+    return returnProjectionV2Layout(
+      brainFields(brain).length,
+      pages,
+      brainOutputs(brain),
+    ).bytes
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Whether a brain's program (an `actors/return-scripts` row by id) is a v2 project module compiled to the brain's
+ * frame: its I/O bytes are the projection layout of the brain's fields at its pages and output room.
  */
 function brainProgramErrors(
   where: string,
@@ -492,19 +517,16 @@ function brainProgramErrors(
       `${where} brain program ${brain.program} is a declared return script`,
     ]
   }
-  const signals = declares(row.signals, Object.keys(BRAIN_ENTRIES))
-  const names =
-    declares(row.fields, brainFields(brain)) &&
-    declares(row.channels, brainChannels(brain))
-  return [
-    ...(signals
-      ? []
-      : [`${where} brain program takes every brain entry as a signal`]),
-    ...(names
-      ? []
-      : [`${where} brain program declares the brain's fields and channels`]),
-    ...roomErrors(where, brain, row),
-  ]
+  if (
+    row.abi !== ONE + ONE ||
+    row.lane !== 'project' ||
+    typeof row.pages !== 'number'
+  ) {
+    return [`${where} brain program is a v2 project module`]
+  }
+  return frameBytes(brain, row.pages) === row.ioBytes
+    ? []
+    : [`${where} brain program is compiled to its brain's frame`]
 }
 
 /** Whether a brain names no more strikes than the file has rows for (cross-section). */
@@ -528,6 +550,7 @@ export {
   BRAIN_VERBS,
   brainChannels,
   brainFields,
+  brainFrame,
   brainProgramErrors,
   brainStrikeErrors,
 }

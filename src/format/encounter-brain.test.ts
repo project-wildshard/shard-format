@@ -1,4 +1,4 @@
-// oxlint-disable typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, eslint/max-statements, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, eslint/max-statements, eslint/max-lines, unicorn/no-null -- a test: fixtures and copies, read as one table per row; a null panel is the schema's own
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
@@ -9,8 +9,10 @@ import {
   BRAIN_VERBS,
   brainChannels,
   brainFields,
+  brainFrame,
 } from './encounter-brain.ts'
 import { EncountersSchema } from './encounters.ts'
+import { returnProjectionV2Layout } from './returnProjectionV2.ts'
 
 import type { EncounterFightContext } from './boss-arena.ts'
 
@@ -243,7 +245,7 @@ test('HA18 (0.113) named breaks: a brain and a floor hold together', (): void =>
   expect(
     parses(floor({ raised: [{ shape: 'box', at: [0, 0], half: [1, 1] }] })),
   ).toBe(false)
-  // a log may lie sunk into the floor, less than its radius
+  // A log may lie sunk into the floor, less than its radius
   const log = { shape: 'log', from: [0, 0], to: [2, 0], radius: 0.3 }
   expect(parses(floor({ raised: [{ ...log, sink: 0.02 }] }))).toBe(true)
   expect(parses(floor({ raised: [{ ...log, sink: 0.3 }] }))).toBe(false)
@@ -260,27 +262,29 @@ test('HA18 (0.113): a brain names declared strike rows', (): void => {
   ])
 })
 
-test('HA18 (0.113): a brain names a return script that takes its entries, fields and channels', (): void => {
-  const brainRow = BRAIN as never
+test('HA18 (0.113): a brain names a v2 project module compiled to its frame', (): void => {
+  const frame = brainFrame(BRAIN as never)
+  const { bytes } = returnProjectionV2Layout(
+    frame.fields.length,
+    1,
+    frame.outputCapacity,
+  )
   const row = {
-    fields: brainFields(brainRow),
-    signals: Object.keys(BRAIN_ENTRIES),
-    channels: brainChannels(brainRow),
-    outputCapacity: 128,
+    id: 'fight-law',
+    abi: 2,
+    lane: 'project',
+    pages: 1,
+    ioBytes: bytes,
   }
   expect(programRules(row)).toEqual([])
   expect(programRules(null)).toEqual([
     'encounter king brain program fight-law is a declared return script',
   ])
-  expect(programRules({ ...row, signals: ['think'] })).toEqual([
-    'encounter king brain program takes every brain entry as a signal',
+  expect(programRules({ ...row, lane: 'decide' })).toEqual([
+    'encounter king brain program is a v2 project module',
   ])
-  const channels = row.channels.slice(1)
-  expect(programRules({ ...row, channels })).toEqual([
-    "encounter king brain program declares the brain's fields and channels",
-  ])
-  expect(programRules({ ...row, outputCapacity: 64 })).toEqual([
-    "encounter king brain program's output capacity holds its memory and verbs",
+  expect(programRules({ ...row, ioBytes: bytes + 64 })).toEqual([
+    "encounter king brain program is compiled to its brain's frame",
   ])
 })
 

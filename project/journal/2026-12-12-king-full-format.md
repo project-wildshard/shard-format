@@ -38,3 +38,17 @@ the engine's deformable floor against the King's room showed his fallen
 beams lie 2 cm into the sand (their top is `2r - 0.02`); without the
 sink the floor under a beam answers 2 cm high and the compare drifts.
 A sink stays under the radius.
+
+## A brain names its module row (king-full-5)
+
+Putting the King's AssemblyScript module beside Nalati's other
+programs showed 0.113's program check could never pass on a real
+product: it looked up `actors/return-scripts` rows by `script.id` and
+read their `v2` names, but a product ships module rows there (`id`,
+`module`, `lane`, `pages`, `ioBytes`) with the names inside the frame.
+A brain's frame is fixed by the brain itself, so `brainFrame` says it
+(fields, the entries, channels, output room) and the check is that the
+named row is a v2 project module compiled to that frame (its I/O bytes
+are the frame's layout). The engine can stand the program from the
+brain and the module row, so no program document has to ship. Still
+open: Nalati already ships the eight modules a product may hold.
