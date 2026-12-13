@@ -306,3 +306,37 @@ test('HA18 (0.113): the brain ABI ids are distinct and fit the projection frame'
   expect(parses(crowded)).toBe(false)
   expect(Math.max(...Object.values(BRAIN_VERBS))).toBeLessThan(100)
 })
+
+test("HA18 (0.113): a brain that shares its module names the module's other names", (): void => {
+  const shares = {
+    fields: ['dt', 'playerX', 'queue'],
+    channels: ['attempts'],
+    signals: ['begin', 'admit'],
+    outputCapacity: 96,
+  }
+  const frame = brainFrame({ ...BRAIN, shares } as never)
+  const own = brainFrame(BRAIN as never)
+  // A name both read is one field
+  expect(frame.fields).toEqual([...own.fields, 'queue'])
+  expect(frame.channels).toEqual([...own.channels, 'attempts'])
+  expect(frame.signals).toEqual([...own.signals, 'admit'])
+  expect(frame.outputCapacity).toBe(96)
+  expect(parses(brain({ shares }))).toBe(true)
+  expect(parses(brain({ shares: { ...shares, outputCapacity: 8 } }))).toBe(
+    false,
+  )
+  const crowded = Array.from({ length: 256 }, slotName)
+  expect(parses(brain({ shares: { ...shares, fields: crowded } }))).toBe(false)
+  const { bytes } = returnProjectionV2Layout(frame.fields.length, 1, 96)
+  const row = { abi: 2, lane: 'project', pages: 1, ioBytes: bytes }
+  const shared = { ...FIGHT, brain: { ...BRAIN, shares } }
+  const rules = (ioBytes: number): string[] =>
+    encounterFightRules([shared as never], {
+      ...CONTEXT,
+      programs: new Map([['fight-law', { ...row, ioBytes }]]),
+    })
+  expect(rules(bytes)).toEqual([])
+  expect(rules(own.fields.length)).toEqual([
+    "encounter king brain program is compiled to its brain's frame",
+  ])
+})

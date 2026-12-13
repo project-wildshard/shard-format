@@ -52,3 +52,15 @@ named row is a v2 project module compiled to that frame (its I/O bytes
 are the frame's layout). The engine can stand the program from the
 brain and the module row, so no program document has to ship. Still
 open: Nalati already ships the eight modules a product may hold.
+
+## A brain may share its module (king-full-5)
+
+The eight-module cap guards the per-level instance budget (9 instances,
+24 MB; the engine's ReturnProgram preflight enforces it), so the King
+does not get a ninth module: his law folds into Nalati's admission
+projection, the one module whose frame has room for his 144 fields and
+214 channels under the 256-name cap. A folded frame is no longer the
+brain's alone, so `brain.shares` names the module's other fields,
+channels and signals and its output room; `brainFrame` joins them (a
+name both read is one field) and the I/O bytes check runs on the join.
+The coordinator made the fold call with Jake away.

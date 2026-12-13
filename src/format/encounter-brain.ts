@@ -105,6 +105,17 @@ type Brain = {
   views: string[]
   lines: string[]
   strikes: string[]
+  shares?: BrainShares
+}
+/**
+ * HA18 (0.113): the names a brain's module answers beyond the brain's own, when the brain shares a module with another
+ * program (a product's modules are a per-level budget): its other fields, channels and signals, and its output room.
+ */
+type BrainShares = {
+  fields: string[]
+  channels: string[]
+  signals: string[]
+  outputCapacity: number
 }
 /** What an encounter row gains. */
 type BrainFight = { brain?: Brain; floor?: Floor }
@@ -300,6 +311,25 @@ function brainChannels(brain: Readonly<Brain>): string[] {
   return [...memoryNames(brain), ...verbs]
 }
 
+/** A frame list with a brain's names and a shared module's others, each once, the brain's first. */
+function joined(
+  own: readonly string[],
+  others: readonly string[] = [],
+): string[] {
+  return [...new Set([...own, ...others])]
+}
+const binding = pipe(
+  string(),
+  regex(/^[A-Za-z_][A-Za-z0-9_.]*$/u),
+  maxLength(MAX_ID),
+)
+const SharesSchema: GenericSchema<BrainShares> = strictObject({
+  fields: uniqueList(binding, NONE, MAX_NAMES),
+  channels: uniqueList(binding, NONE, MAX_NAMES),
+  signals: uniqueList(binding, NONE, MAX_NAMES),
+  outputCapacity: count(ONE, MAX_OUTPUTS),
+})
+
 const BrainSchema: GenericSchema<Brain> = pipe(
   strictObject({
     // The `actors/return-scripts` row whose module the encounter calls (a v2 project module; brainProgramErrors)
@@ -321,6 +351,8 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     lines: pipe(array(label), maxLength(MAX_LINES)),
     // The strike rows its `contact` verb resolves from its body, by index
     strikes: uniqueList(ref, NONE, MAX_STRIKES),
+    // The module's other names, when the brain shares its module with another program (brainFrame joins them)
+    shares: exactOptional(SharesSchema),
   }),
   check(
     (row: Brain): boolean =>
@@ -330,9 +362,19 @@ const BrainSchema: GenericSchema<Brain> = pipe(
   ),
   check(
     (row: Brain): boolean =>
-      brainFields(row).length <= MAX_NAMES &&
-      brainChannels(row).length <= MAX_NAMES,
+      joined(brainFields(row), row.shares?.fields).length <= MAX_NAMES &&
+      joined(brainChannels(row), row.shares?.channels).length <= MAX_NAMES,
     'a brain fits a projection frame: 256 fields and 256 channels',
+  ),
+  check(
+    (row: Brain): boolean =>
+      row.shares === undefined ||
+      row.shares.outputCapacity >=
+        Math.min(
+          MAX_OUTPUTS,
+          row.memory.length + row.verbs * (ONE + VERB_ARGS),
+        ),
+    "a shared module's output room holds the brain's memory and verbs",
   ),
   check(
     (row: Brain): boolean =>
@@ -469,7 +511,8 @@ function brainOutputs(brain: Readonly<Brain>): number {
 
 /**
  * A brain's projection frame: its fields (`brainFields`), the entries as signals, its channels
- * (`brainChannels`) and its output room (a projection numbers each list in code-unit order). The module a brain
+ * (`brainChannels`) and its output room, joined with `shares` when the brain shares its module (a projection
+ * numbers each list in code-unit order). The module a brain
  * names is compiled to exactly this frame; the engine stands the program from it and the module row.
  */
 function brainFrame(brain: Readonly<Brain>): {
@@ -478,21 +521,23 @@ function brainFrame(brain: Readonly<Brain>): {
   channels: string[]
   outputCapacity: number
 } {
+  const { shares } = brain
   return {
-    fields: brainFields(brain),
-    signals: Object.keys(BRAIN_ENTRIES),
-    channels: brainChannels(brain),
-    outputCapacity: brainOutputs(brain),
+    fields: joined(brainFields(brain), shares?.fields),
+    signals: joined(Object.keys(BRAIN_ENTRIES), shares?.signals),
+    channels: joined(brainChannels(brain), shares?.channels),
+    outputCapacity: shares?.outputCapacity ?? brainOutputs(brain),
   }
 }
 
 /** The I/O bytes of a brain's frame at a module's pages, if it fits them. */
 function frameBytes(brain: Readonly<Brain>, pages: number): number | undefined {
   try {
+    const frame = brainFrame(brain)
     return returnProjectionV2Layout(
-      brainFields(brain).length,
+      frame.fields.length,
       pages,
-      brainOutputs(brain),
+      frame.outputCapacity,
     ).bytes
   } catch {
     return undefined
