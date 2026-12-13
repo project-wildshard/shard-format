@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.113.0 (2026-12-13)
+
+- Deletes sim/enemy-placement.json, the chapter wake, quest.body-scripts and riding.mounted.
+- Deletes the encounter respawn: the chain lifts an old one into a world/waypoints respawn post.
+- Movers gain a winch door mode (cabin doors).
+- An encounter can run its fight from an in-step brain, with its own floor, hazards and boss spawn.
+
 ## v0.112.0 (2026-12-12)
 
 - A boss panel names its parts, quest guides can be placed in the world, and a chapter whose fight names its flags needs no wake row.
