@@ -442,3 +442,49 @@ test('HA18 (0.114): the Titan\'s memory fits: 171 slots, 3 tracked adds, mount, 
   expect(BRAIN_ENTRIES.tie).toBe(12)
   expect(BRAIN_ENTRIES.seal).toBe(13)
 })
+
+test('HA18 (0.114): a brain may ask the host the ground under a point', (): void => {
+  // the Titan's law reads the ground under the spear's point and a charging rider: `ground` declares the
+  // projection's ground-height queries, which the owner host serves; no field, channel or signal is spent
+  expect(parses(brain({ ground: true }))).toBe(true)
+  expect(parses(brain({ ground: false }))).toBe(false)
+  expect(parses(brain({ ground: 1 }))).toBe(false)
+  const own = brainFrame(BRAIN as never)
+  const asks = brainFrame({ ...BRAIN, ground: true } as never)
+  expect(own.queries).toBeUndefined()
+  expect(asks.queries).toEqual(['groundHeight'])
+  expect({ ...asks, queries: undefined }).toEqual({
+    ...own,
+    queries: undefined,
+  })
+  // the queries' banks are in the frame's I/O bytes: a module compiled with them is the brain's only when it asks
+  const plain = returnProjectionV2Layout(
+    own.fields.length,
+    1,
+    own.outputCapacity,
+  ).bytes
+  const ground = returnProjectionV2Layout(
+    own.fields.length,
+    1,
+    own.outputCapacity,
+    undefined,
+    ['groundHeight'],
+  ).bytes
+  expect(ground).toBeGreaterThan(plain)
+  const row = {
+    id: 'fight-law',
+    abi: 2,
+    lane: 'project',
+    pages: 1,
+    ioBytes: ground,
+  }
+  const rules = (fight: Json): string[] =>
+    encounterFightRules([fight as never], {
+      ...CONTEXT,
+      programs: new Map([['fight-law', row]]) as never,
+    })
+  expect(rules(brain({ ground: true }))).toEqual([])
+  expect(rules(FIGHT)).toEqual([
+    "encounter king brain program is compiled to its brain's frame",
+  ])
+})

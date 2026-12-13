@@ -113,6 +113,7 @@ type Brain = {
   body?: BrainBody
   track?: number
   mount?: true
+  ground?: true
   weather?: BrainWeather
   field?: BrainRows
   movers?: BrainRows & { count: number }
@@ -439,6 +440,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     track: exactOptional(count(ONE, MAX_ADDS)),
     // HA18 (0.114): the target's seat (`mounted`) and the `dismount` and `steed` verbs
     mount: exactOptional(literal(true)),
+    // HA18 (0.114): the brain asks the host the ground's height under a point (the Titan: under the spear's point and
+    // a charging rider): its projection declares ground-height queries the owner host serves, no field or channel
+    ground: exactOptional(literal(true)),
     weather: exactOptional(strictObject({ strike: ref, clearing: ref })),
     // HA18 (0.114): a spreading cell field the brain lights and steps (the Titan's grass fire)
     field: exactOptional(strictObject(RowsSchema)),
@@ -669,7 +673,7 @@ function brainOutputs(brain: Readonly<Brain>): number {
 /**
  * A brain's projection frame: its fields (`brainFields`), the entries as signals, its channels
  * (`brainChannels`) and its output room, joined with `shares` when the brain shares its module (a projection
- * numbers each list in code-unit order). The module a brain
+ * numbers each list in code-unit order), and its ground-height queries when it has `ground`. The module a brain
  * names is compiled to exactly this frame; the engine stands the program from it and the module row.
  */
 function brainFrame(brain: Readonly<Brain>): {
@@ -677,6 +681,7 @@ function brainFrame(brain: Readonly<Brain>): {
   signals: string[]
   channels: string[]
   outputCapacity: number
+  queries?: ['groundHeight']
 } {
   const { shares } = brain
   return {
@@ -684,6 +689,9 @@ function brainFrame(brain: Readonly<Brain>): {
     signals: joined(brainEntries(brain), shares?.signals),
     channels: joined(brainChannels(brain), shares?.channels),
     outputCapacity: shares?.outputCapacity ?? brainOutputs(brain),
+    ...(brain.ground === true
+      ? { queries: ['groundHeight'] as ['groundHeight'] }
+      : {}),
   }
 }
 
@@ -695,6 +703,8 @@ function frameBytes(brain: Readonly<Brain>, pages: number): number | undefined {
       frame.fields.length,
       pages,
       frame.outputCapacity,
+      undefined,
+      frame.queries,
     ).bytes
   } catch {
     return undefined

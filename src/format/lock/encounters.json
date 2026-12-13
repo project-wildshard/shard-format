@@ -47,6 +47,8 @@
   "./encounters#EncountersSchema[].brain?.field?": {"type":"strict_object","expects":"Object"},
   "./encounters#EncountersSchema[].brain?.field?.program": {"ref":"./encounters#EncountersSchema[].brain?.body?.specimen"},
   "./encounters#EncountersSchema[].brain?.field?.rows": {"ref":"./encounters#EncountersSchema[].brain?.body?.specimen"},
+  "./encounters#EncountersSchema[].brain?.ground": {"type":"exact_optional","expects":"true"},
+  "./encounters#EncountersSchema[].brain?.ground?": {"type":"literal","expects":"true","literal":true},
   "./encounters#EncountersSchema[].brain?.lines": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
   "./encounters#EncountersSchema[].brain?.lines[]": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=200","requirement":200}]},
   "./encounters#EncountersSchema[].brain?.marks": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=0","requirement":0},{"kind":"validation","type":"max_length","expects":"<=32","requirement":32},{"kind":"validation","type":"check","expects":null,"requirement":"fn:3c6baa1909bd485a"}]},
