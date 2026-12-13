@@ -156,19 +156,21 @@ export const EncountersSchema: v.GenericSchema<
 export function encounterRules(
   rows: ShardEncounters,
   entities: readonly string[],
-  panels: readonly { id: string; encounter: string }[],
-  bossSpawns: readonly string[] = [],
+  refs: Readonly<{
+    panels: readonly { id: string; encounter: string }[]
+    bossSpawns?: readonly string[]
+  }>,
 ): string[] {
   const errors: string[] = []
   for (const row of rows) {
     const brained =
       (row as { readonly brain?: object }).brain !== undefined &&
-      bossSpawns.includes(row.entity)
+      (refs.bossSpawns ?? []).includes(row.entity)
     if (!entities.includes(row.entity) && !brained)
       errors.push('declared encounter actor')
     if (
       row.panel !== null &&
-      !panels.some(p => p.id === row.panel && p.encounter === row.id)
+      !refs.panels.some(p => p.id === row.panel && p.encounter === row.id)
     )
       errors.push('declared matching boss panel')
     for (const step of row.phases) {

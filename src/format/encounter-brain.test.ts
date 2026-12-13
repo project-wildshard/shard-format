@@ -343,16 +343,19 @@ test("HA18 (0.113): a brain that shares its module names the module's other name
 
 test('HA18 (0.113): a brain-run encounter may name a runtime boss spawn', (): void => {
   const row = { ...FIGHT, entity: 'room-king', panel: null } as never
-  expect(encounterRules([row], [], [], ['room-king'])).toEqual([])
-  expect(encounterRules([row], [], [])).toEqual(['declared encounter actor'])
-  // without a brain, a runtime boss spawn is no encounter actor
+  expect(
+    encounterRules([row], [], { panels: [], bossSpawns: ['room-king'] }),
+  ).toEqual([])
+  expect(encounterRules([row], [], { panels: [] })).toEqual([
+    'declared encounter actor',
+  ])
+  // Without a brain, a runtime boss spawn is no encounter actor
   const { brain: _brain, hazards: _hazards, ...plain } = FIGHT
   expect(
     encounterRules(
       [{ ...plain, entity: 'room-king', panel: null } as never],
       [],
-      [],
-      ['room-king'],
+      { panels: [], bossSpawns: ['room-king'] },
     ),
   ).toEqual(['declared encounter actor'])
 })

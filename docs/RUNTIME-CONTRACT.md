@@ -311,7 +311,7 @@ reads (J90). They ship only in `shard.json` `admission.server`: never in `files`
 fetch one (J91). The plan's `features[]` each name a server host:
 
 <!-- generated:server -->
-`server/native-assembly.json` `features[].host`, 40 hosts:
+`server/native-assembly.json` `features[].host`, 39 hosts:
 
 | Host | Users |
 | --- | --- |

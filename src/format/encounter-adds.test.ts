@@ -48,7 +48,7 @@ function rules(adds: readonly string[]): string[] {
   return encounterRules(
     parsed.output,
     ['warden:1', 'imp:1', 'imp:2', 'imp:3'],
-    [],
+    { panels: [] },
   )
 }
 

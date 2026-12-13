@@ -1815,11 +1815,143 @@
     },
     {
       "path": "./encounters#EncountersSchema[].respawn",
-      "migration": "ha29-spawn-posts"
+      "noFileChange": "HOST-AUDIT HA29 D (format 0.113, lanes ha29-zones and r145): the encounter respawn leaves the schema without a version bump; the 0.1.0.6 step ha29-spawn-posts (revision 2, so the chain id moves and stored copies run again) lifts an old row's respawn into a world/waypoints post and strips it, and its repair mends a file already at 0.1.0.6 that still names one (proof-stranger r3's shape). No engine pin or production head names one since Brasscap r22 (engine 31d875c94); every live, staging and preview head replays (29/29, 2026-12-13)."
     },
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[].respawn",
-      "migration": "ha29-spawn-posts"
+      "noFileChange": "HOST-AUDIT HA29 D (format 0.113, lanes ha29-zones and r145): the encounter respawn leaves the schema without a version bump; the 0.1.0.6 step ha29-spawn-posts (revision 2, so the chain id moves and stored copies run again) lifts an old row's respawn into a world/waypoints post and strips it, and its repair mends a file already at 0.1.0.6 that still names one (proof-stranger r3's shape). No engine pin or production head names one since Brasscap r22 (engine 31d875c94); every live, staging and preview head replays (29/29, 2026-12-13)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.step",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.reward",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.input",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.slots",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.rows",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.step",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.grants",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.groups",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.id",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.input.aim",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.input.attack",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.input.pitch",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.input.swap",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.step",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.target",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.view",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|32",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options both leave the native plan feature union, so every later option is the same row two indexes lower and the diff pairs unlike rows; no file changes: no engine pin or production head names either deleted host (W4 rule 11), and every other row keeps its fields."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31.host",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the HA19 quest.body-scripts and HA17 riding.mounted options leave the native plan feature union, so every later option is the same row up to two indexes lower and the diff pairs unlike hosts; no file changes: no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./primitives#PRIMITIVES",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the quest family loses quest.body-scripts (HA19) and the riding family loses riding.mounted (HA17); every other host and switch is unchanged, and no engine pin or production head names either deleted host (W4 rule 11)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[]",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): an encounter's checks gain the King's optional brain module, boss spawn, floor (with its sunk log) and in-step hazards rows (f95b570b..bb8949e8), and lose the respawn rule with the respawn field (HA29 D, whose step ha29-spawn-posts lifts it into a post); a row that passed and names no respawn still passes."
+    },
+    {
+      "path": "./moverMotion#MOVER_DRIVER_MODULES",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the table gains door, the native-only driver identity of the winch door mode (HA12 cabin doors, 9eb3f913); every existing identity is unchanged, so no admitted file changes."
+    },
+    {
+      "path": "./runtime-hosts.json#json",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): the engine host table loses quest.body-scripts (HA19) and riding.mounted (HA17); docs only, no shard file field."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[]",
+      "noFileChange": "HOST-AUDIT format 0.113 bundle (lane r145): an encounter's checks gain the King's optional brain module, boss spawn, floor (with its sunk log) and in-step hazards rows (f95b570b..bb8949e8), and lose the respawn rule with the respawn field (HA29 D, whose step ha29-spawn-posts lifts it into a post); a row that passed and names no respawn still passes."
     }
   ]
 }

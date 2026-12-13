@@ -121,6 +121,8 @@ function namesRespawn(shard: Readonly<MigratingShard>): boolean {
 const spawnPosts: FormatMigration = {
   id: 'ha29-spawn-posts',
   to: CURRENT,
+  /** 2 (format 0.113, HA29 D): the step also strips each row's `respawn`, so 0.112's copies run again. */
+  revision: 2,
   touches: 'data',
   affects: [],
   apply: (shard: MigratingShard): void => {

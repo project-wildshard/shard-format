@@ -307,7 +307,9 @@ test('HA18: the fight names declared strikes, movers, tags and interior pages; i
     'encounter warden hazard strike freeze',
     "encounter warden windup at or above the population's least wind-up (HD40)",
   ])
-  expect(encounterRules([FIGHT as never], ['warden-body'], [])).toEqual([])
+  expect(
+    encounterRules([FIGHT as never], ['warden-body'], { panels: [] }),
+  ).toEqual([])
 })
 
 test('HA18: a reset arena still switches the arena primitive on', (): void => {
