@@ -67,19 +67,32 @@ const page = {
   },
   landmarks: [],
 }
-const { hearth: _h, sunParam: _s, lampsParam: _l, shadeParam: _d, nightShade: _n, ...hearthless } = page.buildings
+const {
+  hearth: _h,
+  sunParam: _s,
+  lampsParam: _l,
+  shadeParam: _d,
+  nightShade: _n,
+  ...hearthless
+} = page.buildings
 
 describe('forest page hearth params (HA12)', (): void => {
   it('admits a page with its hearth params', (): void => {
     expect(safeParse(ForestPageSchema, page).success).toBe(true)
   })
   it('admits a page with none of them', (): void => {
-    const parsed = safeParse(ForestPageSchema, { ...page, buildings: hearthless })
+    const parsed = safeParse(ForestPageSchema, {
+      ...page,
+      buildings: hearthless,
+    })
     expect(parsed.success).toBe(true)
     expect(parsed.success && parsed.output.buildings.hearth).toBe(undefined)
   })
   it('refuses a page with some of them', (): void => {
-    const parsed = safeParse(ForestPageSchema, { ...page, buildings: { ...hearthless, hearth: 'h' } })
+    const parsed = safeParse(ForestPageSchema, {
+      ...page,
+      buildings: { ...hearthless, hearth: 'h' },
+    })
     expect(parsed.issues?.map((issue): string => issue.message)).toEqual([
       'Forest page hearth params come all together or not at all',
     ])

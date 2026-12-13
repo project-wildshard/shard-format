@@ -1394,22 +1394,17 @@
    "unicorn(max-nested-calls)": 16
   },
   "src/format/forestPage.ts": {
-   "eslint(capitalized-comments)": 1,
-   "eslint(curly)": 8,
-   "eslint(id-length)": 35,
-   "eslint(max-statements)": 1,
-   "eslint(no-continue)": 1,
-   "eslint(no-magic-numbers)": 31,
-   "eslint(no-plusplus)": 2,
-   "eslint(sort-vars)": 3,
+   "eslint(id-length)": 19,
+   "eslint(no-magic-numbers)": 23,
+   "eslint(sort-vars)": 2,
    "import(consistent-type-specifier-style)": 2,
-   "import(exports-last)": 13,
-   "import(group-exports)": 16,
+   "import(exports-last)": 9,
+   "import(group-exports)": 10,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 5,
-   "typescript(prefer-readonly-parameter-types)": 3,
+   "typescript(explicit-function-return-type)": 3,
+   "typescript(prefer-readonly-parameter-types)": 2,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 59
+   "unicorn(max-nested-calls)": 56
   },
   "src/format/forestWeather.ts": {
    "eslint(capitalized-comments)": 2,
@@ -3286,7 +3281,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(switch-case-braces)": 89
+   "unicorn(switch-case-braces)": 88
   },
   "src/format/returnProgramDocument.ts": {
    "eslint(id-length)": 1,

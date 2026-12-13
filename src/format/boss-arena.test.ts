@@ -574,7 +574,16 @@ test('HOST-AUDIT HA29 (Codex r3): a post with no yaw faces 0; a tag place resolv
 })
 
 test('HOST-AUDIT HA18 (0.114): an encounter may name where its reward stands', (): void => {
-  expect(safeParse(EncountersSchema, [{ ...FIGHT, reward: { at: [4, 0, -2] } }]).success).toBe(true)
-  expect(safeParse(EncountersSchema, [{ ...FIGHT, reward: { at: [4, 0] } }]).success).toBe(false)
-  expect(safeParse(EncountersSchema, [{ ...FIGHT, reward: { at: [4, 0, -2], yaw: 1 } }]).success).toBe(false)
+  expect(
+    safeParse(EncountersSchema, [{ ...FIGHT, reward: { at: [4, 0, -2] } }])
+      .success,
+  ).toBe(true)
+  expect(
+    safeParse(EncountersSchema, [{ ...FIGHT, reward: { at: [4, 0] } }]).success,
+  ).toBe(false)
+  expect(
+    safeParse(EncountersSchema, [
+      { ...FIGHT, reward: { at: [4, 0, -2], yaw: 1 } },
+    ]).success,
+  ).toBe(false)
 })

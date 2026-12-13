@@ -53,6 +53,8 @@ const arena = v.strictObject({
   ...ARENA_PLACE_ENTRIES,
 })
 const capExempt = v.exactOptional(v.literal(true))
+// HOST-AUDIT HA18 (0.114): where its reward stands, when the fight's host places none of its own (an open arena)
+const reward = v.exactOptional(v.strictObject({ at: point }))
 /** Only a boss starts, and only a boss skips the fight cap. */
 function bossOnly(
   row: Readonly<{
@@ -96,8 +98,7 @@ const encounter = v.pipe(
     arena,
     intro: duration,
     introShort: duration,
-    // HOST-AUDIT HA18 (0.114): where its reward stands, when the fight's host places none of its own (an open arena)
-    reward: v.exactOptional(v.strictObject({ at: point })),
+    reward,
     phases: v.pipe(v.array(phase), v.minLength(1), v.maxLength(16)),
     ...ENCOUNTER_FIGHT_ENTRIES,
     // HOST-AUDIT HA18 (0.113): an in-step brain and a deformable floor (encounter-brain.ts)
@@ -166,11 +167,11 @@ export function encounterRules(
 ): string[] {
   const errors: string[] = []
   for (const row of rows) {
-    const brain = (row as { readonly brain?: { readonly body?: { readonly kind: string } } }).brain
-    // HA18 (0.114): a brain's posed body is its own (no creature, no spawn), so it names no actor
+    // HA18: a brain may name a runtime boss spawn (0.113); a posed body is the brain's own, so it names no actor (0.114)
     const brained =
-      brain !== undefined &&
-      ((refs.bossSpawns ?? []).includes(row.entity) || brain.body?.kind === 'posed')
+      row.brain !== undefined &&
+      ((refs.bossSpawns ?? []).includes(row.entity) ||
+        row.brain.body?.kind === 'posed')
     if (!entities.includes(row.entity) && !brained)
       errors.push('declared encounter actor')
     if (

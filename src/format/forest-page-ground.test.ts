@@ -1,4 +1,4 @@
-// oxlint-disable id-length, typescript/prefer-readonly-parameter-types -- a swing's axes are x and z; valibot's issues are its own mutable type
+// oxlint-disable id-length -- a swing's axes are x and z
 import { safeParse } from 'valibot'
 import { describe, expect, it } from 'vitest'
 
@@ -75,11 +75,16 @@ const page = {
   landmarks: [],
 }
 const { ground: _unused, ...bare } = page
-const named = { ...bare, lanterns: { ...bare.lanterns, appearance: 'look/cover-appearance.json' } }
+const named = {
+  ...bare,
+  lanterns: { ...bare.lanterns, appearance: 'look/cover-appearance.json' },
+}
 
 describe('forest page floor cover (HA12, deleted)', (): void => {
   it('refuses a page that names a ground', (): void => {
-    expect(safeParse(ForestPageSchema, { ...named, ground: page.ground }).success).toBe(false)
+    expect(
+      safeParse(ForestPageSchema, { ...named, ground: page.ground }).success,
+    ).toBe(false)
   })
   it('refuses a page whose lanterns name no appearance', (): void => {
     expect(safeParse(ForestPageSchema, bare).success).toBe(false)

@@ -95,10 +95,7 @@ function pageWord(
 const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
   pageWord('pages.biome-page', {
     kinds: ['world.forest-page'],
-    files: [
-      'world/forest-page.json',
-      'world/building-sites.json',
-    ],
+    files: ['world/forest-page.json', 'world/building-sites.json'],
     replacement:
       'world/pages ground pages (terrain material, shadow flags by tag, scatter), indoor pages for roofs, and world/tags-tagged lamps in a lamp map',
   }),

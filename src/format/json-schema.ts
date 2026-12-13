@@ -116,10 +116,7 @@ import {
   BurstFlyerSchema,
 } from './flyers.ts'
 import { ForestNativeInputsSchema } from './forestNativeInputs.ts'
-import {
-  ForestPageSchema,
-  LivingPageSitesSchema,
-} from './forestPage.ts'
+import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts'
 import { ForestWeatherSchema } from './forestWeather.ts'
 import { GraphArmsSchema } from './graphArmsRows.ts'
 import {

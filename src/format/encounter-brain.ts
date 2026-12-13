@@ -322,6 +322,24 @@ function memoryNames(brain: Readonly<Brain>): string[] {
   )
 }
 
+/** HA18 (0.114): the fields a brain's pieces add, after the add slots, so a brain without them keeps its frame. */
+function pieceFields(brain: Readonly<Brain>): string[] {
+  const tracked = Array.from(
+    { length: brain.track ?? NONE },
+    (_unused: unknown, slot: number): number => slot,
+  )
+  return [
+    ...(brain.mount === true ? ['mounted'] : []),
+    ...(brain.weather === undefined ? [] : ['storm', 'flash']),
+    // The encounter's state (0 dormant, 1 armed, 2 intro, 3 fight, 4 beat, 5 victory): its threshold reads it
+    ...(brain.prompt === undefined ? [] : ['boss']),
+    ...tracked.flatMap((slot: number): string[] => [
+      `add.${String(slot)}.x`,
+      `add.${String(slot)}.z`,
+    ]),
+  ]
+}
+
 /** A brain's whole field list: its memory, the call's fields, its marks and the add slots. */
 function brainFields(brain: Readonly<Brain>): string[] {
   const adds: string[] = []
@@ -337,27 +355,6 @@ function brainFields(brain: Readonly<Brain>): string[] {
     ...adds,
     ...pieceFields(brain),
   ]
-}
-
-/** HA18 (0.114): the fields a brain's pieces add, after the add slots, so a brain without them keeps its frame. */
-function pieceFields(brain: Readonly<Brain>): string[] {
-  const fields: string[] = []
-  if (brain.mount === true) {
-    fields.push('mounted')
-  }
-  if (brain.weather !== undefined) {
-    fields.push('storm', 'flash')
-  }
-  if (brain.prompt !== undefined) {
-    // the encounter's state (0 dormant, 1 armed, 2 intro, 3 fight, 4 beat, 5 victory): its threshold reads it
-    fields.push('boss')
-  }
-  if (brain.track !== undefined) {
-    for (let slot = NONE; slot < brain.track; slot += ONE) {
-      fields.push(`add.${String(slot)}.x`, `add.${String(slot)}.z`)
-    }
-  }
-  return fields
 }
 
 /** The entries a brain answers: `tie` and `seal` only with a prompt (the encounter's threshold). */
@@ -452,7 +449,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     ),
     // HA18 (0.114): a prompt the brain sizes and labels (the `tie` entry answers its press)
     prompt: exactOptional(
-      strictObject({ labels: pipe(array(label), minLength(ONE), maxLength(MAX_PROMPTS)) }),
+      strictObject({
+        labels: pipe(array(label), minLength(ONE), maxLength(MAX_PROMPTS)),
+      }),
     ),
   }),
   check(
@@ -767,4 +766,13 @@ export {
   brainProgramErrors,
   brainStrikeErrors,
 }
-export type { Brain, BrainBody, BrainFight, BrainProgram, BrainRows, BrainWeather, Floor, Raised }
+export type {
+  Brain,
+  BrainBody,
+  BrainFight,
+  BrainProgram,
+  BrainRows,
+  BrainWeather,
+  Floor,
+  Raised,
+}

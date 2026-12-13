@@ -376,7 +376,11 @@ const TITAN_PIECES: Json = {
   mount: true,
   weather: { strike: 'lightning', clearing: 'clearing' },
   field: { rows: 'world/meadow.json', program: 'nalati.pasture.projection' },
-  movers: { rows: 'combat/titan-fight.json', program: 'nalati.pasture.projection', count: 3 },
+  movers: {
+    rows: 'combat/titan-fight.json',
+    program: 'nalati.pasture.projection',
+    count: 3,
+  },
   prompt: { labels: ['Tie the strip', 'Tie it on foot', 'Tie it quiet'] },
 }
 
@@ -384,10 +388,17 @@ test('HA18 (0.114): a brain takes a posed body, tracked adds, mount, weather, a 
   expect(parses(brain(TITAN_PIECES))).toBe(true)
   const frame = brainFrame({ ...BRAIN, ...TITAN_PIECES } as never)
   const own = brainFrame(BRAIN as never)
-  // the pieces' fields come after the add slots: a brain without them keeps its frame (the King's module)
+  // The pieces' fields come after the add slots: a brain without them keeps its frame (the King's module)
   expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
-  // mount, weather (storm, its flash), the threshold's encounter state, then the tracked adds' positions
-  expect(frame.fields.slice(own.fields.length, own.fields.length + 6)).toEqual(['mounted', 'storm', 'flash', 'boss', 'add.0.x', 'add.0.z'])
+  // Mount, weather (storm, its flash), the threshold's encounter state, then the tracked adds' positions
+  expect(frame.fields.slice(own.fields.length, own.fields.length + 6)).toEqual([
+    'mounted',
+    'storm',
+    'flash',
+    'boss',
+    'add.0.x',
+    'add.0.z',
+  ])
   expect(frame.fields.length).toBe(own.fields.length + 4 + 6)
   expect(frame.signals).toEqual([...own.signals, 'tie', 'seal'])
   expect(own.signals).not.toContain('tie')
@@ -416,8 +427,8 @@ test('HA18 (0.114) named breaks: the pieces hold together', (): void => {
   }
 })
 
-test('HA18 (0.114): the Titan\'s memory fits: 171 slots, 3 tracked adds, mount, weather and 14 verbs', (): void => {
-  // counted from Nalati's built rows (engine titanLawBrain): life 40, clocks 66, support 1, 3 riders x 8, gate 9, the
+test("HA18 (0.114): the Titan's memory fits: 171 slots, 3 tracked adds, mount, weather and 14 verbs", (): void => {
+  // Counted from Nalati's built rows (engine titanLawBrain): life 40, clocks 66, support 1, 3 riders x 8, gate 9, the
   // accumulators among them, pose 7, looks 4, spear 3, fire and boundary 4, and 6 slots an update carries across its
   // `again` rounds
   const memory = Array.from({ length: 171 }, slotName).map(
@@ -429,10 +440,10 @@ test('HA18 (0.114): the Titan\'s memory fits: 171 slots, 3 tracked adds, mount, 
   expect(frame.fields.length).toBe(171 + BRAIN_FIELDS.length + 32 + 4 + 6)
   expect(frame.fields.length).toBeLessThanOrEqual(256)
   expect(frame.channels.length).toBe(171 + 14 * 6)
-  // one more verb is past the frame's channels, and so are all sixteen add slots' positions
+  // One more verb is past the frame's channels, and so are all sixteen add slots' positions
   expect(parses(brain({ ...titan, verbs: 15 }))).toBe(false)
   expect(parses(brain({ ...titan, track: 16 }))).toBe(false)
-  // the memory's cap is 192 slots
+  // The memory's cap is 192 slots
   const over = Array.from({ length: 193 }, slotName).map(
     (field: string): Json => ({ field, initial: 0 }),
   )
@@ -444,7 +455,7 @@ test('HA18 (0.114): the Titan\'s memory fits: 171 slots, 3 tracked adds, mount, 
 })
 
 test('HA18 (0.114): a brain may ask the host the ground under a point', (): void => {
-  // the Titan's law reads the ground under the spear's point and a charging rider: `ground` declares the
+  // The Titan's law reads the ground under the spear's point and a charging rider: `ground` declares the
   // projection's ground-height queries, which the owner host serves; no field, channel or signal is spent
   expect(parses(brain({ ground: true }))).toBe(true)
   expect(parses(brain({ ground: false }))).toBe(false)
@@ -457,7 +468,7 @@ test('HA18 (0.114): a brain may ask the host the ground under a point', (): void
     ...own,
     queries: undefined,
   })
-  // the queries' banks are in the frame's I/O bytes: a module compiled with them is the brain's only when it asks
+  // The queries' banks are in the frame's I/O bytes: a module compiled with them is the brain's only when it asks
   const plain = returnProjectionV2Layout(
     own.fields.length,
     1,
@@ -481,7 +492,7 @@ test('HA18 (0.114): a brain may ask the host the ground under a point', (): void
   const rules = (fight: Json): string[] =>
     encounterFightRules([fight as never], {
       ...CONTEXT,
-      programs: new Map([['fight-law', row]]) as never,
+      programs: new Map([['fight-law', row]]),
     })
   expect(rules(brain({ ground: true }))).toEqual([])
   expect(rules(FIGHT)).toEqual([
@@ -497,8 +508,12 @@ test('HA18 (0.114): a brain whose body is posed (its own, no creature) names no 
     brain: { ...(FIGHT['brain'] as Json), ...TITAN_PIECES },
   } as never
   expect(encounterRules([posed], [], { panels: [] })).toEqual([])
-  // a creature-bodied brain still names a declared actor or a runtime boss spawn
+  // A creature-bodied brain still names a declared actor or a runtime boss spawn
   expect(
-    encounterRules([{ ...FIGHT, entity: 'storm-titan', panel: null } as never], [], { panels: [] }),
+    encounterRules(
+      [{ ...FIGHT, entity: 'storm-titan', panel: null } as never],
+      [],
+      { panels: [] },
+    ),
   ).toEqual(['declared encounter actor'])
 })
