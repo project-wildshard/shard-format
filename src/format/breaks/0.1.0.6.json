@@ -1672,6 +1672,14 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|17.host",
       "noFileChange": "HOST-AUDIT HA19 (lane w4-readers): the quest.body-scripts option leaves the native plan feature union, so every later option is the same row one index lower; no file changes: no engine pin or production head names the host when this lands (rule 11), the engine stands shard-bound body scripts from sim/bodies and sim/scripts"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|13.wake",
+      "noFileChange": "HOST-AUDIT HA18 D (lanes w4-deletes, zones-small): quest.chapter names no wake row; the fight wakes on its encounter's own flags with a ui/ui boss panel (Driftwood's panel and unwake switches, r23 and on). Gate: no engine pin or production head may name it (Driftwood 0.0.23 is both before this lands)"
+    },
+    {
+      "path": "./deprecations#boss.ground",
+      "noFileChange": "HOST-AUDIT HA18 D (lanes w4-deletes, zones-small): the deprecation's word list loses quests/wake-boss.json, which this step deletes; no file it flagged changes meaning"
     }
   ]
 }
