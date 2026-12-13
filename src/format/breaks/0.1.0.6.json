@@ -1680,6 +1680,8 @@
     {
       "path": "./deprecations#boss.ground",
       "noFileChange": "HOST-AUDIT HA18 D (lanes w4-deletes, zones-small): the deprecation's word list loses quests/wake-boss.json, which this step deletes; no file it flagged changes meaning"
+    },
+    {
       "path": "./encounters#EncountersSchema[].hazards[]",
       "noFileChange": "HOST-AUDIT HA18 (0.113): the hazard check widens: a driven hazard (drive: 'brain', with band, jump, push, once, chance, damage) is new and `every` is optional only for it; every hazard an old file carries still needs `every` and takes none of the new fields, so every file that held still holds (encounter-brain.test.ts)"
     },
