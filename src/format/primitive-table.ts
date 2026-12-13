@@ -206,11 +206,7 @@ const TABLE: readonly Primitive[] = [
     name: 'quest',
     row: 'FP16',
     on: { section: 'server/quest', path: ['hosts'] },
-    hosts: [
-      'quest.chapter',
-      'quest.kill-steps',
-      'quest.composition',
-    ],
+    hosts: ['quest.chapter', 'quest.kill-steps', 'quest.composition'],
   },
   {
     name: 'grapple',

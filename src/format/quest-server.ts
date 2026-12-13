@@ -44,10 +44,7 @@ const MIN_HOSTS = 1
 type NativeQuestHostRow = Extract<
   NativeAssemblyFeature,
   {
-    host:
-      | 'quest.composition'
-      | 'quest.chapter'
-      | 'quest.kill-steps'
+    host: 'quest.composition' | 'quest.chapter' | 'quest.kill-steps'
   }
 >
 

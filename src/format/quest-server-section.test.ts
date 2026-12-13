@@ -33,11 +33,7 @@ const section = {
 function on(sections: ReadonlyMap<string, unknown>): string[] {
   return derivePrimitives(sections).map((row): string => row.name)
 }
-const QUEST_HOSTS = [
-  'quest.chapter',
-  'quest.kill-steps',
-  'quest.composition',
-]
+const QUEST_HOSTS = ['quest.chapter', 'quest.kill-steps', 'quest.composition']
 
 test('server/quest holds the quest rows a native plan holds, at version 1', (): void => {
   expect(parsePlatformDataSection('server/quest', section)).toEqual(section)
