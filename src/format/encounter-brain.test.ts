@@ -720,3 +720,53 @@ test('HA18 (0.115): a roster brain answers `ask`: the host asks it to stand or d
   expect(BRAIN_ENTRIES.ask).toBe(16)
   distinctIds()
 })
+
+test('HA18 (0.115): a brain folds into a batched module: its frame carries the batch, its room a verb and `again`', (): void => {
+  // Nalati's night patrol shares the weather module, which answers 16 batched requests a call: four pages hold an
+  // output room of 102 there, so a call carries the brain's moved memory, a verb and `again` (the rest comes after)
+  const batch = { requests: 16, rows: 4096 }
+  const shares = {
+    fields: ['dt', 'storm'],
+    channels: ['flash'],
+    signals: ['tick'],
+    outputCapacity: 30,
+    batch,
+  }
+  const frame = brainFrame({ ...BRAIN, shares } as never)
+  expect(frame).toMatchObject({ outputCapacity: 30, batch })
+  expect(
+    brainFrame({ ...BRAIN, shares: { ...shares, batch: undefined } } as never),
+  ).not.toHaveProperty('batch')
+  expect(parses(brain({ shares }))).toBe(true)
+  // Memory (2), one verb and `again` (6 channels each) is the least room a call needs
+  expect(parses(brain({ shares: { ...shares, outputCapacity: 14 } }))).toBe(
+    true,
+  )
+  expect(parses(brain({ shares: { ...shares, outputCapacity: 13 } }))).toBe(
+    false,
+  )
+  expect(
+    parses(
+      brain({ shares: { ...shares, batch: { requests: 1, rows: 4096 } } }),
+    ),
+  ).toBe(false)
+  const { bytes } = returnProjectionV2Layout(
+    frame.fields.length,
+    4,
+    30,
+    undefined,
+    undefined,
+    batch,
+  )
+  const row = { abi: 2, lane: 'project', pages: 4 }
+  const shared = { ...FIGHT, brain: { ...BRAIN, shares } }
+  const rules = (ioBytes: number): string[] =>
+    encounterFightRules([shared as never], {
+      ...CONTEXT,
+      programs: new Map([['fight-law', { ...row, ioBytes }]]),
+    })
+  expect(rules(bytes)).toEqual([])
+  expect(
+    rules(returnProjectionV2Layout(frame.fields.length, 4, 30).bytes),
+  ).toEqual(["encounter king brain program is compiled to its brain's frame"])
+})

@@ -1991,7 +1991,7 @@
     },
     {
       "path": "./encounters#EncountersSchema[].brain",
-      "noFileChange": "HOST-AUDIT format 0.115 (lanes pine-boss-2 and nal-fights, HA18): the brain's checks gain add `slots` (no more tracked than carried) and read a frame that gains only optional pieces' fields (presence, day, wind) after every earlier field; a brain an old file carries names none of them, so its frame, its checks and every admitted file hold (encounter-brain.test.ts)."
+      "noFileChange": "HOST-AUDIT format 0.115 (lanes pine-boss-2 and nal-fights, HA18): the brain's checks gain add `slots` (no more tracked than carried) and read a frame that gains only optional pieces' fields (presence, day, wind) after every earlier field; a brain an old file carries names none of them, so its frame, its checks and every admitted file hold (encounter-brain.test.ts). Lane nal-fights-2: a shared module's output room need only hold the brain's memory, a verb and `again` (it widens: every room the old rule admitted still passes), and `shares` gains an optional `batch` the frame's I/O carries (an old brain names none, so its bytes hold)."
     },
     {
       "path": "./encounters#EncountersSchema[].brain.body",
@@ -2027,7 +2027,7 @@
     },
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[].brain",
-      "noFileChange": "HOST-AUDIT format 0.115 (lanes pine-boss-2 and nal-fights, HA18): the brain's checks gain add `slots` (no more tracked than carried) and read a frame that gains only optional pieces' fields (presence, day, wind) after every earlier field; a brain an old file carries names none of them, so its frame, its checks and every admitted file hold (encounter-brain.test.ts)."
+      "noFileChange": "HOST-AUDIT format 0.115 (lanes pine-boss-2 and nal-fights, HA18): the brain's checks gain add `slots` (no more tracked than carried) and read a frame that gains only optional pieces' fields (presence, day, wind) after every earlier field; a brain an old file carries names none of them, so its frame, its checks and every admitted file hold (encounter-brain.test.ts). Lane nal-fights-2: a shared module's output room need only hold the brain's memory, a verb and `again` (it widens: every room the old rule admitted still passes), and `shares` gains an optional `batch` the frame's I/O carries (an old brain names none, so its bytes hold)."
     },
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body",

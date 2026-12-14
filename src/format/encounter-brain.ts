@@ -44,6 +44,7 @@ import {
 
 import { returnProjectionV2Layout } from './returnProjectionV2.ts'
 
+import type { ReturnProjectionV2Batch } from './returnProjectionV2.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const NONE = 0
@@ -59,6 +60,12 @@ const MAX_VARIANTS = 8
 const MAX_VERBS = 24
 const MAX_ADDS = 16
 const VERB_ARGS = 5
+// HA18 (0.115): a call with room for a verb and `again` goes on (`again` calls the same entry in the same step)
+const CALL_VERBS = 2
+// A shared module's batch (returnProjectionV2's bounds)
+const MIN_BATCH_REQUESTS = 2
+const MAX_BATCH_REQUESTS = 64
+const MAX_BATCH_ROWS = 8192
 const MAX_OUTPUTS = 128
 // A return projection row names at most this many fields and as many channels
 const MAX_NAMES = 256
@@ -166,6 +173,8 @@ type BrainShares = {
   channels: string[]
   signals: string[]
   outputCapacity: number
+  // HA18 (0.115): the shared module's batch, when it answers several requests a call (its I/O layout carries it)
+  batch?: ReturnProjectionV2Batch
 }
 /** What an encounter row gains. */
 type BrainFight = { brain?: Brain; floor?: Floor }
@@ -474,6 +483,12 @@ const SharesSchema: GenericSchema<BrainShares> = strictObject({
   channels: uniqueList(binding, NONE, MAX_NAMES),
   signals: uniqueList(binding, NONE, MAX_NAMES),
   outputCapacity: count(ONE, MAX_OUTPUTS),
+  batch: exactOptional(
+    strictObject({
+      requests: count(MIN_BATCH_REQUESTS, MAX_BATCH_REQUESTS),
+      rows: count(ONE, MAX_BATCH_ROWS),
+    }),
+  ),
 })
 
 const RowsSchema = { rows: ref, program: ref }
@@ -578,9 +593,11 @@ const BrainSchema: GenericSchema<Brain> = pipe(
       row.shares.outputCapacity >=
         Math.min(
           MAX_OUTPUTS,
-          row.memory.length + row.verbs * (ONE + VERB_ARGS),
+          row.memory.length + CALL_VERBS * (ONE + VERB_ARGS),
         ),
-    "a shared module's output room holds the brain's memory and verbs",
+    // HA18 (0.115): the least a call needs, so a module whose room is shared (a batch's) can hold a brain: its moved
+    // memory, a verb and `again`, which carries the rest into the same step
+    "a shared module's output room holds the brain's memory, a verb and `again`",
   ),
   check(
     (row: Brain): boolean =>
@@ -811,8 +828,9 @@ function brainOutputs(brain: Readonly<Brain>): number {
 /**
  * A brain's projection frame: its fields (`brainFields`), the entries as signals, its channels
  * (`brainChannels`) and its output room, joined with `shares` when the brain shares its module (a projection
- * numbers each list in code-unit order), and its ground-height queries when it has `ground`. The module a brain
- * names is compiled to exactly this frame; the engine stands the program from it and the module row.
+ * numbers each list in code-unit order), its ground-height queries when it has `ground`, and the shared module's batch
+ * (HA18 0.115). The module a brain names is compiled to exactly this frame; the engine stands the program from it and
+ * the module row.
  */
 function brainFrame(brain: Readonly<Brain>): {
   fields: string[]
@@ -820,6 +838,7 @@ function brainFrame(brain: Readonly<Brain>): {
   channels: string[]
   outputCapacity: number
   queries?: ['groundHeight']
+  batch?: ReturnProjectionV2Batch
 } {
   const { shares } = brain
   return {
@@ -830,6 +849,7 @@ function brainFrame(brain: Readonly<Brain>): {
     ...(brain.ground === true
       ? { queries: ['groundHeight'] as ['groundHeight'] }
       : {}),
+    ...(shares?.batch === undefined ? {} : { batch: shares.batch }),
   }
 }
 
@@ -843,6 +863,7 @@ function frameBytes(brain: Readonly<Brain>, pages: number): number | undefined {
       frame.outputCapacity,
       undefined,
       frame.queries,
+      frame.batch,
     ).bytes
   } catch {
     return undefined
