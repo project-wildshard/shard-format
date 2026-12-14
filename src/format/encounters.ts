@@ -155,7 +155,8 @@ export const EncountersSchema: v.GenericSchema<
  * Full-loader references: declared actor spawn and the existing SF7f boss panel (if any). HA18 (0.113): an encounter
  * with an in-step brain may instead name a runtime boss spawn (`runtime.spawns.bosses`), the body a room's own entry
  * stands (Nalati's Golden King), since its brain, not a spawn's creature host, runs the fight. HA18 (0.114): a brain
- * with a posed body (the Storm Titan's cloud) needs neither: the body is the brain's own.
+ * with a posed body (the Storm Titan's cloud) needs neither: the body is the brain's own. HA18 (0.115): nor does one
+ * with no body (Nalati's night patrol, whose riders are all adds).
  */
 export function encounterRules(
   rows: ShardEncounters,
@@ -171,7 +172,8 @@ export function encounterRules(
     const brained =
       row.brain !== undefined &&
       ((refs.bossSpawns ?? []).includes(row.entity) ||
-        row.brain.body?.kind === 'posed')
+        row.brain.body?.kind === 'posed' ||
+        row.brain.body?.kind === 'none')
     if (!entities.includes(row.entity) && !brained)
       errors.push('declared encounter actor')
     if (

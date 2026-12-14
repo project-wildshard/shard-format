@@ -518,6 +518,25 @@ test('HA18 (0.114): a brain whose body is posed (its own, no creature) names no 
   ).toEqual(['declared encounter actor'])
 })
 
+function stream(initial: number): Json {
+  return brain({ memory: [{ field: 'rng.call', initial }] })
+}
+function fieldsWith(extra: Json): string[] {
+  return brainFields({ ...(BRAIN as object), ...(extra as object) } as never)
+}
+function distinctIds(): void {
+  for (const table of [BRAIN_ENTRIES, BRAIN_VERBS]) {
+    const ids = Object.values(table)
+    expect(new Set(ids).size).toBe(ids.length)
+  }
+}
+function isBoss(name: string): boolean {
+  return name === 'boss'
+}
+function isAlive(name: string): boolean {
+  return name.endsWith('.alive')
+}
+
 test("HA18 (0.115): a ground fight's brain arms itself by presence and drives its body's decision", (): void => {
   // Pine's Antler King (lane pine-boss): an open-ground fight the brain arms and disarms itself (its `presence` entry,
   // each fixed step before the encounter's, reading the encounter's state and the night), over a body whose own decision
@@ -545,9 +564,9 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
     presence: true,
     prompt: { labels: ['Tie'] },
   } as never)
-  expect(
-    both.fields.filter((name: string): boolean => name === 'boss'),
-  ).toEqual(['boss'])
+  expect(both.fields.filter((name: string): boolean => isBoss(name))).toEqual([
+    'boss',
+  ])
   // A ground fight's seal is its law's: it hears the seal as a threshold's brain does
   expect(frame.signals).toEqual([...own.signals, 'seal', 'presence'])
   expect(brainEntries({ ...BRAIN, decision: true } as never)).toEqual(
@@ -555,6 +574,9 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
   )
   expect(frame.channels).toEqual(own.channels)
   expect(BRAIN_ENTRIES.presence).toBe(14)
+})
+
+test("HA18 (0.115): a ground fight's tracked adds' heights and its verbs", (): void => {
   // Its tracked adds' heights ride after the night (a thrall's view says where it stands), only with presence: the
   // Titan's tracked riders keep their frame
   const tracked = { ...BRAIN, track: 2 }
@@ -575,17 +597,12 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
     BRAIN_VERBS.player,
     BRAIN_VERBS.decide,
   ]).toEqual([50, 51, 52, 53])
-  for (const table of [BRAIN_ENTRIES, BRAIN_VERBS]) {
-    const ids = Object.values(table)
-    expect(new Set(ids).size).toBe(ids.length)
-  }
+  distinctIds()
 })
 
 test("HA18 (0.115): a brain's memory starts a seeded stream at its 32-bit state", (): void => {
   // Pine's Antler King (lane pine-boss-2) keeps his two streams (mulberry32, fnv1a32 of the level's seed) in his memory:
   // an initial holds any unsigned 32-bit state, and no more
-  const stream = (initial: number): Json =>
-    brain({ memory: [{ field: 'rng.call', initial }] })
   expect(parses(stream(360_282_720))).toBe(true)
   expect(parses(stream(4_294_967_295))).toBe(true)
   expect(parses(stream(4_294_967_296))).toBe(false)
@@ -600,11 +617,94 @@ test('HA18 (0.115): a brain declares how many add slots its frame carries', (): 
   expect(parses(brain({ slots: 0 }))).toBe(false)
   expect(parses(brain({ slots: 17 }))).toBe(false)
   expect(parses(brain({ slots: 2, track: 3 }))).toBe(false)
-  const fields = (extra: Json): string[] =>
-    brainFields({ ...(BRAIN as object), ...(extra as object) } as never)
-  expect(fields({ slots: 4 })).toContain('add.3.hidden')
-  expect(fields({ slots: 4 })).not.toContain('add.4.alive')
+  expect(fieldsWith({ slots: 4 })).toContain('add.3.hidden')
+  expect(fieldsWith({ slots: 4 })).not.toContain('add.4.alive')
   expect(
-    fields({}).filter((name: string): boolean => name.endsWith('.alive')),
+    fieldsWith({}).filter((name: string): boolean => isAlive(name)),
   ).toHaveLength(16)
+})
+
+// Nalati's night patrol and wind elite (lane nal-fights)
+const TIMED_VARIANTS = ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']
+const TIMED: Json = {
+  presence: true,
+  day: true,
+  wind: true,
+  body: { kind: 'none' },
+  variants: ['rider', 'captain'],
+  arrows: { rows: 'combat/timed-encounters.json' },
+  track: 3,
+}
+
+test("HA18 (0.115): a timed patrol's and an elite's brain: no body, the day, the wind, adds by variant, arrows", (): void => {
+  // The night patrol: a fight with no body of its own (its riders are all adds, stood by variant), armed by its
+  // presence, that reads the day clock's phase; its riders loose arrows, each aimed by the brain (the `shot` entry,
+  // answered by `aim`) and flown by the host. The wind elite (the steppe eagle) reads the wind and flies at the
+  // height its law says (`lift`).
+  expect(parses(brain(TIMED))).toBe(true)
+  for (const extra of [
+    { day: false },
+    { wind: 1 },
+    { body: { kind: 'none', hp: 1 } },
+    { variants: [] },
+    { variants: ['rider', 'rider'] },
+    { variants: [...TIMED_VARIANTS, 'v8'] },
+    { arrows: {} },
+    { arrows: { rows: 'combat/timed-encounters.json', strike: 1 } },
+  ]) {
+    expect(parses(brain(extra))).toBe(false)
+  }
+  // A brain with no body is its own: it names no actor spawn
+  const night = { ...BRAIN, body: { kind: 'none' } }
+  expect(
+    encounterRules(
+      [{ ...FIGHT, entity: 'nalati-night', brain: night } as never],
+      [],
+      { panels: [] },
+    ),
+  ).toEqual([])
+})
+
+test('HA18 (0.115): the day and the wind ride after every earlier field', (): void => {
+  // So a brain without them keeps its frame (the King's, the Titan's, the Antler King's)
+  const own = brainFrame(BRAIN as never)
+  const frame = brainFrame({ ...BRAIN, day: true, wind: true } as never)
+  expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
+  expect(frame.fields.slice(own.fields.length)).toEqual([
+    'dayPhase',
+    'windX',
+    'windZ',
+  ])
+  const ground = brainFrame({ ...BRAIN, presence: true, track: 1 } as never)
+  const patrol = brainFrame({
+    ...BRAIN,
+    presence: true,
+    track: 1,
+    day: true,
+  } as never)
+  expect(patrol.fields.slice(0, ground.fields.length)).toEqual(ground.fields)
+  expect(patrol.fields.slice(ground.fields.length)).toEqual(['dayPhase'])
+})
+
+test('HA18 (0.115): arrows answer the `shot` entry; the new verbs add no channel', (): void => {
+  const own = brainFrame(BRAIN as never)
+  const arrows = { ...BRAIN, arrows: { rows: 'combat/timed-encounters.json' } }
+  expect(brainEntries(arrows as never)).toEqual([...own.signals, 'shot'])
+  expect(brainEntries({ ...BRAIN, ...TIMED } as never)).toEqual([
+    ...own.signals,
+    'seal',
+    'presence',
+    'shot',
+  ])
+  expect(brainFrame({ ...BRAIN, ...TIMED } as never).channels).toEqual(
+    own.channels,
+  )
+  expect(BRAIN_ENTRIES.shot).toBe(15)
+  expect([
+    BRAIN_VERBS.loose,
+    BRAIN_VERBS.aim,
+    BRAIN_VERBS.seatView,
+    BRAIN_VERBS.lift,
+  ]).toEqual([54, 55, 56, 57])
+  distinctIds()
 })

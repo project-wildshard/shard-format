@@ -1983,11 +1983,83 @@
     },
     {
       "path": "./encounterBrain#BRAIN_ENTRIES",
-      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's entry table gains tie (12) and seal (13), answered only by a brain with a prompt; every existing entry keeps its number, so no admitted file changes."
+      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's entry table gains tie (12) and seal (13), answered only by a brain with a prompt; every existing entry keeps its number, so no admitted file changes. HOST-AUDIT format 0.115 (lanes pine-boss and nal-fights): it gains presence (14), answered only by a brain with presence, and shot (15), answered only by a brain with arrows; every existing entry keeps its number."
     },
     {
       "path": "./encounterBrain#BRAIN_VERBS",
-      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's verb table gains verbs 31 to 49 (adds' marks, mount, weather, field, movers, prompt, pose, heart, strike, arm); every existing verb keeps its number, so no admitted file changes."
+      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's verb table gains verbs 31 to 49 (adds' marks, mount, weather, field, movers, prompt, pose, heart, strike, arm); every existing verb keeps its number, so no admitted file changes. HOST-AUDIT format 0.115 (lanes pine-boss and nal-fights): it gains verbs 50 to 57 (who, touch, player, decide; loose, aim, seatView, lift); every existing verb keeps its number."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain",
+      "noFileChange": "HOST-AUDIT format 0.115 (lanes pine-boss-2 and nal-fights, HA18): the brain's checks gain add `slots` (no more tracked than carried) and read a frame that gains only optional pieces' fields (presence, day, wind) after every earlier field; a brain an old file carries names none of them, so its frame, its checks and every admitted file hold (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.closed",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.hp",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.kind",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.lock",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.open",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.pose",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./encounters#EncountersSchema[].brain.body.specimen",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain",
+      "noFileChange": "HOST-AUDIT format 0.115 (lanes pine-boss-2 and nal-fights, HA18): the brain's checks gain add `slots` (no more tracked than carried) and read a frame that gains only optional pieces' fields (presence, day, wind) after every earlier field; a brain an old file carries names none of them, so its frame, its checks and every admitted file hold (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.closed",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.hp",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.kind",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.lock",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.open",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.pose",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.specimen",
+      "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
     }
   ]
 }

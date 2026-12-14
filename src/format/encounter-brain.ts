@@ -55,6 +55,7 @@ const MAX_MEMORY = 192
 const MAX_MOVERS = 16
 const MAX_POSE = 16
 const MAX_PROMPTS = 8
+const MAX_VARIANTS = 8
 const MAX_VERBS = 24
 const MAX_ADDS = 16
 const VERB_ARGS = 5
@@ -110,7 +111,7 @@ type Brain = {
   lines: string[]
   strikes: string[]
   shares?: BrainShares
-  body?: BrainBody
+  body?: BrainBody | BrainNoBody
   track?: number
   slots?: number
   mount?: true
@@ -121,6 +122,10 @@ type Brain = {
   prompt?: { labels: string[] }
   presence?: true
   decision?: true
+  day?: true
+  wind?: true
+  arrows?: BrainArrows
+  variants?: string[]
 }
 /**
  * HA18 (0.114): a posed body, for a fight whose body is no creature (the Titan's cloud): a `models/cloud-specimen.json`
@@ -137,6 +142,17 @@ type BrainBody = {
   open: number
   lock: number
 }
+/**
+ * HA18 (0.115): a fight with no body of its own (Nalati's night patrol: its riders are all adds, stood by variant): no
+ * creature is spawned and the body verbs have nothing to move but the adds `who` names.
+ */
+type BrainNoBody = { kind: 'none' }
+/**
+ * HA18 (0.115): arrows the brain's adds loose (Nalati's ghost riders): the rows file whose arrow, seat, damage and
+ * contact the host reads. A `loose` verb asks the brain's `shot` entry for the arrow's aim; the host flies it and lands
+ * its contact on the target.
+ */
+type BrainArrows = { rows: string }
 /** HA18 (0.114): the weather a brain reads (`storm`) and writes: the strike event a `bolt` raises, the `sky` it forces. */
 type BrainWeather = { strike: string; clearing: string }
 /** HA18 (0.114): a piece's rows file and the `actors/return-scripts` row whose program steps it (a field, movers). */
@@ -259,6 +275,7 @@ const BRAIN_ENTRIES: Readonly<{
   tie: 12
   seal: 13
   presence: 14
+  shot: 15
 }> = Object.freeze({
   reset: 1,
   intro: 2,
@@ -282,6 +299,9 @@ const BRAIN_ENTRIES: Readonly<{
   // HA18 (0.115): every fixed step, before the encounter's own (a brain with `presence` only): the brain arms or
   // disarms its encounter (`arm`) by where the target stands and the night (`boss`, `night`)
   presence: 14,
+  // HA18 (0.115): an add's arrow is about to fly (a brain with `arrows` only; its `loose` verb asked): `arg` the add's
+  // handle, `hitX`, `hitY`, `hitZ` its seat; the brain answers one `aim` verb (no answer: no arrow)
+  shot: 15,
 })
 
 /**
@@ -331,6 +351,34 @@ function memoryNames(brain: Readonly<Brain>): string[] {
   )
 }
 
+/**
+ * HA18 (0.115): a brain with `presence` reads the encounter's state (one `boss` field with a prompt's) and the day
+ * clock's night (0 day to 1 deep night), after every 0.114 piece's fields, so a brain without it keeps its frame. Its
+ * tracked adds' heights follow (`add.h.y`): a ground fight says where a thrall stands as it leaves.
+ */
+function presenceFields(brain: Readonly<Brain>): string[] {
+  if (brain.presence !== true) {
+    return []
+  }
+  const heights = Array.from(
+    { length: brain.track ?? NONE },
+    (_unused: unknown, slot: number): string => `add.${String(slot)}.y`,
+  )
+  return [...(brain.prompt === undefined ? ['boss'] : []), 'night', ...heights]
+}
+
+/**
+ * HA18 (0.115): the day clock's phase (its index in the day phases: dawn, day, golden, dusk, night) with `day`, and the
+ * wind (its x and z, metres a second) with `wind`, after every earlier piece's fields, so a brain without them keeps its
+ * frame. A night patrol rides in the phases its rows name; a wind elite's stoop drifts on the wind.
+ */
+function clockFields(brain: Readonly<Brain>): string[] {
+  return [
+    ...(brain.day === true ? ['dayPhase'] : []),
+    ...(brain.wind === true ? ['windX', 'windZ'] : []),
+  ]
+}
+
 /** HA18 (0.114): the fields a brain's pieces add, after the add slots, so a brain without them keeps its frame. */
 function pieceFields(brain: Readonly<Brain>): string[] {
   const tracked = Array.from(
@@ -347,23 +395,8 @@ function pieceFields(brain: Readonly<Brain>): string[] {
       `add.${String(slot)}.z`,
     ]),
     ...presenceFields(brain),
+    ...clockFields(brain),
   ]
-}
-
-/**
- * HA18 (0.115): a brain with `presence` reads the encounter's state (one `boss` field with a prompt's) and the day
- * clock's night (0 day to 1 deep night), after every 0.114 piece's fields, so a brain without it keeps its frame. Its
- * tracked adds' heights follow (`add.h.y`): a ground fight says where a thrall stands as it leaves.
- */
-function presenceFields(brain: Readonly<Brain>): string[] {
-  if (brain.presence !== true) {
-    return []
-  }
-  const heights = Array.from(
-    { length: brain.track ?? NONE },
-    (_unused: unknown, slot: number): string => `add.${String(slot)}.y`,
-  )
-  return [...(brain.prompt === undefined ? ['boss'] : []), 'night', ...heights]
 }
 
 /** The add slots a brain's frame carries: its `slots`, else all 16. */
@@ -389,7 +422,7 @@ function brainFields(brain: Readonly<Brain>): string[] {
 }
 
 /** The entries a brain answers: `tie` only with a prompt (the encounter's threshold), `seal` with a prompt or
- *  `presence` (a ground fight's seal is its law's), `presence` only with `presence`. */
+ *  `presence` (a ground fight's seal is its law's), `presence` only with `presence`, `shot` only with `arrows`. */
 function brainEntries(brain: Readonly<Brain>): string[] {
   const prompted = brain.prompt !== undefined
   const present = brain.presence === true
@@ -397,6 +430,7 @@ function brainEntries(brain: Readonly<Brain>): string[] {
     tie: prompted,
     seal: prompted || present,
     presence: present,
+    shot: brain.arrows !== undefined,
   }
   return Object.keys(BRAIN_ENTRIES).filter(
     (entry: string): boolean => answers[entry] ?? true,
@@ -435,15 +469,18 @@ const SharesSchema: GenericSchema<BrainShares> = strictObject({
 })
 
 const RowsSchema = { rows: ref, program: ref }
-const BodySchema: GenericSchema<BrainBody> = strictObject({
-  kind: literal('posed'),
-  specimen: ref,
-  pose: uniqueList(name, NONE, MAX_POSE),
-  hp: between(ONE, BOUND),
-  closed: between(MIN_SIZE, MAX_HALF),
-  open: between(MIN_SIZE, MAX_HALF),
-  lock: between(ONE, CELL_HALF),
-})
+const BodySchema: GenericSchema<BrainBody | BrainNoBody> = union([
+  strictObject({
+    kind: literal('posed'),
+    specimen: ref,
+    pose: uniqueList(name, NONE, MAX_POSE),
+    hp: between(ONE, BOUND),
+    closed: between(MIN_SIZE, MAX_HALF),
+    open: between(MIN_SIZE, MAX_HALF),
+    lock: between(ONE, CELL_HALF),
+  }),
+  strictObject({ kind: literal('none') }),
+])
 
 const BrainSchema: GenericSchema<Brain> = pipe(
   strictObject({
@@ -500,6 +537,15 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     // HA18 (0.115): the body's own decision row is the fight's to drive (its `decide` verb): told it fights, its
     // phase, restarted; its continuation rides the encounter's
     decision: exactOptional(literal(true)),
+    // HA18 (0.115): the day clock's phase (`dayPhase`): a night patrol rides in its rows' phases
+    day: exactOptional(literal(true)),
+    // HA18 (0.115): the wind (`windX`, `windZ`): a wind elite's stoop drifts on it
+    wind: exactOptional(literal(true)),
+    // HA18 (0.115): arrows its adds loose (`loose`, the `shot` entry, `aim`), flown by the host from its rows
+    arrows: exactOptional(strictObject({ rows: ref })),
+    // HA18 (0.115): the spawn variants its `add` verb stands, by spot (a patrol's rider and its captain); unsaid, an
+    // add's spot is the encounter's own
+    variants: exactOptional(uniqueList(ref, ONE, MAX_VARIANTS)),
   }),
   check(
     (row: Brain): boolean =>
@@ -600,6 +646,10 @@ const BRAIN_VERBS: Readonly<{
   touch: 51
   player: 52
   decide: 53
+  loose: 54
+  aim: 55
+  seatView: 56
+  lift: 57
 }> = Object.freeze({
   // [yaw, speed, turn, 1 to keep the body's own yaw (HA18 0.115: a skid)]
   steer: 1,
@@ -719,6 +769,15 @@ const BRAIN_VERBS: Readonly<{
   player: 52,
   // [0 restart, 1 fighting (value 1 or 0), 2 its phase; value]: the body's decision row (`decision`)
   decide: 53,
+  // HA18 (0.115), the timed and elite fights' pieces. [add handle]: that add looses an arrow from its seat (`arrows`):
+  // the host asks the `shot` entry for its aim, flies it and lands its contact on the target
+  loose: 54,
+  // [x, y, z]: the `shot` entry's answer, the arrow's direction
+  aim: 55,
+  // [view index, add handle]: the page view called with that add's seat (x, y, z), as the brain's rows place it
+  seatView: 56,
+  // [height]: the body `who` names stands at that height (a flyer's), its ground follow off
+  lift: 57,
 })
 
 /**
@@ -840,7 +899,9 @@ export {
 }
 export type {
   Brain,
+  BrainArrows,
   BrainBody,
+  BrainNoBody,
   BrainFight,
   BrainProgram,
   BrainRows,
