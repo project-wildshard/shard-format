@@ -162,7 +162,9 @@ const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
 const count = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), integer(), minValue(least), maxValue(most))
-const value = between(-BOUND, BOUND)
+// HA18 (0.115): a memory slot may start a seeded stream (mulberry32): any unsigned 32-bit state
+const MAX_STATE = 4_294_967_295
+const initial = between(-BOUND, MAX_STATE)
 const coord = between(-CELL_HALF, CELL_HALF)
 const flat: GenericSchema<[number, number]> = tuple([coord, coord])
 const ref = pipe(string(), minLength(ONE), maxLength(MAX_ID))
@@ -446,7 +448,7 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     // The most verbs one call writes (each takes six channels: `verb.i` and `verb.i.1` to `verb.i.5`)
     verbs: count(ONE, MAX_VERBS),
     memory: pipe(
-      array(strictObject({ field: name, initial: value })),
+      array(strictObject({ field: name, initial })),
       minLength(ONE),
       maxLength(MAX_MEMORY),
     ),

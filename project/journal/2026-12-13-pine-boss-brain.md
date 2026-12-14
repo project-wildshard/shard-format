@@ -23,3 +23,10 @@ it stands, its height included, and the ground under its x and z is
 not where a body stands. A brain with `presence` now reads `add.h.y`
 for its tracked adds, after the night, so the Titan's tracked riders
 keep their frame.
+
+## pine-boss-2: a memory slot holds a stream's state
+
+Pine's own build was the first to parse the King's brain row through the
+schema (the engine tests lend it), and it refused: his two seeded streams
+start at a 32-bit state, past the memory's 1e6 bound. A slot's initial now
+reaches any unsigned 32-bit value; the floor stays at -1e6.

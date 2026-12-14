@@ -554,3 +554,15 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
     expect(new Set(ids).size).toBe(ids.length)
   }
 })
+
+test("HA18 (0.115): a brain's memory starts a seeded stream at its 32-bit state", (): void => {
+  // Pine's Antler King (lane pine-boss-2) keeps his two streams (mulberry32, fnv1a32 of the level's seed) in his memory:
+  // an initial holds any unsigned 32-bit state, and no more
+  const stream = (initial: number): Json =>
+    brain({ memory: [{ field: 'rng.call', initial }] })
+  expect(parses(stream(360_282_720))).toBe(true)
+  expect(parses(stream(4_294_967_295))).toBe(true)
+  expect(parses(stream(4_294_967_296))).toBe(false)
+  expect(parses(stream(-1e6))).toBe(true)
+  expect(parses(stream(-1e6 - 1))).toBe(false)
+})
