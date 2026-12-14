@@ -534,7 +534,8 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
   // A prompt and presence both read the encounter's state: one `boss` field
   const both = brainFrame({ ...BRAIN, presence: true, prompt: { labels: ['Tie'] } } as never)
   expect(both.fields.filter((name: string): boolean => name === 'boss')).toEqual(['boss'])
-  expect(frame.signals).toEqual([...own.signals, 'presence'])
+  // A ground fight's seal is its law's: it hears the seal as a threshold's brain does
+  expect(frame.signals).toEqual([...own.signals, 'seal', 'presence'])
   expect(brainEntries({ ...BRAIN, decision: true } as never)).toEqual(own.signals)
   expect(frame.channels).toEqual(own.channels)
   expect(BRAIN_ENTRIES.presence).toBe(14)

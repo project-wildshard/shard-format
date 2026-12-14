@@ -273,8 +273,8 @@ const BRAIN_ENTRIES: Readonly<{
   // HA18 (0.114): the brain's prompt was pressed (a brain with a `prompt` only; `arg` the presser's seat, 1 mounted;
   // `flag` 1 while the encounter's reward stands untaken)
   tie: 12,
-  // HA18 (0.114): the arena sealed (`arg` 1) or opened (0), after the host's own seal (a brain with a `prompt` only:
-  // the prompt and the seal are the encounter's threshold)
+  // HA18 (0.114): the arena sealed (`arg` 1) or opened (0), after the host's own seal (a brain with a `prompt`: the
+  // prompt and the seal are the encounter's threshold; HA18 0.115, or with `presence`: the seal is its law's)
   seal: 13,
   // HA18 (0.115): every fixed step, before the encounter's own (a brain with `presence` only): the brain arms or
   // disarms its encounter (`arm`) by where the target stands and the night (`boss`, `night`)
@@ -375,14 +375,18 @@ function brainFields(brain: Readonly<Brain>): string[] {
   ]
 }
 
-/** The entries a brain answers: `tie` and `seal` only with a prompt (the encounter's threshold), `presence` only with
- *  `presence`. */
+/** The entries a brain answers: `tie` only with a prompt (the encounter's threshold), `seal` with a prompt or
+ *  `presence` (a ground fight's seal is its law's), `presence` only with `presence`. */
 function brainEntries(brain: Readonly<Brain>): string[] {
+  const prompted = brain.prompt !== undefined
+  const present = brain.presence === true
+  const answers: Readonly<Record<string, boolean>> = {
+    tie: prompted,
+    seal: prompted || present,
+    presence: present,
+  }
   return Object.keys(BRAIN_ENTRIES).filter(
-    (entry: string): boolean =>
-      entry === 'presence'
-        ? brain.presence === true
-        : (entry !== 'tie' && entry !== 'seal') || brain.prompt !== undefined,
+    (entry: string): boolean => answers[entry] ?? true,
   )
 }
 
