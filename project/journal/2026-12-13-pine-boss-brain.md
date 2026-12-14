@@ -30,3 +30,13 @@ Pine's own build was the first to parse the King's brain row through the
 schema (the engine tests lend it), and it refused: his two seeded streams
 start at a 32-bit state, past the memory's 1e6 bound. A slot's initial now
 reaches any unsigned 32-bit value; the floor stays at -1e6.
+
+## Add slots (pine-boss-2)
+
+The module cap (nine sim modules a level, a real budget) left Pine no
+room for the King's own module: Pine already ships nine. So the King
+folds into Pine's life module, as Nalati's King folded into admission,
+by `shares`. The joined frame overflowed 256 fields by 14: the 16 add
+slots' `alive` and `hidden` were 32 of them, and the King calls three
+thralls at most. A brain now says `slots` (all 16 unsaid, at least its
+`track`), and its frame carries only those.

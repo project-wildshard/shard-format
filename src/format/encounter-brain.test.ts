@@ -523,20 +523,36 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
   // each fixed step before the encounter's, reading the encounter's state and the night), over a body whose own decision
   // row the fight drives (`decide`)
   expect(parses(brain({ presence: true, decision: true }))).toBe(true)
-  for (const extra of [{ presence: false }, { presence: 1 }, { decision: false }]) {
+  for (const extra of [
+    { presence: false },
+    { presence: 1 },
+    { decision: false },
+  ]) {
     expect(parses(brain(extra))).toBe(false)
   }
   const own = brainFrame(BRAIN as never)
-  const frame = brainFrame({ ...BRAIN, presence: true, decision: true } as never)
+  const frame = brainFrame({
+    ...BRAIN,
+    presence: true,
+    decision: true,
+  } as never)
   // Its fields come after every 0.114 piece's, so a brain without them keeps its frame (the King's, the Titan's)
   expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
   expect(frame.fields.slice(own.fields.length)).toEqual(['boss', 'night'])
   // A prompt and presence both read the encounter's state: one `boss` field
-  const both = brainFrame({ ...BRAIN, presence: true, prompt: { labels: ['Tie'] } } as never)
-  expect(both.fields.filter((name: string): boolean => name === 'boss')).toEqual(['boss'])
+  const both = brainFrame({
+    ...BRAIN,
+    presence: true,
+    prompt: { labels: ['Tie'] },
+  } as never)
+  expect(
+    both.fields.filter((name: string): boolean => name === 'boss'),
+  ).toEqual(['boss'])
   // A ground fight's seal is its law's: it hears the seal as a threshold's brain does
   expect(frame.signals).toEqual([...own.signals, 'seal', 'presence'])
-  expect(brainEntries({ ...BRAIN, decision: true } as never)).toEqual(own.signals)
+  expect(brainEntries({ ...BRAIN, decision: true } as never)).toEqual(
+    own.signals,
+  )
   expect(frame.channels).toEqual(own.channels)
   expect(BRAIN_ENTRIES.presence).toBe(14)
   // Its tracked adds' heights ride after the night (a thrall's view says where it stands), only with presence: the
@@ -544,11 +560,21 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
   const tracked = { ...BRAIN, track: 2 }
   const ground = brainFrame({ ...tracked, presence: true } as never)
   const riders = brainFrame(tracked as never)
-  expect(ground.fields.slice(riders.fields.length)).toEqual(['boss', 'night', 'add.0.y', 'add.1.y'])
+  expect(ground.fields.slice(riders.fields.length)).toEqual([
+    'boss',
+    'night',
+    'add.0.y',
+    'add.1.y',
+  ])
   expect(riders.fields).not.toContain('add.0.y')
   // The ground law's verbs: the body selector, a strike row's touch (or a bare blow), the target's shove and clamp,
   // the decision's control
-  expect([BRAIN_VERBS.who, BRAIN_VERBS.touch, BRAIN_VERBS.player, BRAIN_VERBS.decide]).toEqual([50, 51, 52, 53])
+  expect([
+    BRAIN_VERBS.who,
+    BRAIN_VERBS.touch,
+    BRAIN_VERBS.player,
+    BRAIN_VERBS.decide,
+  ]).toEqual([50, 51, 52, 53])
   for (const table of [BRAIN_ENTRIES, BRAIN_VERBS]) {
     const ids = Object.values(table)
     expect(new Set(ids).size).toBe(ids.length)
@@ -565,4 +591,20 @@ test("HA18 (0.115): a brain's memory starts a seeded stream at its 32-bit state"
   expect(parses(stream(4_294_967_296))).toBe(false)
   expect(parses(stream(-1e6))).toBe(true)
   expect(parses(stream(-1e6 - 1))).toBe(false)
+})
+
+test('HA18 (0.115): a brain declares how many add slots its frame carries', (): void => {
+  // Pine's Antler King (lane pine-boss-2) calls at most three thralls, and shares Pine's life module, whose frame his
+  // 16 slots' `alive` and `hidden` fields would overflow: `slots` carries only the first slots, at least `track`
+  expect(parses(brain({ slots: 4 }))).toBe(true)
+  expect(parses(brain({ slots: 0 }))).toBe(false)
+  expect(parses(brain({ slots: 17 }))).toBe(false)
+  expect(parses(brain({ slots: 2, track: 3 }))).toBe(false)
+  const fields = (extra: Json): string[] =>
+    brainFields({ ...(BRAIN as object), ...(extra as object) } as never)
+  expect(fields({ slots: 4 })).toContain('add.3.hidden')
+  expect(fields({ slots: 4 })).not.toContain('add.4.alive')
+  expect(
+    fields({}).filter((name: string): boolean => name.endsWith('.alive')),
+  ).toHaveLength(16)
 })

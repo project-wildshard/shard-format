@@ -112,6 +112,7 @@ type Brain = {
   shares?: BrainShares
   body?: BrainBody
   track?: number
+  slots?: number
   mount?: true
   ground?: true
   weather?: BrainWeather
@@ -365,10 +366,15 @@ function presenceFields(brain: Readonly<Brain>): string[] {
   return [...(brain.prompt === undefined ? ['boss'] : []), 'night', ...heights]
 }
 
+/** The add slots a brain's frame carries: its `slots`, else all 16. */
+function addSlots(brain: Readonly<Brain>): number {
+  return brain.slots ?? MAX_ADDS
+}
+
 /** A brain's whole field list: its memory, the call's fields, its marks and the add slots. */
 function brainFields(brain: Readonly<Brain>): string[] {
   const adds: string[] = []
-  for (let slot = NONE; slot < MAX_ADDS; slot += ONE) {
+  for (let slot = NONE; slot < addSlots(brain); slot += ONE) {
     adds.push(`add.${String(slot)}.alive`, `add.${String(slot)}.hidden`)
   }
   return [
@@ -467,6 +473,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     // HA18 (0.114): the first `track` add slots' x and z ride the frame (`add.h.x`, `add.h.z`): a count, not all 16, since
     // the frame is tight (the Titan's 165 memory slots leave room for his 3 riders' positions only)
     track: exactOptional(count(ONE, MAX_ADDS)),
+    // HA18 (0.115): the add slots the frame carries (`add.h.alive`, `add.h.hidden`), all 16 unsaid: a brain that
+    // shares a module (Pine's Antler King, three thralls at most) keeps its frame to the adds it calls
+    slots: exactOptional(count(ONE, MAX_ADDS)),
     // HA18 (0.114): the target's seat (`mounted`) and the `dismount` and `steed` verbs
     mount: exactOptional(literal(true)),
     // HA18 (0.114): the brain asks the host the ground's height under a point (the Titan: under the spear's point and
@@ -497,6 +506,11 @@ const BrainSchema: GenericSchema<Brain> = pipe(
       new Set(row.memory.map((slot: { field: string }): string => slot.field))
         .size === row.memory.length,
     'each memory field once',
+  ),
+  check(
+    (row: Brain): boolean =>
+      row.track === undefined || row.track <= (row.slots ?? MAX_ADDS),
+    "a brain tracks no more adds than its frame's slots",
   ),
   check(
     (row: Brain): boolean =>
@@ -812,6 +826,7 @@ function brainStrikeErrors(
 }
 
 export {
+  addSlots,
   BRAIN_ENTRIES,
   brainEntries,
   BRAIN_FIELDS,
