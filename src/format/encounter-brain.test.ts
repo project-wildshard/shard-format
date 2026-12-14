@@ -448,7 +448,7 @@ test("HA18 (0.114): the Titan's memory fits: 171 slots, 3 tracked adds, mount, w
     (field: string): Json => ({ field, initial: 0 }),
   )
   expect(parses(brain({ memory: over, verbs: 1, marks: [] }))).toBe(false)
-  expect(Math.max(...Object.values(BRAIN_VERBS))).toBe(49)
+  expect(Math.max(...Object.values(BRAIN_VERBS))).toBeGreaterThanOrEqual(49)
   expect(BRAIN_VERBS.arm).toBe(49)
   expect(BRAIN_ENTRIES.tie).toBe(12)
   expect(BRAIN_ENTRIES.seal).toBe(13)
@@ -516,4 +516,33 @@ test('HA18 (0.114): a brain whose body is posed (its own, no creature) names no 
       { panels: [] },
     ),
   ).toEqual(['declared encounter actor'])
+})
+
+test("HA18 (0.115): a ground fight's brain arms itself by presence and drives its body's decision", (): void => {
+  // Pine's Antler King (lane pine-boss): an open-ground fight the brain arms and disarms itself (its `presence` entry,
+  // each fixed step before the encounter's, reading the encounter's state and the night), over a body whose own decision
+  // row the fight drives (`decide`)
+  expect(parses(brain({ presence: true, decision: true }))).toBe(true)
+  for (const extra of [{ presence: false }, { presence: 1 }, { decision: false }]) {
+    expect(parses(brain(extra))).toBe(false)
+  }
+  const own = brainFrame(BRAIN as never)
+  const frame = brainFrame({ ...BRAIN, presence: true, decision: true } as never)
+  // Its fields come after every 0.114 piece's, so a brain without them keeps its frame (the King's, the Titan's)
+  expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
+  expect(frame.fields.slice(own.fields.length)).toEqual(['boss', 'night'])
+  // A prompt and presence both read the encounter's state: one `boss` field
+  const both = brainFrame({ ...BRAIN, presence: true, prompt: { labels: ['Tie'] } } as never)
+  expect(both.fields.filter((name: string): boolean => name === 'boss')).toEqual(['boss'])
+  expect(frame.signals).toEqual([...own.signals, 'presence'])
+  expect(brainEntries({ ...BRAIN, decision: true } as never)).toEqual(own.signals)
+  expect(frame.channels).toEqual(own.channels)
+  expect(BRAIN_ENTRIES.presence).toBe(14)
+  // The ground law's verbs: the body selector, a strike row's touch (or a bare blow), the target's shove and clamp,
+  // the decision's control
+  expect([BRAIN_VERBS.who, BRAIN_VERBS.touch, BRAIN_VERBS.player, BRAIN_VERBS.decide]).toEqual([50, 51, 52, 53])
+  for (const table of [BRAIN_ENTRIES, BRAIN_VERBS]) {
+    const ids = Object.values(table)
+    expect(new Set(ids).size).toBe(ids.length)
+  }
 })

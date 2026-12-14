@@ -1,0 +1,16 @@
+# Pine's King gets a ground fight's brain shape (lane pine-boss)
+
+Pine's Antler King is the last fight on the engine's `boss.ground` host.
+His law (modes, rings, lanterns, the lane charges, the thralls) moves
+into a Pine module, as the Golden King's and the Titan's did, but his
+fight stands on open ground and his choices stay his own decision row.
+The 0.114 brain can't say that, so this adds, each gated so the King's
+and the Titan's frames don't move: `presence` (the brain arms its own
+encounter every step, by where the target is and the night), `decision`
+(the fight drives its body's decision row), and the verbs `who` (an add
+as the body verbs' body), `touch` (a strike row's contact from the body
+or an add, with a ring's radius, a lane's ends or a point, or a bare
+blow) and `player` (the soft wall's shove and clamp).
+
+Local on plan/pine-boss: f114 owns the format releases, so it rides the
+next one.
