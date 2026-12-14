@@ -14,3 +14,12 @@ blow) and `player` (the soft wall's shove and clamp).
 
 Local on plan/pine-boss: f114 owns the format releases, so it rides the
 next one.
+
+## pine-boss-2: a ground brain reads its thralls' heights
+
+The engine's compare of Pine's King (old ground host against the brain)
+found one number the frame lacked: a thrall's leaving view says where
+it stands, its height included, and the ground under its x and z is
+not where a body stands. A brain with `presence` now reads `add.h.y`
+for its tracked adds, after the night, so the Titan's tracked riders
+keep their frame.

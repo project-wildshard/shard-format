@@ -539,6 +539,13 @@ test("HA18 (0.115): a ground fight's brain arms itself by presence and drives it
   expect(brainEntries({ ...BRAIN, decision: true } as never)).toEqual(own.signals)
   expect(frame.channels).toEqual(own.channels)
   expect(BRAIN_ENTRIES.presence).toBe(14)
+  // Its tracked adds' heights ride after the night (a thrall's view says where it stands), only with presence: the
+  // Titan's tracked riders keep their frame
+  const tracked = { ...BRAIN, track: 2 }
+  const ground = brainFrame({ ...tracked, presence: true } as never)
+  const riders = brainFrame(tracked as never)
+  expect(ground.fields.slice(riders.fields.length)).toEqual(['boss', 'night', 'add.0.y', 'add.1.y'])
+  expect(riders.fields).not.toContain('add.0.y')
   // The ground law's verbs: the body selector, a strike row's touch (or a bare blow), the target's shove and clamp,
   // the decision's control
   expect([BRAIN_VERBS.who, BRAIN_VERBS.touch, BRAIN_VERBS.player, BRAIN_VERBS.decide]).toEqual([50, 51, 52, 53])

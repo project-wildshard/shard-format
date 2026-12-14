@@ -349,13 +349,18 @@ function pieceFields(brain: Readonly<Brain>): string[] {
 
 /**
  * HA18 (0.115): a brain with `presence` reads the encounter's state (one `boss` field with a prompt's) and the day
- * clock's night (0 day to 1 deep night), after every 0.114 piece's fields, so a brain without it keeps its frame.
+ * clock's night (0 day to 1 deep night), after every 0.114 piece's fields, so a brain without it keeps its frame. Its
+ * tracked adds' heights follow (`add.h.y`): a ground fight says where a thrall stands as it leaves.
  */
 function presenceFields(brain: Readonly<Brain>): string[] {
   if (brain.presence !== true) {
     return []
   }
-  return [...(brain.prompt === undefined ? ['boss'] : []), 'night']
+  const heights = Array.from(
+    { length: brain.track ?? NONE },
+    (_unused: unknown, slot: number): string => `add.${String(slot)}.y`,
+  )
+  return [...(brain.prompt === undefined ? ['boss'] : []), 'night', ...heights]
 }
 
 /** A brain's whole field list: its memory, the call's fields, its marks and the add slots. */
