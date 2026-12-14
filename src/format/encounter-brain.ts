@@ -276,6 +276,7 @@ const BRAIN_ENTRIES: Readonly<{
   seal: 13
   presence: 14
   shot: 15
+  ask: 16
 }> = Object.freeze({
   reset: 1,
   intro: 2,
@@ -302,6 +303,11 @@ const BRAIN_ENTRIES: Readonly<{
   // HA18 (0.115): an add's arrow is about to fly (a brain with `arrows` only; its `loose` verb asked): `arg` the add's
   // handle, `hitX`, `hitY`, `hitZ` its seat; the brain answers one `aim` verb (no answer: no arrow)
   shot: 15,
+  // HA18 (0.115): the host asks a roster brain (one with `variants`) for adds another fight borrows (the Titan's storm
+  // riders, a captain's line): `arg` 1 one add at `hitX`, `hitZ` facing `hitY`, of variant `flag` (+ 8: quiet, its
+  // law's own mark); 2 a line of `flag` adds (0: the brain's own count), led by a leader when `hitY` is 1; 3 the add
+  // of handle `flag` dissolved. The brain stands them by its own law (`add`, its memory), so its roster stays whole
+  ask: 16,
 })
 
 /**
@@ -422,7 +428,8 @@ function brainFields(brain: Readonly<Brain>): string[] {
 }
 
 /** The entries a brain answers: `tie` only with a prompt (the encounter's threshold), `seal` with a prompt or
- *  `presence` (a ground fight's seal is its law's), `presence` only with `presence`, `shot` only with `arrows`. */
+ *  `presence` (a ground fight's seal is its law's), `presence` only with `presence`, `shot` only with `arrows`, `ask`
+ *  only with `variants` (a roster brain). */
 function brainEntries(brain: Readonly<Brain>): string[] {
   const prompted = brain.prompt !== undefined
   const present = brain.presence === true
@@ -431,6 +438,7 @@ function brainEntries(brain: Readonly<Brain>): string[] {
     seal: prompted || present,
     presence: present,
     shot: brain.arrows !== undefined,
+    ask: brain.variants !== undefined,
   }
   return Object.keys(BRAIN_ENTRIES).filter(
     (entry: string): boolean => answers[entry] ?? true,
@@ -671,7 +679,8 @@ const BRAIN_VERBS: Readonly<{
   view: 9,
   // [line index]
   line: 10,
-  // [add spot, x, z, yaw]: its handle is the count of adds stood before it
+  // [add spot, x, z, yaw]: its handle is the count of adds stood before it (HA18 0.115: with `slots`, the lowest free
+  // one); a fifth number 1 stands it quiet (a roster brain's borrowed rider: the host draws it as its rows' quiet one)
   add: 11,
   // [add handle, or -1 for the body; 1 to forget a hidden add without retiring it]
   retire: 12,

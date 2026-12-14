@@ -20,3 +20,16 @@ King's frames are unchanged (tests). The body becomes a union whose first option
 Also: pine-boss-2's commits never met the src/format ratchet or the lock. The two 0.115 tests are split under the
 function cap, their helpers lifted, `presenceFields` moved before its use, the lock rewritten (it also takes
 presence, decision, slots and the u32 memory initial) and the format gate's review entries named.
+
+## Later the same day: the roster brain's `ask` (16)
+
+Reading the patrol's old law end to end turned up its borrowers: the
+Titan's brain stands its quiet storm riders through the patrol
+(`spawnRider`), and Qara Batyr stands his support line (`spawnLine`)
+and reads `killsTonight`. A brain's roster must stay whole for its
+saves, so the host asks it: `ask` 16, answered by a brain with
+`variants`: `arg` 1 one add (variant in `flag`, + 8 quiet; place in
+`hitX`, `hitZ`, facing `hitY`), 2 a line of `flag` adds (0: its own
+count; `hitY` 1: led by a leader), 3 the add of handle `flag`
+dissolved. The `add` verb's fifth number marks a quiet add (no schema
+change, a doc line). Failing first: two tests in encounter-brain.test.

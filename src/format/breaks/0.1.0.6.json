@@ -1983,7 +1983,7 @@
     },
     {
       "path": "./encounterBrain#BRAIN_ENTRIES",
-      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's entry table gains tie (12) and seal (13), answered only by a brain with a prompt; every existing entry keeps its number, so no admitted file changes. HOST-AUDIT format 0.115 (lanes pine-boss and nal-fights): it gains presence (14), answered only by a brain with presence, and shot (15), answered only by a brain with arrows; every existing entry keeps its number."
+      "noFileChange": "HOST-AUDIT format 0.114 (lane f114, the Titan's brain, HA18): the brain's entry table gains tie (12) and seal (13), answered only by a brain with a prompt; every existing entry keeps its number, so no admitted file changes. HOST-AUDIT format 0.115 (lanes pine-boss and nal-fights): it gains presence (14), answered only by a brain with presence, and shot (15), answered only by a brain with arrows; every existing entry keeps its number; and ask (16), answered only by a brain with variants (a roster brain)."
     },
     {
       "path": "./encounterBrain#BRAIN_VERBS",

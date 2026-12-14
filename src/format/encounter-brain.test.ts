@@ -695,6 +695,7 @@ test('HA18 (0.115): arrows answer the `shot` entry; the new verbs add no channel
     'seal',
     'presence',
     'shot',
+    'ask',
   ])
   expect(brainFrame({ ...BRAIN, ...TIMED } as never).channels).toEqual(
     own.channels,
@@ -706,5 +707,16 @@ test('HA18 (0.115): arrows answer the `shot` entry; the new verbs add no channel
     BRAIN_VERBS.seatView,
     BRAIN_VERBS.lift,
   ]).toEqual([54, 55, 56, 57])
+  distinctIds()
+})
+
+test('HA18 (0.115): a roster brain answers `ask`: the host asks it to stand or dissolve its adds', (): void => {
+  // Other fights borrow the night patrol's riders (the Titan's storm riders, Qara Batyr's line): the host asks the
+  // brain, which stands them by its own law (`add`, its memory), so its roster and its saves stay whole
+  const own = brainFrame(BRAIN as never)
+  const roster = { ...BRAIN, variants: ['rider', 'captain'] }
+  expect(brainEntries(roster as never)).toEqual([...own.signals, 'ask'])
+  expect(brainEntries(BRAIN as never)).not.toContain('ask')
+  expect(BRAIN_ENTRIES.ask).toBe(16)
   distinctIds()
 })
