@@ -132,6 +132,7 @@ type Brain = {
   day?: true
   wind?: true
   elite?: true
+  howler?: true
   arrows?: BrainArrows
   variants?: string[]
 }
@@ -392,6 +393,11 @@ function clockFields(brain: Readonly<Brain>): string[] {
   return [
     ...(brain.day === true ? ['dayPhase'] : []),
     ...(brain.wind === true ? ['windX', 'windZ'] : []),
+    // HA18 (0.116): a howler's (Nalati's Kokbori): the target's look, its crouch, the grass where it stands, the
+    // body's last hit's time (-1: never)
+    ...(brain.howler === true
+      ? ['lookX', 'lookZ', 'crouched', 'grass', 'struck']
+      : []),
   ]
 }
 
@@ -568,6 +574,8 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     // HA18 (0.116): its body is the elite roster's (a lair's pouncer, Nalati's Aqbars), stood at its lair and adopted,
     // so its encounter names no declared actor; no field
     elite: exactOptional(literal(true)),
+    // HA18 (0.116): a howler elite (Nalati's Kokbori) reads its target's look, crouch and grass, and its last hit
+    howler: exactOptional(literal(true)),
     // HA18 (0.115): arrows its adds loose (`loose`, the `shot` entry, `aim`), flown by the host from its rows
     arrows: exactOptional(strictObject({ rows: ref })),
     // HA18 (0.115): the spawn variants its `add` verb stands, by spot (a patrol's rider and its captain); unsaid, an

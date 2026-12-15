@@ -822,3 +822,17 @@ test('HA18 (0.115): a brain folds into a batched module: its frame carries the b
     rules(returnProjectionV2Layout(frame.fields.length, 4, 30).bytes),
   ).toEqual(["encounter king brain program is compiled to its brain's frame"])
 })
+
+test('HA18 (0.116, lane elites-3): a howler reads its target and its last hit after every earlier field', (): void => {
+  // Kokbori (Nalati's howler elite): her howl breaks on a hit, she slides off the target's look, an arrow from the grass
+  const own = brainFrame({ ...BRAIN, wind: true } as never)
+  const frame = brainFrame({ ...BRAIN, wind: true, howler: true } as never)
+  expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
+  expect(frame.fields.slice(own.fields.length)).toEqual([
+    'lookX',
+    'lookZ',
+    'crouched',
+    'grass',
+    'struck',
+  ])
+})
