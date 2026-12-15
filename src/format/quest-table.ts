@@ -36,6 +36,10 @@
  *   runtime file for it.
  * - **contracts**: the quest's contract board, one for now (HA19, 0.117): its offers, draws, ranks, rewards and milestones, and the
  *   program that deals them, in the board's own words (`contracts.ts`), so no zone ships a contracts file.
+ * - **stepRules**, **deaths**, **readings**, **leads**, **interactions**: the runtime document's executable parts (HA19,
+ *   0.117), one row each, in the engine's own words (`quest-runtime-parts.ts`): what a talk or a follow does, what a
+ *   death does, who reads which reading, a chapter's lead (its walk and its look), and the interactables placed. An
+ *   interactable's kind and look are the interactables kit's words, never the table's, so no zone ships a runtime file.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -64,10 +68,24 @@ import {
 
 import { ContractCatalogueSchema } from './contracts.ts'
 import { PlaceIdSchema } from './place-tags.ts'
+import {
+  QuestTableDeathsSchema,
+  QuestTableInteractionsSchema,
+  QuestTableLeadSchema,
+  QuestTableReadingsSchema,
+  QuestTableStepRulesSchema,
+} from './quest-runtime-parts.ts'
 import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
 
 import type { ContractCatalogue } from './contracts.ts'
 import type { SpawnConditionParts } from './population.ts'
+import type {
+  QuestTableDeaths,
+  QuestTableInteractions,
+  QuestTableLead,
+  QuestTableReadings,
+  QuestTableStepRules,
+} from './quest-runtime-parts.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const SENSES = ['noticed', 'seen', 'lost'] as const
@@ -276,6 +294,11 @@ type QuestTable = {
   spots?: QuestSpot[]
   spawns?: QuestSpawn[]
   contracts?: ContractCatalogue[]
+  stepRules?: QuestTableStepRules[]
+  deaths?: QuestTableDeaths[]
+  readings?: QuestTableReadings[]
+  leads?: QuestTableLead[]
+  interactions?: QuestTableInteractions[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -771,6 +794,24 @@ function questTableEntries(
     spawns: exactOptional(rowsOf(QuestSpawnSchema, MAX_ROWS)),
     contracts: exactOptional(
       rowsOf(ContractCatalogueSchema as GenericSchema<ContractCatalogue>, ONE),
+    ),
+    stepRules: exactOptional(
+      rowsOf(QuestTableStepRulesSchema as GenericSchema<QuestTableStepRules>, ONE),
+    ),
+    deaths: exactOptional(
+      rowsOf(QuestTableDeathsSchema as GenericSchema<QuestTableDeaths>, ONE),
+    ),
+    readings: exactOptional(
+      rowsOf(QuestTableReadingsSchema as GenericSchema<QuestTableReadings>, ONE),
+    ),
+    leads: exactOptional(
+      rowsOf(QuestTableLeadSchema as GenericSchema<QuestTableLead>, ONE),
+    ),
+    interactions: exactOptional(
+      rowsOf(
+        QuestTableInteractionsSchema as GenericSchema<QuestTableInteractions>,
+        ONE,
+      ),
     ),
   }
 }

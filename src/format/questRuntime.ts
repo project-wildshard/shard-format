@@ -5,6 +5,8 @@ import { QuestStepRowsSchema, QuestSpawnPageSchema, QuestLeadPageSchema } from '
 import { NpcDialogueRowSchema } from './npcs.ts';
 import { ContractOfferSchema, type ContractCatalogue } from './contracts.ts';
 import { QuestPresentationChapterSchema } from './quests.ts';
+import { QuestDeathEffectsSchema, QuestLeadRowsSchema, type QuestDeathRow, type QuestLeadRows } from './quest-runtime-parts.ts';
+export { QuestDeathEffectsSchema, QuestLeadRowsSchema, type QuestDeathRow, type QuestLeadRows };
 import type { QuestPresentationChapterRows } from './quest-chapter-rows.ts';
 
 const finite=v.pipe(v.number(),v.finite()),text=v.pipe(v.string(),v.maxLength(2048));
@@ -30,13 +32,7 @@ export const QuestRuntimeTableSchema:v.GenericSchema<unknown,QuestRuntimeTableRo
   v.strictObject({...base,kind:v.literal('bench'),label:text}),
 ])),v.maxLength(256))});
 
-export interface QuestLeadRows {path:[number,number][];near:number;first:number;trot:number;gone:number;past:number;nightAbove:number}
-/** Authored lead path and phase gates, measured by the original AS guest. */
-export const QuestLeadRowsSchema:v.GenericSchema<QuestLeadRows,QuestLeadRows>=v.strictObject({
-  path:v.pipe(v.array(v.tuple([finite,finite])),v.minLength(1),v.maxLength(128)),
-  near:v.pipe(finite,v.minValue(0)),first:v.pipe(finite,v.minValue(0)),trot:v.pipe(finite,v.minValue(0)),
-  gone:v.pipe(finite,v.minValue(0)),past:v.pipe(finite,v.minValue(0)),nightAbove:v.pipe(finite,v.minValue(0),v.maxValue(1)),
-});
+
 
 type InteractEvent='open'|'locked'|'take'|'lever'|'door'|'press'|'release'|'light'|'sit'|'use'|'found'|'barrel-reset';
 type InteractKind='chest'|'key'|'door'|'lever'|'plate'|'barrel'|'pickup'|'beacon'|'bench'|'altar';
@@ -60,23 +56,7 @@ export const QuestKitEventsSchema:v.GenericSchema<unknown,QuestKitEventRow[]>=v.
   ])),v.maxLength(32)),
 })),v.maxLength(64));
 
-export interface QuestDeathRow {
-  when?:{kind?:string;variant?:string;label?:string}[];
-  effects:({kind:'flag';flag:string}|{kind:'kill'}|{kind:'event';event:string}|{kind:'call';name:string}|{kind:'toast';text:string})[];
-}
-const deathName=v.pipe(v.string(),v.regex(/^[a-z][a-z0-9.:-]{0,127}$/u)),deathValue=v.pipe(v.string(),v.minLength(1),v.maxLength(256));
-const deathMatch=v.pipe(v.strictObject({kind:v.exactOptional(deathValue),variant:v.exactOptional(deathValue),label:v.exactOptional(deathValue)}),
-  v.check(row=>row.kind!==undefined||row.variant!==undefined||row.label!==undefined));
-/** Exact ordered consequences; native owner callbacks and listener phases stay
- * with bindQuestDeathEffects rather than entering this data contract. */
-export const QuestDeathEffectsSchema:v.GenericSchema<unknown,QuestDeathRow[]>=v.pipe(v.array(v.strictObject({
-  when:v.exactOptional(v.pipe(v.array(deathMatch),v.minLength(1),v.maxLength(16))),
-  effects:v.pipe(v.array(v.variant('kind',[
-    v.strictObject({kind:v.literal('flag'),flag:deathName}),v.strictObject({kind:v.literal('kill')}),
-    v.strictObject({kind:v.literal('event'),event:deathName}),v.strictObject({kind:v.literal('call'),name:deathName}),
-    v.strictObject({kind:v.literal('toast'),text:v.pipe(v.string(),v.minLength(1),v.maxLength(2048))}),
-  ])),v.minLength(1),v.maxLength(32)),
-})),v.maxLength(128));
+
 
 export interface QuestTradeRow {
   id:string;label:string;short:string;blurb:string;give:{item:string;n:number}[];

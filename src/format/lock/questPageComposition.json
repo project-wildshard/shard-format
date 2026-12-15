@@ -209,6 +209,8 @@
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.registryReach": {"type":"exact_optional","expects":"number"},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.registryReach?": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"min_value","expects":">=5e-324","requirement":5e-324}]},
   "./questPageComposition#QuestPageCompositionSchema>2.kit?.registryReach?>0": {"ref":"./questPageComposition#ChapterViewSchema>2.places[].r>0"},
+  "./questPageComposition#QuestPageCompositionSchema>2.kit?.table": {"type":"exact_optional","expects":"true"},
+  "./questPageComposition#QuestPageCompositionSchema>2.kit?.table?": {"type":"literal","expects":"true","literal":true},
   "./questPageComposition#QuestPageCompositionSchema>2.map": {"type":"exact_optional","expects":"Object"},
   "./questPageComposition#QuestPageCompositionSchema>2.map?": {"type":"strict_object","expects":"Object"},
   "./questPageComposition#QuestPageCompositionSchema>2.map?.features": {"type":"exact_optional","expects":"Object"},
