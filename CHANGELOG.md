@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.116.0 (2026-12-15)
+
+- A wind brain names no declared actor, so a wind elite runs as an encounter brain.
+- Elite brains: a brain row for an elite, with its path and offset (Aqbars, Kokbori, argymaq).
+- A howler brain's frame, for a pack elite that howls.
+- Quest spots: a quest's places as roles at tagged points, read as the composition's placed list.
+- All optional: an older row reads as before.
+
 ## v0.115.0 (2026-12-15)
 
 - A ground fight's brain verbs and add slots (pine-boss-2), so Pine's boss runs as an encounter brain.
