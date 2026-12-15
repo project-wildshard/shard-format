@@ -69,13 +69,16 @@ import { isDirectorFile } from './director-file.ts';
 interface RegisteredFolderContract<Schema,Source extends string> {readonly schema:Schema;readonly source:Source}
 type SourceModelContract=RegisteredFolderContract<typeof SceneModelSourceSchema,'@wildshard/format/sceneSources#SceneModelSourceSchema'>;
 type SourceBakeContract=RegisteredFolderContract<typeof SceneBakeSourceSchema,'@wildshard/format/sceneSources#SceneBakeSourceSchema'>;
-type RegisteredFolderContracts=SourceModelContract|SourceBakeContract;
+type WeldContract=RegisteredFolderContract<typeof WorldSceneWeldSchema,'@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'>;
+type RegisteredFolderContracts=SourceModelContract|SourceBakeContract|WeldContract;
 interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
 const folderFamilies:readonly FolderFamily[]=[
   {pattern:/^world\/sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneModelSourceSchema,value);},
     contract:{schema:SceneModelSourceSchema,source:'@wildshard/format/sceneSources#SceneModelSourceSchema'}},
   {pattern:/^world\/bake-sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneBakeSourceSchema,value);},
     contract:{schema:SceneBakeSourceSchema,source:'@wildshard/format/sceneSources#SceneBakeSourceSchema'}},
+  {pattern:/^world\/welds\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{parseWorldSceneWeld(value);},
+    contract:{schema:WorldSceneWeldSchema,source:'@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'}},
 ];
 function folderFamily(name:string):FolderFamily|undefined{
   for(const family of folderFamilies){if(family.pattern.test(name)){return family;}}
@@ -277,7 +280,7 @@ export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/$
 type RegisteredDirectorJsonName=`directors/${string}.json`;
 type RegisteredDrawJsonName=`look/${string}-draw.json`;
 /** HOST-AUDIT HA22 (lane ha22-2): the folder families, each `<folder>/<id>.json` with the old fixed name's contract. */
-export type RegisteredSchemaJsonName=RegisteredJsonName|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
+export type RegisteredSchemaJsonName=RegisteredJsonName|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';

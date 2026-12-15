@@ -239,3 +239,16 @@ test('HOST-AUDIT HA22: scene sources take world/sources/<id>, their bakes world/
     validateRegisteredJson('world/sources/any.json', {})
   }).toThrow()
 })
+
+test('HOST-AUDIT HA22: scene welds take world/welds/<id>', (): void => {
+  const weld = '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'
+  homes([
+    ['world/casts.json', weld],
+    ['world/fabric.json', weld],
+    ['world/welds/casts.json', weld],
+    ['world/welds/any.json', weld],
+  ])
+  expect((): void => {
+    validateRegisteredJson('world/welds/any.json', {})
+  }).toThrow()
+})
