@@ -362,12 +362,55 @@ test('HA18 (0.113): a brain-run encounter may name a runtime boss spawn', (): vo
 })
 
 test('HA18 (0.115, lane elites): a wind brain names no declared actor (the elite roster stands its body)', (): void => {
-  const row = { ...FIGHT, entity: 'qyran', panel: null, brain: { ...BRAIN, wind: true } } as never
+  const row = {
+    ...FIGHT,
+    entity: 'qyran',
+    panel: null,
+    brain: { ...BRAIN, wind: true },
+  } as never
   expect(encounterRules([row], [], { panels: [] })).toEqual([])
   const { wind: _wind, ...still } = BRAIN as { wind?: true }
   expect(
-    encounterRules([{ ...FIGHT, entity: 'qyran', panel: null, brain: still } as never], [], { panels: [] }),
+    encounterRules(
+      [{ ...FIGHT, entity: 'qyran', panel: null, brain: still } as never],
+      [],
+      { panels: [] },
+    ),
   ).toEqual(['declared encounter actor'])
+})
+
+test('HA18 (0.116, lane elites-2): an elite brain names no declared actor (the elite roster stands its body)', (): void => {
+  const row = {
+    ...FIGHT,
+    entity: 'aqbars',
+    panel: null,
+    brain: { ...BRAIN, elite: true },
+  } as never
+  expect(safeParse(EncountersSchema, [row]).success).toBe(true)
+  expect(encounterRules([row], [], { panels: [] })).toEqual([])
+  expect(
+    encounterRules(
+      [{ ...FIGHT, entity: 'aqbars', panel: null, brain: BRAIN } as never],
+      [],
+      { panels: [] },
+    ),
+  ).toEqual(['declared encounter actor'])
+  // The piece adds no field: an elite brain's frame is its plain brain's
+  expect(brainFields({ ...BRAIN, elite: true } as never)).toEqual(
+    brainFields(BRAIN as never),
+  )
+})
+
+test("HA18 (0.116, lane elites-2): a pouncer steers by the host's path and stands over its ground", (): void => {
+  // Its numbers: [x, z, every, speed, turn] and [metres, ease], after every earlier verb
+  expect(BRAIN_VERBS.path).toBe(58)
+  expect(BRAIN_VERBS.offset).toBe(59)
+  expect(Object.values(BRAIN_VERBS)).toEqual(
+    Array.from(
+      { length: 59 },
+      (_unused: unknown, index: number): number => index + 1,
+    ),
+  )
 })
 
 // HA18 (0.114, the Titan): the pieces a fight whose body is no creature needs, each additive

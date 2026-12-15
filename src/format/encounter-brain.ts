@@ -131,6 +131,7 @@ type Brain = {
   decision?: true
   day?: true
   wind?: true
+  elite?: true
   arrows?: BrainArrows
   variants?: string[]
 }
@@ -564,6 +565,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     day: exactOptional(literal(true)),
     // HA18 (0.115): the wind (`windX`, `windZ`): a wind elite's stoop drifts on it
     wind: exactOptional(literal(true)),
+    // HA18 (0.116): its body is the elite roster's (a lair's pouncer, Nalati's Aqbars), stood at its lair and adopted,
+    // so its encounter names no declared actor; no field
+    elite: exactOptional(literal(true)),
     // HA18 (0.115): arrows its adds loose (`loose`, the `shot` entry, `aim`), flown by the host from its rows
     arrows: exactOptional(strictObject({ rows: ref })),
     // HA18 (0.115): the spawn variants its `add` verb stands, by spot (a patrol's rider and its captain); unsaid, an
@@ -675,6 +679,8 @@ const BRAIN_VERBS: Readonly<{
   aim: 55
   seatView: 56
   lift: 57
+  path: 58
+  offset: 59
 }> = Object.freeze({
   // [yaw, speed, turn, 1 to keep the body's own yaw (HA18 0.115: a skid)]
   steer: 1,
@@ -804,6 +810,12 @@ const BRAIN_VERBS: Readonly<{
   seatView: 56,
   // [height]: the body `who` names stands at that height (a flyer's), its ground follow off
   lift: 57,
+  // HA18 (0.116), the elites' pieces. [x, z, every, speed, turn]: the body steers to x, z along the host's own path
+  // (its navigation, planned again once the goal moves or `every` seconds pass), at that speed and turn
+  path: 58,
+  // [metres, ease]: the body's height over its ground (a leap's arc, a ledge it stands on): eased toward it by `ease`
+  // (0 to 1), or set when `ease` is under 0
+  offset: 59,
 })
 
 /**

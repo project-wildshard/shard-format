@@ -53,6 +53,8 @@
   "./encounters#EncountersSchema[].brain?.day?": {"type":"literal","expects":"true","literal":true},
   "./encounters#EncountersSchema[].brain?.decision": {"type":"exact_optional","expects":"true"},
   "./encounters#EncountersSchema[].brain?.decision?": {"type":"literal","expects":"true","literal":true},
+  "./encounters#EncountersSchema[].brain?.elite": {"type":"exact_optional","expects":"true"},
+  "./encounters#EncountersSchema[].brain?.elite?": {"type":"literal","expects":"true","literal":true},
   "./encounters#EncountersSchema[].brain?.field": {"type":"exact_optional","expects":"Object"},
   "./encounters#EncountersSchema[].brain?.field?": {"type":"strict_object","expects":"Object"},
   "./encounters#EncountersSchema[].brain?.field?.program": {"ref":"./encounters#EncountersSchema[].brain?.arrows?.rows"},
