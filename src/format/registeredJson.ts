@@ -1,14 +1,11 @@
 import { SpeciesActorsFileSchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
-import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
 import { PerchBodyFileSchema } from './mixedPopulation.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
 import { HeldJianDocumentSchema } from './heldJianDocument.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } from './heldWeaponDocuments.ts';
 import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
-import { ForestNativeInputsSchema } from './forestNativeInputs.ts';
-import { FindsCatalogueSchema } from './findsCatalogue.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
 import { ClientRidingSessionSchema } from './riding.ts';
 import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts';
@@ -28,7 +25,7 @@ import { ForestWeatherObservationSchema, RangedPageSchema } from './rangedPage.t
 import { PostGraphLookSchema } from './postGraphLook.ts';
 import { parsePostGraphDocument } from './postGraphDocument.ts';
 import { WorldScenePageSchema } from './worldScenePages.ts';
-import {NativeQuestCompositionSchema,parseNativeQuestComposition,NativeQuestServiceSpotsSchema,parseNativeQuestServiceSpots} from './nativeQuestComposition.ts';
+import {NativeQuestServiceSpotsSchema,parseNativeQuestServiceSpots} from './nativeQuestComposition.ts';
 import {ContractCatalogueSchema,parseContractCatalogue} from './contracts.ts';
 import { BuildingLifeDocumentSchema } from './buildings.ts';
 import { BakedPlacementPlanSchema } from './bakedTiles.ts';
@@ -36,7 +33,6 @@ import { SceneModelSourceSchema, SceneBakeSourceSchema } from './sceneSources.ts
 import { WorldSceneWeldSchema, parseWorldSceneWeld } from './worldSceneWeld.ts';
 
 import {QuestPanelCatalogueSchema,parseQuestPanelCatalogue} from './panelTemplate.ts';
-import {PopulationKeeperRowsSchema} from './populationKeeper.ts';
 import { CoverCompositionSchema } from './streamedCover.ts';
 import { PopulationFieldSchema, PopulationHabitatSchema } from './populationEnvironment.ts';
 import { SceneDressingSchema, SceneScatterPageSchema } from './sceneDressing.ts';
@@ -55,15 +51,13 @@ import {ForestWeatherSchema} from './forestWeather.ts';
 import {WorldSceneModelsSchema,parseWorldSceneModels} from './worldSceneModels.ts';
 import { AchievementCounterDataSchema,parseAchievementCounterData } from './achievementCounters.ts';
 import { QuestPageCompositionSchema, ChapterViewSchema } from './questPageComposition.ts';
-import {QuestServiceActionsSchema,parseQuestServiceActions,QuestStepRowsSchema,parseQuestStepRows,QuestHintRowsSchema,parseQuestHintRows,CarriedQuestSchema,parseCarriedQuest} from './questSteps.ts';
+import {QuestServiceActionsSchema,parseQuestServiceActions,QuestHintRowsSchema,parseQuestHintRows,CarriedQuestSchema,parseCarriedQuest} from './questSteps.ts';
 import { QuestStorySchema,parseQuestStory,ChapterStoryPresentationSchema,parseChapterStoryPresentation, AdventureContentSchema } from './questStory.ts';
 import { ChapterDirectorSchema,parseChapterDirector } from './chapterDirector.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { AdventurePersistenceSchema,PageReturnRowsSchema,PosedLibrarySchema,QuestTraderSchema } from './namedJsonContracts.ts';
 import { WorldScenePlacementSchema,parseWorldScenePlacement,WorldScenePlacementPageSchema,parseWorldScenePlacementPage } from './worldScenePlacement.ts';
 import { QuestPageInteractionsSchema,parseQuestPageInteractions } from './questInteractions.ts';
-import { PageLifeSchema,parsePageLife } from './pageLife.ts';
-import { PopulationShelterSchema,parsePopulationShelter } from './herdShelter.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { heldClassOf } from './item-template.ts';
 import type { HeldClass } from './item-template.ts';
@@ -81,7 +75,6 @@ function heldDocumentContractName(name:string):string|undefined{
 export interface RegisteredJsonContracts {
   readonly 'actors/sheep.json':{readonly schema:typeof SpeciesActorsFileSchema;readonly source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'};
   readonly 'poses/monkey.json':{readonly schema:typeof PerchBodyFileSchema;readonly source:'@wildshard/format/mixedPopulation#PerchBodyFileSchema'};
-  readonly 'data/physics.generated.json':{readonly schema:typeof ForestNativeInputsSchema;readonly source:'@wildshard/format/forestNativeInputs#ForestNativeInputsSchema'};
   readonly 'world/water.json':{readonly schema:typeof WaterWorldSchema;readonly source:'@wildshard/format/waterWorld#WaterWorldSchema'};
   readonly 'weapons/bow-page.json':{readonly schema:typeof HeldBowFileSchema;readonly source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'};
   readonly 'weapons/rifle-page.json':{readonly schema:typeof HeldFirearmPageSchema;readonly source:'@wildshard/format/weaponProfiles#HeldFirearmPageSchema'};
@@ -94,7 +87,6 @@ export interface RegisteredJsonContracts {
   readonly 'sim/population-metadata.json':{readonly schema:typeof PopulationHabitatSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'};
   readonly 'sim/taming-poses.json':{readonly schema:typeof TamingPoseFileSchema;readonly source:'@wildshard/format/populationRoster#TamingPoseFileSchema'};
   readonly 'quests/discovery.json':{readonly schema:typeof AdventureContentSchema;readonly source:'@wildshard/format/questStory#AdventureContentSchema'};
-  readonly 'quests/finds.json':{readonly schema:typeof FindsCatalogueSchema;readonly source:'@wildshard/format/findsCatalogue#FindsCatalogueSchema'};
   readonly 'actors/wildlife.json':{readonly schema:typeof WildlifePopulationSchema;readonly source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'};
   readonly 'combat/roaming.json':{readonly schema:typeof RoamingCombatSchema;readonly source:'@wildshard/format/roamingCombat#RoamingCombatSchema'};
   readonly 'client/ranged-page.json':{readonly schema:typeof RangedPageSchema;readonly source:'@wildshard/format/rangedPage#RangedPageSchema'};
@@ -115,19 +107,15 @@ export interface RegisteredJsonContracts {
   readonly 'look/cover-appearance.json':{readonly schema:typeof CoverAppearanceSchema;readonly source:'@wildshard/format/coverAppearance#CoverAppearanceSchema'};
   readonly 'quests/interaction-source.json':{readonly schema:typeof QuestInteractionSourceSchema;readonly source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'};
   readonly 'quests/runtime.json':{readonly schema:typeof QuestRuntimeDocumentSchema;readonly source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'};
-  readonly 'quests/forest-story.json':{readonly schema:typeof QuestStoryBindingsSchema;readonly source:'@wildshard/format/questStoryBindings#QuestStoryBindingsSchema'};
   readonly 'quests/content.json':{readonly schema:typeof ChapterViewSchema;readonly source:'@wildshard/format/questPageComposition#ChapterViewSchema'};
   readonly 'quests/chapters.json':{readonly schema:typeof ChapterStoryPresentationSchema;readonly source:'@wildshard/format/questStory#ChapterStoryPresentationSchema'};
-  readonly 'quests/native-story.json':{readonly schema:typeof NativeQuestCompositionSchema;readonly source:'@wildshard/format/nativeQuestComposition#NativeQuestCompositionSchema'};
   readonly 'quests/native-spots.json':{readonly schema:typeof NativeQuestServiceSpotsSchema;readonly source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'};
   readonly 'quests/contracts.json':{readonly schema:typeof ContractCatalogueSchema;readonly source:'@wildshard/format/contracts#ContractCatalogueSchema'};
   readonly 'quests/carried.json':{readonly schema:typeof CarriedQuestSchema;readonly source:'@wildshard/format/questSteps#CarriedQuestSchema'};
   readonly 'quests/panels.json':{readonly schema:typeof QuestPanelCatalogueSchema;readonly source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'};
   readonly 'actors/roster.json':{readonly schema:typeof NativePopulationRowsSchema;readonly source:'@wildshard/format/populationRoster#NativePopulationRowsSchema'};
   readonly 'actors/elites.json':{readonly schema:typeof EliteFeatureSchema;readonly source:'@wildshard/format/eliteFeature#EliteFeatureSchema'};
-  readonly 'sim/keeper.json':{readonly schema:typeof PopulationKeeperRowsSchema;readonly source:'@wildshard/format/populationKeeper#PopulationKeeperRowsSchema'};
   readonly 'sim/returns.json':{readonly schema:typeof PageReturnRowsSchema;readonly source:'@wildshard/format/namedJsonContracts#PageReturnRowsSchema'};
-  readonly 'quests/steps.json':{readonly schema:typeof QuestStepRowsSchema;readonly source:'@wildshard/format/questSteps#QuestStepRowsSchema'};
   readonly 'quests/hints.json':{readonly schema:typeof QuestHintRowsSchema;readonly source:'@wildshard/format/questSteps#QuestHintRowsSchema'};
   readonly 'world/cover-composition.json':{readonly schema:typeof CoverCompositionSchema;readonly source:'@wildshard/format/streamedCover#CoverCompositionSchema'};
   readonly 'world/meadow.json':{readonly schema:typeof PopulationFieldSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'};
@@ -135,29 +123,8 @@ export interface RegisteredJsonContracts {
   readonly 'world/dressing-phone.json':{readonly schema:typeof SceneDressingSchema;readonly source:'@wildshard/format/sceneDressing#SceneDressingSchema'};
   readonly 'world/building-sites.json':{readonly schema:typeof LivingPageSitesSchema;readonly source:'@wildshard/format/forestPage#LivingPageSitesSchema'};
   readonly 'models/shape-book.json':{readonly schema:typeof FixedDrawRowsSchema;readonly source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema'};
-  readonly 'directors/main.json':{readonly schema:typeof DirectorDocumentSchema;readonly source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
-  readonly 'scenes/cascade.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/cove.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/hibiscus.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/logs.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/moorings.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/palms.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/pool.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/quest-rides.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/reef.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/rocks.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/streams.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/trail.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/wreck.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'scenes/zipline.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-  readonly 'world/cards/capped-halos.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
-  readonly 'world/cards/open-halos.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
-  readonly 'world/cards/open-streaks.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
   readonly 'world/portals/sparks.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
-  readonly 'look/fish-draw.json':{readonly schema:typeof PosedLibrarySchema;readonly source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'};
-  readonly 'look/gull-draw.json':{readonly schema:typeof PosedLibrarySchema;readonly source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'};
-  readonly 'look/wildlife-draw.json':{readonly schema:typeof PosedLibrarySchema;readonly source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'};
   readonly 'audio/scene.json':{readonly schema:typeof AudioSceneSchema;readonly source:'@wildshard/format/audioScene#AudioSceneSchema'};
   readonly 'world/weather.json':{readonly schema:typeof WeatherDocumentSchema;readonly source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'};
   readonly 'world/weather-fx.json':{readonly schema:typeof WeatherEffectsSchema;readonly source:'@wildshard/format/weatherEffects#WeatherEffectsSchema'};
@@ -169,11 +136,8 @@ export interface RegisteredJsonContracts {
   readonly 'world/forest-page.json':{readonly schema:typeof ForestPageSchema;readonly source:'@wildshard/format/forestPage#ForestPageSchema'};
   readonly 'world/crag-cave.json':{readonly schema:typeof CaveFileSchema;readonly source:'@wildshard/format/caveInterior#CaveFileSchema'};
   readonly 'world/cave-interior.json':{readonly schema:typeof CaveInteriorSchema;readonly source:'@wildshard/format/caveInterior#CaveInteriorSchema'};
-  readonly 'actors/shelter.json':{readonly schema:typeof PopulationShelterSchema;readonly source:'@wildshard/format/herdShelter#PopulationShelterSchema'};
   readonly 'world/forest-weather.json':{readonly schema:typeof ForestWeatherSchema;readonly source:'@wildshard/format/forestWeather#ForestWeatherSchema'};
   readonly 'models/world-scenes.json':{readonly schema:typeof WorldSceneModelsSchema;readonly source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'};
-  readonly 'actors/page-life.json':{readonly schema:typeof PageLifeSchema;readonly source:'@wildshard/format/pageLife#PageLifeSchema'};
-  readonly 'look/creature-looks.json':{readonly schema:typeof PackedCreatureLooksSchema;readonly source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'};
   readonly 'actors/species-looks.json':{readonly schema:typeof PackedCreatureLooksSchema;readonly source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'};
   readonly 'people/catalogue.json':{readonly schema:typeof FigureCatalogueSchema;readonly source:'@wildshard/format/figures#FigureCatalogueSchema'};
   readonly 'quests/chapter-director.json':{readonly schema:typeof ChapterDirectorSchema;readonly source:'@wildshard/format/chapterDirector#ChapterDirectorSchema'};
@@ -197,7 +161,6 @@ export interface RegisteredJsonContracts {
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
   'poses/monkey.json':{schema:PerchBodyFileSchema,source:'@wildshard/format/mixedPopulation#PerchBodyFileSchema'},
-  'data/physics.generated.json':{schema:ForestNativeInputsSchema,source:'@wildshard/format/forestNativeInputs#ForestNativeInputsSchema'},
   'world/water.json':{schema:WaterWorldSchema,source:'@wildshard/format/waterWorld#WaterWorldSchema'},
   'weapons/bow-page.json':{schema:HeldBowFileSchema,source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'},
   'weapons/rifle-page.json':{schema:HeldFirearmPageSchema,source:'@wildshard/format/weaponProfiles#HeldFirearmPageSchema'},
@@ -210,7 +173,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'sim/population-metadata.json':{schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'},
   'sim/taming-poses.json':{schema:TamingPoseFileSchema,source:'@wildshard/format/populationRoster#TamingPoseFileSchema'},
   'quests/discovery.json':{schema:AdventureContentSchema,source:'@wildshard/format/questStory#AdventureContentSchema'},
-  'quests/finds.json':{schema:FindsCatalogueSchema,source:'@wildshard/format/findsCatalogue#FindsCatalogueSchema'},
   'actors/sheep.json':{schema:SpeciesActorsFileSchema,source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'},
   'actors/wildlife.json':{schema:WildlifePopulationSchema,source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'},
   'combat/roaming.json':{schema:RoamingCombatSchema,source:'@wildshard/format/roamingCombat#RoamingCombatSchema'},
@@ -232,19 +194,15 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'look/cover-appearance.json':{schema:CoverAppearanceSchema,source:'@wildshard/format/coverAppearance#CoverAppearanceSchema'},
   'quests/interaction-source.json':{schema:QuestInteractionSourceSchema,source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'},
   'quests/runtime.json':{schema:QuestRuntimeDocumentSchema,source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'},
-  'quests/forest-story.json':{schema:QuestStoryBindingsSchema,source:'@wildshard/format/questStoryBindings#QuestStoryBindingsSchema'},
   'quests/content.json':{schema:ChapterViewSchema,source:'@wildshard/format/questPageComposition#ChapterViewSchema'},
   'quests/chapters.json':{schema:ChapterStoryPresentationSchema,source:'@wildshard/format/questStory#ChapterStoryPresentationSchema'},
-  'quests/native-story.json':{schema:NativeQuestCompositionSchema,source:'@wildshard/format/nativeQuestComposition#NativeQuestCompositionSchema'},
   'quests/native-spots.json':{schema:NativeQuestServiceSpotsSchema,source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'},
   'quests/contracts.json':{schema:ContractCatalogueSchema,source:'@wildshard/format/contracts#ContractCatalogueSchema'},
   'quests/carried.json':{schema:CarriedQuestSchema,source:'@wildshard/format/questSteps#CarriedQuestSchema'},
   'quests/panels.json':{schema:QuestPanelCatalogueSchema,source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'},
   'actors/roster.json':{schema:NativePopulationRowsSchema,source:'@wildshard/format/populationRoster#NativePopulationRowsSchema'},
   'actors/elites.json':{schema:EliteFeatureSchema,source:'@wildshard/format/eliteFeature#EliteFeatureSchema'},
-  'sim/keeper.json':{schema:PopulationKeeperRowsSchema,source:'@wildshard/format/populationKeeper#PopulationKeeperRowsSchema'},
   'sim/returns.json':{schema:PageReturnRowsSchema,source:'@wildshard/format/namedJsonContracts#PageReturnRowsSchema'},
-  'quests/steps.json':{schema:QuestStepRowsSchema,source:'@wildshard/format/questSteps#QuestStepRowsSchema'},
   'quests/hints.json':{schema:QuestHintRowsSchema,source:'@wildshard/format/questSteps#QuestHintRowsSchema'},
   'world/cover-composition.json':{schema:CoverCompositionSchema,source:'@wildshard/format/streamedCover#CoverCompositionSchema'},
   'world/meadow.json':{schema:PopulationFieldSchema,source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'},
@@ -252,29 +210,8 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'world/dressing-phone.json':{schema:SceneDressingSchema,source:'@wildshard/format/sceneDressing#SceneDressingSchema'},
   'world/building-sites.json':{schema:LivingPageSitesSchema,source:'@wildshard/format/forestPage#LivingPageSitesSchema'},
   'models/shape-book.json':{schema:FixedDrawRowsSchema,source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema'},
-  'directors/main.json':{schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'},
-  'scenes/cascade.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/cove.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/hibiscus.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/logs.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/moorings.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/palms.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/pool.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/quest-rides.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/reef.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/rocks.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/streams.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/trail.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/wreck.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'scenes/zipline.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
-  'world/cards/capped-halos.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
-  'world/cards/open-halos.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
-  'world/cards/open-streaks.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
   'world/portals/sparks.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
-  'look/fish-draw.json':{schema:PosedLibrarySchema,source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'},
-  'look/gull-draw.json':{schema:PosedLibrarySchema,source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'},
-  'look/wildlife-draw.json':{schema:PosedLibrarySchema,source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'},
   'audio/scene.json':{schema:AudioSceneSchema,source:'@wildshard/format/audioScene#AudioSceneSchema'},
   'world/weather.json':{schema:WeatherDocumentSchema,source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'},
   'world/weather-fx.json':{schema:WeatherEffectsSchema,source:'@wildshard/format/weatherEffects#WeatherEffectsSchema'},
@@ -286,11 +223,8 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'world/forest-page.json':{schema:ForestPageSchema,source:'@wildshard/format/forestPage#ForestPageSchema'},
   'world/crag-cave.json':{schema:CaveFileSchema,source:'@wildshard/format/caveInterior#CaveFileSchema'},
   'world/cave-interior.json':{schema:CaveInteriorSchema,source:'@wildshard/format/caveInterior#CaveInteriorSchema'},
-  'actors/shelter.json': {schema:PopulationShelterSchema,source:'@wildshard/format/herdShelter#PopulationShelterSchema'},
   'world/forest-weather.json':{schema:ForestWeatherSchema,source:'@wildshard/format/forestWeather#ForestWeatherSchema'},
   'models/world-scenes.json':{schema:WorldSceneModelsSchema,source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'},
-  'actors/page-life.json': {schema:PageLifeSchema,source:'@wildshard/format/pageLife#PageLifeSchema'},
-  'look/creature-looks.json': {schema:PackedCreatureLooksSchema,source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'},
   'actors/species-looks.json': {schema:PackedCreatureLooksSchema,source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'},
   'people/catalogue.json': {schema:FigureCatalogueSchema,source:'@wildshard/format/figures#FigureCatalogueSchema'},
   'quests/chapter-director.json': {schema:ChapterDirectorSchema,source:'@wildshard/format/chapterDirector#ChapterDirectorSchema'},
@@ -317,13 +251,15 @@ export type RegisteredJsonName=keyof typeof REGISTERED_JSON;
 export type RegisteredJsonValues={readonly[Name in RegisteredJsonName]:v.InferInput<(typeof REGISTERED_JSON)[Name]['schema']>};
 
 /** Existing streamed placement names; no shard identity or draw policy. */
-export type RegisteredPlacementJsonName = `world/placements/${string}.json`|`scenes/placements/${string}.json`
-  |`world/foliage/${string}.json`|`world/piers/${string}.json`;
+export type RegisteredPlacementJsonName = `world/placements/${string}.json`|`scenes/placements/${string}.json`;
 export type RegisteredScenePageJsonName=`world/scene-pages/${string}.json`;
 export type RegisteredPlacementPageJsonName=`world/placement-pages/${string}.json`;
-export type RegisteredFieldJsonName=`world/fields/${string}.json`;
-export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`;
-export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName;
+export type RegisteredFieldJsonName=`world/fields/${string}.json`|`world/cards/${string}.json`;
+export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/${string}.json`;
+/** HOST-AUDIT HA22: a director and a posed draw library under any bounded id. */
+export type RegisteredDirectorJsonName=`directors/${string}.json`;
+export type RegisteredDrawJsonName=`look/${string}-draw.json`;
+export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';
@@ -344,21 +280,32 @@ export interface RegisteredWorldSceneContract {
   readonly schema:typeof WorldSceneSchema;
   readonly source:'@wildshard/format/clientChannels#WorldSceneSchema';
 }
-export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
+export interface RegisteredDirectorContract {
+  readonly schema:typeof DirectorDocumentSchema;
+  readonly source:'@wildshard/format/directorDocument#DirectorDocumentSchema';
+}
+export interface RegisteredDrawContract {
+  readonly schema:typeof PosedLibrarySchema;
+  readonly source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema';
+}
+export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredDirectorContract|RegisteredDrawContract|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
 const scenePageContract:RegisteredScenePageContract={schema:WorldScenePageSchema,source:'@wildshard/format/worldScenePages#WorldScenePageSchema'};
 const worldSceneContract:RegisteredWorldSceneContract={schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'};
-const directorContract:RegisteredJsonContracts['directors/main.json']={schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
+const directorContract:RegisteredDirectorContract={schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
 const fieldContract:RegisteredFieldContract={schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
 const placementContract:RegisteredPlacementContract={schema:WorldScenePlacementSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema'};
 const placementPageContract:RegisteredPlacementPageContract={schema:WorldScenePlacementPageSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema'};
-const placementPrefixes=['world/placements/','scenes/placements/','world/foliage/','world/piers/'];
+const drawContract:RegisteredDrawContract={schema:PosedLibrarySchema,source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'};
+const placementPrefixes=['world/placements/','scenes/placements/'];
 /** Shared families use the existing defining parser, not an inferred schema.
  * Binary members keep their original independent admission. */
-/** HOST-AUDIT HA22: a scene (`scenes/<id>.json`, not a placement) and a director (`directors/<id>.json`) under any
- *  bounded id, as `world/scenes/` already is (an exact name first); the exact names stay until the D step deletes them. */
+/** HOST-AUDIT HA22: a scene (`scenes/<id>.json`, not a placement), a director (`directors/<id>.json`) and a posed draw
+ *  library (`look/<id>-draw.json`) under any bounded id, as `world/scenes/` already is; an exact name first, while a
+ *  served head still carries one (registered-json-fixed-names.test.ts). */
 function namedContract(name:string):RegisteredJsonContract|undefined{
   if(isRegisteredJsonName(name)){return REGISTERED_JSON[name];}
   if(!name.startsWith('scenes/placements/')&&/^scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name)){return worldSceneContract;}
+  if(/^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u.test(name)){return drawContract;}
   return isDirectorFile(name)?directorContract:undefined;
 }
 export function registeredJsonContract(name:RegisteredSchemaJsonName):RegisteredJsonContract;
@@ -381,8 +328,8 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
       throw new Error('World scene JSON requires one bounded platform id');
     return worldSceneContract;
   }
-  if(name.endsWith('.json')&&name.startsWith('world/fields/')){
-    if(!/^world\/fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
+  if(name.endsWith('.json')&&(name.startsWith('world/fields/')||name.startsWith('world/cards/'))){
+    if(!/^world\/(?:fields|cards)\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
       throw new Error('Field JSON requires one bounded platform id');
     return fieldContract;
   }
@@ -393,7 +340,7 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
     return registeredJsonContract(legacy);
   }
   if(name.endsWith('.json')&&placementPrefixes.some(prefix=>name.startsWith(prefix))){
-    if(!/^(?:world\/placements|scenes\/placements|world\/foliage|world\/piers)\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
+    if(!/^(?:world\/placements|scenes\/placements)\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
       throw new Error('Placement JSON requires one bounded platform id');
     return placementContract;
   }
@@ -410,7 +357,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(held!==undefined){validateRegisteredJson(held,value);return;}
   switch(name){
     case 'poses/monkey.json':v.parse(PerchBodyFileSchema,value);break;
-    case 'data/physics.generated.json':v.parse(ForestNativeInputsSchema,value);break;
     case 'world/water.json':v.parse(WaterWorldSchema,value);break;
     case 'weapons/bow-page.json':v.parse(HeldBowFileSchema,value);break;
     case 'weapons/rifle-page.json':v.parse(HeldFirearmPageSchema,value);break;
@@ -423,7 +369,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'sim/population-metadata.json':v.parse(PopulationHabitatSchema,value);break;
     case 'sim/taming-poses.json':v.parse(TamingPoseFileSchema,value);break;
     case 'quests/discovery.json':v.parse(AdventureContentSchema,value);break;
-    case 'quests/finds.json':v.parse(FindsCatalogueSchema,value);break;
     case 'actors/sheep.json':v.parse(SpeciesActorsFileSchema,value);break;
     case 'actors/wildlife.json':v.parse(WildlifePopulationSchema,value);break;
     case 'combat/roaming.json':v.parse(RoamingCombatSchema,value);break;
@@ -452,37 +397,15 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/casts.json':
     case 'world/fabric.json':parseWorldSceneWeld(value);break;
     case 'world/building-life.json':v.parse(BuildingLifeDocumentSchema,value);break;
-    case 'quests/native-story.json':parseNativeQuestComposition(value);break;
     case 'quests/native-spots.json':parseNativeQuestServiceSpots(value);break;
     case 'quests/contracts.json':parseContractCatalogue(value);break;
     case 'quests/carried.json':parseCarriedQuest(value);break;
     case 'quests/panels.json':parseQuestPanelCatalogue(value);break;
-    case 'quests/steps.json':parseQuestStepRows(value);break;
     case 'quests/hints.json':parseQuestHintRows(value);break;
     case 'world/dressing-desktop.json':
     case 'world/dressing-phone.json':v.parse(SceneDressingSchema,value);break;
-    case 'scenes/cascade.json':
-    case 'scenes/cove.json':
-    case 'scenes/hibiscus.json':
-    case 'scenes/logs.json':
-    case 'scenes/moorings.json':
-    case 'scenes/palms.json':
-    case 'scenes/pool.json':
-    case 'scenes/quest-rides.json':
-    case 'scenes/reef.json':
-    case 'scenes/rocks.json':
-    case 'scenes/streams.json':
-    case 'scenes/trail.json':
-    case 'scenes/wreck.json':
-    case 'scenes/zipline.json':
     case 'world/portals/scene.json':parseWorldScene(value);break;
-    case 'world/cards/capped-halos.json':
-    case 'world/cards/open-halos.json':
-    case 'world/cards/open-streaks.json':
     case 'world/portals/sparks.json':parseSceneBuffers(value);break;
-    case 'look/fish-draw.json':
-    case 'look/gull-draw.json':
-    case 'look/wildlife-draw.json':v.parse(PosedLibrarySchema,value);break;
     case 'audio/scene.json':v.parse(AudioSceneSchema,value);break;
     case 'world/weather.json':parseWeatherDocument(value);break;
     case 'world/weather-fx.json':parseWeatherEffects(value);break;
@@ -490,10 +413,8 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/weather-observations.json':v.parse(ForestWeatherObservationSchema,value);break;
     case 'look/post.json':parsePostGraphDocument(value);break;
     case 'people/cards.json':v.parse(KitFigureCardsSchema,value);break;
-    case 'directors/main.json':v.parse(DirectorDocumentSchema,value);break;
     case 'actors/roster.json':parseNativePopulationRows(value);break;
     case 'actors/elites.json':parseEliteFeature(value);break;
-    case 'sim/keeper.json':v.parse(PopulationKeeperRowsSchema,value);break;
     case 'sim/returns.json':v.parse(PageReturnRowsSchema,value);break;
     case 'quests/persistence.json':v.parse(AdventurePersistenceSchema,value);break;
     case 'world/building-sites.json':v.parse(LivingPageSitesSchema,value);break;
@@ -503,18 +424,14 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/forest-page.json':v.parse(ForestPageSchema,value);break;
     case 'world/crag-cave.json':v.parse(CaveFileSchema,value);break;
     case 'world/cave-interior.json':v.parse(CaveInteriorSchema,value);break;
-    case 'actors/shelter.json':parsePopulationShelter(value);break;
     case 'world/forest-weather.json':v.parse(ForestWeatherSchema,value);break;
     case 'models/world-scenes.json':parseWorldSceneModels(value);break;
-    case 'actors/page-life.json':parsePageLife(value);break;
-    case 'look/creature-looks.json':
     case 'actors/species-looks.json':v.parse(PackedCreatureLooksSchema,value);break;
     case 'people/catalogue.json':v.parse(FigureCatalogueSchema,value);break;
     case 'quests/chapter-director.json':parseChapterDirector(value);break;
     case 'quests/story.json':parseQuestStory(value);break;
     case 'quests/interaction-source.json':v.parse(QuestInteractionSourceSchema,value);break;
     case 'quests/runtime.json':v.parse(QuestRuntimeDocumentSchema,value);break;
-    case 'quests/forest-story.json':v.parse(QuestStoryBindingsSchema,value);break;
     case 'quests/content.json':v.parse(ChapterViewSchema,value);break;
     case 'quests/chapters.json':parseChapterStoryPresentation(value);break;
     case 'quests/stall.json':v.parse(QuestTraderSchema,value);break;
@@ -532,6 +449,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
       }
       if(registeredJsonContract(name)===worldSceneContract){parseWorldScene(value);break;}
       if(registeredJsonContract(name)===directorContract){v.parse(DirectorDocumentSchema,value);break;}
+      if(registeredJsonContract(name)===drawContract){v.parse(PosedLibrarySchema,value);break;}
       if(registeredJsonContract(name)===fieldContract){parseSceneBuffers(value);break;}
       if(registeredJsonContract(name)===placementPageContract){parseWorldScenePlacementPage(value);break;}
       if(registeredJsonContract(name)===placementContract){parseWorldScenePlacement(value);break;}

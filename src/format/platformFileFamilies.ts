@@ -1,6 +1,5 @@
 import { SpeciesActorsFileSchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
-import { QuestStoryBindingsSchema } from './questStoryBindings.ts';
 import { PerchBodyFileSchema } from './mixedPopulation.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
 import { HeldJianDocumentSchema } from './heldJianDocument.ts';
@@ -8,16 +7,13 @@ import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } f
 import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
 import { currentSchemaSource } from './schema-source.ts';
-import { ForestNativeInputsSchema } from './forestNativeInputs.ts';
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
 import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
 import { SceneScatterPageSchema, SceneDressingSchema } from './sceneDressing.ts';
 import { PopulationHabitatSchema, PopulationFieldSchema } from './populationEnvironment.ts';
-import { FindsCatalogueSchema } from './findsCatalogue.ts';
 import { ContractCatalogueSchema } from './contracts.ts';
 import { NativeQuestServiceSpotsSchema } from './nativeQuestComposition.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
-import { PopulationShelterSchema } from './herdShelter.ts';
 import { EliteFeatureSchema } from './eliteFeature.ts';
 import { NativePopulationRowsSchema, TamingPoseFileSchema } from './populationRoster.ts';
 import { ClientRidingSessionSchema } from './riding.ts';
@@ -53,7 +49,6 @@ import { QuestPageCompositionSchema, ChapterViewSchema } from './questPageCompos
 import { AdventurePersistenceSchema, PosedLibrarySchema, QuestTraderSchema, PageReturnRowsSchema } from './namedJsonContracts.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { QuestStorySchema, ChapterStoryPresentationSchema, AdventureContentSchema } from './questStory.ts';
-import { PageLifeSchema } from './pageLife.ts';
 import { ChapterDirectorSchema } from './chapterDirector.ts';
 import { QuestPageInteractionsSchema } from './questInteractions.ts';
 import { QuestServiceActionsSchema, QuestHintRowsSchema, CarriedQuestSchema } from './questSteps.ts';
@@ -87,8 +82,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   { pattern: /^server\/[a-z0-9][a-z0-9.-]*\.json$/u, schema: NativeAssemblyDataSchema, source: NATIVE_ASSEMBLY_DATA_SCHEMA, reader: 'src/game/shardfile/nativeAssembly.ts' },
   { pattern: /^quests\/runtime\.json$/u, schema: QuestRuntimeDocumentSchema,
     source: '@wildshard/format/questRuntime#QuestRuntimeDocumentSchema', reader: 'src/game/quest/chapterDirector.ts' },
-  { pattern: /^quests\/forest-story\.json$/u, schema: QuestStoryBindingsSchema,
-    source: '@wildshard/format/questStoryBindings#QuestStoryBindingsSchema', reader: 'src/game/quest/questPageViews.ts' },
   { pattern: /^quests\/content\.json$/u, schema: ChapterViewSchema,
     source: '@wildshard/format/questPageComposition#ChapterViewSchema', reader: 'src/game/quest/pageComposition.ts' },
 
@@ -110,16 +103,12 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
   { pattern: /^quests\/carried\.json$/u, schema: CarriedQuestSchema,
     source: '@wildshard/format/questSteps#CarriedQuestSchema', reader: 'src/game/quest/carriedProp.ts' },
-  { pattern: /^quests\/finds\.json$/u, schema: FindsCatalogueSchema,
-    source: '@wildshard/format/findsCatalogue#FindsCatalogueSchema', reader: 'src/game/shardfile/clientFinds.ts' },
   { pattern: /^sim\/returns\.json$/u, schema: PageReturnRowsSchema,
     source: '@wildshard/format/namedJsonContracts#PageReturnRowsSchema', reader: 'src/game/population/pageReturns.ts' },
   { pattern: /^actors\/roster\.json$/u, schema: NativePopulationRowsSchema,
     source: '@wildshard/format/populationRoster#NativePopulationRowsSchema', reader: 'src/game/population/roster.ts' },
   { pattern: /^actors\/elites\.json$/u, schema: EliteFeatureSchema,
     source: '@wildshard/format/eliteFeature#EliteFeatureSchema', reader: 'src/game/quest/eliteFeature.ts' },
-  { pattern: /^actors\/shelter\.json$/u, schema: PopulationShelterSchema,
-    source: '@wildshard/format/herdShelter#PopulationShelterSchema', reader: 'src/game/population/shelter.ts' },
   { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
     source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^actors\/wildlife\.json$/u, schema: WildlifePopulationSchema,
@@ -202,14 +191,12 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questPageComposition#QuestPageCompositionSchema', reader: 'src/game/quest/pageComposition.ts' },
   { pattern: /^quests\/stall\.json$/u, schema: QuestTraderSchema,
     source: '@wildshard/format/namedJsonContracts#QuestTraderSchema', reader: 'src/game/quest/trader.ts' },
-  { pattern: /^(?:look\/creature-looks|actors\/species-looks)\.json$/u, schema: PackedCreatureLooksSchema,
+  { pattern: /^actors\/species-looks\.json$/u, schema: PackedCreatureLooksSchema,
     source: '@wildshard/format/speciesLooks#PackedCreatureLooksSchema', reader: 'src/game/looks/speciesBook.ts' },
   { pattern: /^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u, schema: PosedLibrarySchema,
     source: '@wildshard/format/namedJsonContracts#PosedLibrarySchema', reader: 'src/game/looks/posedInstances.ts' },
   { pattern: /^quests\/story\.json$/u, schema: QuestStorySchema,
     source: '@wildshard/format/questStory#QuestStorySchema', reader: 'src/game/quest/chapter.ts' },
-  { pattern: /^actors\/page-life\.json$/u, schema: PageLifeSchema,
-    source: '@wildshard/format/pageLife#PageLifeSchema', reader: 'src/game/population/pageLife.ts' },
   { pattern: /^quests\/chapter-director\.json$/u, schema: ChapterDirectorSchema,
     source: '@wildshard/format/chapterDirector#ChapterDirectorSchema', reader: 'src/game/quest/chapterDirector.ts' },
   { pattern: /^quests\/(?:trader|mill-door|lanterns)\.json$/u, schema: QuestPageInteractionsSchema,
@@ -249,8 +236,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/forestPage#ForestPageSchema', reader: 'src/game/shardfile/clientForestPage.ts' },
   { pattern: /^world\/building-sites\.json$/u, schema: LivingPageSitesSchema,
     source: '@wildshard/format/forestPage#LivingPageSitesSchema', reader: 'src/game/shardfile/clientForestPage.ts' },
-  { pattern: /^data\/physics\.generated\.json$/u, schema: ForestNativeInputsSchema,
-    source: '@wildshard/format/forestNativeInputs#ForestNativeInputsSchema', reader: 'src/game/shardfile/nativeAssembly.ts' },
   { pattern: /^world\/meadow\.json$/u, schema: PopulationFieldSchema,
     source: '@wildshard/format/populationEnvironment#PopulationFieldSchema', reader: 'src/game/shardfile/clientMeadow.ts' },
   { pattern: /^world\/water\.json$/u, schema: WaterWorldSchema,
