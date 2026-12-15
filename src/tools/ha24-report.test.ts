@@ -35,11 +35,11 @@ function shard(slug: string, names: Readonly<Names> = {}): ProductFacts {
     }),
   ])
 }
-const FLOOR = {
+const WATER = {
   kind: 'json',
-  name: 'world/floor.json',
+  name: 'world/water.json',
   jsonSchema: {
-    $comment: '@wildshard/format/forestPage#ForestGroundLayoutSchema',
+    $comment: '@wildshard/format/waterWorld#WaterWorldSchema',
   },
 }
 
@@ -112,7 +112,7 @@ test('a fresh product may add no name the pins lack, families included', (): voi
     shard('fresh', {
       kinds: ['view.new'],
       sections: ['world/new'],
-      files: [FLOOR],
+      files: [WATER],
     }),
   )
   assert.deepEqual(
@@ -120,7 +120,7 @@ test('a fresh product may add no name the pins lack, families included', (): voi
     [
       'sections world/new',
       'kinds view.new',
-      String.raw`families ^world\/floor\.json$`,
+      String.raw`families ^world\/water\.json$`,
     ],
   )
   assert.ok(!done(added))

@@ -116,6 +116,9 @@ On engine `bc7d86bdc` (the Wave 3 pin: Pine r26 and Driftwood r20
 pinned) the page count is 27 (`page.life` and `world.ambient-life`
 left with HA16) and the family count 67 (`actors/shelter` left with
 HA15), so the ceilings dropped to them (HA24, 2026-12-11).
+On engine `76f56fd73` (2026-12-15) the four read 13 hosts, 24 page
+kinds, 15 sections and 61 families; the ceilings stay until the
+trains in flight settle the pins.
 
 `node src/tools/ha24-report.ts [<engine checkout>] [--fresh <dir>]` is
 HA24's done-when, measured: every one-user name left with the row that

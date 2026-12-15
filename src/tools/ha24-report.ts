@@ -202,7 +202,7 @@ if (import.meta.main) {
   const engineDir =
     args.find(
       (arg: string, at: number): boolean =>
-        !arg.startsWith('--') && at !== freshAt + ONE,
+        !arg.startsWith('--') && (freshAt === ABSENT || at !== freshAt + ONE),
     ) ?? path.resolve(import.meta.dirname, '../../../engine')
   if (freshAt !== ABSENT && freshDir === undefined) {
     process.stderr.write(
