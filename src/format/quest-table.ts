@@ -30,6 +30,12 @@
  * - **spots**: where a quest composition's things stand (HA19, 0.116): each a `world/tags` point by id, in a role the
  *   composition reads (an interactable row of a kind, a person, the board, a signal, the cable's ends), so no zone
  *   ships a spots file of its own.
+ * - **spawns**: a quest's spawn script as each page hears it (HA19, 0.117): the script and channel the server runs, its
+ *   limits, the sound each numbered cue plays (a cue with none is a page moment for the zone's view module), and what
+ *   a flag the script raises shows once (a toast, a sting). The spawning itself is the script's; no zone ships a
+ *   runtime file for it.
+ * - **contracts**: the quest's contract board, one for now (HA19, 0.117): its offers, draws, ranks, rewards and milestones, and the
+ *   program that deals them, in the board's own words (`contracts.ts`), so no zone ships a contracts file.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -41,6 +47,7 @@ import {
   exactOptional,
   finite,
   integer,
+  literal,
   maxLength,
   maxValue,
   minLength,
@@ -52,11 +59,14 @@ import {
   strictObject,
   string,
   tuple,
+  variant,
 } from 'valibot'
 
+import { ContractCatalogueSchema } from './contracts.ts'
 import { PlaceIdSchema } from './place-tags.ts'
 import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
 
+import type { ContractCatalogue } from './contracts.ts'
 import type { SpawnConditionParts } from './population.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
@@ -236,6 +246,24 @@ type QuestSpot = {
   prompt?: string
   label?: string
 }
+/** HA19 (0.117): what a spawn script's raised flag shows once on each page (the flag itself is the server's). */
+type QuestSpawnEffect =
+  | { kind: 'flag'; flag: string }
+  | { kind: 'toast'; text: string }
+  | { kind: 'sting'; name: (typeof STINGS)[number] }
+/** HA19 (0.117): a quest's spawn script as each page hears it. `script` and `channel` name the spawn script and the
+ *  channel its cues ride; `limit` caps its bodies per tier; each `cues` row is the sound a numbered cue plays where it
+ *  fires, or with no sound a page moment there (kind 1, `quest.spawns.<owner>`) a view module draws; each `complete`
+ *  row is what the flag shows once as it rises. The old puff look (colour, count, burst) has no home and is dropped. */
+type QuestSpawn = {
+  id: string
+  quest: string
+  script: string
+  channel: number
+  limit: { phone: number; desktop: number }
+  complete: { flag: string; effects: QuestSpawnEffect[] }[]
+  cues: { id: number; sound?: string }[]
+}
 /** HA19: the lists the table gains. */
 type QuestTable = {
   events?: string[]
@@ -246,6 +274,8 @@ type QuestTable = {
   guides?: Guide[]
   placeGuides?: PlaceGuide[]
   spots?: QuestSpot[]
+  spawns?: QuestSpawn[]
+  contracts?: ContractCatalogue[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -278,6 +308,12 @@ const MAX_PAUSE = 600
 const MAX_SPEED = 80
 const MAX_TURN = 50
 const MAX_SPOTS = 512
+const MAX_CUE = 64
+const MAX_EFFECTS = 32
+const MAX_TOAST = 4096
+const MAX_LIMIT = 256
+/** The stings a spawn's flag may sound (the quest page's own). */
+const STINGS = ['pickup', 'death', 'chunk', 'dawn'] as const
 /** HA19 (0.116): the roles a quest composition reads its spots in. */
 const SPOT_ROLES = [
   'row',
@@ -667,6 +703,56 @@ const QuestSpotSchema: GenericSchema<QuestSpot> = strictObject({
   label: exactOptional(text),
 })
 
+/** HA19 (0.117): a spawn's flag effects (`QuestSpawnEffect`). */
+const SpawnEffectSchema: GenericSchema<QuestSpawnEffect> = variant('kind', [
+  strictObject({ kind: literal('flag'), flag: ref }),
+  strictObject({
+    kind: literal('toast'),
+    text: pipe(string(), maxLength(MAX_TOAST)),
+  }),
+  strictObject({ kind: literal('sting'), name: picklist(STINGS) }),
+])
+
+/** HA19 (0.117): a quest spawn (`QuestSpawn`); each cue id and each complete flag once. */
+const QuestSpawnSchema: GenericSchema<QuestSpawn> = strictObject({
+  id: ref,
+  quest: ref,
+  script: ref,
+  channel: whole(ONE, MAX_CUE),
+  limit: strictObject({
+    phone: whole(NONE, MAX_LIMIT),
+    desktop: whole(NONE, MAX_LIMIT),
+  }),
+  complete: pipe(
+    array(
+      strictObject({
+        flag: ref,
+        effects: pipe(array(SpawnEffectSchema), maxLength(MAX_EFFECTS)),
+      }),
+    ),
+    maxLength(MAX_CUE),
+    check(
+      (rows: QuestSpawn['complete']): boolean =>
+        new Set(
+          rows.map((row: QuestSpawn['complete'][number]): string => row.flag),
+        ).size === rows.length,
+      'a quest spawn completes each flag once',
+    ),
+  ),
+  cues: pipe(
+    array(
+      strictObject({ id: whole(ONE, MAX_NEED), sound: exactOptional(ref) }),
+    ),
+    maxLength(MAX_CUE),
+    check(
+      (rows: QuestSpawn['cues']): boolean =>
+        new Set(rows.map((row: QuestSpawn['cues'][number]): number => row.id))
+          .size === rows.length,
+      'a quest spawn names each cue once',
+    ),
+  ),
+})
+
 /** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
 function questTableEntries(
   condition: GenericSchema<QuestCondition>,
@@ -681,6 +767,10 @@ function questTableEntries(
     placeGuides: exactOptional(rowsOf(PlaceGuideSchema, MAX_ROWS)),
     spots: exactOptional(
       pipe(array(QuestSpotSchema), minLength(ONE), maxLength(MAX_SPOTS)),
+    ),
+    spawns: exactOptional(rowsOf(QuestSpawnSchema, MAX_ROWS)),
+    contracts: exactOptional(
+      rowsOf(ContractCatalogueSchema as GenericSchema<ContractCatalogue>, ONE),
     ),
   }
 }
@@ -1416,6 +1506,7 @@ export type {
   GuideMoment,
   Happening,
   QuestCondition,
+  QuestSpawn,
   QuestSpot,
   QuestTable,
   QuestTableContext,

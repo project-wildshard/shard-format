@@ -415,6 +415,6 @@
   "./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|3.sets": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|0.sets"},
   "./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|3.showWhen": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|0.showWhen"},
   "./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|3.toast": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|0.toast"},
-  "./questRuntime#QuestRuntimeFileSchema": {"ref":"./clientPlan#ClientFeatureSchema|42.source"},
+  "./questRuntime#QuestRuntimeFileSchema": {"ref":"./clientPlan#ClientFeatureSchema|42.source?"},
   "./questRuntime#QuestRuntimeTableSchema": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table"}
 }
