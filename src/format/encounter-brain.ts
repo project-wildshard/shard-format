@@ -684,7 +684,7 @@ const BRAIN_VERBS: Readonly<{
   cancel: 3,
   // [mark index, value]
   mark: 4,
-  // [yaw]
+  // [yaw, 1 to turn the body's heading too (HA18 0.115, the wind elite: a flyer's steer reads its heading)]
   yaw: 5,
   // [x, z, yaw]
   place: 6,

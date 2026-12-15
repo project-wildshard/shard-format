@@ -361,6 +361,15 @@ test('HA18 (0.113): a brain-run encounter may name a runtime boss spawn', (): vo
   ).toEqual(['declared encounter actor'])
 })
 
+test('HA18 (0.115, lane elites): a wind brain names no declared actor (the elite roster stands its body)', (): void => {
+  const row = { ...FIGHT, entity: 'qyran', panel: null, brain: { ...BRAIN, wind: true } } as never
+  expect(encounterRules([row], [], { panels: [] })).toEqual([])
+  const { wind: _wind, ...still } = BRAIN as { wind?: true }
+  expect(
+    encounterRules([{ ...FIGHT, entity: 'qyran', panel: null, brain: still } as never], [], { panels: [] }),
+  ).toEqual(['declared encounter actor'])
+})
+
 // HA18 (0.114, the Titan): the pieces a fight whose body is no creature needs, each additive
 const TITAN_PIECES: Json = {
   body: {

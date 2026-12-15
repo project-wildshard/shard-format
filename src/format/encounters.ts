@@ -156,7 +156,8 @@ export const EncountersSchema: v.GenericSchema<
  * with an in-step brain may instead name a runtime boss spawn (`runtime.spawns.bosses`), the body a room's own entry
  * stands (Nalati's Golden King), since its brain, not a spawn's creature host, runs the fight. HA18 (0.114): a brain
  * with a posed body (the Storm Titan's cloud) needs neither: the body is the brain's own. HA18 (0.115): nor does one
- * with no body (Nalati's night patrol, whose riders are all adds).
+ * with no body (Nalati's night patrol, whose riders are all adds), nor a wind brain (Nalati's wind elite, Qyran: his
+ * body is the elite roster's, which stands it at his lair).
  */
 export function encounterRules(
   rows: ShardEncounters,
@@ -173,7 +174,8 @@ export function encounterRules(
       row.brain !== undefined &&
       ((refs.bossSpawns ?? []).includes(row.entity) ||
         row.brain.body?.kind === 'posed' ||
-        row.brain.body?.kind === 'none')
+        row.brain.body?.kind === 'none' ||
+        row.brain.wind === true)
     if (!entities.includes(row.entity) && !brained)
       errors.push('declared encounter actor')
     if (
