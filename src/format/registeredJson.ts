@@ -62,6 +62,29 @@ import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { heldClassOf } from './item-template.ts';
 import type { HeldClass } from './item-template.ts';
 import { isDirectorFile } from './director-file.ts';
+
+/** HOST-AUDIT HA22 (lane ha22-2): a generic home for a fixed name is a folder family: `<folder>/<id>.json` under any
+ *  bounded id, checked by the one contract the old name had. An old exact name stays above while a served head carries
+ *  one (registered-json-fixed-names.test.ts); it wins over its folder (`world/sources/bakes.json` is a bake). */
+interface RegisteredFolderContract<Schema,Source extends string> {readonly schema:Schema;readonly source:Source}
+type SourceModelContract=RegisteredFolderContract<typeof SceneModelSourceSchema,'@wildshard/format/sceneSources#SceneModelSourceSchema'>;
+type SourceBakeContract=RegisteredFolderContract<typeof SceneBakeSourceSchema,'@wildshard/format/sceneSources#SceneBakeSourceSchema'>;
+type RegisteredFolderContracts=SourceModelContract|SourceBakeContract;
+interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
+const folderFamilies:readonly FolderFamily[]=[
+  {pattern:/^world\/sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneModelSourceSchema,value);},
+    contract:{schema:SceneModelSourceSchema,source:'@wildshard/format/sceneSources#SceneModelSourceSchema'}},
+  {pattern:/^world\/bake-sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneBakeSourceSchema,value);},
+    contract:{schema:SceneBakeSourceSchema,source:'@wildshard/format/sceneSources#SceneBakeSourceSchema'}},
+];
+function folderFamily(name:string):FolderFamily|undefined{
+  for(const family of folderFamilies){if(family.pattern.test(name)){return family;}}
+  return undefined;
+}
+function folderContract(name:string):RegisteredFolderContracts|undefined{
+  const family=folderFamily(name);
+  return family===undefined?undefined:family.contract;
+}
 /** The registered name whose contract checks a held class's documents (HOST-AUDIT HA14): the class's one-shard file. */
 const HELD_CLASS_CONTRACTS:Readonly<Record<HeldClass,string>>={bow:'weapons/bow-page.json',firearm:'weapons/rifle-page.json',blade:'weapons/sabre.json',polearm:'weapons/spear.json',grapple:'weapons/jian-row.json'};
 /** The contract name an `items/held/<class>/<id>.json` document is checked by, or `undefined` for any other name. */
@@ -155,9 +178,6 @@ export interface RegisteredJsonContracts {
   readonly 'world/casts.json': { readonly schema: typeof WorldSceneWeldSchema; readonly source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' };
   readonly 'world/fabric.json': { readonly schema: typeof WorldSceneWeldSchema; readonly source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' };
   readonly 'world/sources/bakes.json': { readonly schema: typeof SceneBakeSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' };
-  readonly 'world/sources/models.json': { readonly schema: typeof SceneModelSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneModelSourceSchema' };
-  readonly 'world/sources/heroes.json': { readonly schema: typeof SceneModelSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneModelSourceSchema' };
-  readonly 'world/sources/sky.json': { readonly schema: typeof SceneModelSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneModelSourceSchema' };
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
   'poses/monkey.json':{schema:PerchBodyFileSchema,source:'@wildshard/format/mixedPopulation#PerchBodyFileSchema'},
@@ -242,9 +262,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'world/casts.json': { schema: WorldSceneWeldSchema, source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' },
   'world/fabric.json': { schema: WorldSceneWeldSchema, source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' },
   'world/sources/bakes.json': { schema: SceneBakeSourceSchema, source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' },
-  'world/sources/models.json': { schema: SceneModelSourceSchema, source: '@wildshard/format/sceneSources#SceneModelSourceSchema' },
-  'world/sources/heroes.json': { schema: SceneModelSourceSchema, source: '@wildshard/format/sceneSources#SceneModelSourceSchema' },
-  'world/sources/sky.json': { schema: SceneModelSourceSchema, source: '@wildshard/format/sceneSources#SceneModelSourceSchema' },
 };
 export type RegisteredJsonName=keyof typeof REGISTERED_JSON;
 /** JSON decoding preserves the wire input; defaults belong to its consumer. */
@@ -257,9 +274,10 @@ export type RegisteredPlacementPageJsonName=`world/placement-pages/${string}.jso
 export type RegisteredFieldJsonName=`world/fields/${string}.json`|`world/cards/${string}.json`;
 export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/${string}.json`;
 /** HOST-AUDIT HA22: a director and a posed draw library under any bounded id. */
-export type RegisteredDirectorJsonName=`directors/${string}.json`;
-export type RegisteredDrawJsonName=`look/${string}-draw.json`;
-export type RegisteredSchemaJsonName=RegisteredJsonName|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
+type RegisteredDirectorJsonName=`directors/${string}.json`;
+type RegisteredDrawJsonName=`look/${string}-draw.json`;
+/** HOST-AUDIT HA22 (lane ha22-2): the folder families, each `<folder>/<id>.json` with the old fixed name's contract. */
+export type RegisteredSchemaJsonName=RegisteredJsonName|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';
@@ -280,15 +298,15 @@ export interface RegisteredWorldSceneContract {
   readonly schema:typeof WorldSceneSchema;
   readonly source:'@wildshard/format/clientChannels#WorldSceneSchema';
 }
-export interface RegisteredDirectorContract {
+interface RegisteredDirectorContract {
   readonly schema:typeof DirectorDocumentSchema;
   readonly source:'@wildshard/format/directorDocument#DirectorDocumentSchema';
 }
-export interface RegisteredDrawContract {
+interface RegisteredDrawContract {
   readonly schema:typeof PosedLibrarySchema;
   readonly source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema';
 }
-export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredDirectorContract|RegisteredDrawContract|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
+export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredFolderContracts|RegisteredDirectorContract|RegisteredDrawContract|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
 const scenePageContract:RegisteredScenePageContract={schema:WorldScenePageSchema,source:'@wildshard/format/worldScenePages#WorldScenePageSchema'};
 const worldSceneContract:RegisteredWorldSceneContract={schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'};
 const directorContract:RegisteredDirectorContract={schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
@@ -296,23 +314,8 @@ const fieldContract:RegisteredFieldContract={schema:SceneBuffersSchema,source:'@
 const placementContract:RegisteredPlacementContract={schema:WorldScenePlacementSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema'};
 const placementPageContract:RegisteredPlacementPageContract={schema:WorldScenePlacementPageSchema,source:'@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema'};
 const drawContract:RegisteredDrawContract={schema:PosedLibrarySchema,source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema'};
-const placementPrefixes=['world/placements/','scenes/placements/'];
-/** Shared families use the existing defining parser, not an inferred schema.
- * Binary members keep their original independent admission. */
-/** HOST-AUDIT HA22: a scene (`scenes/<id>.json`, not a placement), a director (`directors/<id>.json`) and a posed draw
- *  library (`look/<id>-draw.json`) under any bounded id, as `world/scenes/` already is; an exact name first, while a
- *  served head still carries one (registered-json-fixed-names.test.ts). */
-function namedContract(name:string):RegisteredJsonContract|undefined{
-  if(isRegisteredJsonName(name)){return REGISTERED_JSON[name];}
-  if(!name.startsWith('scenes/placements/')&&/^scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name)){return worldSceneContract;}
-  if(/^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u.test(name)){return drawContract;}
-  return isDirectorFile(name)?directorContract:undefined;
-}
-export function registeredJsonContract(name:RegisteredSchemaJsonName):RegisteredJsonContract;
-export function registeredJsonContract(name:string):RegisteredJsonContract|undefined;
-export function registeredJsonContract(name:string):RegisteredJsonContract|undefined{
-  const named=namedContract(name);
-  if(named!==undefined){return named;}
+/** A scene page or placement page under one bounded platform id; a page folder with a bad id is refused, not unknown. */
+function pageContract(name:string):RegisteredScenePageContract|RegisteredPlacementPageContract|undefined{
   if(name.endsWith('.json')&&name.startsWith('world/scene-pages/')){
     if(!/^world\/scene-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
       throw new Error('Scene page JSON requires one bounded platform id');
@@ -323,6 +326,27 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
       throw new Error('Placement page JSON requires one bounded platform id');
     return placementPageContract;
   }
+  return undefined;
+}
+const placementPrefixes=['world/placements/','scenes/placements/'];
+/** Shared families use the existing defining parser, not an inferred schema.
+ * Binary members keep their original independent admission. */
+/** HOST-AUDIT HA22: a scene (`scenes/<id>.json`, not a placement), a director (`directors/<id>.json`) and a posed draw
+ *  library (`look/<id>-draw.json`) under any bounded id, as `world/scenes/` already is; an exact name first, while a
+ *  served head still carries one (registered-json-fixed-names.test.ts). */
+function namedContract(name:string):RegisteredJsonContract|undefined{
+  if(isRegisteredJsonName(name)){return REGISTERED_JSON[name];}
+  if(!name.startsWith('scenes/placements/')&&/^scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name)){return worldSceneContract;}
+  if(/^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u.test(name)){return drawContract;}
+  return isDirectorFile(name)?directorContract:folderContract(name);
+}
+export function registeredJsonContract(name:RegisteredSchemaJsonName):RegisteredJsonContract;
+export function registeredJsonContract(name:string):RegisteredJsonContract|undefined;
+export function registeredJsonContract(name:string):RegisteredJsonContract|undefined{
+  const named=namedContract(name);
+  if(named!==undefined){return named;}
+  const page=pageContract(name);
+  if(page!==undefined){return page;}
   if(name.endsWith('.json')&&name.startsWith('world/scenes/')){
     if(!/^world\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
       throw new Error('World scene JSON requires one bounded platform id');
@@ -389,9 +413,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'models/held-cards.json':v.parse(HeldGraphCardsSchema,value);break;
     case 'look/cover-appearance.json':v.parse(CoverAppearanceSchema,value);break;
     case 'world/sources/bakes.json':v.parse(SceneBakeSourceSchema,value);break;
-    case 'world/sources/models.json':
-    case 'world/sources/heroes.json':
-    case 'world/sources/sky.json':v.parse(SceneModelSourceSchema,value);break;
     case 'world/island/plan-phone.json':
     case 'world/island/plan-desktop.json':v.parse(BakedPlacementPlanSchema,value);break;
     case 'world/casts.json':
@@ -450,6 +471,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
       if(registeredJsonContract(name)===worldSceneContract){parseWorldScene(value);break;}
       if(registeredJsonContract(name)===directorContract){v.parse(DirectorDocumentSchema,value);break;}
       if(registeredJsonContract(name)===drawContract){v.parse(PosedLibrarySchema,value);break;}
+      {const folder=folderFamily(name);if(folder!==undefined){folder.parse(value);break;}}
       if(registeredJsonContract(name)===fieldContract){parseSceneBuffers(value);break;}
       if(registeredJsonContract(name)===placementPageContract){parseWorldScenePlacementPage(value);break;}
       if(registeredJsonContract(name)===placementContract){parseWorldScenePlacement(value);break;}

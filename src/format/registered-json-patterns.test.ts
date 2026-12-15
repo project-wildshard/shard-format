@@ -21,10 +21,10 @@ const DIRECTOR = '@wildshard/format/directorDocument#DirectorDocumentSchema'
 const SCENE = '@wildshard/format/clientChannels#WorldSceneSchema'
 
 test("HOST-AUDIT HA22: scenes/<id> and directors/<id> take the fixed names' contracts", (): void => {
-  expect(registeredJsonContract('scenes/harbour.json')?.source).toBe(
+  expect(registeredJsonContract('scenes/harbour.json').source).toBe(
     registeredJsonContract('scenes/cove.json').source,
   )
-  expect(registeredJsonContract('directors/finale.json')?.source).toBe(
+  expect(registeredJsonContract('directors/finale.json').source).toBe(
     registeredJsonContract('directors/main.json').source,
   )
   expect(registeredJsonContract('scenes/placements/reef.json').source).not.toBe(
