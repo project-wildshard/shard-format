@@ -120,7 +120,8 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
   v.strictObject({ kind: v.literal('quest.world'), file: label, ambient: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('quest.reference'), id }),
-  v.strictObject({ kind: v.literal('quest.composition'), id, file: label,
+  // HOST-AUDIT HA19 (0.117): `table` names the quest table's `pages` row in place of the page composition `file`
+  v.strictObject({ kind: v.literal('quest.composition'), id, file: v.exactOptional(label), table: v.exactOptional(id),
     equipment: v.exactOptional(v.strictObject({ ranged: id, animals: id, sounds: id })),
     figures: v.exactOptional(v.strictObject({ file: label, draws: id })), reference: v.exactOptional(id) }),
   // HOST-AUDIT HA19 (0.117): `spawn` names the quest table's spawn row in place of the runtime file's `spawns`
@@ -187,7 +188,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   string; taming?: string; } | { kind: 'quest.continuation'; file: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'quest.world'; file: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
-  kind: 'quest.composition'; id: string; file: string; equipment?: { ranged: string; animals: string; sounds:
+  kind: 'quest.composition'; id: string; file?: string; table?: string; equipment?: { ranged: string; animals: string; sounds:
   string; }; figures?: { file: string; draws: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
   string; source?: string; spawn?: string; quest: string; animals: string; sounds: string; } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferInput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
@@ -247,7 +248,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   string; taming?: string; } | { kind: 'quest.continuation'; file: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'quest.world'; file: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
-  kind: 'quest.composition'; id: string; file: string; equipment?: { ranged: string; animals: string; sounds:
+  kind: 'quest.composition'; id: string; file?: string; table?: string; equipment?: { ranged: string; animals: string; sounds:
   string; }; figures?: { file: string; draws: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
   string; source?: string; spawn?: string; quest: string; animals: string; sounds: string; } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferOutput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:

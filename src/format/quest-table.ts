@@ -40,6 +40,10 @@
  *   0.117), one row each, in the engine's own words (`quest-runtime-parts.ts`): what a talk or a follow does, what a
  *   death does, who reads which reading, a chapter's lead (its walk and its look), and the interactables placed. An
  *   interactable's kind and look are the interactables kit's words, never the table's, so no zone ships a runtime file.
+ * - **stalls**, **serviceActions**, **directors**, **stories**, **pageInteractions**, **pages**: a quest page's named
+ *   files (HA19, 0.117), one row each in the file's own words (`quest-page-parts.ts`): a stall's catalogue, the page's
+ *   service actions, a chapter's director, the story, the page interaction programs and the page composition itself.
+ *   A page row names them by id (`table`, a page's `row`, a plan row's `table`), so no zone ships a quest page file.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -75,6 +79,14 @@ import {
   QuestTableReadingsSchema,
   QuestTableStepRulesSchema,
 } from './quest-runtime-parts.ts'
+import {
+  QuestTableDirectorSchema,
+  QuestTablePageSchema,
+  QuestTablePageInteractionsSchema,
+  QuestTableServicesSchema,
+  QuestTableStallSchema,
+  QuestTableStorySchema,
+} from './quest-page-parts.ts'
 import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
 
 import type { ContractCatalogue } from './contracts.ts'
@@ -86,6 +98,14 @@ import type {
   QuestTableReadings,
   QuestTableStepRules,
 } from './quest-runtime-parts.ts'
+import type {
+  QuestTableDirector,
+  QuestTablePage,
+  QuestTablePageInteractions,
+  QuestTableServices,
+  QuestTableStall,
+  QuestTableStory,
+} from './quest-page-parts.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const SENSES = ['noticed', 'seen', 'lost'] as const
@@ -299,6 +319,12 @@ type QuestTable = {
   readings?: QuestTableReadings[]
   leads?: QuestTableLead[]
   interactions?: QuestTableInteractions[]
+  stalls?: QuestTableStall[]
+  serviceActions?: QuestTableServices[]
+  directors?: QuestTableDirector[]
+  stories?: QuestTableStory[]
+  pageInteractions?: QuestTablePageInteractions[]
+  pages?: QuestTablePage[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -335,6 +361,8 @@ const MAX_CUE = 64
 const MAX_EFFECTS = 32
 const MAX_TOAST = 4096
 const MAX_LIMIT = 256
+/** HA19 (0.117): the page interaction programs a page binds (the page composition's own `pages` cap). */
+const MAX_PAGES = 16
 /** The stings a spawn's flag may sound (the quest page's own). */
 const STINGS = ['pickup', 'death', 'chunk', 'dawn'] as const
 /** HA19 (0.116): the roles a quest composition reads its spots in. */
@@ -812,6 +840,23 @@ function questTableEntries(
         QuestTableInteractionsSchema as GenericSchema<QuestTableInteractions>,
         ONE,
       ),
+    ),    stalls: exactOptional(
+      rowsOf(QuestTableStallSchema as GenericSchema<QuestTableStall>, ONE),
+    ),
+    serviceActions: exactOptional(
+      rowsOf(QuestTableServicesSchema as GenericSchema<QuestTableServices>, ONE),
+    ),
+    directors: exactOptional(
+      rowsOf(QuestTableDirectorSchema as GenericSchema<QuestTableDirector>, ONE),
+    ),
+    stories: exactOptional(
+      rowsOf(QuestTableStorySchema as GenericSchema<QuestTableStory>, ONE),
+    ),
+    pageInteractions: exactOptional(
+      rowsOf(QuestTablePageInteractionsSchema as GenericSchema<QuestTablePageInteractions>, MAX_PAGES),
+    ),
+    pages: exactOptional(
+      rowsOf(QuestTablePageSchema as GenericSchema<QuestTablePage>, ONE),
     ),
   }
 }
