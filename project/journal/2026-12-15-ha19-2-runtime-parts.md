@@ -18,3 +18,6 @@ test holds that.
 The server composition row gains `steps`, `deaths`, `readings` and
 `lead` reads (it had `table`), and a page kit can say `table` instead of
 naming the runtime file. All additive, for 0.117.
+
+The runtime document re-exports the table rows, because the package
+exports named modules only and the engine reads them through it.

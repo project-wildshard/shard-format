@@ -7,6 +7,9 @@ import { ContractOfferSchema, type ContractCatalogue } from './contracts.ts';
 import { QuestPresentationChapterSchema } from './quests.ts';
 import { QuestDeathEffectsSchema, QuestLeadRowsSchema, type QuestDeathRow, type QuestLeadRows } from './quest-runtime-parts.ts';
 export { QuestDeathEffectsSchema, QuestLeadRowsSchema, type QuestDeathRow, type QuestLeadRows };
+// HA19 (0.117): the table rows of these parts, for readers of the package's named modules
+export { QuestTableDeathsSchema, QuestTableInteractionsSchema, QuestTableLeadSchema, QuestTableReadingsSchema, QuestTableStepRulesSchema } from './quest-runtime-parts.ts';
+export type { QuestTableDeaths, QuestTableInteraction, QuestTableInteractions, QuestTableLead, QuestTableReadings, QuestTableStepRules } from './quest-runtime-parts.ts';
 import type { QuestPresentationChapterRows } from './quest-chapter-rows.ts';
 
 const finite=v.pipe(v.number(),v.finite()),text=v.pipe(v.string(),v.maxLength(2048));
