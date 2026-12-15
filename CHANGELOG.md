@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.115.0 (2026-12-15)
+
+- A ground fight's brain verbs and add slots (pine-boss-2), so Pine's boss runs as an encounter brain.
+- Timed and elite brain pieces: a bodiless brain, day and wind fields, add variants, arrows and lift (nal-fights).
+- A roster brain's ask entry: the host asks a patrol's brain for riders other fights borrow.
+- A brain shares a batched module (`shares.batch`), so the night patrol folds into the weather module.
+- All optional: an older brain row reads as before.
+
 ## v0.114.0 (2026-12-13)
 
 - Encounter brains can run a whole open-arena fight: a posed body, tracked adds, mount, weather, field, movers and a prompt.
