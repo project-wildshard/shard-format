@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { ReturnProgramWireDocumentSchema, type ReturnProgramDocumentInput } from './returnProgramDocument.ts';
-import { QuestStepRowsSchema, QuestLeadPageSchema } from './questSteps.ts';
+import { QuestStepRowsSchema, QuestLeadPageSchema, QuestEffectSchema, type QuestEffect } from './questSteps.ts';
 import { NpcDialogueRowSchema } from './npcs.ts';
 
 /** HOST-AUDIT HA19 (0.117): the runtime document's executable parts, in a module of their own so the quest table can
@@ -36,8 +36,34 @@ const nonnegative=v.pipe(finite,v.minValue(0)),condition=v.strictObject({all:v.e
 interface Condition {all?:string[];any?:string[];none?:string[]}
 
 /** HA19 (0.117): a quest's step rules, what a talk, a follow or a kill does (`questSteps.ts`'s rows, under an id). */
-export interface QuestTableStepRules {id:string;rules:v.InferOutput<typeof QuestStepRowsSchema>}
-export const QuestTableStepRulesSchema:v.GenericSchema<unknown,QuestTableStepRules>=v.strictObject({id,rules:QuestStepRowsSchema});
+export interface QuestTableStepRules {id:string;rules:v.InferOutput<typeof QuestStepRowsSchema>;decision?:QuestStepDecision}
+/** HA19 quest-wasm (0.118): the zone's step decision. The engine asks the zone's compiled program, on the signal its
+ *  `signals` row names for a finished talk, follow or kill, with the flags its `observations` read; each channel the
+ *  program answers non-zero commits that channel's `actions`, in the row's order. The program decides the conditions;
+ *  the rows hold the rewards. It covers every signal step of `rules` (each with a target) and nothing else. */
+export interface QuestStepDecision {
+  program:ReturnProgramDocumentInput;signals:Record<string,{kind:QuestStepSignalKind;target:string}>;
+  observations:Record<string,{source:{flag:string};on?:string}>;actions:Record<string,QuestEffect[]>;
+}
+export const QUEST_STEP_SIGNAL_KINDS=['talk','kill','collect','lead','follow','interact'] as const;
+export type QuestStepSignalKind=(typeof QUEST_STEP_SIGNAL_KINDS)[number];
+const declared=(program:ReturnProgramDocumentInput,kind:'signals'|'fields'|'channels'):Set<string>=>new Set(Object.values((program.script as Partial<Record<typeof kind,Record<string,string>>>)[kind]??{}));
+export const QuestStepDecisionSchema:v.GenericSchema<unknown,QuestStepDecision>=v.pipe(v.strictObject({program:ReturnProgramWireDocumentSchema,
+  signals:v.pipe(v.record(id,v.strictObject({kind:v.picklist(QUEST_STEP_SIGNAL_KINDS),target:id})),v.maxEntries(64)),
+  observations:v.pipe(v.record(id,v.strictObject({source:v.strictObject({flag:id}),on:v.exactOptional(id)})),v.maxEntries(64)),
+  actions:v.pipe(v.record(id,v.pipe(v.array(QuestEffectSchema),v.minLength(1),v.maxLength(32))),v.maxEntries(64))}),
+  v.check(row=>Object.values(row.observations).every(entry=>entry.on===undefined||Object.hasOwn(row.signals,entry.on)),'A step observation names a decision signal'),
+  v.check(row=>new Set(Object.values(row.signals).map(entry=>`${entry.kind} ${entry.target}`)).size===Object.keys(row.signals).length,'One decision signal a step signal'),
+  v.check(row=>{const signals=declared(row.program,'signals'),fields=declared(row.program,'fields'),channels=declared(row.program,'channels');
+    return Object.keys(row.signals).every(name=>signals.has(name))&&Object.keys(row.observations).every(name=>fields.has(name))&&Object.keys(row.actions).every(name=>channels.has(name));},
+  'A step decision names only what its program declares'));
+const stepSignal=(row:QuestTableStepRules['rules']['steps'][number]):string|null=>(QUEST_STEP_SIGNAL_KINDS as readonly string[]).includes(row.kind)&&'target' in row&&row.target!==undefined?`${row.kind} ${row.target}`:null;
+export const QuestTableStepRulesSchema:v.GenericSchema<unknown,QuestTableStepRules>=v.pipe(v.strictObject({id,rules:QuestStepRowsSchema,decision:v.exactOptional(QuestStepDecisionSchema)}),
+  v.check(row=>{
+    if(row.decision===undefined)return true;
+    const asked=new Set(Object.values(row.decision.signals).map(entry=>`${entry.kind} ${entry.target}`)),steps=row.rules.steps.map(stepSignal);
+    return row.rules.guards.length===0&&steps.every(step=>step!==null&&asked.has(step))&&[...asked].every(step=>steps.includes(step));
+  },'A step decision covers every signal step of its rules, each with a target, and no other step'));
 /** HA19 (0.117): what a body's death does, in order (kill goals, events, calls), under an id. */
 export interface QuestTableDeaths {id:string;rows:QuestDeathRow[]}
 export const QuestTableDeathsSchema:v.GenericSchema<unknown,QuestTableDeaths>=v.strictObject({id,rows:QuestDeathEffectsSchema});
