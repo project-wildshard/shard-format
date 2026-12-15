@@ -74,6 +74,11 @@ const QUEST_HOST_ROWS = [
     document: exactOptional(read),
     table: exactOptional(read),
     contracts: exactOptional(read),
+    // HOST-AUDIT HA19 (0.117): the runtime document's parts, each its quest table row
+    steps: exactOptional(read),
+    deaths: exactOptional(read),
+    readings: exactOptional(read),
+    lead: exactOptional(read),
     props: exactOptional(read),
     readSpots: flag,
     // HOST-AUDIT HA19 (0.116): `spots` reads the quest table's `spots`, each at its `world/tags` point

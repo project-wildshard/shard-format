@@ -21,3 +21,6 @@ naming the runtime file. All additive, for 0.117.
 
 The runtime document re-exports the table rows, because the package
 exports named modules only and the engine reads them through it.
+
+The server quest section holds its own copy of the composition row
+(`quest-server.ts`); it learns the four runtime reads too.

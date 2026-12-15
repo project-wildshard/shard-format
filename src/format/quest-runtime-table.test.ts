@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
+import { QuestServerSchema } from './quest-server.ts'
 import { QuestDataSchema } from './quests.ts'
 
 type Json = Record<string, unknown>
@@ -62,4 +63,11 @@ test('HA19 0.117: the generic table names no zone word', (): void => {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8')
     expect(source).not.toMatch(/'lever'|'sluice'|'bench'|'door'/u)
   }
+})
+
+test('HA19 0.117: the server quest row reads each runtime part from the table', (): void => {
+  const at = (part: string): Json => ({ section: 'quests/quests', path: ['quests', part, '0'] })
+  const row = { host: 'quest.composition', rows: { file: 'server/quest-policy.json' }, spots: at('spots'), counters: { file: 'quests/achievements.json' },
+    table: at('interactions'), steps: at('stepRules'), deaths: at('deaths'), readings: at('readings'), lead: at('leads') }
+  expect(safeParse(QuestServerSchema, { version: 1, hosts: [row] }).success).toBe(true)
 })
