@@ -76,6 +76,8 @@ const QUEST_HOST_ROWS = [
     contracts: exactOptional(read),
     props: exactOptional(read),
     readSpots: flag,
+    // HOST-AUDIT HA19 (0.116): `spots` reads the quest table's `spots`, each at its `world/tags` point
+    placed: flag,
     nativeFeats: flag,
     barter: flag,
     // HOST-AUDIT HA22: `true` reads `directors/main.json`; a file name reads that director

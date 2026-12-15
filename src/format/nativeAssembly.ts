@@ -20,7 +20,7 @@ export type NativeAssemblyFeature =
   | { host: 'item.ranged'; kind: 'bolt' | 'cycle' | 'bow'; weapon: string } | { host: 'item.swept'; policy: NativeAssemblyRead }
   | { host: 'ammunition'; step: string; refill: string } | { host: 'boss.ground'; encounter: NativeAssemblyRead; binding: unknown }
   | { host: 'quest.composition'; rows: NativeAssemblyRead; spots: NativeAssemblyRead; counters: NativeAssemblyRead; document?: NativeAssemblyRead; table?: NativeAssemblyRead;
-    contracts?: NativeAssemblyRead; props?: NativeAssemblyRead; readSpots?: boolean; nativeFeats?: boolean; barter?: boolean; director?: boolean | string; restoring?: boolean }
+    contracts?: NativeAssemblyRead; props?: NativeAssemblyRead; readSpots?: boolean; placed?: boolean; nativeFeats?: boolean; barter?: boolean; director?: boolean | string; restoring?: boolean }
   | { host: 'quest.chapter'; id: string; rows: NativeAssemblyRead; reward: unknown; population?: string }
   | { host: 'quest.kill-steps'; rows: NativeAssemblyRead; counters: NativeAssemblyRead }
   | { host: 'weather.program'; program: NativeAssemblyRead } | { host: 'weather.native'; program: NativeAssemblyRead; shelters: NativeAssemblyRead; rows: NativeAssemblyRead }
@@ -93,6 +93,8 @@ const grants = v.pipe(v.array(grant), v.maxLength(MAX_GRANTS));
 const QUEST_HOST_ROWS = [
   v.strictObject({ host: v.literal('quest.composition'), rows: read, spots: read, counters: read, document: v.exactOptional(read), table: v.exactOptional(read), contracts: v.exactOptional(read), props: v.exactOptional(read),
     readSpots: flag, nativeFeats: flag, barter: flag, restoring: flag,
+    // HOST-AUDIT HA19 (0.116): `spots` reads the quest table's `spots`, each at its `world/tags` point
+    placed: flag,
     // HOST-AUDIT HA22: `true` reads `directors/main.json`; a file name reads that director
     director: directorChoice }),
   // ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight; `population` named the retired mixed population and

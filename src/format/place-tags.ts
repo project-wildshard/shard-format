@@ -29,6 +29,7 @@ import {
   minValue,
   number,
   parse,
+  safeParse,
   pipe,
   regex,
   strictObject,
@@ -428,7 +429,27 @@ function linksTagged(section: PlaceTags, tag: string): string[] {
     .flatMap((row: PlaceLink): string[] => arcsOf(row))
 }
 
+/** HA19 (0.116): the section's points by id with their radius (a quest spot's prompt reads it), or undefined when the
+ *  check holds no sections. */
+function placePointRadii(
+  section: unknown,
+  sections: ReadonlyMap<string, unknown> | undefined,
+): ReadonlyMap<string, number | undefined> | undefined {
+  if (sections === undefined) {
+    return undefined
+  }
+  const parsed = safeParse(PlaceTagsSchema, section)
+  const points = parsed.success ? (parsed.output.points ?? []) : []
+  return new Map(
+    points.map((row: PlacePoint): [string, number | undefined] => [
+      row.id,
+      row.radius,
+    ]),
+  )
+}
+
 export {
+  placePointRadii,
   MAX_ROW_TAGS,
   PlaceIdSchema,
   PlaceTagListSchema,

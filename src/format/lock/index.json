@@ -498,6 +498,7 @@
   "./panelTemplate#parseQuestPanelCatalogue": "function: behaviour, not a shape (its schema inputs are locked)",
   "./placeTags#linksTagged": "function: behaviour, not a shape (its schema inputs are locked)",
   "./placeTags#parsePlaceTags": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./placeTags#placePointRadii": "function: behaviour, not a shape (its schema inputs are locked)",
   "./placeTags#placeTagRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./placeTags#placesTagged": "function: behaviour, not a shape (its schema inputs are locked)",
   "./placeholderSource#placeholderSource": "function: behaviour, not a shape (its schema inputs are locked)",

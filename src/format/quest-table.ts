@@ -27,6 +27,9 @@
  *   the next point, raising flags as it first appears and as it reaches the end.
  * - **place guides**: the page's pointer toward the nearest place its player has not found yet (HA19): while they stand
  *   still or wander finding nothing new, the page lends a view program a request toward it (a flock flies there).
+ * - **spots**: where a quest composition's things stand (HA19, 0.116): each a `world/tags` point by id, in a role the
+ *   composition reads (an interactable row of a kind, a person, the board, a signal, the cable's ends), so no zone
+ *   ships a spots file of its own.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -51,6 +54,7 @@ import {
   tuple,
 } from 'valibot'
 
+import { PlaceIdSchema } from './place-tags.ts'
 import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
 
 import type { SpawnConditionParts } from './population.ts'
@@ -218,6 +222,20 @@ type PlaceGuide = {
   retry: number
   below?: number
 }
+/** HA19 (0.116): a spot's role in a quest composition. A `row` is an interactable of its `kind`, a `person` a speaker
+ *  of its `kind`; `board`, `pickup`, `talk`, `sword` and the cable's four stand once each; a `signal`'s id names it. */
+type QuestSpotRole = (typeof SPOT_ROLES)[number]
+/** HA19 (0.116): one quest spot. It stands at the `world/tags` point `place` (its x, y, z, yaw, and radius when it is a
+ *  prompt); a row or a person may name a second point for its `prompt` (a person's with a radius). `label` is a
+ *  prompt's words. Placement only: it sets no flag, and the decision contract never reads it. */
+type QuestSpot = {
+  id: string
+  role: QuestSpotRole
+  kind?: string
+  place: string
+  prompt?: string
+  label?: string
+}
 /** HA19: the lists the table gains. */
 type QuestTable = {
   events?: string[]
@@ -227,6 +245,7 @@ type QuestTable = {
   collections?: Collection[]
   guides?: Guide[]
   placeGuides?: PlaceGuide[]
+  spots?: QuestSpot[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -258,6 +277,36 @@ const MAX_PATH = 256
 const MAX_PAUSE = 600
 const MAX_SPEED = 80
 const MAX_TURN = 50
+const MAX_SPOTS = 512
+/** HA19 (0.116): the roles a quest composition reads its spots in. */
+const SPOT_ROLES = [
+  'row',
+  'person',
+  'board',
+  'pickup',
+  'signal',
+  'talk',
+  'sword',
+  'cable.prompt',
+  'cable.top',
+  'cable.bottom',
+  'cable.landing',
+] as const
+/** The roles that stand at most once. */
+const MANY_ROLES: ReadonlySet<QuestSpotRole> = new Set<QuestSpotRole>([
+  'row',
+  'person',
+  'signal',
+])
+/** The roles whose `place` is a prompt, so its point has a radius. */
+const PROMPT_ROLES: ReadonlySet<QuestSpotRole> = new Set<QuestSpotRole>([
+  'board',
+  'pickup',
+  'signal',
+  'talk',
+  'sword',
+  'cable.prompt',
+])
 
 const between = (least: number, most: number): GenericSchema<number> =>
   pipe(number(), finite(), minValue(least), maxValue(most))
@@ -608,6 +657,16 @@ const PlaceGuideSchema: GenericSchema<PlaceGuide> = strictObject({
   below: exactOptional(between(-MAX_TIDE, MAX_BEACON)),
 })
 
+/** HA19 (0.116): a quest spot (`QuestSpot`); its point ids are `world/tags`'s grammar. */
+const QuestSpotSchema: GenericSchema<QuestSpot> = strictObject({
+  id: ref,
+  role: picklist(SPOT_ROLES),
+  kind: exactOptional(ref),
+  place: PlaceIdSchema,
+  prompt: exactOptional(PlaceIdSchema),
+  label: exactOptional(text),
+})
+
 /** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
 function questTableEntries(
   condition: GenericSchema<QuestCondition>,
@@ -620,6 +679,9 @@ function questTableEntries(
     collections: exactOptional(rowsOf(CollectionSchema, MAX_ROWS)),
     guides: exactOptional(rowsOf(guideOf(condition), MAX_ROWS)),
     placeGuides: exactOptional(rowsOf(PlaceGuideSchema, MAX_ROWS)),
+    spots: exactOptional(
+      pipe(array(QuestSpotSchema), minLength(ONE), maxLength(MAX_SPOTS)),
+    ),
   }
 }
 
@@ -767,6 +829,76 @@ function failing(checks: readonly (readonly [boolean, string])[]): string[] {
     .map(([, message]: readonly [boolean, string]): string => message)
 }
 
+/** HA19 (0.116): spots name each id once; a row and a person name a kind, and only they a prompt; the other roles but
+ *  a signal stand once. */
+function spotChecks(
+  spots: readonly Readonly<QuestSpot>[],
+): (readonly [boolean, string])[] {
+  const many = (spot: Readonly<QuestSpot>): boolean => MANY_ROLES.has(spot.role)
+  const named = (spot: Readonly<QuestSpot>): boolean =>
+    spot.role === 'row' || spot.role === 'person'
+  const once = spots
+    .filter((spot: Readonly<QuestSpot>): boolean => !many(spot))
+    .map((spot: Readonly<QuestSpot>): string => spot.role)
+  return [
+    [
+      new Set(spots.map((spot: Readonly<QuestSpot>): string => spot.id))
+        .size === spots.length,
+      'quest spot ids are unique',
+    ],
+    [
+      spots.every(
+        (spot: Readonly<QuestSpot>): boolean =>
+          !named(spot) || spot.kind !== undefined,
+      ),
+      'a quest spot row or person names its kind',
+    ],
+    [
+      spots.every(
+        (spot: Readonly<QuestSpot>): boolean =>
+          named(spot) || spot.prompt === undefined,
+      ),
+      'only a quest spot row or person has a prompt',
+    ],
+    [
+      new Set(once).size === once.length,
+      'a quest spot role other than a row, person or signal stands once',
+    ],
+  ]
+}
+
+/** HA19 (0.116): every spot stands at a declared point, and a prompt's point has a radius. */
+function spotPlaceErrors(
+  spots: readonly Readonly<QuestSpot>[],
+  points: ReadonlyMap<string, number | undefined> | undefined,
+): string[] {
+  if (points === undefined) {
+    return []
+  }
+  const named = spots.flatMap((spot: Readonly<QuestSpot>): string[] =>
+    spot.prompt === undefined ? [spot.place] : [spot.place, spot.prompt],
+  )
+  const prompts = spots.flatMap((spot: Readonly<QuestSpot>): string[] => {
+    if (spot.role === 'person') {
+      return spot.prompt === undefined ? [] : [spot.prompt]
+    }
+    return PROMPT_ROLES.has(spot.role) ? [spot.place] : []
+  })
+  return failing([
+    [
+      named.every((id: string): boolean => points.has(id)),
+      'a quest spot stands at a declared world/tags point',
+    ],
+    [
+      prompts.every(
+        (id: string): boolean =>
+          !points.has(id) || points.get(id) !== undefined,
+      ),
+      'a quest spot’s prompt point has a radius',
+    ],
+  ])
+}
+
 /** Chapters hold declared quests, each in one chapter, after declared chapters, in an order without a loop. */
 function chapterChecks(
   chapters: readonly Readonly<Chapter>[],
@@ -903,6 +1035,7 @@ function questTableRules(data: QuestTableData): string[] {
       ),
       'a guide walks a step of a declared quest',
     ],
+    ...spotChecks(data.spots ?? []),
   ]
   return failing(checks)
 }
@@ -1007,6 +1140,8 @@ interface QuestTableContext {
   readonly volumeTags: ReadonlySet<string> | undefined
   /** The tags placed points and volumes carry, or undefined when this check holds no sections. */
   readonly placedTags: ReadonlySet<string> | undefined
+  /** HA19 (0.116): `world/tags` point ids with their radius, or undefined when this check holds no sections. */
+  readonly points?: ReadonlyMap<string, number | undefined> | undefined
   /** `actors/species` ids. */
   readonly species: ReadonlySet<string>
   /** The ids a `collect` goal may count: item rows, catalogue families and kept items. */
@@ -1252,6 +1387,7 @@ function questTableShardRules(
     ...goalErrors(table.quests ?? [], context),
     ...eventErrors(table.events ?? [], context.movers),
     ...referenceErrors(table, context),
+    ...spotPlaceErrors(table.spots ?? [], context.points),
     ...weatherTriggerErrors(table.triggers ?? [], context.weather),
   ]
   return [...new Set(errors)]
@@ -1280,6 +1416,7 @@ export type {
   GuideMoment,
   Happening,
   QuestCondition,
+  QuestSpot,
   QuestTable,
   QuestTableContext,
   QuestWorld,

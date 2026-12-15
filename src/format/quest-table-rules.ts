@@ -8,7 +8,7 @@
 import { safeParse } from 'valibot'
 
 import { volumeTagsOf } from './body-rules.ts'
-import { PlaceTagsSchema } from './place-tags.ts'
+import { PlaceTagsSchema, placePointRadii } from './place-tags.ts'
 import { PlayerLevelsSchema } from './player-levels.ts'
 import { channelsOf, idsOf, tagsOf } from './population-rules.ts'
 import { questTableShardRules } from './quest-table.ts'
@@ -211,6 +211,7 @@ function shardQuestTableRules(
       tags: tagsOf(sections),
       volumeTags: volumeTagsOf(sections),
       placedTags: placedTagsOf(sections),
+      points: placePointRadii(sections?.get('world/tags'), sections),
       species: idsOf(shard.rows.species),
       items: collectablesOf(shard.items),
       interactions: idsOf(shard.targets.interactions),
