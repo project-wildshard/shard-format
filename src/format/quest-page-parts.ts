@@ -27,6 +27,25 @@ export const QuestTableStorySchema: v.GenericSchema<unknown, QuestTableStory> = 
 /** A page interaction program, its actions, bindings and prompts over the page's lent owners (a page file's rows). */
 export interface QuestTablePageInteractions { id: string; page: unknown }
 export const QuestTablePageInteractionsSchema: v.GenericSchema<unknown, QuestTablePageInteractions> = v.strictObject({ id, page: QuestPageInteractionsSchema });
-/** A quest page's composition rows (the page composition file's rows), which a `quest.composition` plan row names. */
-export interface QuestTablePage { id: string; rows: unknown }
-export const QuestTablePageSchema: v.GenericSchema<unknown, QuestTablePage> = v.strictObject({ id, rows: QuestPageCompositionSchema });
+/** HOST-AUDIT HA19 (lane quest-page, 0.118): what a page row's entry borrows and lends, so no plan row names the page or
+ *  its spawns: the equipment owners it lends (ranged, animals, sounds), its placed figures, the places reference it
+ *  publishes to, and the table spawns it draws on its animals and sounds, each under the owner id its moments carry. */
+export interface QuestTablePageEntry {
+  equipment?: { ranged: string; animals: string; sounds: string };
+  figures?: { file: string; draws: string };
+  reference?: string;
+  spawns?: { id: string; spawn: string }[];
+}
+const label = v.pipe(v.string(), v.minLength(1), v.maxLength(256));
+export const QuestTablePageEntrySchema: v.GenericSchema<unknown, QuestTablePageEntry> = v.pipe(v.strictObject({
+  equipment: v.exactOptional(v.strictObject({ ranged: id, animals: id, sounds: id })),
+  figures: v.exactOptional(v.strictObject({ file: label, draws: id })),
+  reference: v.exactOptional(id),
+  spawns: v.exactOptional(v.pipe(v.array(v.strictObject({ id, spawn: id })), v.minLength(1), v.maxLength(16),
+    v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique page spawn owners'))),
+}), v.check(entry => entry.spawns === undefined || entry.equipment !== undefined, 'page spawns draw on its equipment'));
+/** A quest page's composition rows (the page composition file's rows), which a `quest.composition` plan row names, or
+ *  which install by themselves when the row carries its `entry` (0.118). */
+export interface QuestTablePage { id: string; rows: unknown; entry?: QuestTablePageEntry }
+export const QuestTablePageSchema: v.GenericSchema<unknown, QuestTablePage> = v.strictObject({ id, rows: QuestPageCompositionSchema,
+  entry: v.exactOptional(QuestTablePageEntrySchema) });
