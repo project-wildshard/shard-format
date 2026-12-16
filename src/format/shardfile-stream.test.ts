@@ -418,6 +418,28 @@ describe('validateShardfileStream on the corpus', (): void => {
     expect(await streamVerdict(tar, false)).toBe(old)
   })
 
+  test("reads a migrated copy's stale preparation as the box cook's in both validators (CP1, SP1b)", async (): Promise<void> => {
+    // Format 0.118's ha7-look-style renders again, so the API's stored check of a migrated copy must skip it, as
+    // validateMigrated does
+    const tar = writeTar(stalePreparation(files))
+    const old = verdict((): unknown =>
+      validateShardfileFolder(memoryFiles(readTar(tar)), {
+        hash: sha256,
+        preparation: 'migrated',
+      }),
+    )
+    expect(old).toBe('ok')
+    await expect(
+      validateShardfileStream(
+        (): AsyncIterable<Uint8Array> => chunked(tar, ODD_CHUNK),
+        {
+          ...nodeStreamPorts({ brotli: false }),
+          preparation: 'migrated',
+        },
+      ),
+    ).resolves.toBeDefined()
+  })
+
   test.each(brokenTars(writeTar(files)))(
     'refuses a tarball readTar refuses, with its message (%#)',
     async (broken: Readonly<Uint8Array>): Promise<void> => {

@@ -31,7 +31,7 @@ import { validationSourceBytes } from './validationReceipt.ts'
 
 import type { DeprecationReport } from './deprecations.ts'
 import type { OutputIndex } from './outputIndex.ts'
-import type { Judged } from './policy-verdict.ts'
+import type { JudgedPorts } from './policy-verdict.ts'
 import type { ScriptAdmissionRows } from './scriptContract.ts'
 import type { FactsMember } from './shardfile-stream-facts.ts'
 import type { StreamMember } from './shardfile-stream-tar.ts'
@@ -46,12 +46,10 @@ interface Listed {
 }
 
 /** The members the walk kept, and the paths the replay has listed so far. */
-interface Replay {
+interface Replay extends JudgedPorts {
   readonly members: ReadonlyMap<string, KeptMember>
   readonly listed: Set<string>
   readonly hash: (bytes: Readonly<Uint8Array>) => string
-  /** SF15: how the upload is judged, for the carried-KTX2 refusal (`carried-ktx2.ts`). */
-  readonly judged?: Judged | undefined
 }
 
 const NONE = 0
@@ -179,9 +177,11 @@ function cookSteps(replay: Readonly<Replay>, index: OutputIndex): void {
     index.cook === undefined
       ? undefined
       : readCookData(readCanonicalJson(listedBytes(replay, index.cook)))
-  withIssueCode('preparation-invalid', (): void => {
-    requireCookPreparation(index, cook, replay.hash)
-  })
+  if (replay.preparation !== 'migrated') {
+    withIssueCode('preparation-invalid', (): void => {
+      requireCookPreparation(index, cook, replay.hash)
+    })
+  }
   for (const mount of cook?.mounts ?? []) {
     if (!mountSharesBlob(mount, index.files)) {
       if (mount.path !== cookMountPath(mount.url)) {

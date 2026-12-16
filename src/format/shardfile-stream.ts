@@ -256,10 +256,9 @@ async function validateShardfileStream(
   await prepareAssetDecoders()
   const walked = await walkStored(await open(), ports)
   const replay = {
+    ...ports,
     members: walked.members,
     listed: new Set(['validation.json']),
-    hash: ports.hash,
-    judged: ports.judged,
   }
   const index = withIssueCode('index-invalid', (): OutputIndex =>
     readIndex(replay),

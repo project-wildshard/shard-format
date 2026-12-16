@@ -17,6 +17,9 @@ type Judged = 'upload' | 'stored'
 interface JudgedPorts {
   readonly judged?: Judged | undefined
   readonly armed?: boolean | ReadonlySet<string> | undefined
+  /** SHARD-COMPAT CP1 (SP1b): `'migrated'` for a migrated copy, whose author preparation a render step may have left
+   *  stale for the box's cook: the streamed check skips the preparation, as `validateShardfileFolder` does. */
+  readonly preparation?: 'author' | 'migrated' | undefined
 }
 
 interface PolicyIssue {
