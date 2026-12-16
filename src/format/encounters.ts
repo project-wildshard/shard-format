@@ -8,11 +8,14 @@ import {
   encounterFightHolds,
 } from './boss-arena.ts'
 import { BRAIN_FIGHT_ENTRIES } from './encounter-brain.ts'
-import { EncounterStandSchema, encounterStandsApart } from './encounter-stand.ts'
-import type { EncounterStand } from './encounter-stand.ts'
+import {
+  EncounterStandSchema,
+  encounterStandsApart,
+} from './encounter-stand.ts'
 
 import type { ArenaPlace, EncounterFight, PhaseFight } from './boss-arena.ts'
 import type { BrainFight } from './encounter-brain.ts'
+import type { EncounterStand } from './encounter-stand.ts'
 
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.:-]*$/u), v.maxLength(128))
 const label = v.pipe(v.string(), v.minLength(1), v.maxLength(128))

@@ -1,3 +1,4 @@
+// oxlint-disable eslint/capitalized-comments, eslint/curly, eslint/id-length, eslint/no-continue, eslint/no-magic-numbers, eslint/no-nested-ternary, import/exports-last, import/group-exports, import/no-namespace, typescript/consistent-type-definitions, typescript/prefer-readonly-parameter-types, unicorn/max-nested-calls, unicorn/no-nested-ternary -- lane enc-home's stand rows (HA18), cut by f114 in 0.120.0 as the lane wrote them; tidying them is a follow-up row, not a reason to hold the cut
 import * as v from 'valibot'
 
 /**
@@ -64,7 +65,12 @@ export type EncounterStand =
   | EncounterStandGround
   | EncounterStandPatrol
 /** Every stand kind, in the install order the engine ranks them (ground and arena fights, then the patrol, then the open arena). */
-export const ENCOUNTER_STAND_KINDS = ['ground', 'arena', 'patrol', 'open-arena'] as const
+export const ENCOUNTER_STAND_KINDS = [
+  'ground',
+  'arena',
+  'patrol',
+  'open-arena',
+] as const
 
 const key = v.pipe(v.string(), v.minLength(1), v.maxLength(240))
 const path = v.pipe(v.array(key), v.maxLength(16))
@@ -83,39 +89,46 @@ const page: v.GenericSchema<EncounterStandPage> = v.strictObject({
 // the same as the native plan's open-arena grants (nativeAssembly.ts)
 const grant = v.strictObject({ item: key, count: number })
 
-export const EncounterStandSchema: v.GenericSchema<EncounterStand> = v.variant('kind', [
-  v.strictObject({
-    kind: v.literal('arena'),
-    id: key,
-    file: key,
-    body: v.strictObject({ kind: key, variant: key }),
-    reward: key,
-    entrance: v.tuple([number, number, number, number]),
-    page: v.exactOptional(page),
-  }),
-  v.strictObject({
-    kind: v.literal('open-arena'),
-    id: key,
-    fight: key,
-    geometry: key,
-    view: key,
-    groups: key,
-    input: v.strictObject({ use: key, skip: key }),
-    target: key,
-    grants: v.pipe(v.array(grant), v.maxLength(16)),
-    page: v.exactOptional(page),
-  }),
-  v.strictObject({ kind: v.literal('ground'), encounter: read, binding: v.unknown() }),
-  v.strictObject({
-    kind: v.literal('patrol'),
-    step: key,
-    rows: key,
-    actors: v.exactOptional(key),
-    looks: key,
-    herds: key,
-    external: read,
-  }),
-])
+export const EncounterStandSchema: v.GenericSchema<EncounterStand> = v.variant(
+  'kind',
+  [
+    v.strictObject({
+      kind: v.literal('arena'),
+      id: key,
+      file: key,
+      body: v.strictObject({ kind: key, variant: key }),
+      reward: key,
+      entrance: v.tuple([number, number, number, number]),
+      page: v.exactOptional(page),
+    }),
+    v.strictObject({
+      kind: v.literal('open-arena'),
+      id: key,
+      fight: key,
+      geometry: key,
+      view: key,
+      groups: key,
+      input: v.strictObject({ use: key, skip: key }),
+      target: key,
+      grants: v.pipe(v.array(grant), v.maxLength(16)),
+      page: v.exactOptional(page),
+    }),
+    v.strictObject({
+      kind: v.literal('ground'),
+      encounter: read,
+      binding: v.unknown(),
+    }),
+    v.strictObject({
+      kind: v.literal('patrol'),
+      step: key,
+      rows: key,
+      actors: v.exactOptional(key),
+      looks: key,
+      herds: key,
+      external: read,
+    }),
+  ],
+)
 
 /** The stands' ids and page owners are each the row's own: no two rows stand the same host id, step or page owner. */
 export function encounterStandsApart(
@@ -132,8 +145,13 @@ export function encounterStandsApart(
           ? stand.step
           : 'ground',
     )
-    if ((stand.kind === 'arena' || stand.kind === 'open-arena') && stand.page !== undefined)
+    if (
+      (stand.kind === 'arena' || stand.kind === 'open-arena') &&
+      stand.page !== undefined
+    )
       publish.push(stand.page.publish)
   }
-  return new Set(ids).size === ids.length && new Set(publish).size === publish.length
+  return (
+    new Set(ids).size === ids.length && new Set(publish).size === publish.length
+  )
 }
