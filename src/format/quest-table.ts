@@ -48,6 +48,9 @@
  *   A page row names them by id (`table`, a page's `row`, a plan row's `table`), so no zone ships a quest page file.
  * - **interactionSources**, **discoveries**, **hintSets**: the rest of a page's named files (HA19, 0.118), the same way:
  *   its interaction source (interactables and prompt spots), its discovery list and its first hints.
+ * - **chapterViews**, **chapterStories**, **carriedProps**: a chapter view's three files (HA19, 0.118), the same way: the
+ *   view (speakers, places, program), its chapters' presentation and its carried prop. The view row's `entry` names the
+ *   owners its plan row named, so a zone with a chapter view ships no `quest.chapter-view` row and no chapter file.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -87,6 +90,9 @@ import {
   QuestTableServicesSchema,
   QuestTableStallSchema,
   QuestTableStorySchema,
+  QuestTableCarriedSchema,
+  QuestTableChapterStorySchema,
+  QuestTableChapterViewSchema,
 } from './quest-page-parts.ts'
 import {
   QuestTableDeathsSchema,
@@ -109,6 +115,9 @@ import type {
   QuestTableServices,
   QuestTableStall,
   QuestTableStory,
+  QuestTableCarried,
+  QuestTableChapterStory,
+  QuestTableChapterView,
 } from './quest-page-parts.ts'
 import type {
   QuestTableDeaths,
@@ -341,6 +350,9 @@ type QuestTable = {
   interactionSources?: QuestTableInteractionSource[]
   discoveries?: QuestTableDiscovery[]
   hintSets?: QuestTableHints[]
+  chapterViews?: QuestTableChapterView[]
+  chapterStories?: QuestTableChapterStory[]
+  carriedProps?: QuestTableCarried[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -865,6 +877,9 @@ function questTableEntries(
     ),
     discoveries: exactOptional(partRows(QuestTableDiscoverySchema, ONE)),
     hintSets: exactOptional(partRows(QuestTableHintsSchema, ONE)),
+    chapterViews: exactOptional(partRows(QuestTableChapterViewSchema, ONE)),
+    chapterStories: exactOptional(partRows(QuestTableChapterStorySchema, ONE)),
+    carriedProps: exactOptional(partRows(QuestTableCarriedSchema, ONE)),
   }
 }
 

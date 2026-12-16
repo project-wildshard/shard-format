@@ -14,9 +14,20 @@ import { ChapterDirectorSchema } from './chapterDirector.ts'
 import { QuestTraderSchema } from './namedJsonContracts.ts'
 import { QuestPageInteractionsSchema } from './questInteractions.ts'
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts'
-import { QuestPageCompositionSchema } from './questPageComposition.ts'
-import { QuestHintRowsSchema, QuestServiceActionsSchema } from './questSteps.ts'
-import { AdventureContentSchema, QuestStorySchema } from './questStory.ts'
+import {
+  ChapterViewSchema,
+  QuestPageCompositionSchema,
+} from './questPageComposition.ts'
+import {
+  CarriedQuestSchema,
+  QuestHintRowsSchema,
+  QuestServiceActionsSchema,
+} from './questSteps.ts'
+import {
+  AdventureContentSchema,
+  ChapterStoryPresentationSchema,
+  QuestStorySchema,
+} from './questStory.ts'
 
 import type { GenericSchema } from 'valibot'
 
@@ -148,6 +159,49 @@ interface QuestTableHints {
 const QuestTableHintsSchema: GenericSchema<unknown, QuestTableHints> =
   strictObject({ id, hints: QuestHintRowsSchema })
 
+// HOST-AUDIT HA19 (lane nal-quests, 0.118): a chapter view's three files, one row each in the file's own schema
+/** The owners a chapter view borrows: its arena and fight rooms and its taming owner, as its plan row named them. */
+interface QuestTableChapterEntry {
+  arena: string
+  fight: string
+  taming?: string
+}
+const QuestTableChapterEntrySchema: GenericSchema<
+  unknown,
+  QuestTableChapterEntry
+> = strictObject({ arena: id, fight: id, taming: exactOptional(id) })
+/** A chapter view (the content file's rows): its speakers, places, program and view. The view's `story` names a
+ *  `chapterStories` row and its `carried` a `carriedProps` row. It installs by itself with the owners its entry names. */
+interface QuestTableChapterView {
+  id: string
+  view: unknown
+  entry: QuestTableChapterEntry
+}
+const QuestTableChapterViewSchema: GenericSchema<
+  unknown,
+  QuestTableChapterView
+> = strictObject({
+  id,
+  view: ChapterViewSchema,
+  entry: QuestTableChapterEntrySchema,
+})
+/** A chapter view's presentation, its chapters, talks and rewards (the chapters file's rows). */
+interface QuestTableChapterStory {
+  id: string
+  story: unknown
+}
+const QuestTableChapterStorySchema: GenericSchema<
+  unknown,
+  QuestTableChapterStory
+> = strictObject({ id, story: ChapterStoryPresentationSchema })
+/** A chapter view's carried prop, its model, program, home and goals (the carried file's rows). */
+interface QuestTableCarried {
+  id: string
+  carried: unknown
+}
+const QuestTableCarriedSchema: GenericSchema<unknown, QuestTableCarried> =
+  strictObject({ id, carried: CarriedQuestSchema })
+
 export {
   QuestTableStallSchema,
   QuestTableServicesSchema,
@@ -159,6 +213,10 @@ export {
   QuestTableInteractionSourceSchema,
   QuestTableDiscoverySchema,
   QuestTableHintsSchema,
+  QuestTableChapterEntrySchema,
+  QuestTableChapterViewSchema,
+  QuestTableChapterStorySchema,
+  QuestTableCarriedSchema,
 }
 export type {
   QuestTableStall,
@@ -171,4 +229,8 @@ export type {
   QuestTableInteractionSource,
   QuestTableDiscovery,
   QuestTableHints,
+  QuestTableChapterEntry,
+  QuestTableChapterView,
+  QuestTableChapterStory,
+  QuestTableCarried,
 }
