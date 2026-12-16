@@ -43,6 +43,7 @@ const TABLE: readonly Primitive[] = [
       'player.enter',
       'bag.finds',
       'state.adventure',
+      'state.records',
     ],
   },
   {

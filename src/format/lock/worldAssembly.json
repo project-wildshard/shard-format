@@ -1,5 +1,5 @@
 {
-  "./worldAssembly#WorldAssemblySchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows"},
-  "./worldAssembly#WorldAssemblyStageSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]"},
-  "./worldAssembly#WorldConstructionSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.construction?"}
+  "./worldAssembly#WorldAssemblySchema": {"ref":"./clientPlan#ClientFeatureSchema|8.rows"},
+  "./worldAssembly#WorldAssemblyStageSchema": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]"},
+  "./worldAssembly#WorldConstructionSchema": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.construction?"}
 }

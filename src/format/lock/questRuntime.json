@@ -415,7 +415,7 @@
   "./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|3.sets": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|0.sets"},
   "./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|3.showWhen": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|0.showWhen"},
   "./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|3.toast": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table.rows[]|0.toast"},
-  "./questRuntime#QuestRuntimeFileSchema": {"ref":"./clientPlan#ClientFeatureSchema|42.source?"},
+  "./questRuntime#QuestRuntimeFileSchema": {"ref":"./clientPlan#ClientFeatureSchema|44.source?"},
   "./questRuntime#QuestRuntimeTableSchema": {"ref":"./questRuntime#QuestRuntimeDocumentSchema>2.table"},
   "./questRuntime#QuestTableDeathsSchema": {"type":"strict_object","expects":"Object"},
   "./questRuntime#QuestTableDeathsSchema.id": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=128","requirement":128}]},
