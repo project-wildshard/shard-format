@@ -16,13 +16,13 @@ function json(path: string, data: unknown): SourceFile {
 }
 const MEADOW = {
   kind: 'json',
-  name: 'world/meadow.json',
+  name: 'world/population-fields/grasslands.json',
   jsonSchema: {
     $comment: '@wildshard/format/populationEnvironment#PopulationFieldSchema',
   },
 }
-// HOST-AUDIT HA13 (lane ha13): the meadow's family also takes world/population-fields/<id>
-const MEADOW_FAMILY = String.raw`^world\/(?:meadow|population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$`
+// HOST-AUDIT HA13 (lane ha13): the meadow's field is world/population-fields/<id> (its exact name is deleted)
+const MEADOW_FAMILY = String.raw`^world\/population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$`
 const SERVER_FAMILY = String.raw`^server\/[a-z0-9][a-z0-9.-]*\.json$`
 const SERVER_ROWS = {
   kind: 'json',

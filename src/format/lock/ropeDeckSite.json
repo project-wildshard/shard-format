@@ -1,9 +1,9 @@
 {
   "./ropeDeckSite#RopeDeckRestKeySchema": {"type":"tuple","expects":"Array"},
-  "./ropeDeckSite#RopeDeckRestKeySchema[0]": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|13.span.a"},
-  "./ropeDeckSite#RopeDeckRestKeySchema[1]": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|13.span.a"},
-  "./ropeDeckSite#RopeDeckRestKeySchema[2]": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|13.site.deck.halfY"},
-  "./ropeDeckSite#RopeDeckRestKeySchema[3]": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|13.site.deck.halfY"},
-  "./ropeDeckSite#RopeDeckSiteSchema": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|13.site"},
-  "./ropeDeckSite#RopeDeckSpanSchema": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|13.span"}
+  "./ropeDeckSite#RopeDeckRestKeySchema[0]": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|13.span.a"},
+  "./ropeDeckSite#RopeDeckRestKeySchema[1]": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|13.span.a"},
+  "./ropeDeckSite#RopeDeckRestKeySchema[2]": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|13.site.deck.halfY"},
+  "./ropeDeckSite#RopeDeckRestKeySchema[3]": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|13.site.deck.halfY"},
+  "./ropeDeckSite#RopeDeckSiteSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|13.site"},
+  "./ropeDeckSite#RopeDeckSpanSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|13.span"}
 }

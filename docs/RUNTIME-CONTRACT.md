@@ -269,7 +269,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `world.bind-sets` | view | — | `bindEnteredClientPlaceSets` | — | driftwood-isle |
 | `world.dressing` | both | `collision` | `SceneDressing` | `world/scenes` | nalati-grasslands |
 | `world.grass-field` | view | — | `installClientMeadow` | — | — |
-| `world.meadow` | view | — | `installClientMeadow` | — | nalati-grasslands |
 | `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | — |
 | `world.paths` | both | `collision` | `installClientPathRamps` | — | driftwood-isle, nalati-grasslands |
 | `world.runtime-hooks` | both | `fallFloor` | `installClientRuntimeHooks` | — | driftwood-isle, nine-dragon-stack |
@@ -444,7 +443,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^world\/interiors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | — |
 | `^world\/biome-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | — |
 | `^world\/building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | — |
-| `^world\/(?:meadow\|population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | nalati-grasslands |
+| `^world\/population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | — |
 | `^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | — |
 | `^weapons\/bow-page\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | nalati-grasslands |
 | `^weapons\/rifle-page\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` | nalati-grasslands |

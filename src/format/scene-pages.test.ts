@@ -244,14 +244,18 @@ test('a page, scatter row and lamp map name only what the section and file decla
 
 test('HA12/HA13 deprecations: the one-zone page kinds and their files', (): void => {
   const used = deprecationsUsed({
-    index: { files: [{ name: 'world/crag-cave.json' }] },
+    index: {
+      files: [
+        { name: 'world/crag-cave.json' },
+        { name: 'world/population-fields/one.json' },
+      ],
+    },
     sections: new Map<string, unknown>([
       [
         'client/plan',
         {
           features: [
             { kind: 'world.forest-page' },
-            { kind: 'world.meadow' },
             { kind: 'world.bind-sets' },
             { kind: 'world.dressing' },
           ],

@@ -75,7 +75,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   // fields hold the fight records, names, cosmetics, bond and feat counts, and their flag projections) sits in the row,
   // not in a fixed file; the records stay in the same fields, so a save does not move.
   v.strictObject({ kind: v.literal('state.records'), id: v.exactOptional(id), progress: v.exactOptional(v.literal(true)), records: AdventurePersistenceSchema }),
-  v.strictObject({ kind: v.literal('world.meadow'), file: label }),
   v.strictObject({ kind: v.literal('world.ambient-life'), file: label,
     flocks: v.pipe(v.array(v.strictObject({ id, owner: id })), v.maxLength(64),
       v.check(rows => new Set(rows.map(row => row.id)).size === rows.length && new Set(rows.map(row => row.owner)).size === rows.length, 'unique ambient ids and owners')) }),
@@ -157,7 +156,7 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   ClientPlayerEnterSchema, ClientBossTelegraphSchema,
   v.strictObject({ kind: v.literal('light.emitters'), rows: LightEmittersSchema }),
   v.strictObject({ kind: v.literal('weather.fields'), rows: EasedFieldsSchema, quest: id }),
-  // HOST-AUDIT HA12 (ha12-3), HA13 (ha13): successors with no zone noun: `world.forest-page`'s page (interior: its cave), `world.meadow`'s grass field
+  // HOST-AUDIT HA12 (ha12-3), HA13 (ha13): successors with no zone noun: `world.forest-page`'s page (interior: its cave), the deleted `world.meadow`'s grass field
   v.strictObject({ kind: v.literal('world.scene-page'), file: label, interior: v.exactOptional(pageInterior) }), v.strictObject({ kind: v.literal('world.grass-field'), file: label }),
 ]);
 /** Rows are unordered. Phase, rank and lifetime belong exclusively to the compiled registry. */
@@ -169,7 +168,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   finishes: boolean; economy?: v.InferInput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
   displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.adventure'; file: string; id?: string;
-  progress?: true; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.meadow'; file: string; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
+  progress?: true; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
   flocks: ({ id: string; owner: string; })[]; } | { kind: 'world.updates'; rows: v.InferInput<typeof
   WorldUpdatesSchema>; } | v.InferInput<typeof DeclaredCombatTargetsSchema> | { kind: 'world.assembly'; native?:
   { groups: string; }; library?: string; catalogue?: string; farStandIn?: true; entered?: { root: string; blocks: (string)[]; };
@@ -226,7 +225,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   finishes: boolean; economy?: v.InferOutput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
   displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.adventure'; file: string; id?: string;
-  progress?: true; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.meadow'; file: string; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
+  progress?: true; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
   flocks: ({ id: string; owner: string; })[]; } | { kind: 'world.updates'; rows: v.InferOutput<typeof
   WorldUpdatesSchema>; } | v.InferOutput<typeof DeclaredCombatTargetsSchema> | { kind: 'world.assembly';
   native?: { groups: string; }; library?: string; catalogue?: string; farStandIn?: true; entered?: { root: string; blocks:

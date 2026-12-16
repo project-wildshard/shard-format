@@ -82,7 +82,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'world.bind-sets': VIEW,
     'world.dressing': COLLISION,
     'world.scene-page': COLLISION,
-    'world.meadow': VIEW,
     'world.grass-field': VIEW,
     'world.movers': both('movers'),
     'world.paths': COLLISION,

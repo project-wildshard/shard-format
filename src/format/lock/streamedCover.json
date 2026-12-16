@@ -6,5 +6,5 @@
   "./streamedCover#CoverCompositionSchema.userData": {"type":"record","expects":"Object"},
   "./streamedCover#CoverCompositionSchema.userData{k}": {"ref":"./streamedCover#CoverCompositionSchema.mesh"},
   "./streamedCover#CoverCompositionSchema.userData{v}": {"type":"boolean","expects":"boolean"},
-  "./streamedCover#StreamedCoverSchema": {"ref":"./clientPlan#ClientFeatureSchema|8.rows>2.stages[]|11.rows"}
+  "./streamedCover#StreamedCoverSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows>2.stages[]|11.rows"}
 }

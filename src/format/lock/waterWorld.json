@@ -20,6 +20,6 @@
   "./waterWorld#WaterWorldSchema.practice|0": {"ref":"./practiceCourseRows#RidingPracticeSchema"},
   "./waterWorld#WaterWorldSchema.practice|1": {"type":"loose_object","expects":"Object"},
   "./waterWorld#WaterWorldSchema.practice|1.program": {"ref":"./arenaRoomDocument#ArenaRoomDocumentSchema.encounter.program>2|1"},
-  "./waterWorld#WaterWorldSchema.surface": {"ref":"./clientPlan#ClientFeatureSchema|44.rows[]|0.surface"},
+  "./waterWorld#WaterWorldSchema.surface": {"ref":"./clientPlan#ClientFeatureSchema|43.rows[]|0.surface"},
   "./waterWorld#WaterWorldSchema.terrain": {"ref":"./clientChannels#WorldSceneSchema"}
 }

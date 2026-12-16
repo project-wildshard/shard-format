@@ -2697,7 +2697,7 @@ The old page words live in named files and plan kinds the chain
 cannot read, so they are deprecated with no migration:
 
 - `pages.biome-page`: the `world.forest-page` kind and its files;
-- `pages.grass-page`: `world.meadow`;
+- `pages.grass-page`: `world/population-fields/` (`world.meadow` and `world/meadow.json` deleted);
 - `pages.cave-interior`: the cave and interior files;
 - `pages.dressing`: `world.dressing` and `world.baked` (S12, S13),
   which ground pages, their scenes, scatter and shadow flags replace;

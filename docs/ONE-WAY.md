@@ -165,7 +165,7 @@ shard starts to use also leaves the count.
   families `world/forest-page`, `world/floor`, `world/building-sites`,
   `world/crag-cave`, `world/cave-interior`, `data/physics.generated`.
 - **HA13** (S12, S13, S14, S35, S39): kinds `world.dressing`,
-  `world.baked`, `world.meadow`, `world.bind-sets`, `world.movers`;
+  `world.baked`, `world.meadow` (deleted: `world.grass-field`), `world.bind-sets`, `world.movers`;
   families `world/dressing-pages/0`, `world/dressing-pages/1`,
   `world/dressing-phone`, `world/dressing-desktop`,
   `world/island/plan-*`, `world/building-life`,

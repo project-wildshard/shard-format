@@ -1,5 +1,5 @@
 {
-  "./targets#CombatTargetRowsSchema": {"ref":"./clientPlan#ClientFeatureSchema|7.rows"},
-  "./targets#DeclaredCombatTargetsSchema": {"ref":"./clientPlan#ClientFeatureSchema|7"},
+  "./targets#CombatTargetRowsSchema": {"ref":"./clientPlan#ClientFeatureSchema|6.rows"},
+  "./targets#DeclaredCombatTargetsSchema": {"ref":"./clientPlan#ClientFeatureSchema|6"},
   "./targets#TargetsSchema": {"ref":"./shardSchema#ShardfileSchema>2.targets?"}
 }

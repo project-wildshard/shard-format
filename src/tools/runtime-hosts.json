@@ -497,10 +497,6 @@
       "page": ["enterClientForestPage", "installClientForestPage"],
       "reads": []
     },
-    "world.meadow": {
-      "page": ["installClientMeadow"],
-      "reads": []
-    },
     "world.grass-field": {
       "page": ["installClientMeadow"],
       "reads": []

@@ -110,8 +110,8 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
       'world/pages ground pages (terrain material, shadow flags by tag, scatter), indoor pages for roofs, and world/tags-tagged lamps in a lamp map',
   }),
   pageWord('pages.grass-page', {
-    kinds: ['world.meadow'],
-    files: ['world/meadow.json'],
+    kinds: [],
+    files: [],
     folders: ['world/population-fields/'],
     replacement:
       'world/pages scatter rows on a ground page (and world/water for its water)',

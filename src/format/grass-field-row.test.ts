@@ -35,17 +35,13 @@ test('world.grass-field admits its field file and nothing else', (): void => {
   ).toBe(false)
 })
 
-test('world.grass-field is on the side world.meadow is', (): void => {
-  expect(CLIENT_FEATURE_SIDES['world.grass-field']).toEqual(
-    CLIENT_FEATURE_SIDES['world.meadow'],
-  )
+test('world.grass-field is view-side, as the deleted world.meadow was', (): void => {
+  expect(CLIENT_FEATURE_SIDES['world.grass-field']).toEqual({ side: 'view' })
 })
 
 test('a population field takes world/population-fields/<id>', (): void => {
-  for (const name of [
-    'world/meadow.json',
-    'world/population-fields/any.json',
-  ]) {
+  expect(registeredJsonContract('world/meadow.json')).toBeUndefined()
+  for (const name of ['world/population-fields/any.json']) {
     expect(registeredJsonContract(name)?.source, name).toBe(field)
     let source: string | undefined = undefined
     for (const family of PLATFORM_FILE_FAMILIES) {

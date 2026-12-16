@@ -29,7 +29,6 @@ const STILL_SERVED: readonly string[] = [
   'weapons/rifle-page.json',
   'weapons/sabre.json',
   'weapons/spear.json',
-  'world/meadow.json',
   // Nalati r24 and Pine r37
   'quests/panels.json',
   'quests/persistence.json',

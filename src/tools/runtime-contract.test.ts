@@ -60,8 +60,8 @@ describe('runtime contract lists', (): void => {
     // HOST-AUDIT HA11 (lane dw-books, 0.117): models/baked-blocks and models/displays
     assert.equal(sectionNames().length, 88)
     // HOST-AUDIT HA13, HA20, HA21 (0.118): world.grass-field, play.entry, state.records
-    // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page
-    assert.equal(clientPlanKinds().length, 58)
+    // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow
+    assert.equal(clientPlanKinds().length, 57)
     assert.equal(nativeAssemblyHosts().length, 39)
     assert.deepEqual(runtimePlanKinds(), ['held-melee'])
     assert.equal(assemblyStages().length, 18)

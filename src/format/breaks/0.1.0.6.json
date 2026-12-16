@@ -2240,6 +2240,14 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_forest-page",
       "noFileChange": "HOST-AUDIT HA12 D (lane ha12-3), G1: the world.forest-page plan kind goes; its successor world.scene-page (0.118) names the same page document, its cave sub-row as `interior`. Pine writes it with switch `scenes`; apply once no served head names world.forest-page (deprecation pages.biome-page)."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=world_meadow",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13), G1: the world.meadow plan kind goes; its successor world.grass-field (0.118) names the same population field document, under world/population-fields/<id>. Nalati writes it with switch `scenes`; apply once no served head names world.meadow."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_meadow",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13), G1: the world.meadow plan kind goes; its successor world.grass-field (0.118) names the same population field document, under world/population-fields/<id>. Nalati writes it with switch `scenes`; apply once no served head names world.meadow."
     }
   ]
 }
