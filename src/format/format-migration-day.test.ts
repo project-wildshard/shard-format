@@ -241,7 +241,10 @@ test('HA6: the three look clocks are deprecated, mended by the step', (): void =
     ['look/toon', { sky: toonSky }],
     ['look/painted', { look: { clock: {} } }],
   ])
-  const used = deprecationsUsed({ index: {}, sections })
+  // HA7 (lane ha7-5): the toon section itself is deprecated too, mended by ha7-toon
+  const used = deprecationsUsed({ index: {}, sections }).filter(
+    (row: { id: string }): boolean => row.id !== 'look.toon-section',
+  )
   expect(used.map((row: { id: string }): string => row.id)).toEqual([
     'look.keyed-sky',
     'look.toon-day',
