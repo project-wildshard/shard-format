@@ -49,6 +49,8 @@ import type { ShardCreatures } from './creatures.ts';
 import { FlockSchema } from './crowds.ts';
 import { groupBrainRules } from './groupBrains.ts';
 import { EncountersSchema, encounterRules } from './encounters.ts';
+import type { EliteShared } from './eliteFeature.ts';
+import { EliteSharedSchema, eliteFeatureOf, parseEliteFeature } from './eliteFeature.ts';
 import { QuestDataSchema } from './quests.ts';
 import { QuestNpcBindingsSchema, questNpcBindingRules } from './npcs.ts';
 import { QuestHostSchema, questHostBindingRules } from './questHost.ts';
@@ -145,6 +147,9 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   creatures: v.optional(CreaturesSchema, { brains: [], groups: [], spawns: [] }),
   crowds: v.optional(v.pipe(v.array(FlockSchema), v.maxLength(64)), []),
   encounters: v.optional(EncountersSchema, []),
+  /** HA18, HA15 (0.119, lane pine-elites-5): the rows a shard's elite fights share; with it, each elite encounter's whole
+   *  `elite` piece is its fight and no `actors/elites` file stands. */
+  elites: v.exactOptional(EliteSharedSchema),
   directors: v.exactOptional(DirectorsSchema),
   quests: v.optional(QuestDataSchema, { flags: [], quests: [], triggers: [], dialogue: [] }),
   questNpcs: v.exactOptional(QuestNpcBindingsSchema),
@@ -211,6 +216,7 @@ export interface Shardfile {
   crowds: v.InferOutput<typeof FlockSchema>[];
   creatures: v.InferOutput<typeof CreaturesSchema>;
   encounters: v.InferOutput<typeof EncountersSchema>;
+  elites?: EliteShared;
   directors?: v.InferOutput<typeof DirectorsSchema>;
   quests: v.InferOutput<typeof QuestDataSchema>;
   questNpcs?: v.InferOutput<typeof QuestNpcBindingsSchema>;
@@ -447,6 +453,8 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   for (const { hold } of s.creatures.spawns) { if (hold !== undefined && !s.quests.flags.includes(hold.until)) { errors.push('declared spawn hold flag'); } }
   for (const spawn of s.creatures.spawns) if (!species.get(spawn.species)?.variants.some((row) => row.id === spawn.variant) || (spawn.strike !== null && !strikes.has(spawn.strike))) errors.push(`declared spawn species/variant/strike: ${spawn.id}`);
   errors.push(...encounterRules(s.encounters, [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])].map((spawn) => spawn.id), { panels: s.ui.filter((row) => row.kind === 'bossPanel'), bossSpawns: (s.runtime?.spawns?.bosses ?? []).map((boss: Readonly<{ readonly id: string }>): string => boss.id) }));
+  // HA18 (0.119, lane pine-elites-5): the elites row and the encounters' pieces make one whole elite feature
+  if (s.elites !== undefined) { try { parseEliteFeature(eliteFeatureOf(s)); } catch (error) { errors.push(`elites: ${error instanceof Error ? error.message : String(error)}`); } }
   const controlled = new Set(s.encounters.map((row) => row.entity));
   errors.push(...groupBrainRules(s.creatures.groups, [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])], s.creatures.brains.map((row) => row.id), [...controlled]));
   const packRows = sections?.has('sim/scripts') === true ? sections.get('sim/scripts') : undefined;
@@ -593,6 +601,7 @@ interface ShardfileRowsInputFields {
     creatures?: v.InferInput<typeof CreaturesSchema> | undefined;
     crowds?: (v.InferInput<typeof FlockSchema>)[] | undefined;
     encounters?: v.InferInput<typeof EncountersSchema> | undefined;
+    elites?: v.InferInput<typeof EliteSharedSchema>;
     directors?: v.InferInput<typeof DirectorsSchema>;
     quests?: v.InferInput<typeof QuestDataSchema> | undefined;
     questNpcs?: v.InferInput<typeof QuestNpcBindingsSchema>;
@@ -677,6 +686,7 @@ interface ShardfileRowsFields {
     creatures: v.InferOutput<typeof CreaturesSchema>;
     crowds: (v.InferOutput<typeof FlockSchema>)[];
     encounters: v.InferOutput<typeof EncountersSchema>;
+    elites?: EliteShared;
     directors?: v.InferOutput<typeof DirectorsSchema>;
     quests: v.InferOutput<typeof QuestDataSchema>;
     questNpcs?: v.InferOutput<typeof QuestNpcBindingsSchema>;

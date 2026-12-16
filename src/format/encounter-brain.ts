@@ -42,9 +42,10 @@ import {
   union,
 } from 'valibot'
 
-import { EncounterEliteSchema, type EncounterElite } from './eliteFeature.ts'
+import { EncounterEliteSchema } from './eliteFeature.ts'
 import { returnProjectionV2Layout } from './returnProjectionV2.ts'
 
+import type { EncounterElite } from './eliteFeature.ts'
 import type { ReturnProjectionV2Batch } from './returnProjectionV2.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 

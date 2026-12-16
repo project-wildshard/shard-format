@@ -22,6 +22,8 @@
   "./shardSchema#ShardfileSchema>2.edge": {"ref":"./edgeProfiles#EdgeProfilesSchema"},
   "./shardSchema#ShardfileSchema>2.edgeObservations": {"type":"exact_optional","expects":"Object"},
   "./shardSchema#ShardfileSchema>2.edgeObservations?": {"ref":"./edgeObservations#EdgeObservationsSchema"},
+  "./shardSchema#ShardfileSchema>2.elites": {"type":"exact_optional","expects":"Object"},
+  "./shardSchema#ShardfileSchema>2.elites?": {"ref":"./eliteFeature#EliteSharedSchema"},
   "./shardSchema#ShardfileSchema>2.encounters": {"type":"optional","expects":"(Array | undefined)","default":[]},
   "./shardSchema#ShardfileSchema>2.encounters?": {"ref":"./encounters#EncountersSchema"},
   "./shardSchema#ShardfileSchema>2.entryways": {"ref":"./entryways#EntrywaysSchema"},

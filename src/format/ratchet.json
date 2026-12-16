@@ -1125,17 +1125,17 @@
    "eslint(id-length)": 15,
    "eslint(max-lines)": 1,
    "eslint(max-params)": 1,
-   "eslint(no-magic-numbers)": 88,
+   "eslint(no-magic-numbers)": 85,
    "eslint(prefer-destructuring)": 1,
    "eslint(sort-vars)": 2,
    "import(consistent-type-specifier-style)": 1,
-   "import(exports-last)": 21,
-   "import(group-exports)": 26,
+   "import(exports-last)": 17,
+   "import(group-exports)": 24,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 21,
+   "typescript(explicit-function-return-type)": 19,
    "typescript(prefer-readonly-parameter-types)": 21,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 147,
+   "unicorn(max-nested-calls)": 129,
    "unicorn(no-array-callback-reference)": 1,
    "unicorn(number-literal-case)": 1,
    "unicorn(numeric-separators-style)": 2,
@@ -1152,15 +1152,6 @@
    "typescript(prefer-readonly-parameter-types)": 1,
    "unicorn(filename-case)": 1,
    "unicorn(max-nested-calls)": 34
-  },
-  "src/format/encounter-brain.test.ts": {
-   "eslint(capitalized-comments)": 3,
-   "eslint(id-length)": 3,
-   "eslint(no-shadow)": 1,
-   "typescript(explicit-function-return-type)": 2
-  },
-  "src/format/encounter-brain.ts": {
-   "import(consistent-type-specifier-style)": 1
   },
   "src/format/encounter-declarations.test.ts": {
    "eslint(curly)": 1,

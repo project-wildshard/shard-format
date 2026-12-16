@@ -5,7 +5,8 @@ import { isJsonData } from './json.ts';
 const n = v.pipe(v.number(), v.finite()), id = v.pipe(v.string(), v.minLength(1), v.maxLength(512)), text = v.string();
 /** Client-only equipment, pickup, collection and ambience composition. */
 export const RangedPageSchema: v.GenericSchema<RangedPageRowsInput, RangedPageRows> = v.pipe(v.unknown(), v.check(isJsonData, 'Ranged page requires JSON rows'), v.strictObject({
-  id, forest: id, elites: id, combat: id, finishSource: id,
+  // HA18 (0.119, lane pine-elites-5): none when the shard's `elites` row is the elites' home
+  id, forest: id, elites: v.exactOptional(id), combat: id, finishSource: id,
   menu: v.strictObject({ title: text, note: text, hint: text, gearHint: text, noTrade: text, lines: v.record(id, text) }),
   drops: v.strictObject({ stream: id, rifleStream: id, rifle: v.strictObject({ at: v.tuple([n, n, n]), label: text, toast: text, scale: n, parameters: v.array(id) }), labels: v.record(id, text) }),
   prewarm: v.pipe(v.array(v.strictObject({ kind: id, variant: id })), v.maxLength(3)),
@@ -28,7 +29,7 @@ export type RangedPageRowsInput = unknown;
 interface RangedPageRowsFields {
     id: string;
     forest: string;
-    elites: string;
+    elites?: string;
     combat: string;
     finishSource: string;
     menu: {

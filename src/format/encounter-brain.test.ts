@@ -270,20 +270,21 @@ test("HA18 (0.118, lane pine-elites-4): a script brain's strikes are its guest's
     ...CONTEXT,
     strikes: new Set(['shock']),
   }
-  const brain = {
+  const scripted = {
     ...(FIGHT['brain'] as object),
     elite: true,
     script: { bank: 'guest' },
   }
   expect(
-    encounterFightRules([{ ...FIGHT, brain } as never], context).filter(error =>
-      error.includes('brain strike'),
-    ),
+    encounterFightRules(
+      [{ ...FIGHT, brain: scripted } as never],
+      context,
+    ).filter((error: string): boolean => error.includes('brain strike')),
   ).toEqual([])
-  // named break: without the piece, the same strikes must be rows
+  // Named break: without the piece, the same strikes must be rows
   expect(
-    encounterFightRules([FIGHT as never], context).filter(error =>
-      error.includes('brain strike'),
+    encounterFightRules([FIGHT as never], context).filter(
+      (error: string): boolean => error.includes('brain strike'),
     ).length,
   ).toBeGreaterThan(0)
 })
@@ -867,7 +868,11 @@ const ELITE = {
     id: 'imperial-bull',
     name: 'The Imperial Bull',
     epithet: 'Seven by Seven',
-    lair: { x: -40, z: 78, r: 20 },
+    lair: Object.fromEntries([
+      ['x', -40],
+      ['z', 78],
+      ['r', 20],
+    ]),
     awareR: 75,
     engageR: 45,
     leashR: 110,
@@ -909,7 +914,7 @@ test("HA18 (0.118, lane pine-elites-2): a script brain reads its guest's reads a
     brain: { ...BRAIN, elite: true, script: {} },
   }
   expect(safeParse(EncountersSchema, [row]).success).toBe(true)
-  // named break: the bank is the guest's or the shared stream (unsaid), nothing else
+  // Named break: the bank is the guest's or the shared stream (unsaid), nothing else
   expect(
     safeParse(EncountersSchema, [
       { ...row, brain: { ...BRAIN, elite: true, script: { bank: 'shared' } } },
@@ -926,7 +931,7 @@ test("HA18 (0.118, lane pine-elites-2): an elite fight's own rows ride its encou
     elite: ELITE,
   }
   expect(safeParse(EncountersSchema, [row]).success).toBe(true)
-  // named breaks: its rule is a known one, and it names its modes
+  // Named breaks: its rule is a known one, and it names its modes
   expect(
     safeParse(EncountersSchema, [
       { ...row, elite: { ...ELITE, def: { ...ELITE.def, rule: 'noon' } } },

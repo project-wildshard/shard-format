@@ -14,6 +14,18 @@ const definition: v.GenericSchema<RawRowsInput['fights'][number]['def'], RawRows
   once: v.exactOptional(v.boolean()), signature: text, phase2: text,
   drop: v.strictObject({ skin: v.nullable(id), skinName: text, weapon: id, blurb: text, trophyName: v.exactOptional(text) }),
 });
+const observation = v.strictObject({ field: id, source: v.picklist([
+  'engaged', 'leashing', 'phase2', 'clock', 'god', 'dusk', 'night',
+]) });
+/** What a fight's body observes, and its modes (a brain memory slot names them, by index). */
+const modes = v.pipe(v.array(id), v.minLength(1), v.maxLength(32)), observations = v.pipe(v.array(observation), v.maxLength(16));
+/** A fight's save mapping: its historical slots, rivals, phase and lanes. */
+const fightLegacy: v.GenericSchema<RawRowsInput['fights'][number]['legacy'], RawRows['fights'][number]['legacy']> = v.strictObject({
+  fields: v.pipe(v.array(v.strictObject({ field: id, slot: id, kind: v.picklist(['number', 'boolean']),
+    never: v.exactOptional(finite) })), v.maxLength(16)),
+  rivals: v.pipe(v.array(v.strictObject({ slot: id, field: id, charge: id })), v.maxLength(4)),
+  actorPrefix: id, phase: id, hidden: v.exactOptional(id), lanes: v.array(v.strictObject({ slot: id, strike: id })), rivalMode: finite,
+});
 /**
  * HOST-AUDIT HA18 (format 0.118): an elite fight's own rows on its `combat/encounters` row (its `elite` piece), so a
  * fight whose law is a brain needs no `actors/elites` row: its definition (name, lair, radii, rule, respawn, drop), what
@@ -21,13 +33,17 @@ const definition: v.GenericSchema<RawRowsInput['fights'][number]['def'], RawRows
  * modes (the brain memory slot `mode` names them, by index).
  */
 type EliteRowKeys = 'def' | 'kind' | 'variant' | 'observations' | 'forces' | 'defaultForce' | 'modes' | 'mode';
-/** An encounter row's `elite` piece (HA18 0.118): an `actors/elites` fight's own rows. */
-export type EncounterElite = Pick<RawRows['fights'][number], EliteRowKeys>;
-export const EncounterEliteSchema: v.GenericSchema<Pick<RawRowsInput['fights'][number], EliteRowKeys>, EncounterElite> = v.strictObject({
+/** HA18 (0.119, lane pine-elites-5): the fight's program (its spawn-script rows, no module) and its save mapping. Its
+ *  `main` and `spawn` are derived: the program's first spawn of the fight's kind and variant, and that spawn's site's slot. */
+type EliteHomeKeys = 'program' | 'legacy';
+/** An encounter row's `elite` piece (HA18 0.118): an `actors/elites` fight's own rows; whole (0.119) with the shard's
+ *  `elites` row, a fight needs no `actors/elites` file. */
+type EncounterElite = Pick<RawRows['fights'][number], EliteRowKeys> & Partial<Pick<RawRows['fights'][number], EliteHomeKeys>>;
+type EncounterEliteInput = Pick<RawRowsInput['fights'][number], EliteRowKeys> & Partial<Pick<RawRowsInput['fights'][number], EliteHomeKeys>>;
+const EncounterEliteSchema: v.GenericSchema<EncounterEliteInput, EncounterElite> = v.strictObject({
   def: definition, kind: id, variant: id,
-  observations: v.pipe(v.array(v.strictObject({ field: id, source: v.picklist(['engaged', 'leashing', 'phase2', 'clock', 'god', 'dusk', 'night']) })), v.maxLength(16)),
-  forces: v.record(id, finite), defaultForce: finite,
-  modes: v.pipe(v.array(id), v.minLength(1), v.maxLength(32)), mode: id,
+  observations, forces: v.record(id, finite), defaultForce: finite, modes, mode: id,
+  program: v.exactOptional(v.record(id, v.unknown())), legacy: v.exactOptional(fightLegacy),
 });
 /** Entered elite pickup and score presentation; rewards and bodies retain their callers. */
 export const EliteEnteredPresentationSchema: v.GenericSchema<EliteEnteredPresentationInput, EliteEnteredPresentation> = v.record(id, v.strictObject({
@@ -36,12 +52,10 @@ export const EliteEnteredPresentationSchema: v.GenericSchema<EliteEnteredPresent
     kill: v.picklist(['pickup', 'death', 'chunk', 'dawn']) }),
 }));
 
-const observation = v.strictObject({ field: id, source: v.picklist([
-  'engaged', 'leashing', 'phase2', 'clock', 'god', 'dusk', 'night',
-]) });
-export const EliteFeatureSchema: v.StrictObjectSchema<{ readonly step: v.GenericSchema<RawRowsInput['step'], RawRows['step']>; readonly version: v.GenericSchema<RawRowsInput['version'], RawRows['version']>; readonly bounds: v.GenericSchema<RawRowsInput['bounds'], RawRows['bounds']>; readonly streams: v.GenericSchema<RawRowsInput['streams'], RawRows['streams']>; readonly ordinary: v.GenericSchema<RawRowsInput['ordinary'], RawRows['ordinary']>; readonly legacy: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['legacy'], undefined>, Exclude<RawRows['legacy'], undefined>>, undefined>; readonly view: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['view'], undefined>, Exclude<RawRows['view'], undefined>>, undefined>; readonly fights: v.GenericSchema<RawRowsInput['fights'], RawRows['fights']> & { readonly pipe: readonly [v.ArraySchema<v.GenericSchema<RawRowsInput['fights'][number], RawRows['fights'][number]> & { readonly entries: { readonly def: typeof definition } }, undefined>, ...unknown[]] }; }, undefined> = v.strictObject({
+export const EliteFeatureSchema: v.StrictObjectSchema<{ readonly step: v.GenericSchema<RawRowsInput['step'], RawRows['step']>; readonly version: v.GenericSchema<RawRowsInput['version'], RawRows['version']>; readonly bounds: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['bounds'], undefined>, Exclude<RawRows['bounds'], undefined>>, undefined>; readonly streams: v.GenericSchema<RawRowsInput['streams'], RawRows['streams']>; readonly ordinary: v.GenericSchema<RawRowsInput['ordinary'], RawRows['ordinary']>; readonly legacy: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['legacy'], undefined>, Exclude<RawRows['legacy'], undefined>>, undefined>; readonly view: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['view'], undefined>, Exclude<RawRows['view'], undefined>>, undefined>; readonly fights: v.GenericSchema<RawRowsInput['fights'], RawRows['fights']> & { readonly pipe: readonly [v.ArraySchema<v.GenericSchema<RawRowsInput['fights'][number], RawRows['fights'][number]> & { readonly entries: { readonly def: typeof definition } }, undefined>, ...unknown[]] }; }, undefined> = v.strictObject({
   step: id, version: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
-  bounds: v.tuple([finite, finite, finite, finite]),
+  // HA18 (0.119, lane pine-elites-5): no reader reads it; the shard's `elites` row has none
+  bounds: v.exactOptional(v.tuple([finite, finite, finite, finite])),
   streams: v.strictObject({ spawn: id, fight: id, pickup: id }),
   ordinary: v.record(id, v.pipe(v.array(id), v.minLength(1), v.maxLength(64))),
   legacy: v.exactOptional(v.strictObject({ versions: v.array(v.pipe(v.number(), v.safeInteger(), v.minValue(1))), scripts: id, stun: id, upgrades: v.array(v.strictObject({ version: v.pipe(v.number(), v.integer()), bindInstalled: v.boolean(), clearStun: v.boolean(), remove: v.array(id), defaults: v.record(id, v.record(id, v.union([finite, v.boolean(), v.null()]))) })) })),
@@ -58,16 +72,11 @@ export const EliteFeatureSchema: v.StrictObjectSchema<{ readonly step: v.Generic
   })),
   fights: v.pipe(v.array(v.strictObject({
     def: definition, kind: id, variant: id, main: id, spawn: id, program: v.unknown(),
-    observations: v.pipe(v.array(observation), v.maxLength(16)),
+    observations,
     forces: v.record(id, finite), defaultForce: finite,
-    modes: v.pipe(v.array(id), v.minLength(1), v.maxLength(32)),
+    modes,
     mode: id,
-    legacy: v.strictObject({
-      fields: v.pipe(v.array(v.strictObject({ field: id, slot: id, kind: v.picklist(['number', 'boolean']),
-        never: v.exactOptional(finite) })), v.maxLength(16)),
-      rivals: v.pipe(v.array(v.strictObject({ slot: id, field: id, charge: id })), v.maxLength(4)),
-      actorPrefix: id, phase: id, hidden: v.exactOptional(id), lanes: v.array(v.strictObject({ slot: id, strike: id })), rivalMode: finite,
-    }),
+    legacy: fightLegacy,
   })), v.minLength(1), v.maxLength(8)),
 });
 
@@ -79,11 +88,11 @@ export type EliteFeatureRows = Omit<RawRows, 'fights'> & {
 export function parseEliteFeature(input: unknown): EliteFeatureRows {
   if (!isJsonData(input)) throw new Error('Elite feature must be plain JSON');
   const rows = v.parse(EliteFeatureSchema, input);
-  if (rows.bounds[0] >= rows.bounds[1] || rows.bounds[2] >= rows.bounds[3]
+  if ((rows.bounds !== undefined && (rows.bounds[0] >= rows.bounds[1] || rows.bounds[2] >= rows.bounds[3]))
     || new Set(rows.fights.map(row => row.def.id)).size !== rows.fights.length) throw new Error('Invalid elite feature bounds or identity');
   const fights = rows.fights.map(fight => {
-    const program = parseSpawnScript(fight.program), recipe = program.spawns.find(row => row.id === fight.spawn);
-    const site = program.sites.find(row => row.id === recipe?.site), species = program.species.find(row => row.id === recipe?.species);
+    const program = parseSpawnScript(fight.program), recipe = program.spawns.find((row: Readonly<SpawnScriptRows['spawns'][number]>): boolean => row.id === fight.spawn);
+    const site = program.sites.find((row: Readonly<SpawnScriptRows['sites'][number]>): boolean => row.id === recipe?.site), species = program.species.find(row => row.id === recipe?.species);
     if (site?.slot !== fight.main || species?.kind !== fight.kind || species.variant !== fight.variant
       || new Set(fight.modes).size !== fight.modes.length) throw new Error('Invalid elite main identity');
     if (!program.slots.some(slot => slot.id === fight.main) || !program.spawns.some(spawn => spawn.id === fight.spawn)
@@ -94,6 +103,37 @@ export function parseEliteFeature(input: unknown): EliteFeatureRows {
     return { ...fight, program };
   });
   return { ...rows, fights };
+}
+
+/** HA18 (0.119, lane pine-elites-5): the rows an `actors/elites` file shares across its fights, as one shard-level row. */
+type EliteSharedKeys = 'step' | 'version' | 'streams' | 'ordinary' | 'legacy' | 'view';
+type EliteShared = Pick<RawRows, EliteSharedKeys>;
+const shared = EliteFeatureSchema.entries;
+const EliteSharedSchema: v.GenericSchema<Pick<RawRowsInput, EliteSharedKeys>, EliteShared> = v.strictObject({
+  step: shared.step, version: shared.version, streams: shared.streams, ordinary: shared.ordinary, legacy: shared.legacy, view: shared.view });
+/** A whole piece's main body: the program's first body of the fight's kind and variant, its first spawn, and that
+ *  spawn's site's slot. */
+function mainBody(program: unknown, kind: string, variant: string): readonly [string, string] {
+  const rows = parseSpawnScript(program);
+  const body = rows.species.find((row: Readonly<{ kind: string; variant: string }>): boolean => row.kind === kind && row.variant === variant);
+  const spawn = rows.spawns.find((row: Readonly<{ species: string }>): boolean => row.species === body?.id);
+  const main = rows.sites.find((row: Readonly<{ id: string }>): boolean => row.id === spawn?.site)?.slot;
+  if (spawn === undefined || main === undefined) { throw new Error(`An elite program has no main body of kind ${kind}, variant ${variant}`); }
+  return [spawn.id, main];
+}
+/** A shard's elite rows from their 0.119 home: its `elites` row and each encounter's whole `elite` piece, in the
+ *  encounters' order. None without the row (the `actors/elites` file, if any, is the home). */
+function eliteFeatureOf(shard: Readonly<{ elites?: EliteShared | undefined; encounters: readonly Readonly<{ elite?: EncounterElite | undefined }>[] }>): RawRows | undefined {
+  if (shard.elites === undefined) { return undefined; }
+  const fights: RawRows['fights'] = [];
+  for (const { elite } of shard.encounters) {
+    if (elite?.program !== undefined && elite.legacy !== undefined) {
+      const [spawn, main] = mainBody(elite.program, elite.kind, elite.variant);
+      fights.push({ def: elite.def, kind: elite.kind, variant: elite.variant, main, spawn, program: elite.program, observations: elite.observations,
+        forces: elite.forces, defaultForce: elite.defaultForce, modes: elite.modes, mode: elite.mode, legacy: elite.legacy });
+    } else if (elite !== undefined) { throw new Error(`Elite ${elite.def.id} needs its program and legacy rows beside the shard's elites row`); }
+  }
+  return { ...shard.elites, fights };
 }
 
 const externalCommon = { def: definition, tell: v.tuple([finite, finite, finite]), step: id, ready: text, damage: text, broken: text,
@@ -115,8 +155,8 @@ export function parseExternalElite(input: unknown): ExternalEliteData { return v
  * (`eliteViewTell`) from them; nothing returns to the encounter.
  */
 export const ELITE_VIEW_FIELDS = ['strike', 'sx0', 'sz0', 'sx1', 'sz1', 'sw', 'laneT', 'fx', 'fz', 'tx', 'tz'] as const;
-export const eliteViewSource = (elite: string): string => `elite.${elite}`;
-export const eliteViewTell = (elite: string): string => `elite.${elite}.lane`;
+const eliteViewSource = (elite: string): string => `elite.${elite}`;
+const eliteViewTell = (elite: string): string => `elite.${elite}.lane`;
 
 const outputId = v.pipe(finite, v.integer(), v.minValue(1), v.maxValue(65535));
 const outputSlot = v.pipe(finite, v.integer(), v.minValue(0), v.maxValue(63));
@@ -236,7 +276,7 @@ export type RawRowsInput = RawRows;
 interface RawRowsFields {
     step: string;
     version: number;
-    bounds: [
+    bounds?: [
         number,
         number,
         number,
@@ -618,3 +658,6 @@ export type EliteOutputActionsRows = ((Omit<{
     foals: number;
     stallion: boolean;
 }))[];
+
+export type { EliteShared, EncounterElite };
+export { EliteSharedSchema, EncounterEliteSchema, eliteFeatureOf, eliteViewSource, eliteViewTell };

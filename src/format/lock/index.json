@@ -186,6 +186,7 @@
   "./easedFields#parseEasedFields": "function: behaviour, not a shape (its schema inputs are locked)",
   "./eliteEntryRows#parseEliteEntryPageRows": "function: behaviour, not a shape (its schema inputs are locked)",
   "./eliteEntryRows#parseEliteEntryRows": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./eliteFeature#eliteFeatureOf": "function: behaviour, not a shape (its schema inputs are locked)",
   "./eliteFeature#eliteViewSource": "function: behaviour, not a shape (its schema inputs are locked)",
   "./eliteFeature#eliteViewTell": "function: behaviour, not a shape (its schema inputs are locked)",
   "./eliteFeature#parseEliteFeature": "function: behaviour, not a shape (its schema inputs are locked)",
