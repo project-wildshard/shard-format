@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.118.0 (2026-12-16)
+
+- Quest pages, chapter views and the server's quest row read their files as table rows.
+- Hunts, group runners, environment brains and mount sessions are named at the plan's top, not in fixed host rows.
+- Looks gain toon rest, post graphs and colour functions as rows, and the appearance book lives in a folder.
+- Held items gain a starter arms slot, launcher and firearm rows, and the grapple's own document.
+- Records and play entry are generic rows.
+
 ## v0.117.0 (2026-12-16)
 
 - Quests read from one table: spawns, contracts, runtime parts and page files are quest rows now.
