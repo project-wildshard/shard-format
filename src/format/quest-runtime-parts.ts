@@ -23,6 +23,7 @@ import {
   variant,
 } from 'valibot'
 
+import { NativeQuestFrameSchema } from './nativeQuestComposition.ts'
 import { NpcDialogueRowSchema } from './npcs.ts'
 import {
   QuestStepRowsSchema,
@@ -418,8 +419,27 @@ interface QuestTableServer {
   trade?: { pack: string; finish: string; speaker: string }
   lead?: { step: string; target: string }
   director?: true
+  frame?: InferOutput<typeof NativeQuestFrameSchema>
+  secret?: QuestServerSecret
+}
+/** HA19 (lane quest-wasm-3, 0.118): a chapter signal asked near a declared place for every player: the table's `stories`
+ *  row whose chapter decision answers it, the signal, the place (`at`) and its floor, and the program that decides it
+ *  (else the decision's own). */
+interface QuestServerSecret {
+  story: string
+  signal: string
+  at: [number, number, number]
+  floorY: number
+  program?: ReturnProgramDocumentInput
 }
 const word128 = pipe(string(), regex(/^[a-z][a-z0-9.:_-]{0,127}$/u))
+const serverSecret = strictObject({
+  story: id,
+  signal: id,
+  at: tuple([finiteValue, finiteValue, finiteValue]),
+  floorY: finiteValue,
+  program: exactOptional(ReturnProgramWireDocumentSchema),
+})
 const QuestTableServerSchema: GenericSchema<unknown, QuestTableServer> = pipe(
   strictObject({
     id,
@@ -446,6 +466,8 @@ const QuestTableServerSchema: GenericSchema<unknown, QuestTableServer> = pipe(
     ),
     lead: exactOptional(strictObject({ step: word128, target: word128 })),
     director: exactOptional(literal(true)),
+    frame: exactOptional(NativeQuestFrameSchema),
+    secret: exactOptional(serverSecret),
   }),
   check(
     (row): boolean => row.trade === undefined || row.board !== undefined,
@@ -477,4 +499,5 @@ export type {
   QuestTableInteraction,
   QuestTableInteractions,
   QuestTableServer,
+  QuestServerSecret,
 }

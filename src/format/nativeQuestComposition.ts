@@ -13,7 +13,7 @@ const transitions = v.strictObject({ ids: v.pipe(v.array(v.string()), v.maxLengt
 });
 /** One renderer-free composition frame over the existing native owners. Facets
  * select mechanics; phase and save order retain the caller's admitted wire. */
-export const NativeQuestCompositionSchema: v.GenericSchema<NativeQuestCompositionRowsInput, NativeQuestCompositionRows> = v.strictObject({
+const CompositionObject = v.strictObject({
   step: key, cable: key, eye: n, counts: v.picklist(['all', 'declared']), phases: v.pipe(v.array(phase), v.minLength(1)),
   saved: v.strictObject({ names: v.record(key, key), snapshot: v.array(saved), restore: v.array(saved), optional: v.array(saved) }),
   bounds: v.exactOptional(v.strictObject({ rows: v.pipe(integer, v.minValue(1), v.maxValue(64)), items: v.exactOptional(v.pipe(integer, v.maxValue(64))), ordered: v.exactOptional(v.boolean()) })),
@@ -36,6 +36,15 @@ export const NativeQuestCompositionSchema: v.GenericSchema<NativeQuestCompositio
   chapter: v.exactOptional(ChapterDirectorSchema),
   lead: v.exactOptional(v.strictObject({ step: key, target: key })),
 });
+/** HOST-AUDIT HA19 (lane quest-wasm-3, 0.118): the parts the quest table's `servers` row holds as the owners' rows. */
+const OWNER_PARTS = ['reading', 'board', 'trade', 'lead', 'chapter'] as const;
+type OwnerPart = (typeof OWNER_PARTS)[number];
+/** The composition, and (HOST-AUDIT HA19, lane quest-wasm-3, 0.118) its frame: the host's own wiring (its step, cable,
+ *  eye, counts, phases, saved envelope, transitions, effects and facets) without the owners' rows. The quest table's
+ *  `servers` row holds the frame, so no zone ships a composition rows file. */
+export const NativeQuestCompositionSchema: v.GenericSchema<NativeQuestCompositionRowsInput, NativeQuestCompositionRows> = CompositionObject,
+  NativeQuestFrameSchema: v.GenericSchema<Omit<NativeQuestCompositionRowsInput, OwnerPart>, Omit<NativeQuestCompositionRows, OwnerPart>> =
+    v.omit(CompositionObject, OWNER_PARTS);
 /** Closed rows over actual native mechanics, with no authored executable ports. */
 
 /** Admit role/phase identities and dependencies before allocating any owner. */
