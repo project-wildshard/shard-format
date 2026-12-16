@@ -1377,7 +1377,9 @@
     "^(?:actors\\/species-looks|look\\/creature-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
       "nalati-grasslands"
     ],
-    "^actors\\/wildlife\\.json$": ["nalati-grasslands"],
+    "^(?:actors\\/wildlife|actors\\/populations\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
     "^audio\\/(?:scene|scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
       "nalati-grasslands"
     ],
@@ -1462,7 +1464,9 @@
       "nalati-grasslands",
       "pine-hollow"
     ],
-    "^sim\\/population-metadata\\.json$": ["nalati-grasslands"],
+    "^(?:sim\\/population-metadata|world\\/habitats\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
     "^sim\\/returns\\.json$": ["driftwood-isle"],
     "^sim\\/taming-poses\\.json$": ["nalati-grasslands"],
     "^weapons\\/bow-page\\.json$": ["nalati-grasslands"],

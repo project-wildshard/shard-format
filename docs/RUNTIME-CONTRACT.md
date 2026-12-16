@@ -383,7 +383,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/content\.json$` | `@wildshard/format/questPageComposition#ChapterViewSchema` | nalati-grasslands |
 | `^poses\/monkey\.json$` | `@wildshard/format/mixedPopulation#PerchBodyFileSchema` | driftwood-isle |
 | `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` | driftwood-isle |
-| `^sim\/population-metadata\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
+| `^(?:sim\/population-metadata\|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
 | `^sim\/taming-poses\.json$` | `@wildshard/format/populationRoster#TamingPoseFileSchema` | nalati-grasslands |
 | `^quests\/native-spots\.json$` | `@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema` | pine-hollow |
 | `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
@@ -395,7 +395,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^actors\/elites\.json$` | `@wildshard/format/eliteFeature#EliteFeatureSchema` | pine-hollow |
 | `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
-| `^actors\/wildlife\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
+| `^(?:actors\/wildlife\|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
 | `^combat\/roaming\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | pine-hollow |
 | `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | pine-hollow |
 | `^combat\/room-entry\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | nalati-grasslands |

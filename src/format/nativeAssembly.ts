@@ -38,7 +38,7 @@ export type NativeAssemblyFeature =
   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
   | { host: 'boss.arena'; id: string; file: string; body: { kind: string; variant: string }; reward: string; entrance: [number, number, number, number] }
   | { host: 'held.arms'; step: string; slots: string; speed: number; weather: NativeAssemblyRead; input: { attack: string; swap: string; aim: string; pitch: string } }
-  | { host: 'encounter.patrol'; step: string; rows: string; actors: string; looks: string; herds: string; external: NativeAssemblyRead }
+  | { host: 'encounter.patrol'; step: string; rows: string; actors?: string; looks: string; herds: string; external: NativeAssemblyRead }
   | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
 /** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
 export interface NativeAssemblyElites { rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
@@ -157,7 +157,7 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('boss.arena'), id: key, file: key, body: v.strictObject({ kind: key, variant: key }), reward: key,
     entrance: v.tuple([number, number, number, number]) }),
   v.strictObject({ host: v.literal('held.arms'), step: key, slots: key, speed: number, weather: read, input: heldInput }),
-  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, actors: key, looks: key, herds: key, external: read }),
+  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, actors: v.exactOptional(key), looks: key, herds: key, external: read }),
   v.strictObject({ host: v.literal('boss.open-arena'), id: key, fight: key, geometry: key, view: key, groups: key, input: arenaInput, target: key, grants }),
 ]);
 const names = v.pipe(v.array(key), v.maxLength(16));
