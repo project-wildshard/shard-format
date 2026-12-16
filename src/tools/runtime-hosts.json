@@ -481,10 +481,6 @@
       "page": ["installClientWorldAssembly"],
       "reads": ["world/scenes"]
     },
-    "world.baked": {
-      "page": ["installClientBakedTiles"],
-      "reads": []
-    },
     "world.scene-page": {
       "page": ["enterClientForestPage", "installClientForestPage"],
       "reads": []

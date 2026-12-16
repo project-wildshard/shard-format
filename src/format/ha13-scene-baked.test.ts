@@ -1,4 +1,7 @@
+import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
+
+import { ClientFeatureSchema } from './clientPlan.ts'
 
 import { tierLibrarySteps } from './tierSelection.ts'
 import { parseWorldScenes } from './worldScenes.ts'
@@ -108,4 +111,10 @@ function inactive(tier: 'phone' | 'desktop'): ReadonlySet<string> {
 test('the tier selection keeps only this tier of a scene baked row', (): void => {
   expect([...inactive('phone')]).toEqual(['h2'])
   expect([...inactive('desktop')]).toEqual(['h1'])
+})
+
+test('the world.baked kind is deleted: world/scenes carries the rows', (): void => {
+  expect(
+    safeParse(ClientFeatureSchema, { kind: 'world.baked', rows: [row] }).success,
+  ).toBe(false)
 })

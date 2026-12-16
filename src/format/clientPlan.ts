@@ -4,7 +4,7 @@ import { DeclaredPortalRideSchema } from './portalRide.ts';
 import { CatalogueEconomySchema } from './catalogueEconomy.ts';
 import { PagePathRampSchema } from './pagePreparation.ts';
 import { ViewProgramSchema } from './viewProgram.ts';
-import { BakedSourceSchema, BakedTilesSchema } from './bakedTiles.ts';
+import { BakedSourceSchema } from './bakedTiles.ts';
 import { WaterSurfaceSchema } from './water.ts';
 import { ClientCuesSchema } from './clientCues.ts';
 import { ClientTrailsSchema } from './clientTrails.ts';
@@ -149,7 +149,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('quest.spawns'), id, source: v.exactOptional(QuestRuntimeFileSchema), spawn: v.exactOptional(id), quest: id, animals: id, sounds: id }),
   v.strictObject({kind:v.literal('world.water'),rows:v.pipe(v.array(v.union([v.strictObject({id,surface:WaterSurfaceSchema,geometry:v.pipe(v.string(),v.minLength(1),v.maxLength(256))}),v.strictObject({id,surface:WaterSurfaceSchema,draw:WaterDrawSchema})])),v.minLength(1),v.maxLength(8),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length))}),
   v.strictObject({ kind: v.literal('world.scenes') }),
-  v.strictObject({ kind: v.literal('world.baked'), rows: v.pipe(v.array(BakedTilesSchema), v.minLength(1), v.maxLength(4), v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique baked tile ids')) }),
   v.strictObject({ kind: v.literal('motion.channels'), rows: SceneMotionSchema }),
   ClientHeldMeleeSchema, ClientQuestPageSchema, ClientTrailsSchema, ClientCuesSchema,
   ClientPlayerEnterSchema, ClientBossTelegraphSchema,
@@ -212,7 +211,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   v.InferInput<typeof BakedSourceSchema>; dry: ({ minX: number; minZ: number; maxX: number; maxZ: number; })[];
   foam: ({ x: number; z: number; hw: number; hd: number; rot: number; yTop: number; yBottom: number; })[]; lent:
   Record<string, 'uCloudShadow' | 'uToonNight' | 'uSeaLevel' | 'uCloudTime'>; toonSeaLevel: boolean; }; })[]; }
-  | { kind: 'world.scenes'; } | { kind: 'world.baked'; rows: (v.InferInput<typeof BakedTilesSchema>)[]; } | {
+  | { kind: 'world.scenes'; } | {
   kind: 'motion.channels'; rows: v.InferInput<typeof SceneMotionSchema>; } | v.InferInput<typeof
   ClientHeldMeleeSchema> | v.InferInput<typeof ClientQuestPageSchema> | v.InferInput<typeof ClientTrailsSchema>
   | v.InferInput<typeof ClientCuesSchema> | v.InferInput<typeof ClientPlayerEnterSchema> | v.InferInput<typeof
@@ -268,8 +267,8 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   floor?: v.InferOutput<typeof BakedSourceSchema>; dry: ({ minX: number; minZ: number; maxX: number; maxZ:
   number; })[]; foam: ({ x: number; z: number; hw: number; hd: number; rot: number; yTop: number; yBottom:
   number; })[]; lent: Record<string, 'uCloudShadow' | 'uToonNight' | 'uSeaLevel' | 'uCloudTime'>; toonSeaLevel:
-  boolean; }; })[]; } | { kind: 'world.scenes'; } | { kind: 'world.baked'; rows: (v.InferOutput<typeof
-  BakedTilesSchema>)[]; } | { kind: 'motion.channels'; rows: v.InferOutput<typeof SceneMotionSchema>; } |
+  boolean; }; })[]; } | { kind: 'world.scenes'; } |
+  { kind: 'motion.channels'; rows: v.InferOutput<typeof SceneMotionSchema>; } |
   v.InferOutput<typeof ClientHeldMeleeSchema> | v.InferOutput<typeof ClientQuestPageSchema> |
   v.InferOutput<typeof ClientTrailsSchema> | v.InferOutput<typeof ClientCuesSchema> | v.InferOutput<typeof
   ClientPlayerEnterSchema> | v.InferOutput<typeof ClientBossTelegraphSchema> | { kind: 'light.emitters'; rows:

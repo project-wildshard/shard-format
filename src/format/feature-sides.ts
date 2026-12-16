@@ -77,7 +77,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'weather.forest': VIEW,
     'world.ambient-life': both('harvest'),
     'world.assembly': COLLISION,
-    'world.baked': COLLISION,
     // SS3b: named sets only list placed models for the sets explorer; a place's gameplay (respawn, discovery) is quest.world's
     'world.scene-page': COLLISION,
     'world.grass-field': VIEW,

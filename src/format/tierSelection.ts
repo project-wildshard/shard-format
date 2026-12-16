@@ -157,7 +157,7 @@ export function* tierLibrarySteps(source: TierSelectionSource, tier: 'phone' | '
   if (client !== undefined) {
     const plan = parseClientPlan(client);
     const features: unknown[] = plan.features.map(feature => {
-      if (feature.kind === 'world.water' || feature.kind === 'world.baked') return { ...feature, rows: tiered(feature.rows) };
+      if (feature.kind === 'world.water') return { ...feature, rows: tiered(feature.rows) };
       if (feature.kind !== 'world.assembly' || feature.rows.construction?.cells === undefined) return feature;
       const construction = feature.rows.construction, cells = construction.cells;
       if (cells === undefined) return feature;

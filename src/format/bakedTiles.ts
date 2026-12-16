@@ -4,7 +4,7 @@ import { VertexWearSchema } from './vertexWear.ts';
 /**
  * Baked tiles (G532 (4)): a Blender-built set of terrain tiles drawn with one look, the lightmaps an offline bake lent to
  * that look, and optionally prototypes placed instanced from a placement table. `game/shardfile/bakedTiles` draws a row;
- * the `world.baked` client feature installs one from the client plan. Rows name files and looks, never code.
+ * the engine's baked feature installs one from `world/scenes`' `bakedTiles` (the `world.baked` kind is deleted). Rows name files and looks, never code.
  *
  * Sources are a product's named file (`file`) or an immutable public asset path (`url`, under /assets/).
  * The placement table is `f32 × 10` per copy: prototype index, x, y, z, quaternion (x, y, z, w), scale, tint. The plan

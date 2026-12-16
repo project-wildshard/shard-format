@@ -265,7 +265,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `weather.forest` | view | — | `installClientForestWeather` | — | nalati-grasslands, pine-hollow |
 | `world.ambient-life` | both | `harvest` | `installClientAmbientLife` | — | — |
 | `world.assembly` | both | `collision` | `installClientWorldAssembly` | `world/scenes` | driftwood-isle, nalati-grasslands, nine-dragon-stack |
-| `world.baked` | both | `collision` | `installClientBakedTiles` | — | driftwood-isle |
 | `world.grass-field` | view | — | `installClientMeadow` | — | — |
 | `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | — |
 | `world.paths` | both | `collision` | `installClientPathRamps` | — | driftwood-isle, nalati-grasslands |

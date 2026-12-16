@@ -257,7 +257,6 @@ test('HA12/HA13 deprecations: the one-zone page kinds and their files', (): void
           features: [
             { kind: 'world.forest-page' },
             { kind: 'world.movers' },
-            { kind: 'world.baked' },
           ],
         },
       ],
@@ -268,7 +267,6 @@ test('HA12/HA13 deprecations: the one-zone page kinds and their files', (): void
     'pages.grass-page',
     'pages.cave-interior',
     'pages.page-movers',
-    'pages.dressing',
   ]) {
     expect(used).toContain(id)
   }
