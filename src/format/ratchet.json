@@ -2782,8 +2782,8 @@
   },
   "src/format/platformDataSections.ts": {
    "eslint(id-length)": 1,
-   "import(consistent-type-specifier-style)": 27,
-   "import(group-exports)": 33,
+   "import(consistent-type-specifier-style)": 26,
+   "import(group-exports)": 32,
    "import(max-dependencies)": 1,
    "import(no-namespace)": 1,
    "unicorn(filename-case)": 1

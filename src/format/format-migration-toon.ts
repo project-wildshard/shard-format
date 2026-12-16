@@ -6,7 +6,7 @@
  *
  * It fills, never moves: the rows are written only while the section names no light, the look's style is the toon
  * preset and names no fog or shadows, the look names no ground or backdrop, and the first `world/days` row draws the
- * toon sky; the section stays until HA7's delete step (D). A same-version repair: format 0.118 admits the rows.
+ * toon sky; the section goes at HA7's delete step (`ha7-delete-toon`). A same-version repair: format 0.118 admits the rows.
  * `affects: []`: the engine draws the same section from either home (the engine's ha7-5 test).
  */
 import { fitsSourceBytes } from './format-migration-fit.ts'
@@ -89,26 +89,4 @@ const toonRows: FormatMigration = {
   repairs: (shard: MigratingShard): boolean => filled(shard) !== undefined,
 }
 
-/** HA7: the toon section the rows replace (deleted at HA7's D step). */
-const TOON_DEPRECATIONS: readonly Readonly<{
-  id: string
-  path: string
-  since: string
-  replacement: string
-  migration: string
-  uses: (shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>) => boolean
-}>[] = [
-  {
-    id: 'look.toon-section',
-    path: 'section look/toon (HOST-AUDIT HA7, G5)',
-    since: CURRENT,
-    replacement:
-      "look/look look.style.fog and look.style.shadows, look.ground and look.backdrop (its light the style's toon preset, its day the first world/days row)",
-    migration: 'ha7-toon',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => shard.sections.has(TOON),
-  },
-]
-
-export { TOON_DEPRECATIONS, toonRows }
+export { toonRows }

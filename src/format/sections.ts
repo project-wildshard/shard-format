@@ -3,7 +3,6 @@ import type { ResolvedIslandLibraryRows } from './islandLibrary.ts';
 import type {StealthRows} from './stealth.ts';
 import type { PaintedLookRow } from './paintedLook.ts';
 import type { ExplorerCatalogue } from './explorerCatalogue.ts';
-import type { ToonLookRow } from './toonLook.ts';
 import type { KeyedSkyStyle } from './keyedSky.ts';
 import type { SpawnScriptRows } from './spawnScripts.ts';
 import type { ClientPlan } from './clientPlan.ts';
@@ -70,7 +69,6 @@ export interface PlatformSections {
   'sim/reads': SimReadV2Row[];
   /** Client-only ordered model references, ignored by simulation. */
   'explore/catalogue': ExplorerCatalogue;
-  'look/toon': ToonLookRow;
   'look/painted': PaintedLookRow;
   'look/keyed-sky': KeyedSkyStyle;
   /** Client-only compiled feature declarations; ignored by the authoritative simulation. */

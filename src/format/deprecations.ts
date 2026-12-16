@@ -12,7 +12,6 @@ import { MODEL_DEPRECATIONS } from './format-migration-models.ts'
 import { PLACE_DEPRECATIONS } from './format-migration-places.ts'
 import { POPULATION_DEPRECATIONS } from './format-migration-population.ts'
 import { STYLE_DEPRECATIONS } from './format-migration-style.ts'
-import { TOON_DEPRECATIONS } from './format-migration-toon.ts'
 import { WATER_DEPRECATIONS } from './format-migration-water.ts'
 import { WEATHER_DEPRECATIONS } from './format-migration-weather.ts'
 import {
@@ -133,7 +132,6 @@ const RULES: readonly DeprecationRule[] = [
   ...ITEM_DEPRECATIONS,
   ...HUD_DEPRECATIONS,
   ...STYLE_DEPRECATIONS,
-  ...TOON_DEPRECATIONS,
   ...MODEL_DEPRECATIONS,
   ...WEATHER_DEPRECATIONS,
   ...POPULATION_DEPRECATIONS,

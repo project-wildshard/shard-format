@@ -7,7 +7,10 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { deprecationsUsed } from './deprecations.ts'
+import {
+  deletedFieldsIn,
+  mendDeletedFields,
+} from './format-migration-deleted.ts'
 import { toonRows } from './format-migration-toon.ts'
 import { FORMAT_MIGRATIONS } from './format-migrations.ts'
 import { LookStyleSchema } from './look-style.ts'
@@ -126,18 +129,23 @@ test('the rules hold the rows to all four, the toon preset and the toon day row'
   expect(lookWorldRowsRules({ style: look['style'] }, [])).toEqual([])
 })
 
-test('the chain runs ha7-toon after the day steps, and the deprecation names it', () => {
+test('the chain runs ha7-toon after the day steps', () => {
   const ids = FORMAT_MIGRATIONS.map(step => step.id)
   expect(ids.indexOf('ha7-toon')).toBeGreaterThan(ids.indexOf('ha6-day-sky'))
   expect(ids.indexOf('ha7-toon')).toBeGreaterThan(
     ids.indexOf('ha6-sky-leftovers'),
   )
+})
+
+test('HA7 delete: ha7-delete-toon fills the rows and drops the section and its index row', () => {
   const shard = shardOf()
-  const used = deprecationsUsed({
-    index: shard.index,
-    sections: shard.sections,
-  })
-  expect(used.find(one => one.id === 'look.toon-section')?.migration).toBe(
-    'ha7-toon',
-  )
+  shard.index['sections'] = [{ name: 'look/toon' }, { name: 'look/look' }]
+  const filled = shardOf()
+  toonRows.apply(filled)
+  expect(deletedFieldsIn(shard)).toContain('ha7-delete-toon')
+  mendDeletedFields(shard)
+  expect(shard.sections.has('look/toon')).toBe(false)
+  expect(shard.index['sections']).toEqual([{ name: 'look/look' }])
+  expect(lookOf(shard)).toEqual(lookOf(filled))
+  expect(deletedFieldsIn(shard)).not.toContain('ha7-delete-toon')
 })

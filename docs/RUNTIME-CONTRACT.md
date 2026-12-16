@@ -95,7 +95,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/map` | `wildshard:look/map@1` | root `map` | `reserveMapImage` (page) | 23 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `look/materials` | `wildshard:look/materials@1` | root `rows.looks` | `clientMaterials` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) | far-reach, sunscar-dunes |
-| `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) | driftwood-isle |
 | `models/baked-blocks` | `wildshard:models/baked-blocks@1` | plain value | `IslandLibrary` (page) | — |
 | `models/displays` | `wildshard:models/displays@1` | plain value | `CollectionCatalogue` (page) | — |
 | `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) | driftwood-isle |
@@ -270,7 +269,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `world.scene-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | — |
 | `world.scenes` | both | `collision` | `StreamingCamera`, `cameraCone`, `followResidentTiles`, `installWorldScenes`, `noteTileBytes`, `productTileRing`, `residentTiles` | `world/scenes` | 4 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `world.sets` | view | — | `installClientPlaceSets` | — | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
-| `world.updates` | view | — | `installWorldUpdates` | `look/toon` | 19 of 27 (driftwood-isle, nalati-grasslands, open-plot-alien-plain …) |
+| `world.updates` | view | — | `installWorldUpdates` | — | 19 of 27 (driftwood-isle, nalati-grasslands, open-plot-alien-plain …) |
 | `world.water` | view | — | `installClientWaterSurfaces` | — | driftwood-isle, nalati-grasslands |
 <!-- /generated:kinds -->
 

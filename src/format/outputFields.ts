@@ -55,7 +55,6 @@ const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   'models/displays': true,
   "player/stealth": true,
   "explore/catalogue": true,
-  "look/toon": true,
   "look/painted": true,
   "look/keyed-sky": true,
   "client/plan": true,

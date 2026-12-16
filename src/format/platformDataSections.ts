@@ -4,7 +4,6 @@ import { DeclaredBodyOpsSchema, type DeclaredBodyOpsRows } from './bodySlots.ts'
 import {StealthRowsSchema,type StealthRows} from './stealth.ts';
 import { PaintedLookSchema, type PaintedLookRow } from './paintedLook.ts';
 import { ExplorerCatalogueSchema, type ExplorerCatalogue } from './explorerCatalogue.ts';
-import { ToonLookSchema, type ToonLookRow } from './toonLook.ts';
 import { KEYED_SKY, type KeyedSkyStyle } from './keyedSky.ts';
 import { ClientPlanSchema, type ClientPlan } from './clientPlan.ts';
 import { ServerPlanSchema } from './server-plan.ts';
@@ -64,7 +63,6 @@ export interface PlatformDataSections {
   'models/displays': CollectionDisplaysRows;
   'player/stealth':StealthRows;
   'explore/catalogue': ExplorerCatalogue;
-  'look/toon': ToonLookRow;
   'look/painted': PaintedLookRow;
   'look/keyed-sky': KeyedSkyStyle;
   'client/plan': ClientPlan;
@@ -118,7 +116,6 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'models/displays': { schema: CollectionDisplaysSchema },
   'player/stealth':{schema:StealthRowsSchema},
   'explore/catalogue': { schema: ExplorerCatalogueSchema },
-  'look/toon': { schema: ToonLookSchema },
   'look/painted': { schema: PaintedLookSchema },
   'look/keyed-sky': { schema: KEYED_SKY },
   'client/plan': { schema: ClientPlanSchema },
@@ -172,7 +169,6 @@ export function parsePlatformDataSection(name: 'collections/displays', value: un
 export function parsePlatformDataSection(name: 'models/island-library', value: unknown): ResolvedIslandLibraryRows;
 export function parsePlatformDataSection(name:'player/stealth',value:unknown):StealthRows;
 export function parsePlatformDataSection(name: 'explore/catalogue', value: unknown): ExplorerCatalogue;
-export function parsePlatformDataSection(name: 'look/toon', value: unknown): ToonLookRow;
 export function parsePlatformDataSection(name: 'look/painted', value: unknown): PaintedLookRow;
 export function parsePlatformDataSection(name: 'look/keyed-sky', value: unknown): KeyedSkyStyle;
 export function parsePlatformDataSection(name: 'client/plan', value: unknown): ClientPlan;
