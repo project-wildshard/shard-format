@@ -70,7 +70,12 @@ interface RegisteredFolderContract<Schema,Source extends string> {readonly schem
 type SourceModelContract=RegisteredFolderContract<typeof SceneModelSourceSchema,'@wildshard/format/sceneSources#SceneModelSourceSchema'>;
 type SourceBakeContract=RegisteredFolderContract<typeof SceneBakeSourceSchema,'@wildshard/format/sceneSources#SceneBakeSourceSchema'>;
 type WeldContract=RegisteredFolderContract<typeof WorldSceneWeldSchema,'@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'>;
-type RegisteredFolderContracts=SourceModelContract|SourceBakeContract|WeldContract;
+type SceneModelsContract=RegisteredFolderContract<typeof WorldSceneModelsSchema,'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'>;
+type FigureCatalogueContract=RegisteredFolderContract<typeof FigureCatalogueSchema,'@wildshard/format/figures#FigureCatalogueSchema'>;
+type FigureCardsContract=RegisteredFolderContract<typeof KitFigureCardsSchema,'@wildshard/format/questFigures#KitFigureCardsSchema'>;
+type FixedKitsContract=RegisteredFolderContract<typeof FixedPracticeFileSchema,'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'>;
+type FixedGeometryContract=RegisteredFolderContract<typeof FixedGeometryGroupsSchema,'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'>;
+type RegisteredFolderContracts=SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
 interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
 const folderFamilies:readonly FolderFamily[]=[
   {pattern:/^world\/sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneModelSourceSchema,value);},
@@ -79,6 +84,19 @@ const folderFamilies:readonly FolderFamily[]=[
     contract:{schema:SceneBakeSourceSchema,source:'@wildshard/format/sceneSources#SceneBakeSourceSchema'}},
   {pattern:/^world\/welds\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{parseWorldSceneWeld(value);},
     contract:{schema:WorldSceneWeldSchema,source:'@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'}},
+  // HOST-AUDIT HA11, HA13: the model and figure books, each named by the row that reads it (a world.assembly or
+  // world/scenes `catalogue`, a quest composition's `figures`, a card book's `catalogue`, an island library's groups,
+  // a practice card's `file`), not by a fixed name the engine knows.
+  {pattern:/^models\/world-scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{parseWorldSceneModels(value);},
+    contract:{schema:WorldSceneModelsSchema,source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'}},
+  {pattern:/^people\/catalogue\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(FigureCatalogueSchema,value);},
+    contract:{schema:FigureCatalogueSchema,source:'@wildshard/format/figures#FigureCatalogueSchema'}},
+  {pattern:/^people\/cards\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(KitFigureCardsSchema,value);},
+    contract:{schema:KitFigureCardsSchema,source:'@wildshard/format/questFigures#KitFigureCardsSchema'}},
+  {pattern:/^geometry\/fixed-kits\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(FixedPracticeFileSchema,value);},
+    contract:{schema:FixedPracticeFileSchema,source:'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'}},
+  {pattern:/^models\/fixed-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(FixedGeometryGroupsSchema,value);},
+    contract:{schema:FixedGeometryGroupsSchema,source:'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'}},
 ];
 function folderFamily(name:string):FolderFamily|undefined{
   for(const family of folderFamilies){if(family.pattern.test(name)){return family;}}
@@ -280,7 +298,7 @@ export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/$
 type RegisteredDirectorJsonName=`directors/${string}.json`;
 type RegisteredDrawJsonName=`look/${string}-draw.json`;
 /** HOST-AUDIT HA22 (lane ha22-2): the folder families, each `<folder>/<id>.json` with the old fixed name's contract. */
-export type RegisteredSchemaJsonName=RegisteredJsonName|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
+export type RegisteredSchemaJsonName=RegisteredJsonName|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';

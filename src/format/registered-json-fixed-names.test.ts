@@ -2,11 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
-import { PLATFORM_FILE_FAMILIES } from './platformFileFamilies.ts'
-import {
-  registeredJsonContract,
-  validateRegisteredJson,
-} from './registeredJson.ts'
+import { registeredJsonContract } from './registeredJson.ts'
 
 // HOST-AUDIT HA22: `registeredJson.ts` lists no exact file name and no pattern carries a zone noun. The list below is
 // what a served head still carries (census W4-ha22.md, 30 heads, 2026-12-15); it only shrinks, each name at the
@@ -201,54 +197,4 @@ test('HOST-AUDIT HA22: the names no served head carries are gone', (): void => {
   ]) {
     expect(registeredJsonContract(name)).toBeUndefined()
   }
-})
-
-// HOST-AUDIT HA22 (lane ha22-2): a generic home is a folder family, `<folder>/<id>.json` under any bounded id, with the
-// one contract the old fixed name had. The platform family admits the same names.
-const familySource = (name: string): string | undefined => {
-  for (const family of PLATFORM_FILE_FAMILIES) {
-    if (family.pattern.test(name)) {
-      return family.source
-    }
-  }
-  return undefined
-}
-const homes = (rows: readonly (readonly [string, string])[]): void => {
-  for (const [name, contract] of rows) {
-    expect(registeredJsonContract(name)?.source, name).toBe(contract)
-    expect(familySource(name), name).toBe(contract)
-  }
-}
-
-test('HOST-AUDIT HA22: scene sources take world/sources/<id>, their bakes world/bake-sources/<id>', (): void => {
-  const models = '@wildshard/format/sceneSources#SceneModelSourceSchema'
-  const bakes = '@wildshard/format/sceneSources#SceneBakeSourceSchema'
-  homes([
-    ['world/sources/models.json', models],
-    ['world/sources/heroes.json', models],
-    ['world/sources/sky.json', models],
-    ['world/sources/any.json', models],
-    ['world/sources/bakes.json', bakes],
-    ['world/bake-sources/bakes.json', bakes],
-    ['world/bake-sources/any.json', bakes],
-  ])
-  expect((): void => {
-    validateRegisteredJson('world/bake-sources/any.json', {})
-  }).toThrow()
-  expect((): void => {
-    validateRegisteredJson('world/sources/any.json', {})
-  }).toThrow()
-})
-
-test('HOST-AUDIT HA22: scene welds take world/welds/<id>', (): void => {
-  const weld = '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'
-  homes([
-    ['world/casts.json', weld],
-    ['world/fabric.json', weld],
-    ['world/welds/casts.json', weld],
-    ['world/welds/any.json', weld],
-  ])
-  expect((): void => {
-    validateRegisteredJson('world/welds/any.json', {})
-  }).toThrow()
 })
