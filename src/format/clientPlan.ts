@@ -21,10 +21,8 @@ import { ClientHeldMeleeSchema, ClientQuestPageSchema, ClientPlayerEnterSchema, 
 const finite=v.pipe(v.number(),v.finite());
 const label=v.pipe(v.string(),v.minLength(1),v.maxLength(512));
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128), v.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u));
-// HOST-AUDIT HA19 (lane dw-quests, 0.118): a page's entry row names its composition `file` or `pages` row (`table`), once; (lane nal-quests) a chapter view its two files or its `chapterViews` row
-const pageFile = v.exactOptional(label), pageRow = v.exactOptional(id);
-const questContinuationRow = v.pipe(v.strictObject({ kind: v.literal('quest.continuation'), file: pageFile, table: pageRow }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
-const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row')); const questChapterViewRow = v.strictObject({ kind: v.literal('quest.chapter-view'), table: id, arena: id, fight: id, taming: v.exactOptional(id) });
+// HOST-AUDIT HA19 (lane nal-quests) a chapter view names its `chapterViews` row
+const questChapterViewRow = v.strictObject({ kind: v.literal('quest.chapter-view'), table: id, arena: id, fight: id, taming: v.exactOptional(id) });
 // HOST-AUDIT HA13 (lane ha13-3): the named-place binding's fields, a `world.sets` row's optional `bind` (0.118); the
 // `world.bind-sets` kind is deleted
 const setBind = v.strictObject({ placed: v.pipe(v.array(id), v.maxLength(1024)),
@@ -114,13 +112,11 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('held.ranged-page'), file: label, shadowBatch: v.exactOptional(v.strictObject({ shard: v.boolean(), grid: v.boolean() })) }),
   v.strictObject({ kind: v.literal('arena-room.entry'), owner: id, claims: id, reward: id, publish: id, equipment: v.exactOptional(v.literal('held-finishes')) }),
   questChapterViewRow,
-  questContinuationRow,
   v.strictObject({ kind: v.literal('quest.views'), file: label }),
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
-  questWorldRow,
-  v.strictObject({ kind: v.literal('quest.reference'), id }),
   // HOST-AUDIT HA19 (lane quest-wasm-3 delete): `quest.composition` and `quest.spawns` are gone; a page stands from the
-  // quest table's `pages` row and its `entry`
+  // quest table's `pages` row and its `entry` (lane dw-quest-rows, D30: so do `quest.continuation`, `quest.world` and
+  // `quest.reference`)
   v.strictObject({kind:v.literal('world.water'),rows:v.pipe(v.array(v.union([v.strictObject({id,surface:WaterSurfaceSchema,geometry:v.pipe(v.string(),v.minLength(1),v.maxLength(256))}),v.strictObject({id,surface:WaterSurfaceSchema,draw:WaterDrawSchema})])),v.minLength(1),v.maxLength(8),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length))}),
   v.strictObject({ kind: v.literal('world.scenes') }),
   v.strictObject({ kind: v.literal('motion.channels'), rows: SceneMotionSchema }),
@@ -162,9 +158,9 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
   'held-finishes'; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
-  string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
+  string; taming?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
-  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | { kind: 'world.water'; rows: ({
+  } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferInput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
   v.InferInput<typeof WaterSurfaceSchema>; draw: { grid: { phone: v.InferInput<typeof BakedSourceSchema>;
   desktop: v.InferInput<typeof BakedSourceSchema>; }; attributes: Record<string, string>; level: number; floor?:
@@ -203,9 +199,9 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
   'held-finishes'; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
-  string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
+  string; taming?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
-  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | { kind: 'world.water'; rows: ({
+  } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferOutput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
   v.InferOutput<typeof WaterSurfaceSchema>; draw: { grid: { phone: v.InferOutput<typeof BakedSourceSchema>;
   desktop: v.InferOutput<typeof BakedSourceSchema>; }; attributes: Record<string, string>; level: number;

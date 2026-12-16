@@ -185,10 +185,15 @@ describe('the side table', (): void => {
       'world.movers',
       'world.runtime-hooks',
       'player.enter',
-      'quest.continuation',
     ] as const) {
       expect(CLIENT_FEATURE_SIDES[kind].side).toBe('both')
     }
+    // D30 (lane dw-quest-rows): the kind left the plan; the engine stands it from a page entry, so its side stays
+    expect(
+      (CLIENT_FEATURE_SIDES as Readonly<Record<string, { side: string }>>)[
+        'quest.continuation'
+      ]?.side,
+    ).toBe('both')
     expect(WORLD_ASSEMBLY_STAGE_SIDES['rope-deck']).toEqual({
       server: 'ropeDecks',
       side: 'both',

@@ -235,12 +235,14 @@ HA19's six one-zone quest files (Pine's `quests/contracts`,
 `native-spots`, `runtime`; Driftwood's `quests/discovery`, `hints`,
 `interaction-source`) and the `quest.chapter` and `quest.kill-steps`
 hosts (the quest table's `servers` row stands both in the engine).
-HA18's hosts and families (`boss.arena`, `boss.open-arena`,
-`boss.ground`, `encounter.patrol`, `server/patrol`, `arena-room.entry`,
-the five `combat/*` files) and Driftwood's page kinds
-(`quest.continuation`, `quest.world`, `quest.reference`) stay: the
-Nalati, Pine and Driftwood on builds still write them, so each needs a
-zone change before its delete.
+Lane dw-quest-rows adds Driftwood's page kinds (`quest.continuation`,
+`quest.world`, `quest.reference`): a page row's `entry` stands them
+(`continuation`, `world`, `referenceOwner`), and Driftwood's
+`entries` build writes none. HA18's hosts and families (`boss.arena`,
+`boss.open-arena`, `boss.ground`, `encounter.patrol`, `server/patrol`,
+`arena-room.entry`, the five `combat/*` files) stay: the Nalati and
+Pine on builds still write them, so each needs a zone change before
+its delete.
 
 HA2's dead names (S49–S51) have no user, so no counter here holds them
 and no ceiling moves as they go. The format has deleted the `world/field`

@@ -2123,11 +2123,11 @@
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_continuation",
-      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.continuation` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+      "deprecation": "quests.zone-kinds"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_world",
-      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.world` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+      "deprecation": "quests.zone-kinds"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_chapter-view",
@@ -2135,11 +2135,11 @@
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_continuation",
-      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.continuation` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+      "deprecation": "quests.zone-kinds"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_world",
-      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.world` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+      "deprecation": "quests.zone-kinds"
     },
     {
       "path": "./questContinuation#QuestContinuationSchema>2.loot",
@@ -3012,6 +3012,14 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26",
       "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_reference",
+      "deprecation": "quests.zone-kinds"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_reference",
+      "deprecation": "quests.zone-kinds"
     }
   ]
 }
