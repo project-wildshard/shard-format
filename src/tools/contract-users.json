@@ -1374,7 +1374,9 @@
     "^actors\\/elites\\.json$": ["pine-hollow"],
     "^actors\\/roster\\.json$": ["pine-hollow"],
     "^actors\\/sheep\\.json$": ["nalati-grasslands"],
-    "^actors\\/species-looks\\.json$": ["nalati-grasslands"],
+    "^(?:actors\\/species-looks|look\\/creature-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
     "^actors\\/wildlife\\.json$": ["nalati-grasslands"],
     "^audio\\/(?:scene|scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
       "nalati-grasslands"

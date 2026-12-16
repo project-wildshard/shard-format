@@ -432,7 +432,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^people\/catalogue(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/figures#FigureCatalogueSchema` | driftwood-isle, pine-hollow |
 | `^quests\/page-composition\.json$` | `@wildshard/format/questPageComposition#QuestPageCompositionSchema` | driftwood-isle, pine-hollow |
 | `^quests\/stall\.json$` | `@wildshard/format/namedJsonContracts#QuestTraderSchema` | driftwood-isle, pine-hollow |
-| `^actors\/species-looks\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | nalati-grasslands |
+| `^(?:actors\/species-looks\|look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | nalati-grasslands |
 | `^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$` | `@wildshard/format/namedJsonContracts#PosedLibrarySchema` | driftwood-isle, pine-hollow |
 | `^quests\/story\.json$` | `@wildshard/format/questStory#QuestStorySchema` | driftwood-isle, pine-hollow |
 | `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` | driftwood-isle, pine-hollow |
