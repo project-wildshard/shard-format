@@ -6,6 +6,8 @@ import { expect, test } from 'vitest'
 import { parseClientPlan } from './clientPlan.ts'
 import { clientFeatureSide } from './feature-sides.ts'
 
+const nothing: unknown = JSON.parse('null')
+
 const records = {
   bosses: { key: 'orchard.bosses', flagPrefix: 'dead:' },
   elites: { key: 'orchard.elites' },
@@ -18,7 +20,7 @@ const records = {
     prefix: 'feat.',
     separator: '.',
     maximum: 25,
-    feats: [{ id: 'first', count: 1, event: 'picked', fact: null }],
+    feats: [{ id: 'first', count: 1, event: 'picked', fact: nothing }],
   },
 }
 const row = { kind: 'state.records', id: 'progress', progress: true, records }
@@ -39,10 +41,11 @@ test('a records row refuses a file, an unknown record and a bad policy', (): voi
     { ...row, records: { ...records, quests: { key: 'orchard.quests' } } },
     { ...row, records: { ...records, bosses: { key: '' } } },
     { ...row, progress: false },
-  ])
+  ]) {
     expect((): unknown =>
       parseClientPlan({ version: 1, features: [input] }),
     ).toThrow()
+  }
 })
 
 test('a records row is the saves host on both sides, as state.adventure was', (): void => {
