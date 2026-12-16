@@ -89,6 +89,13 @@ export interface NativeAssemblyPlan {
    * the bounds and contacts). It stands in the `riding.groups` host's place, after the environment.
    */
   groups?: NativeAssemblyRead;
+  /**
+   * HOST-AUDIT HA17 (0.118): the hunt, in the `riding.hunt` host's place (after the elites): `config`, the read of the
+   * population's config the host held, and `trample`, the program row whose module answers its bodies' trample (signal
+   * `huntTrample`: the row's `huntMinSpeed`, `huntRange`, `huntFullSpeed` as observations, up to 8 bodies as candidates;
+   * channels `huntTrample<slot>Radius`, `Strength`, `X`, `Z` for a body that presses).
+   */
+  hunt?: { config: NativeAssemblyRead; trample: NativeAssemblyRead };
   features: NativeAssemblyFeature[];
 }
 
@@ -151,6 +158,8 @@ const collisionSchema = v.strictObject({ resolution: number, provenance: v.exact
 const provenEntries = v.strictObject({ lanes: number, steps: number, portalTransfers: number });
 const entriesSchema = v.strictObject({ walk: v.exactOptional(v.unknown()), fresh: v.exactOptional(v.strictObject({ omit: names })), proven: v.exactOptional(provenEntries) });
 /** Admit the plan as plain bounded JSON. Each host still admits its own rows when it installs them. */
+/** HOST-AUDIT HA17 (0.118): the plan's hunt, its config and its trample brain. */
+const huntRead = v.strictObject({ config: read, trample: read });
 export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Native assembly must be plain bounded JSON'), v.strictObject({
   kind: v.literal('native-assembly'),
   level: v.strictObject({ speed: number, authorCap: flag, ground: levelGround, stand: v.exactOptional(number) }),
@@ -162,6 +171,7 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> 
   boot: v.exactOptional(read), field: v.exactOptional(v.strictObject({ rows: read, pond: key })),
   environment: v.exactOptional(read),
   groups: v.exactOptional(read),
+  hunt: v.exactOptional(huntRead),
   // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
   features: v.pipe(v.array(feature), v.maxLength(64)),
 }));
