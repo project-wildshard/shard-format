@@ -94,3 +94,19 @@ const interaction=v.strictObject({id:text,kind:word,at:v.strictObject({poi:v.lit
 export interface QuestTableInteractions {id:string;external:string[];rows:QuestTableInteraction[]}
 export const QuestTableInteractionsSchema:v.GenericSchema<unknown,QuestTableInteractions>=v.strictObject({id,external:names,
   rows:v.pipe(v.array(interaction),v.maxLength(256),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length,'each interactable id once'))});
+/** HA19 (lane quest-wasm-2, 0.118): the server owners' own rows, each optional, so no zone ships a composition rows file
+ *  for them: how a reading paces (its primary speaker, the beat between lines), the board's finish (the skin its claims
+ *  earn, how many, and the skins it lists), the trader's counter (its pack, the finish it sells, who keeps it) and the
+ *  lead's follow (the chapter step it walks in and the follow target it raises). A trader needs its board. */
+export interface QuestTableServer {
+  id:string;reading?:{primary:string;delay:number};board?:{finish:string;claims:number;ids:string[]};
+  trade?:{pack:string;finish:string;speaker:string};lead?:{step:string;target:string};
+}
+const word128=v.pipe(v.string(),v.regex(/^[a-z][a-z0-9.:_-]{0,127}$/u));
+export const QuestTableServerSchema:v.GenericSchema<unknown,QuestTableServer>=v.pipe(v.strictObject({id,
+  reading:v.exactOptional(v.strictObject({primary:word128,delay:nonnegative})),
+  board:v.exactOptional(v.pipe(v.strictObject({finish:word128,claims:v.pipe(finite,v.integer(),v.minValue(0)),ids:v.pipe(v.array(word128),v.maxLength(64))}),
+    v.check(board=>new Set(board.ids).size===board.ids.length&&board.ids.includes(board.finish),'A board lists its finish, each skin once'))),
+  trade:v.exactOptional(v.strictObject({pack:word128,finish:word128,speaker:word128})),
+  lead:v.exactOptional(v.strictObject({step:word128,target:word128}))}),
+  v.check(row=>row.trade===undefined||row.board!==undefined,'A server trader needs its board'));

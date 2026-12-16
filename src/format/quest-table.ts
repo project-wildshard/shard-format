@@ -40,6 +40,8 @@
  *   0.117), one row each, in the engine's own words (`quest-runtime-parts.ts`): what a talk or a follow does, what a
  *   death does, who reads which reading, a chapter's lead (its walk and its look), and the interactables placed. An
  *   interactable's kind and look are the interactables kit's words, never the table's, so no zone ships a runtime file.
+ * - **servers**: the server owners' own rows (HA19, 0.118), one row (`quest-runtime-parts.ts`): a reading's pace, the
+ *   board's finish, the trader's counter and the lead's follow, so no zone ships them in a composition rows file.
  * - **stalls**, **serviceActions**, **directors**, **stories**, **pageInteractions**, **pages**: a quest page's named
  *   files (HA19, 0.117), one row each in the file's own words (`quest-page-parts.ts`): a stall's catalogue, the page's
  *   service actions, a chapter's director, the story, the page interaction programs and the page composition itself.
@@ -75,6 +77,7 @@ import { PlaceIdSchema } from './place-tags.ts'
 import {
   QuestTableDeathsSchema,
   QuestTableInteractionsSchema,
+  QuestTableServerSchema,
   QuestTableLeadSchema,
   QuestTableReadingsSchema,
   QuestTableStepRulesSchema,
@@ -94,6 +97,7 @@ import type { SpawnConditionParts } from './population.ts'
 import type {
   QuestTableDeaths,
   QuestTableInteractions,
+  QuestTableServer,
   QuestTableLead,
   QuestTableReadings,
   QuestTableStepRules,
@@ -319,6 +323,7 @@ type QuestTable = {
   readings?: QuestTableReadings[]
   leads?: QuestTableLead[]
   interactions?: QuestTableInteractions[]
+  servers?: QuestTableServer[]
   stalls?: QuestTableStall[]
   serviceActions?: QuestTableServices[]
   directors?: QuestTableDirector[]
@@ -840,7 +845,11 @@ function questTableEntries(
         QuestTableInteractionsSchema as GenericSchema<QuestTableInteractions>,
         ONE,
       ),
-    ),    stalls: exactOptional(
+    ),
+    servers: exactOptional(
+      rowsOf(QuestTableServerSchema as GenericSchema<QuestTableServer>, ONE),
+    ),
+    stalls: exactOptional(
       rowsOf(QuestTableStallSchema as GenericSchema<QuestTableStall>, ONE),
     ),
     serviceActions: exactOptional(
