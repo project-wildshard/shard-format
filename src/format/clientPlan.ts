@@ -56,6 +56,10 @@ export const RuntimeBoundsSchema: v.GenericSchema<RuntimeBounds> = v.pipe(v.stri
 /** Client-only declarations select compiled platform features, never modules, owners or property paths. */
 const pageInterior = v.strictObject({ file: label, cap: v.strictObject({ shard: v.nullable(PageCapSchema), grid: v.nullable(PageCapSchema) }),
   spots: v.exactOptional(v.strictObject({ ranged: label, zone: id, fade: finite, max: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(256)) })) })
+/** HOST-AUDIT HA20: a play entry's timed owners and its shot landing's exclusion radius. */
+const AT_FEET = 0, PLAY_ANIMALS = 16
+const PlayAnimalsSchema = v.pipe(v.array(id), v.maxLength(PLAY_ANIMALS))
+const PlayLandingSchema = v.strictObject({ exclusion: v.pipe(finite, v.minValue(AT_FEET)) })
 export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeatureRow> = v.variant('kind', [
   v.strictObject({ kind: v.literal('strings.register') }),
   v.strictObject({ kind: v.literal('content.catalogue'), quests: v.boolean(), finishes: v.boolean(),
@@ -98,6 +102,12 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('stealth.entry'), owner: id, claims: id, riding: id, night: id, bow: id, melee: id,
     impactExclusion: v.pipe(finite, v.minValue(0)), debugRiding: v.exactOptional(id),
     frame: v.strictObject({ id, after: v.pipe(v.array(id), v.maxLength(16)), before: v.pipe(v.array(id), v.maxLength(16)) }) }),
+  // HOST-AUDIT HA20 (0.118): the play's entry, after native animals and equipment exist: the timed owners in `animals`
+  // take the play's animals, the ride `ride` names is entered with the `claims` kit (exposed as `debug`), a fired shot
+  // tells the wild air its time, and a shot landing past `landing.exclusion` metres from the shooter disturbs the herd
+  // and the ride. The generic successor of `stealth.entry`, whose stealth the senses carry (`actors/senses`).
+  v.strictObject({ kind: v.literal('play.entry'), claims: id, ride: id, animals: PlayAnimalsSchema, landing: PlayLandingSchema,
+    debug: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('elite.construct'), owner: id, rows: EliteEntryPageRowsSchema, admission: label, fight: id, models: id, program: id, weather: id, night: id,
     ledges: v.strictObject({part: id, anchor: id}) }),
   v.strictObject({ kind: v.literal('timed.encounters'), owner: id, file: label, draws: id, species: id, guest: id, weather: id,
@@ -176,7 +186,8 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session';
   file: string; owner?: string; } | { kind: 'stealth.entry'; owner: string; claims: string; riding: string;
   night: string; bow: string; melee: string; impactExclusion: number; debugRiding?: string; frame: { id: string;
-  after: (string)[]; before: (string)[]; }; } | { kind: 'elite.construct'; owner: string; rows: v.InferInput<typeof EliteEntryPageRowsSchema>;
+  after: (string)[]; before: (string)[]; }; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
+  debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferInput<typeof EliteEntryPageRowsSchema>;
   admission: string; fight: string; models: string; program: string; weather: string; night: string; ledges: {
   part: string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
   species: string; guest: string; weather: string; sites?: string; figures: { rider: string; captain: string;
@@ -237,7 +248,8 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session'; file: string;
   owner?: string; } | { kind: 'stealth.entry'; owner: string; claims: string; riding: string; night: string;
   bow: string; melee: string; impactExclusion: number; debugRiding?: string; frame: { id: string; after:
-  (string)[]; before: (string)[]; }; } | { kind: 'elite.construct'; owner: string; rows: v.InferOutput<typeof EliteEntryPageRowsSchema>; admission:
+  (string)[]; before: (string)[]; }; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
+  debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferOutput<typeof EliteEntryPageRowsSchema>; admission:
   string; fight: string; models: string; program: string; weather: string; night: string; ledges: { part:
   string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
   species: string; guest: string; weather: string; sites?: string; figures: { rider: string; captain: string;
