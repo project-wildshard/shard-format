@@ -111,9 +111,9 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   { pattern: /^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CloudSpecimenSchema,
     source: '@wildshard/format/encounterRows#CloudSpecimenSchema', reader: 'src/game/boss/encounterView.ts' },
 
-  { pattern: /^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$/u, schema: FixedPracticeFileSchema,
+  { pattern: /^geometry\/fixed-kits\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: FixedPracticeFileSchema,
     source: '@wildshard/format/practiceCourseRows#FixedPracticeFileSchema', reader: 'src/game/practice/course.ts' },
-  { pattern: /^models\/fixed-geometry(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$/u, schema: FixedGeometryGroupsSchema,
+  { pattern: /^models\/fixed-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: FixedGeometryGroupsSchema,
     source: '@wildshard/format/islandLibrary#FixedGeometryGroupsSchema', reader: 'src/game/models/islandLibrary.ts' },
   { pattern: /^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: SpecimenBookSchema,
     source: '@wildshard/format/specimenCatalogue#SpecimenBookSchema', reader: 'src/game/models/explorerCatalogue.ts' },

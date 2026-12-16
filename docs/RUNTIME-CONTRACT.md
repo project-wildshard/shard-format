@@ -363,8 +363,8 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^combat\/(?:titan-fight\|fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | — |
 | `^combat\/(?:titan-geometry\|fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | — |
 | `^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | — |
-| `^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | nine-dragon-stack |
-| `^models\/fixed-geometry(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | driftwood-isle |
+| `^geometry\/fixed-kits\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | — |
+| `^models\/fixed-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | — |
 | `^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | — |
 | `^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | — |
 | `^world\/baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | — |

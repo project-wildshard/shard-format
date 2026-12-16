@@ -35,16 +35,11 @@ const STILL_SERVED: readonly string[] = [
   'quests/stall.json',
   'quests/story.json',
   // Driftwood r26
-  'models/fixed-geometry.json',
-  'people/cards.json',
   'quests/discovery.json',
   'quests/hints.json',
   'quests/interaction-source.json',
   'quests/trader.json',
   // Nine r21
-  'geometry/fixed-kits.json',
-  'world/casts.json',
-  'world/fabric.json',
   'world/portals/scene.json',
   'world/portals/sparks.json',
   // Far r18 and Dunes r19 (models, heroes and sky take `world/sources/<id>`: lane ha22-2)

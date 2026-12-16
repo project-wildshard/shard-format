@@ -220,6 +220,21 @@ shard starts to use also leaves the count.
 - **No SILLY-LIST row yet** (HA4 gives each a verdict): families
   `audio/scene` (Nalati) and `world/(casts|fabric)` (Nine).
 
+**0.120.0 (lane deletes-final)** takes every built delete at once:
+HA7's four, HA9's and HA10's families, HA11's sections and book
+families (`models/fixed-geometry`, `people/cards`, `geometry/fixed-kits`
+keep only their folders), HA12's four families and `world.forest-page`,
+HA13's kinds and Driftwood's fixed names, HA14's held names, HA15's
+families and `population.wildlife`, every HA17 host with
+`server/riding`, HA18's `timed.encounters`, `elite.construct` and
+`elite.entry`, HA19's `quest.spawns`, `quest.composition`,
+`server/quest` and the chapter view's files, HA20's two, HA21's
+`state.adventure`, `audio/scene`, `debug.expose` and
+`world/(casts|fabric)` (folder `world/welds`). HA18's hosts and
+families and HA19's other quest kinds and files stay: their lanes'
+deletes are engine code (the old fights, the server quest), and a brain
+or the quest table still reads the names.
+
 HA2's dead names (S49–S51) have no user, so no counter here holds them
 and no ceiling moves as they go. The format has deleted the `world/field`
 section and the `actors/projection` and `actors/creature-install`

@@ -46,8 +46,6 @@ test('HOST-AUDIT HA22: scene sources take world/sources/<id>, their bakes world/
 test('HOST-AUDIT HA22: scene welds take world/welds/<id>', (): void => {
   const weld = '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema'
   homes([
-    ['world/casts.json', weld],
-    ['world/fabric.json', weld],
     ['world/welds/casts.json', weld],
     ['world/welds/any.json', weld],
   ])
@@ -75,24 +73,12 @@ test('HOST-AUDIT HA22 (HA11, HA13): the model and figure books take their folder
       '@wildshard/format/figures#FigureCatalogueSchema',
     ],
     [
-      'people/cards.json',
-      '@wildshard/format/questFigures#KitFigureCardsSchema',
-    ],
-    [
       'people/cards/crew.json',
       '@wildshard/format/questFigures#KitFigureCardsSchema',
     ],
     [
-      'geometry/fixed-kits.json',
-      '@wildshard/format/practiceCourseRows#FixedPracticeFileSchema',
-    ],
-    [
       'geometry/fixed-kits/course.json',
       '@wildshard/format/practiceCourseRows#FixedPracticeFileSchema',
-    ],
-    [
-      'models/fixed-geometry.json',
-      '@wildshard/format/islandLibrary#FixedGeometryGroupsSchema',
     ],
     [
       'models/fixed-geometry/groups.json',
