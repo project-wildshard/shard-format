@@ -108,6 +108,22 @@ export function* tierLibrarySteps(source: TierSelectionSource, tier: 'phone' | '
       sections.set('ui/level', { manifest });
     }
   }
+  // iPhone downloads I8: a water row draws its page tier's grid and a baked row its tier's tiles, lightmaps, wear and
+  // plan (clientWaterSurfaces, bakedTiles): every { phone, desktop } pair keeps only this tier's files
+  const strings = (input: unknown, into: (text: string) => void): void => {
+    if (typeof input === 'string') into(input);
+    else if (typeof input === 'object' && input !== null) for (const value of Object.values(input)) strings(value, into);
+  };
+  const tiered = (input: unknown): unknown => {
+    if (Array.isArray(input)) return input.map(tiered);
+    if (typeof input !== 'object' || input === null) return input;
+    if (Object.keys(input).length === 2 && 'phone' in input && 'desktop' in input) {
+      strings(tier === 'phone' ? input.desktop : input.phone, text => { const ref = names.get(text); if (ref !== undefined) inactive.add(ref); });
+      const selected = tiered(tier === 'phone' ? input.phone : input.desktop);
+      return { phone: selected, desktop: selected };
+    }
+    return Object.fromEntries(Object.entries(input).map(([key, value]) => [key, tiered(value)]));
+  };
   const scenes = sections.get('world/scenes');
   if (scenes !== undefined) {
     const declared = parseWorldScenes(scenes);
@@ -134,27 +150,12 @@ export function* tierLibrarySteps(source: TierSelectionSource, tier: 'phone' | '
       }
       libraries.push({ ...library, models });
     }
-    sections.set('world/scenes', { ...row, libraries });
+    // HOST-AUDIT HA13 (lane ha13-3): a scene's baked rows tier as the plan's baked rows do
+    sections.set('world/scenes', { ...row, libraries, ...(row.bakedTiles === undefined ? {} : { bakedTiles: tiered(row.bakedTiles) }) });
   }
   const client = sections.get('client/plan');
   if (client !== undefined) {
     const plan = parseClientPlan(client);
-    // iPhone downloads I8: a water row draws its page tier's grid and a baked row its tier's tiles, lightmaps, wear and
-    // plan (clientWaterSurfaces, bakedTiles): every { phone, desktop } pair keeps only this tier's files
-    const strings = (input: unknown, into: (text: string) => void): void => {
-      if (typeof input === 'string') into(input);
-      else if (typeof input === 'object' && input !== null) for (const value of Object.values(input)) strings(value, into);
-    };
-    const tiered = (input: unknown): unknown => {
-      if (Array.isArray(input)) return input.map(tiered);
-      if (typeof input !== 'object' || input === null) return input;
-      if (Object.keys(input).length === 2 && 'phone' in input && 'desktop' in input) {
-        strings(tier === 'phone' ? input.desktop : input.phone, text => { const ref = names.get(text); if (ref !== undefined) inactive.add(ref); });
-        const selected = tiered(tier === 'phone' ? input.phone : input.desktop);
-        return { phone: selected, desktop: selected };
-      }
-      return Object.fromEntries(Object.entries(input).map(([key, value]) => [key, tiered(value)]));
-    };
     const features: unknown[] = plan.features.map(feature => {
       if (feature.kind === 'world.water' || feature.kind === 'world.baked') return { ...feature, rows: tiered(feature.rows) };
       if (feature.kind !== 'world.assembly' || feature.rows.construction?.cells === undefined) return feature;
@@ -182,8 +183,8 @@ export function* tierLibrarySteps(source: TierSelectionSource, tier: 'phone' | '
   }
   if (inactive.size === 0) return inactive;
   const { files: _files, library: _library, critical: _critical, manifest: _manifest, late: _late, ...fields } = source;
-  const tiered = skins.looks === source.rows?.looks ? fields : { ...fields, rows: { ...fields.rows, looks: skins.looks } };
-  yield* stringsSteps([{ ...tiered, manifest }, ...sections.values()], text => { const hash = names.get(text); if (hash !== undefined) used.add(hash); });
+  const rowsOfTier = skins.looks === source.rows?.looks ? fields : { ...fields, rows: { ...fields.rows, looks: skins.looks } };
+  yield* stringsSteps([{ ...rowsOfTier, manifest }, ...sections.values()], text => { const hash = names.get(text); if (hash !== undefined) used.add(hash); });
   // The other tier's skin files reach their GLBs and maps; only this tier's files pin a dependency.
   const live = source.files.filter((file): boolean => !skins.off.has(file.hash));
   const pinned = new Set([...source.critical, ...live.flatMap(file => file.dependencies)]);
