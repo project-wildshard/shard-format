@@ -56,23 +56,6 @@ function namesPopulationFile(rows: unknown): boolean {
   )
 }
 
-/** Whether a client or server plan lists a feature of `kind`. */
-function plansKind(
-  shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-  kind: string,
-): boolean {
-  return ['client/plan', 'server/plan'].some((name: string): boolean => {
-    const plan = shard.sections.get(name)
-    const features = isRecord(plan) ? plan['features'] : undefined
-    return (
-      Array.isArray(features) &&
-      features.some(
-        (row: unknown): boolean => isRecord(row) && row['kind'] === kind,
-      )
-    )
-  })
-}
-
 /** HA15: the words the population replaces (deleted at HA15's delete step). */
 const POPULATION_DEPRECATIONS: readonly PopulationDeprecation[] = [
   {
@@ -90,17 +73,6 @@ const POPULATION_DEPRECATIONS: readonly PopulationDeprecation[] = [
         (isRecord(admission) && namesPopulationFile(admission['server']))
       )
     },
-  },
-  {
-    id: 'population.wildlife',
-    path: 'the client/plan kind population.wildlife (HOST-AUDIT HA15, G8)',
-    since: CURRENT,
-    replacement:
-      'actors/creatures camps with group brains (packs, herds, flocks)',
-    migration: undefined,
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => plansKind(shard, 'population.wildlife'),
   },
 ]
 

@@ -75,10 +75,8 @@ const ROWS: Readonly<Record<string, readonly string[]>> = {
     'family:client/ranged-page',
   ],
   HA15: [
-    'kind:population.wildlife',
     'family:actors/elites',
     'family:actors/shelter',
-    'family:actors/sheep',
     'family:actors/wildlife',
     'family:sim/population-metadata',
     'family:look/creature-looks',

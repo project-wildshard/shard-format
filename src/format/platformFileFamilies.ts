@@ -1,4 +1,4 @@
-import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
+import { CrowdBodySchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
 import { HeldGrappleDocumentSchema } from './heldGrappleDocument.ts';
@@ -90,8 +90,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questStory#AdventureContentSchema', reader: 'src/game/quest/pageReads.ts' },
   { pattern: /^quests\/hints\.json$/u, schema: QuestHintRowsSchema,
     source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
-  { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
-    source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
     source: '@wildshard/format/speciesActorsFile#CrowdBodySchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^(?:actors\/wildlife|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: WildlifePopulationSchema,

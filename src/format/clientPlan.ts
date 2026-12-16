@@ -92,10 +92,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
       v.strictObject({ kind: v.literal('chain'), id, owner: id }),
     ])), v.minLength(1), v.maxLength(64), v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique mover ids')) }),
   v.strictObject({ kind: v.literal('world.paths'), rows: PagePathRampSchema }),
-  // Optional publish borrows the built wildlife at the platform play slot, after chapter views.
-  v.strictObject({ kind: v.literal('population.wildlife'), file: label,
-    crowd: v.strictObject({ json: label, binary: label }), navSteer: v.boolean(), publish: v.exactOptional(id),
-    frame: v.strictObject({ id, after: v.pipe(v.array(id), v.maxLength(16)), before: v.pipe(v.array(id), v.maxLength(16)) }) }),
   v.strictObject({kind:v.literal('world.sets'),rows:v.pipe(v.array(v.strictObject({place:label,id:label,name:label,file:label,pois:v.optional(v.pipe(v.array(label),v.maxLength(128),v.check(names=>new Set(names).size===names.length)),[]),x:finite,z:finite,r:v.pipe(finite,v.minValue(0)),mode:v.exactOptional(v.picklist(['centre','bounds']))})),v.maxLength(128),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length)),bind:v.exactOptional(setBind)}),
   // HOST-AUDIT HA20 (0.118): the play's entry, after native animals and equipment exist: the timed owners in `animals`
   // take the play's animals, the ride `ride` names is entered with the `claims` kit (exposed as `debug`), a fired shot
@@ -151,8 +147,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   floor?: string; overhead: (string)[]; meleeSilent?: boolean; } | { kind: 'world.movers'; system: string;
   bindings: ({ kind: 'object'; id: string; owner: string; order?: 'XYZ' | 'YXZ'; visibility?: 'enabled'; moor?:
   { look: string; water: number; cleats: [number, number]; }; } | { kind: 'chain'; id: string; owner: string;
-  })[]; } | { kind: 'world.paths'; rows: v.InferInput<typeof PagePathRampSchema>; } | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary: string; };
-  navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; }; } | {
+  })[]; } | { kind: 'world.paths'; rows: v.InferInput<typeof PagePathRampSchema>; } | {
   kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois?: (string)[] |
   undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } |
   { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
@@ -194,9 +189,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   system: string; bindings: ({ kind: 'object'; id: string; owner: string; order?: 'XYZ' | 'YXZ'; visibility?:
   'enabled'; moor?: { look: string; water: number; cleats: [number, number]; }; } | { kind: 'chain'; id: string;
   owner: string; })[]; } | { kind: 'world.paths'; rows: v.InferOutput<typeof PagePathRampSchema>; }
-  | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary:
-  string; }; navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; };
-  } | { kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois: (string)[]; x:
+  | { kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois: (string)[]; x:
   number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } |
   { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
   debug?: string; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;

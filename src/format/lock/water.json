@@ -3,5 +3,5 @@
   "./water#WaterBodyIdSchema": {"ref":"./populationEnvironment#PopulationEnvironmentSchema.stream?.drivers?{k}"},
   "./water#WaterBodySchema": {"ref":"./shardSchema#ShardfileSchema>2.water?[]"},
   "./water#WaterSchema": {"ref":"./shardSchema#ShardfileSchema>2.water?>0"},
-  "./water#WaterSurfaceSchema": {"ref":"./clientPlan#ClientFeatureSchema|31.rows[]|0.surface"}
+  "./water#WaterSurfaceSchema": {"ref":"./clientPlan#ClientFeatureSchema|30.rows[]|0.surface"}
 }

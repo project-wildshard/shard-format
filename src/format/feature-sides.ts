@@ -50,7 +50,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'motion.channels': VIEW,
     'page.life': VIEW,
     'player.enter': both('fallFloor'),
-    'population.wildlife': VIEW,
     'play.entry': VIEW,
     'portal.ride': both('portalRide'),
     'practice.course': VIEW,

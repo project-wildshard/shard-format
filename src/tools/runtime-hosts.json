@@ -348,10 +348,6 @@
       "page": ["enterClientPlayer", "installClientPlayerEnter"],
       "reads": []
     },
-    "population.wildlife": {
-      "page": ["clientWildlife", "installClientWildlife"],
-      "reads": []
-    },
     "portal.ride": {
       "page": ["installDeclaredPortalRide"],
       "reads": []

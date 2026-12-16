@@ -291,21 +291,18 @@ test('a camp and a condition name only what the file declares', (): void => {
   ])
 })
 
-test('HA15 deprecations: the population files and the wildlife kind', (): void => {
+// HOST-AUDIT HA15 (lane ha15-5): the wildlife kind is deleted (the camps' `herd` stands the page herd), so only the
+// population files keep a deprecation
+test('HA15 deprecations: the population files', (): void => {
   const used = deprecationsUsed({
     index: {
       files: [{ name: 'actors/roster.json' }],
       admission: { server: [{ name: 'server/habitat.json' }] },
     },
-    sections: new Map<string, unknown>([
-      [
-        'client/plan',
-        { features: [{ kind: 'population.wildlife', file: 'a' }] },
-      ],
-    ]),
+    sections: new Map<string, unknown>(),
   }).map((row: Readonly<{ id: string }>): string => row.id)
   expect(used).toContain('population.files')
-  expect(used).toContain('population.wildlife')
+  expect(used).not.toContain('population.wildlife')
 })
 
 test('Codex HA15 r2: references take any declared id; shelter has a reach', (): void => {

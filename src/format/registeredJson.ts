@@ -1,4 +1,4 @@
-import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
+import { CrowdBodySchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema } from './heldWeaponDocuments.ts';
@@ -251,7 +251,6 @@ function heldDocumentClass(name:string):HeldClass|undefined{
 /** Shared logical documents keep their existing names and defining parsers.
  * The private named-JSON bridge is separate until its remaining exit rows land. */
 export interface RegisteredJsonContracts {
-  readonly 'actors/sheep.json':{readonly schema:typeof SpeciesActorsFileSchema;readonly source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'};
   readonly 'sim/population-metadata.json':{readonly schema:typeof PopulationHabitatSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'};
   readonly 'quests/discovery.json':{readonly schema:typeof AdventureContentSchema;readonly source:'@wildshard/format/questStory#AdventureContentSchema'};
   readonly 'actors/wildlife.json':{readonly schema:typeof WildlifePopulationSchema;readonly source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'};
@@ -293,7 +292,6 @@ export interface RegisteredJsonContracts {
 export const REGISTERED_JSON:RegisteredJsonContracts = {
   'sim/population-metadata.json':{schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'},
   'quests/discovery.json':{schema:AdventureContentSchema,source:'@wildshard/format/questStory#AdventureContentSchema'},
-  'actors/sheep.json':{schema:SpeciesActorsFileSchema,source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'},
   'actors/wildlife.json':{schema:WildlifePopulationSchema,source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'},
   'combat/roaming.json':{schema:RoamingCombatSchema,source:'@wildshard/format/roamingCombat#RoamingCombatSchema'},
   'client/ranged-page.json':{schema:RangedPageSchema,source:'@wildshard/format/rangedPage#RangedPageSchema'},
@@ -451,7 +449,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   switch(name){
     case 'sim/population-metadata.json':v.parse(PopulationHabitatSchema,value);break;
     case 'quests/discovery.json':v.parse(AdventureContentSchema,value);break;
-    case 'actors/sheep.json':v.parse(SpeciesActorsFileSchema,value);break;
     case 'actors/wildlife.json':v.parse(WildlifePopulationSchema,value);break;
     case 'combat/roaming.json':v.parse(RoamingCombatSchema,value);break;
     case 'client/ranged-page.json':v.parse(RangedPageSchema,value);break;

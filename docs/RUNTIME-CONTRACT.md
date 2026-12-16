@@ -230,7 +230,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `page.life` | view | — | `installClientPageLife` | — | — |
 | `play.entry` | view | — | `installClientPlayEntry` | — | — |
 | `player.enter` | both | `fallFloor` | `enterClientPlayer`, `installClientPlayerEnter` | — | far-reach, sunscar-dunes |
-| `population.wildlife` | view | — | `clientWildlife`, `installClientWildlife` | — | nalati-grasslands |
 | `portal.ride` | both | `portalRide` | `installDeclaredPortalRide` | — | nine-dragon-stack |
 | `practice.course` | view | — | `installPracticeCourse` | — | nalati-grasslands, nine-dragon-stack |
 | `quest.chapter-view` | view | — | `installEntryChapterView` | — | nalati-grasslands |
@@ -357,7 +356,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
 | `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
 | `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
-| `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
 | `^(?:actors\/wildlife\|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
 | `^combat\/(?:roaming\|roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |

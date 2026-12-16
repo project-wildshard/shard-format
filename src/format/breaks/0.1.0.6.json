@@ -2680,6 +2680,18 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28",
       "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=population_wildlife",
+      "noFileChange": "HOST-AUDIT HA15 (lane ha15-5), G8: the population.wildlife plan kind goes; the camps' page herd (0.119 actors/creatures `herd`, its crowd body under look/crowd-bodies/<id>) stands the page population, and the engine stands it as its own row. Held until Nalati's pin and production head are a creatures build (rule 11)."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=population_wildlife",
+      "noFileChange": "HOST-AUDIT HA15 (lane ha15-5), G8: the population.wildlife plan kind goes; the camps' page herd (0.119 actors/creatures `herd`, its crowd body under look/crowd-bodies/<id>) stands the page population, and the engine stands it as its own row. Held until Nalati's pin and production head are a creatures build (rule 11)."
+    },
+    {
+      "path": "./speciesActorsFile#SpeciesActorsFileSchema>3.draws>0",
+      "noFileChange": "HOST-AUDIT HA15 (lane ha15-5): the sheep document's schema is unchanged and still exported; with actors/sheep.json's exact contract gone the gate first reaches its draws inside the crowd body (0.119 CrowdBodySchema), so no file changes"
     }
   ]
 }
