@@ -139,6 +139,8 @@
   "./rows#RowsSchema>2.species[].attackable?": {"ref":"./creatureLayers#CreatureAttackableSchema"},
   "./rows#RowsSchema>2.species[].body": {"type":"exact_optional","expects":"Object"},
   "./rows#RowsSchema>2.species[].body?": {"ref":"./creatureLayers#CreatureBodySchema"},
+  "./rows#RowsSchema>2.species[].book": {"type":"exact_optional","expects":"string"},
+  "./rows#RowsSchema>2.species[].book?": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^look\\/creature-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$/u","requirement":"re:/^look\\/creature-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$/u"}]},
   "./rows#RowsSchema>2.species[].capExempt": {"type":"exact_optional","expects":"boolean"},
   "./rows#RowsSchema>2.species[].capExempt?": {"type":"boolean","expects":"boolean"},
   "./rows#RowsSchema>2.species[].dims": {"type":"strict_object","expects":"Object"},

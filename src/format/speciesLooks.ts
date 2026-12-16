@@ -17,9 +17,14 @@ export const CompactSpeciesBodiesSchema: v.GenericSchema<CompactSpeciesBodiesRow
 export const LookFrameSchema: v.GenericSchema<LookFrameRowsInput, LookFrameRows> = v.strictObject({ programs: ClientChannelsSchema, surface: text, observe: text, pose: text,
   look: v.tuple([number, number, number]), smooth: v.pipe(v.array(v.strictObject({ input: text, output: text, initial: v.nullable(number) })), v.maxLength(16)),
   floor: v.strictObject({ lift: text, death: text }), memory: v.record(text, number) });
+/** HOST-AUDIT HA15 (0.119): a packed skeleton's bones, rest positions in body space, each parent before its children. */
+const LookBonesSchema = v.pipe(v.array(v.strictObject({ name: text, parent: v.nullable(text), pos: rgb })), v.minLength(1), v.maxLength(32));
 /** Client-only rest looks over an admitted packed body and numeric joint poses. */
 export const PackedCreatureLooksSchema: v.GenericSchema<PackedCreatureLooksRowsInput, PackedCreatureLooksRows> = v.pipe(v.unknown(), v.check(isJsonData), v.strictObject({
   poses: v.record(text, NumericPoseSchema), frames: v.optional(v.record(text, LookFrameSchema), {}),
+  // HOST-AUDIT HA15 (0.119): each row's `skeleton`'s bones, so a world poses a kind's contact joints from the look book
+  // alone, where a shard shipped them in its own species book's packed bodies
+  skeletons: v.exactOptional(v.pipe(v.record(text, LookBonesSchema), v.maxEntries(256))),
   rows: v.pipe(v.array(v.strictObject({ id: text, species: text, kind: text, skeleton: text,
     sockets: v.array(text), clips: v.array(SkinClipNameSchema), pose: v.exactOptional(text),
     rig: v.exactOptional(v.picklist(['quadruped', 'custom'])), family: v.exactOptional(text),
@@ -194,6 +199,7 @@ export type PackedCreatureLooksRowsInput = unknown;
 interface PackedCreatureLooksRowsFields {
     poses: Record<string, v.InferOutput<typeof NumericPoseSchema>>;
     frames: Record<string, LookFrameRows>;
+    skeletons?: Record<string, { name: string; parent: string | null; pos: [number, number, number] }[]>;
     rows: ({
         id: string;
         species: string;

@@ -155,5 +155,14 @@
   "./speciesLooks#PackedCreatureLooksSchema>2.rows[].variants?{v}|1.traits?{v}": {"type":"union","expects":"(number | boolean)"},
   "./speciesLooks#PackedCreatureLooksSchema>2.rows[].variants?{v}|1.traits?{v}|0": {"ref":"./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].directed?.damage?.radius"},
   "./speciesLooks#PackedCreatureLooksSchema>2.rows[].variants?{v}|1.traits?{v}|1": {"type":"boolean","expects":"boolean"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons": {"type":"exact_optional","expects":"Object"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?": {"type":"record","expects":"Object","pipe":[{"kind":"validation","type":"max_entries","expects":"<=256","requirement":256}]},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{k}": {"ref":"./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].directed?.clock"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{v}": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{v}[]": {"type":"strict_object","expects":"Object"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{v}[].name": {"ref":"./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].directed?.clock"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{v}[].parent": {"type":"nullable","expects":"(string | null)"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{v}[].parent?": {"ref":"./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].directed?.clock"},
+  "./speciesLooks#PackedCreatureLooksSchema>2.skeletons?{v}[].pos": {"ref":"./speciesLooks#PackedCreatureLooksSchema>2.rows[].attachments?[].colour"},
   "./speciesLooks#SpeciesGroupSchema": {"ref":"./speciesActorsFile#SpeciesActorsFileSchema>3.species.lookBook>2|0.rows[].group?"}
 }
