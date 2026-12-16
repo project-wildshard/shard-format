@@ -57,7 +57,6 @@ const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   "explore/catalogue": true,
   "look/toon": true,
   "look/painted": true,
-  "look/colour-functions": true,
   "look/keyed-sky": true,
   "client/plan": true,
   "server/plan": true,

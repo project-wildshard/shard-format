@@ -463,13 +463,13 @@ test('ha7-look-style reads a painted light and a painterly page, and never overw
   ).toEqual({ lighting: { preset: 'toon' } })
 })
 
-test('the old post-graph file and colour functions are counted, with no chain step', (): void => {
+test('the old post-graph file is counted, with no chain step; colour functions are gone (ha7-3 delete)', (): void => {
   const used = deprecationsUsed({
     index: { files: [{ name: 'look/post.json' }] },
     sections: new Map<string, unknown>([['look/colour-functions', {}]]),
   }).map((row: Readonly<{ id: string }>): string => row.id)
   expect(used).toContain('look.post-graph-file')
-  expect(used).toContain('look.colour-functions')
+  expect(used).not.toContain('look.colour-functions')
 })
 
 test('Codex HA7 r1: exact tuples, state names, area grades and tier-costed passes', (): void => {

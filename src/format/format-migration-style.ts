@@ -271,17 +271,6 @@ const STYLE_DEPRECATIONS: readonly StyleDeprecation[] = [
     uses: (shard: Readonly<{ index: unknown }>): boolean =>
       namesFile(shard.index, 'look/post.json'),
   },
-  {
-    id: 'look.colour-functions',
-    path: 'section look/colour-functions (HOST-AUDIT HA7, G5)',
-    since: CURRENT,
-    replacement:
-      'a look.materials graph of the same id with its lowering (locals, layout)',
-    migration: 'ha7-colour-functions',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => shard.sections.has('look/colour-functions'),
-  },
 ]
 
 export { STYLE_DEPRECATIONS, lookStyle }

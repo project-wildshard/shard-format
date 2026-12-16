@@ -4,8 +4,12 @@
  * made-up fixture carried to one) would keep them, and no reader could read it. So the chain mends every copy it
  * writes, whatever its target, into the one way that target already admits: `requires` with no `sdk` (optional in
  * every format), the old pointer as `shardfile` (FP8's rename, read since 0.1.0.1). A mend never writes the version. */
+import { safeParse } from 'valibot'
+
+import { ColourFunctionSchema } from './colourFunction.ts'
 import { dropRequiresSdk } from './format-migration-envelope.ts'
 import { OLD_POINTER, shardfilePointer } from './format-migration-prune.ts'
+import { MaterialsSchema } from './materials.ts'
 
 import type { MigratingShard } from './format-migrations.ts'
 
@@ -103,11 +107,59 @@ function dropPainterlyPage(shard: MigratingShard): void {
   }
 }
 
+const COLOUR_FUNCTIONS = 'look/colour-functions'
+
+/** HA7's delete (D, lane ha7-3): an old copy's colour functions fill their `look.materials` entries (as
+ * `ha7-colour-functions` does), then the section goes. */
+function loweredEntry(row: unknown): Record<string, unknown> | undefined {
+  const parsed = safeParse(ColourFunctionSchema, row)
+  if (!parsed.success || !isRecord(row)) {
+    return undefined
+  }
+  const { locals, layout } = parsed.output
+  return { family: 'graph', graph: row['graph'], lowering: { locals, layout } }
+}
+
+/** Each free id of `look.materials` filled with its function's lowered entry. */
+function fillLowered(
+  look: Record<string, unknown>,
+  book: Readonly<Record<string, unknown>>,
+): void {
+  const materials = isRecord(look['materials']) ? look['materials'] : {}
+  for (const [id, row] of Object.entries(book)) {
+    const entry = id in materials ? undefined : loweredEntry(row)
+    if (
+      entry !== undefined &&
+      safeParse(MaterialsSchema, { [id]: entry }).success
+    ) {
+      materials[id] = entry
+    }
+  }
+  look['materials'] = materials
+}
+
+/** HA7's delete mend: fill each free id with its lowered entry, then drop the section. */
+function dropColourFunctions(shard: MigratingShard): void {
+  const book = shard.sections.get(COLOUR_FUNCTIONS)
+  const section = shard.sections.get('look/look')
+  const look = isRecord(section) ? section['look'] : undefined
+  if (isRecord(book) && isRecord(look)) {
+    fillLowered(look, book)
+  }
+  shard.sections.delete(COLOUR_FUNCTIONS)
+}
+
 const DELETED_FIELDS: readonly DeletedField[] = [
   {
     id: 'ha7-delete-painterly-page',
     carries: carriesPainterlyPage,
     mend: dropPainterlyPage,
+  },
+  {
+    id: 'ha7-delete-colour-functions',
+    carries: (shard: Readonly<MigratingShard>): boolean =>
+      shard.sections.has(COLOUR_FUNCTIONS),
+    mend: dropColourFunctions,
   },
   {
     id: 'fp33-delete-requires-sdk',

@@ -100,9 +100,6 @@
     "held/loadout": {
       "hosts": ["page installHeldLoadout"]
     },
-    "look/colour-functions": {
-      "hosts": ["page materialColourGraph"]
-    },
     "look/keyed-sky": {
       "hosts": ["page keyedSkyBackdrop"]
     },

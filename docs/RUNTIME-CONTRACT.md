@@ -90,7 +90,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `held/gear` | `wildshard:held/gear@1` | plain value | `heldGear` (page) | pine-hollow |
 | `held/loadout` | `wildshard:held/loadout@1` | plain value | `installHeldLoadout` (page) | pine-hollow |
 | `held/melee` | `wildshard:held/melee@1` | plain value | none: Read by a native world whose plan names no item.swept host (engine, meta ONE-FORMAT OF22d2); until then each shard's item.swept host reads its server policy file. | — |
-| `look/colour-functions` | `wildshard:look/colour-functions@1` | plain value | `materialColourGraph` (page) | nalati-grasslands |
 | `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) | — |
 | `look/look` | `wildshard:look/look@1` | root `look`, `presentation` | `shardfileLook` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `look/map` | `wildshard:look/map@1` | root `map` | `reserveMapImage` (page) | 23 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |

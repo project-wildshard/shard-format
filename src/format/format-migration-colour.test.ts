@@ -1,4 +1,4 @@
-/* oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-assertion, typescript/prefer-readonly-parameter-types, eslint/prefer-destructuring -- the fixture's JSON is read as the shapes the step writes */
+/* oxlint-disable typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, eslint/prefer-destructuring -- the fixture's JSON is read as the shapes the step writes */
 // HOST-AUDIT HA7 (lane ha7-3): a colour function's home is a `look.materials` graph entry with its `lowering` (the
 // function's `locals` and `layout`, which fix the generated program text); `ha7-colour-functions` fills it from
 // `look/colour-functions`, never moving or overwriting.
@@ -9,9 +9,8 @@ import { expect, test } from 'vitest'
 
 import { loweredColourFunction } from './colour-lowering.ts'
 import { ColourFunctionSchema } from './colourFunction.ts'
-import { deprecationsUsed } from './deprecations.ts'
 import { colourFunctions } from './format-migration-colour.ts'
-import { FORMAT_MIGRATIONS } from './format-migrations.ts'
+import { FORMAT_MIGRATIONS, mendDeletedFields } from './format-migrations.ts'
 import { MaterialsSchema, inlineGraphRules } from './materials.ts'
 
 import type { MigratingShard } from './format-migrations.ts'
@@ -107,15 +106,9 @@ test('ha7-colour-functions never overwrites a material of that id', (): void => 
   })
 })
 
-test('the colour-functions deprecation names its migration', (): void => {
-  const used = deprecationsUsed({
-    index: {},
-    sections: new Map([['look/colour-functions', book]]),
-  } as unknown as Parameters<typeof deprecationsUsed>[0])
-  expect(used).toContainEqual(
-    expect.objectContaining({
-      id: 'look.colour-functions',
-      migration: 'ha7-colour-functions',
-    }),
-  )
+test('the delete mends an old copy: the material is filled, then the section goes', (): void => {
+  const shard = shardOf(fixture.before.sections)
+  expect(mendDeletedFields(shard)).toContain('ha7-delete-colour-functions')
+  expect(materialsOf(shard)['terrain']).toEqual(entry)
+  expect(shard.sections.has('look/colour-functions')).toBe(false)
 })

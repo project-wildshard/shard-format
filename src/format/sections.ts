@@ -1,7 +1,6 @@
 import type { CollectionDisplaysRows } from './collectionDisplay.ts';
 import type { ResolvedIslandLibraryRows } from './islandLibrary.ts';
 import type {StealthRows} from './stealth.ts';
-import type { ColourFunctionBook } from './colourFunction.ts';
 import type { PaintedLookRow } from './paintedLook.ts';
 import type { ExplorerCatalogue } from './explorerCatalogue.ts';
 import type { ToonLookRow } from './toonLook.ts';
@@ -73,7 +72,6 @@ export interface PlatformSections {
   'explore/catalogue': ExplorerCatalogue;
   'look/toon': ToonLookRow;
   'look/painted': PaintedLookRow;
-  'look/colour-functions': ColourFunctionBook;
   'look/keyed-sky': KeyedSkyStyle;
   /** Client-only compiled feature declarations; ignored by the authoritative simulation. */
   'client/plan': ClientPlan;

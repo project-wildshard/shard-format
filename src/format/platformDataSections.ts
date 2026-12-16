@@ -3,7 +3,6 @@ import { ResolvedIslandLibrarySchema, type ResolvedIslandLibraryRows } from './i
 import { DeclaredBodyOpsSchema, type DeclaredBodyOpsRows } from './bodySlots.ts';
 import {StealthRowsSchema,type StealthRows} from './stealth.ts';
 import { PaintedLookSchema, type PaintedLookRow } from './paintedLook.ts';
-import { ColourFunctionBookSchema, type ColourFunctionBook } from './colourFunction.ts';
 import { ExplorerCatalogueSchema, type ExplorerCatalogue } from './explorerCatalogue.ts';
 import { ToonLookSchema, type ToonLookRow } from './toonLook.ts';
 import { KEYED_SKY, type KeyedSkyStyle } from './keyedSky.ts';
@@ -67,7 +66,6 @@ export interface PlatformDataSections {
   'explore/catalogue': ExplorerCatalogue;
   'look/toon': ToonLookRow;
   'look/painted': PaintedLookRow;
-  'look/colour-functions': ColourFunctionBook;
   'look/keyed-sky': KeyedSkyStyle;
   'client/plan': ClientPlan;
   /** SHARD-COMPAT HS6b: the server's own copy of the feature rows, so `client/plan` stays the page's. */
@@ -122,7 +120,6 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'explore/catalogue': { schema: ExplorerCatalogueSchema },
   'look/toon': { schema: ToonLookSchema },
   'look/painted': { schema: PaintedLookSchema },
-  'look/colour-functions': { schema: ColourFunctionBookSchema },
   'look/keyed-sky': { schema: KEYED_SKY },
   'client/plan': { schema: ClientPlanSchema },
   'server/plan': { schema: ServerPlanSchema },
@@ -177,7 +174,6 @@ export function parsePlatformDataSection(name:'player/stealth',value:unknown):St
 export function parsePlatformDataSection(name: 'explore/catalogue', value: unknown): ExplorerCatalogue;
 export function parsePlatformDataSection(name: 'look/toon', value: unknown): ToonLookRow;
 export function parsePlatformDataSection(name: 'look/painted', value: unknown): PaintedLookRow;
-export function parsePlatformDataSection(name: 'look/colour-functions', value: unknown): ColourFunctionBook;
 export function parsePlatformDataSection(name: 'look/keyed-sky', value: unknown): KeyedSkyStyle;
 export function parsePlatformDataSection(name: 'client/plan', value: unknown): ClientPlan;
 export function parsePlatformDataSection(name: 'view/modules', value: unknown): ViewModuleRow[];
