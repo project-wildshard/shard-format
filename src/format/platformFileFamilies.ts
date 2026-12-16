@@ -238,7 +238,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/forestPage#ForestPageSchema', reader: 'src/game/shardfile/clientForestPage.ts' },
   { pattern: /^world\/(?:building-sites|building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: LivingPageSitesSchema,
     source: '@wildshard/format/forestPage#LivingPageSitesSchema', reader: 'src/game/shardfile/clientForestPage.ts' },
-  { pattern: /^world\/meadow\.json$/u, schema: PopulationFieldSchema,
+  { pattern: /^world\/(?:meadow|population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: PopulationFieldSchema,
     source: '@wildshard/format/populationEnvironment#PopulationFieldSchema', reader: 'src/game/shardfile/clientMeadow.ts' },
   { pattern: /^world\/(?:water|waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: WaterWorldSchema,
     source: '@wildshard/format/waterWorld#WaterWorldSchema', reader: 'src/game/practice/registration.ts' },

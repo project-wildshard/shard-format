@@ -59,7 +59,7 @@ describe('runtime contract lists', (): void => {
   it('reads every list it publishes', (): void => {
     // HOST-AUDIT HA11 (lane dw-books, 0.117): models/baked-blocks and models/displays
     assert.equal(sectionNames().length, 88)
-    assert.equal(clientPlanKinds().length, 57)
+    assert.equal(clientPlanKinds().length, 58)
     assert.equal(nativeAssemblyHosts().length, 39)
     assert.deepEqual(runtimePlanKinds(), ['held-melee'])
     assert.equal(assemblyStages().length, 18)

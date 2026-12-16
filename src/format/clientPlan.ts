@@ -148,8 +148,8 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
       v.strictObject({kind:v.literal('timed-riders'),owner:id}),v.strictObject({kind:v.literal('world-weather'),owner:id}),
       v.strictObject({kind:v.literal('arena-room'),owner:id}),
     ])) }),v.check(row=>row.objects===undefined||row.source===undefined,'Debug exposure requires one concrete source')),
-  // HOST-AUDIT HA12 (ha12-3): `world.forest-page`'s successor, no zone noun: the page and its optional interior (cave shell)
-  v.strictObject({ kind: v.literal('world.scene-page'), file: label, interior: v.exactOptional(pageInterior) }),
+  // HOST-AUDIT HA12 (ha12-3), HA13 (ha13): successors with no zone noun: `world.forest-page`'s page (interior: its cave), `world.meadow`'s grass field
+  v.strictObject({ kind: v.literal('world.scene-page'), file: label, interior: v.exactOptional(pageInterior) }), v.strictObject({ kind: v.literal('world.grass-field'), file: label }),
 ]);
 /** Rows are unordered. Phase, rank and lifetime belong exclusively to the compiled registry. */
 export const ClientPlanSchema: v.GenericSchema<unknown, ClientPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Client plan requires plain JSON'), v.strictObject({ version: v.literal(1), features: v.pipe(v.array(ClientFeatureSchema), v.maxLength(64)) }),
@@ -160,7 +160,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   finishes: boolean; economy?: v.InferInput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
   displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.adventure'; file: string; id?: string;
-  progress?: true; } | { kind: 'world.meadow'; file: string; } | { kind: 'world.ambient-life'; file: string;
+  progress?: true; } | { kind: 'world.meadow'; file: string; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
   flocks: ({ id: string; owner: string; })[]; } | { kind: 'world.updates'; rows: v.InferInput<typeof
   WorldUpdatesSchema>; } | v.InferInput<typeof DeclaredCombatTargetsSchema> | { kind: 'world.assembly'; native?:
   { groups: string; }; library?: string; catalogue?: string; farStandIn?: true; entered?: { root: string; blocks: (string)[]; };
@@ -221,7 +221,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   finishes: boolean; economy?: v.InferOutput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
   displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.adventure'; file: string; id?: string;
-  progress?: true; } | { kind: 'world.meadow'; file: string; } | { kind: 'world.ambient-life'; file: string;
+  progress?: true; } | { kind: 'world.meadow'; file: string; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
   flocks: ({ id: string; owner: string; })[]; } | { kind: 'world.updates'; rows: v.InferOutput<typeof
   WorldUpdatesSchema>; } | v.InferOutput<typeof DeclaredCombatTargetsSchema> | { kind: 'world.assembly';
   native?: { groups: string; }; library?: string; catalogue?: string; farStandIn?: true; entered?: { root: string; blocks:

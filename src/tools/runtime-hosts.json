@@ -501,6 +501,10 @@
       "page": ["installClientMeadow"],
       "reads": []
     },
+    "world.grass-field": {
+      "page": ["installClientMeadow"],
+      "reads": []
+    },
     "world.movers": {
       "page": ["installClientMoverOwners"],
       "reads": ["world/movers"]

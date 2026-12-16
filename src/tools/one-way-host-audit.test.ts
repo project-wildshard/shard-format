@@ -21,7 +21,8 @@ const MEADOW = {
     $comment: '@wildshard/format/populationEnvironment#PopulationFieldSchema',
   },
 }
-const MEADOW_FAMILY = String.raw`^world\/meadow\.json$`
+// HOST-AUDIT HA13 (lane ha13): the meadow's family also takes world/population-fields/<id>
+const MEADOW_FAMILY = String.raw`^world\/(?:meadow|population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$`
 const SERVER_FAMILY = String.raw`^server\/[a-z0-9][a-z0-9.-]*\.json$`
 const SERVER_ROWS = {
   kind: 'json',
