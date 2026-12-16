@@ -78,7 +78,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `audio/audio` | `wildshard:audio/audio@1` | root `audio` | `installDeclaredAudio` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `client/plan` | `wildshard:client/plan@1` | plain value | `installClientPhase` (page) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
 | `collections/displays` | `wildshard:collections/displays@1` | plain value | `CollectionCatalogue` (page) | driftwood-isle |
-| `combat/encounters` | `wildshard:combat/encounters@1` | root `encounters` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
+| `combat/encounters` | `wildshard:combat/encounters@1` | root `encounters`, `elites` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `combat/items` | `wildshard:combat/items@1` | root `items` | `installDeclaredItems` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `combat/strikes` | `wildshard:combat/strikes@1` | root `rows.strikes` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `economy/ledger` | `wildshard:economy/ledger@1` | root `ledger` | `Ledger` (both), `installLedgerEmitter` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
