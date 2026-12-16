@@ -2064,6 +2064,26 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.encounters[].brain.body.specimen",
       "noFileChange": "HOST-AUDIT format 0.115 (lane nal-fights, HA18): a brain's body becomes a union whose first option is the 0.114 posed body unchanged (kind, specimen, pose, hp, closed, open, lock) and whose second is the new bodiless kind 'none' (Nalati's night patrol); every posed body an old file carries still parses as it did, so no admitted file changes (encounter-brain.test.ts)."
+    },
+    {
+      "path": "./questPageComposition#QuestPageCompositionSchema>2.pages[]",
+      "noFileChange": "HOST-AUDIT 0.117 (lanes ha19-3, integrate): a page row gains an optional `row` beside a now optional `file`, checked to name exactly one; every 0.116 page row names its required `file` and no `row`, so it passes the check and no admitted file changes"
+    },
+    {
+      "path": "./questPageComposition#QuestPageCompositionSchema",
+      "noFileChange": "HOST-AUDIT 0.117 (lanes ha19-3, integrate): the composition's check now asks a page to name its stall and services once, by file or table row, and its director at most once; a 0.116 composition names `files.stall` and `files.services` (then required) and has no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./questPageComposition#QuestPageSchema",
+      "noFileChange": "HOST-AUDIT 0.117 (lanes ha19-3, integrate): the page's check now asks it to name its stall and services once, by file or table row, and its director at most once; a 0.116 page names `files.stall` and `files.services` (then required) and has no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./questContinuation#QuestContinuationSchema>2.collections",
+      "noFileChange": "HOST-AUDIT HA11 0.117 (lanes dw-books, integrate): the literal 'collections/displays' becomes a picklist of it and 'models/displays'; the old literal is an option, so every old continuation parses as it did and no admitted file changes"
+    },
+    {
+      "path": "./questFigures#KitFigureCardsSchema>2.draws",
+      "noFileChange": "HOST-AUDIT HA11 0.117 (lanes dw-books, integrate): the literal 'models/island-library' becomes a picklist of it and 'models/baked-blocks'; the old literal is an option, so every old kit card parses as it did and no admitted file changes"
     }
   ]
 }

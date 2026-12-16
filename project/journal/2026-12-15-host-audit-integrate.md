@@ -12,3 +12,10 @@ branches; f114 should cut by fast-forward, not merge for a day.
   four, as siblings on gaps-2). Then `lock:write` and the runtime
   contract page, stale on the base as dw-books found.
 - Full record: meta W4-integrate.md.
+- The 0.117 suite was red four ways, none a code bug: the format gate
+  wanted five noFileChange entries no lane wrote (ha19-3's page and
+  composition checks, dw-books' two literal-to-picklist moves);
+  `lint:format` rose on ha19's quest files (quest-wasm-3 fixes them in
+  0.118, so 0.117 moves the baseline, as f114's note allows); two
+  tests counted the old world: the runtime contract's sections (86 to
+  88, dw-books) and HA24's fresh-names test (gaps-2's water family).

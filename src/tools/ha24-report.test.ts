@@ -120,7 +120,8 @@ test('a fresh product may add no name the pins lack, families included', (): voi
     [
       'sections world/new',
       'kinds view.new',
-      String.raw`families ^world\/water\.json$`,
+      // HOST-AUDIT HA13 (lane gaps-2, 0.117): world/water.json shares its contract with the world/waters/<id> family
+      String.raw`families ^world\/(?:water|waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$`,
     ],
   )
   assert.ok(!done(added))
