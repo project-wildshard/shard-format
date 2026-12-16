@@ -20,19 +20,22 @@ import {
   strictObject,
   string,
   tuple,
+  unknown,
   variant,
 } from 'valibot'
 
+import { isJsonData } from './json.ts'
 import { NativeQuestFrameSchema } from './nativeQuestComposition.ts'
 import { NpcDialogueRowSchema } from './npcs.ts'
 import {
+  QuestKillRowsSchema,
   QuestStepRowsSchema,
   QuestLeadPageSchema,
   QuestEffectSchema,
 } from './questSteps.ts'
 import { ReturnProgramWireDocumentSchema } from './returnProgramDocument.ts'
 
-import type { QuestEffect } from './questSteps.ts'
+import type { QuestEffect, QuestKillRows } from './questSteps.ts'
 import type { ReturnProgramDocumentInput } from './returnProgramDocument.ts'
 import type { GenericSchema, InferOutput } from 'valibot'
 
@@ -421,6 +424,11 @@ interface QuestTableServer {
   director?: true
   frame?: InferOutput<typeof NativeQuestFrameSchema>
   secret?: QuestServerSecret
+  spots?: unknown
+  props?: unknown
+  kills?: QuestKillRows
+  nativeFeats?: true
+  restoring?: true
 }
 /** HA19 (lane quest-wasm-3, 0.118): a chapter signal asked near a declared place for every player: the table's `stories`
  *  row whose chapter decision answers it, the signal, the place (`at`) and its floor, and the program that decides it
@@ -440,6 +448,21 @@ const serverSecret = strictObject({
   floorY: finiteValue,
   program: exactOptional(ReturnProgramWireDocumentSchema),
 })
+/** HA19 (lane dw-quests-2, 0.118): the rest of a server quest's files, each beside the frame: the composition's own spot
+ *  table (`spots`, the host's read spots) and its props (`props`), both plain bounded data as their files were; the kill
+ *  steps the quest counts (`kills`, the kill steps file's rows); `nativeFeats` (the counters' unkinded feats count
+ *  natively) and `restoring` (the props restore with a restored world). */
+const serverData = pipe(
+  unknown(),
+  check(isJsonData, 'Server quest data must be plain bounded JSON'),
+)
+const FRAME_PARTS = [
+  'spots',
+  'props',
+  'kills',
+  'nativeFeats',
+  'restoring',
+] as const
 const QuestTableServerSchema: GenericSchema<unknown, QuestTableServer> = pipe(
   strictObject({
     id,
@@ -468,10 +491,21 @@ const QuestTableServerSchema: GenericSchema<unknown, QuestTableServer> = pipe(
     director: exactOptional(literal(true)),
     frame: exactOptional(NativeQuestFrameSchema),
     secret: exactOptional(serverSecret),
+    spots: exactOptional(serverData),
+    props: exactOptional(serverData),
+    kills: exactOptional(QuestKillRowsSchema),
+    nativeFeats: exactOptional(literal(true)),
+    restoring: exactOptional(literal(true)),
   }),
   check(
     (row): boolean => row.trade === undefined || row.board !== undefined,
     'A server trader needs its board',
+  ),
+  check(
+    (row): boolean =>
+      row.frame !== undefined ||
+      FRAME_PARTS.every((part): boolean => row[part] === undefined),
+    'A server row needs its frame for its spots, props, kill steps and switches',
   ),
 )
 
