@@ -13,7 +13,7 @@ export const NATIVE_ASSEMBLY_DATA_SCHEMA = '@wildshard/format/nativeAssembly#Nat
 export type NativeAssemblyRead = { file: string; path?: string[] } | { section: string; path?: string[] } | { value: unknown };
 /** One host's rows: what it reads and its data-only settings, in the install order the plan lists. */
 export type NativeAssemblyFeature =
-  | { host: 'decisions' | 'commands' | 'loadout' | 'population.elites-ready' | 'riding.elites-ready' | 'water.field' }
+  | { host: 'decisions' | 'commands' | 'loadout' | 'population.elites-ready' | 'water.field' }
   | { host: 'collision'; skipOnRestore?: boolean } | { host: 'collision.pieces'; rows: NativeAssemblyRead }
   | { host: 'day.keyed-sky' } | { host: 'day.toon'; start: number; cycle: number; phases: Record<string, string> } | { host: 'day.declared'; clock: NativeAssemblyRead }
   | { host: 'water.sea'; id: string } | { host: 'combat.motion'; speed: number }
@@ -30,7 +30,6 @@ export type NativeAssemblyFeature =
   | { host: 'population.elites'; file?: string }
   | { host: 'population.spawn-script'; id: string }
   | { host: 'riding.roster' }
-  | { host: 'riding.elites'; rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
   | { host: 'riding.taming'; rows: NativeAssemblyRead; poses: NativeAssemblyRead; pose: NativeAssemblyRead }
   | { host: 'grapple'; mode: string; profile: NativeAssemblyRead; hooks: NativeAssemblyRead; guard: string; rise?: boolean }
   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
@@ -134,7 +133,7 @@ const QUEST_HOST_ROWS = [
   v.strictObject({ host: v.literal('quest.kill-steps'), rows: read, counters: read }),
 ] as const;
 const feature = v.variant('host', [
-  v.strictObject({ host: v.picklist(['decisions', 'commands', 'loadout', 'population.elites-ready', 'riding.elites-ready', 'water.field']) }),
+  v.strictObject({ host: v.picklist(['decisions', 'commands', 'loadout', 'population.elites-ready', 'water.field']) }),
   v.strictObject({ host: v.literal('collision'), skipOnRestore: flag }), v.strictObject({ host: v.literal('collision.pieces'), rows: read }),
   v.strictObject({ host: v.literal('day.keyed-sky') }), v.strictObject({ host: v.literal('day.toon'), start: number, cycle: number, phases: v.record(key, key) }), v.strictObject({ host: v.literal('day.declared'), clock: read }),
   v.strictObject({ host: v.literal('water.sea'), id: key }), v.strictObject({ host: v.literal('combat.motion'), speed: number }),
@@ -147,7 +146,6 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('population.elites'), file: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
   v.strictObject({ host: v.literal('riding.roster') }),
-  v.strictObject({ host: v.literal('riding.elites'), rows: read, strikes: read, conditions, projected: number }),
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),
   v.strictObject({ host: v.literal('grapple'), mode: key, profile: read, hooks: read, guard: key, rise: v.exactOptional(flag) }),
   v.strictObject({ host: v.literal('portal.ride'), step: key, rows: read }),

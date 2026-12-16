@@ -2608,6 +2608,78 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=timed_encounters",
       "deprecation": "boss.timed"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.mode",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.step",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.body",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.entrance",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.file",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.reward",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.input",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.slots",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.step",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.looks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.step",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.geometry",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.grants",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.groups",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.id",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.target",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.view",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-9), G9: the riding.elites and riding.elites-ready native hosts go; the plan's `elites` (0.119: the same roster rows, strikes, condition words and projected index) stands the roster where riding.elites stood and its readiness where riding.elites-ready stood. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
     }
   ]
 }

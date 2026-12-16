@@ -71,12 +71,7 @@ const TABLE: readonly Primitive[] = [
         equals: 'elite',
       },
     ],
-    hosts: [
-      'population.elites',
-      'population.elites-ready',
-      'riding.elites',
-      'riding.elites-ready',
-    ],
+    hosts: ['population.elites', 'population.elites-ready'],
   },
   {
     name: 'boss',

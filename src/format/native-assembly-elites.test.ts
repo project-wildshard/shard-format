@@ -5,7 +5,7 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { NativeAssemblySchema } from './nativeAssembly.ts'
+import { NativeAssemblySchema, parseNativeAssembly } from './nativeAssembly.ts'
 import { ServerWorldSchema } from './server-world.ts'
 
 const plan = (extra: object): object => ({
@@ -67,4 +67,16 @@ test('server/world carries the elites', (): void => {
   expect(
     safeParse(ServerWorldSchema, { ...world, elites: 'roster' }).success,
   ).toBe(false)
+})
+
+/** The plan with `row` as its one feature. */
+const rows = (row: object): object => ({ ...plan({}), features: [row] })
+
+test('HOST-AUDIT HA17 D (lane ha17-9): riding.elites and riding.elites-ready are no hosts; the plan names its elites', (): void => {
+  expect((): unknown =>
+    parseNativeAssembly(rows({ host: 'riding.elites', ...elites })),
+  ).toThrow()
+  expect((): unknown =>
+    parseNativeAssembly(rows({ host: 'riding.elites-ready' })),
+  ).toThrow()
 })

@@ -1337,8 +1337,6 @@
     "quest.chapter": ["driftwood-isle"],
     "quest.composition": ["driftwood-isle", "pine-hollow"],
     "quest.kill-steps": ["driftwood-isle"],
-    "riding.elites": ["nalati-grasslands"],
-    "riding.elites-ready": ["nalati-grasslands"],
     "riding.roster": ["nalati-grasslands"]
   },
   "families": {

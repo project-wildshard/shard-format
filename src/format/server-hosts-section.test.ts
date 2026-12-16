@@ -7,9 +7,14 @@ import { ACCEPTED_SECTION_VERSIONS } from './section-versions.ts'
 // FORMAT-PRUNE FP16d (meta): `server/riding`, `server/boss` and `server/patrol` hold a family's native host rows, so a
 // plan names none. Each row names its host; the engine admits it with the plan's own row schema, and a plan may now be
 // empty of hosts.
-// HOST-AUDIT HA17 (lane ha17): `riding.trample` is deleted; the elites-ready row stands for any host row (ha17-6:
-// and `riding.groups`; ha17-8: and `riding.hunt`)
-const trample = { host: 'riding.elites-ready' }
+// HOST-AUDIT HA17 (lane ha17): `riding.trample` is deleted; the taming row stands for any host row (ha17-6: and
+// `riding.groups`; ha17-8: and `riding.hunt`; ha17-9: and `riding.elites`, `riding.elites-ready`)
+const trample = {
+  host: 'riding.taming',
+  rows: { file: 'server/taming.json' },
+  poses: { file: 'sim/taming-poses.json' },
+  pose: { file: 'actors/species-looks.json' },
+}
 const SECTIONS = ['server/riding', 'server/boss', 'server/patrol'] as const
 const planOf = (row: unknown): unknown => ({
   kind: 'native-assembly',
