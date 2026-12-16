@@ -368,7 +368,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^server\/native-assembly\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblySchema` | — |
 | `^server\/[a-z0-9][a-z0-9.-]*\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblyDataSchema` | driftwood-isle, nalati-grasslands, pine-hollow |
 | `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` | pine-hollow |
-| `^quests\/content\.json$` | `@wildshard/format/questPageComposition#ChapterViewSchema` | nalati-grasslands |
 | `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` | driftwood-isle |
 | `^(?:sim\/population-metadata\|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
 | `^sim\/taming-poses\.json$` | `@wildshard/format/populationRoster#TamingPoseFileSchema` | nalati-grasslands |
@@ -376,7 +375,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
 | `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
 | `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
-| `^quests\/carried\.json$` | `@wildshard/format/questSteps#CarriedQuestSchema` | nalati-grasslands |
 | `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
 | `^(?:actors\/wildlife\|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
@@ -399,7 +397,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^world\/building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | — |
 | `^world\/compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | — |
 | `^models\/fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | — |
-| `^quests\/chapters\.json$` | `@wildshard/format/questStory#ChapterStoryPresentationSchema` | nalati-grasslands |
 | `^world\/weather\.json$` | `@wildshard/format/weatherBundle#WeatherDocumentSchema` | nalati-grasslands, pine-hollow |
 | `^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` | — |
 | `^look\/post\.json$` | `@wildshard/format/postGraphLook#PostGraphLookSchema` | nalati-grasslands |

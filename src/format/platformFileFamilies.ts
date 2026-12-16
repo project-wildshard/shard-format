@@ -45,13 +45,13 @@ import { SceneBuffersSchema } from './sceneBuffers.ts';
 import { WorldSceneModelsSchema } from './worldSceneModels.ts';
 import { AchievementCounterDataSchema } from './achievementCounters.ts';
 import { FigureCatalogueSchema } from './figures.ts';
-import { QuestPageCompositionSchema, ChapterViewSchema } from './questPageComposition.ts';
+import { QuestPageCompositionSchema } from './questPageComposition.ts';
 import { AdventurePersistenceSchema, PosedLibrarySchema, QuestTraderSchema } from './namedJsonContracts.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
-import { QuestStorySchema, ChapterStoryPresentationSchema, AdventureContentSchema } from './questStory.ts';
+import { QuestStorySchema, AdventureContentSchema } from './questStory.ts';
 import { ChapterDirectorSchema } from './chapterDirector.ts';
 import { QuestPageInteractionsSchema } from './questInteractions.ts';
-import { QuestServiceActionsSchema, QuestHintRowsSchema, CarriedQuestSchema } from './questSteps.ts';
+import { QuestServiceActionsSchema, QuestHintRowsSchema } from './questSteps.ts';
 import { DirectorDocumentSchema } from './directorDocument.ts';
 import { NativeAssemblySchema, NativeAssemblyDataSchema, NATIVE_ASSEMBLY_SCHEMA, NATIVE_ASSEMBLY_DATA_SCHEMA } from './nativeAssembly.ts';
 import { QuestPanelCatalogueSchema } from './panelTemplate.ts';
@@ -82,8 +82,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   { pattern: /^server\/[a-z0-9][a-z0-9.-]*\.json$/u, schema: NativeAssemblyDataSchema, source: NATIVE_ASSEMBLY_DATA_SCHEMA, reader: 'src/game/shardfile/nativeAssembly.ts' },
   { pattern: /^quests\/runtime\.json$/u, schema: QuestRuntimeDocumentSchema,
     source: '@wildshard/format/questRuntime#QuestRuntimeDocumentSchema', reader: 'src/game/quest/chapterDirector.ts' },
-  { pattern: /^quests\/content\.json$/u, schema: ChapterViewSchema,
-    source: '@wildshard/format/questPageComposition#ChapterViewSchema', reader: 'src/game/quest/pageComposition.ts' },
 
   { pattern: /^quests\/interaction-source\.json$/u, schema: QuestInteractionSourceSchema,
     source: '@wildshard/format/questInteractionSource#QuestInteractionSourceSchema', reader: 'src/game/quest/pageComposition.ts' },
@@ -99,8 +97,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questStory#AdventureContentSchema', reader: 'src/game/quest/pageReads.ts' },
   { pattern: /^quests\/hints\.json$/u, schema: QuestHintRowsSchema,
     source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
-  { pattern: /^quests\/carried\.json$/u, schema: CarriedQuestSchema,
-    source: '@wildshard/format/questSteps#CarriedQuestSchema', reader: 'src/game/quest/carriedProp.ts' },
   { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
     source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
@@ -150,8 +146,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/streamedCover#CoverCompositionSchema', reader: 'src/game/shardfile/worldAssembly.ts' },
   { pattern: /^models\/fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: FixedDrawRowsSchema,
     source: '@wildshard/format/fixedDraws#FixedDrawRowsSchema', reader: 'src/game/models/fixedDraws.ts' },
-  { pattern: /^quests\/chapters\.json$/u, schema: ChapterStoryPresentationSchema,
-    source: '@wildshard/format/questStory#ChapterStoryPresentationSchema', reader: 'src/game/quest/story.ts' },
   { pattern: /^world\/weather\.json$/u, schema: WeatherDocumentSchema,
     source: '@wildshard/format/weatherBundle#WeatherDocumentSchema', reader: 'src/game/weather/forest.ts' },
   { pattern: /^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: AudioSceneSchema,

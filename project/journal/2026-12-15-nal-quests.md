@@ -21,3 +21,10 @@ kind now names its two files or its `table` row, once, as
 `quest.continuation` and `quest.world` do. At the quest-kinds delete the
 kind goes with the others and the derived row becomes the engine's own
 type, beside gaps' `DerivedPageRow`.
+
+## The delete (plan/nal-quests-delete, not applied)
+
+`quest.chapter-view` names only its table row (`table`, required), and
+`quests/content`, `chapters` and `carried` leave the registered JSON.
+The page-word list (`quests.zone-files`) still names them as retired
+files. Apply after Nalati ships with `quests` on and the engine's delete.

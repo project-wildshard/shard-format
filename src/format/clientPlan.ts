@@ -25,7 +25,7 @@ const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128), v.regex(/^[a-zA-
 // HOST-AUDIT HA19 (lane dw-quests, 0.118): a page's entry row names its composition `file` or `pages` row (`table`), once; (lane nal-quests) a chapter view its two files or its `chapterViews` row
 const pageFile = v.exactOptional(label), pageRow = v.exactOptional(id);
 const questContinuationRow = v.pipe(v.strictObject({ kind: v.literal('quest.continuation'), file: pageFile, table: pageRow }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
-const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row')); const questChapterViewRow = v.pipe(v.strictObject({ kind: v.literal('quest.chapter-view'), chapterView: pageFile, story: pageFile, table: pageRow, arena: id, fight: id, taming: v.exactOptional(id) }), v.check((row): boolean => row.table === undefined ? row.chapterView !== undefined && row.story !== undefined : row.chapterView === undefined && row.story === undefined, 'a chapter view names its two files or its table row'));
+const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row')); const questChapterViewRow = v.strictObject({ kind: v.literal('quest.chapter-view'), table: id, arena: id, fight: id, taming: v.exactOptional(id) });
 // HOST-AUDIT HA13 (lane ha13-3): the named-place binding's fields, a `world.sets` row's optional `bind` (0.118); the
 // `world.bind-sets` kind is deleted
 const setBind = v.strictObject({ placed: v.pipe(v.array(id), v.maxLength(1024)),
@@ -187,7 +187,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
   'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
-  taming?: string; } | { kind: 'quest.chapter-view'; chapterView?: string; story?: string; table?: string; arena: string; fight:
+  taming?: string; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | { kind: 'world.water'; rows: ({
@@ -239,7 +239,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
   'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
-  taming?: string; } | { kind: 'quest.chapter-view'; chapterView?: string; story?: string; table?: string; arena: string; fight:
+  taming?: string; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | { kind: 'world.water'; rows: ({

@@ -47,9 +47,9 @@ import {WorldSceneSchema,parseWorldScene} from './clientChannels.ts';
 import {ForestWeatherSchema} from './forestWeather.ts';
 import {WorldSceneModelsSchema,parseWorldSceneModels} from './worldSceneModels.ts';
 import { AchievementCounterDataSchema,parseAchievementCounterData } from './achievementCounters.ts';
-import { QuestPageCompositionSchema, ChapterViewSchema } from './questPageComposition.ts';
-import {QuestServiceActionsSchema,parseQuestServiceActions,QuestHintRowsSchema,parseQuestHintRows,CarriedQuestSchema,parseCarriedQuest} from './questSteps.ts';
-import { QuestStorySchema,parseQuestStory,ChapterStoryPresentationSchema,parseChapterStoryPresentation, AdventureContentSchema } from './questStory.ts';
+import { QuestPageCompositionSchema } from './questPageComposition.ts';
+import {QuestServiceActionsSchema,parseQuestServiceActions,QuestHintRowsSchema,parseQuestHintRows} from './questSteps.ts';
+import { QuestStorySchema,parseQuestStory, AdventureContentSchema } from './questStory.ts';
 import { ChapterDirectorSchema,parseChapterDirector } from './chapterDirector.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { AdventurePersistenceSchema,PosedLibrarySchema,QuestTraderSchema } from './namedJsonContracts.ts';
@@ -281,11 +281,8 @@ export interface RegisteredJsonContracts {
   readonly 'models/held-cards.json':{readonly schema:typeof HeldGraphCardsSchema;readonly source:'@wildshard/format/heldArms#HeldGraphCardsSchema'};
   readonly 'quests/interaction-source.json':{readonly schema:typeof QuestInteractionSourceSchema;readonly source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'};
   readonly 'quests/runtime.json':{readonly schema:typeof QuestRuntimeDocumentSchema;readonly source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'};
-  readonly 'quests/content.json':{readonly schema:typeof ChapterViewSchema;readonly source:'@wildshard/format/questPageComposition#ChapterViewSchema'};
-  readonly 'quests/chapters.json':{readonly schema:typeof ChapterStoryPresentationSchema;readonly source:'@wildshard/format/questStory#ChapterStoryPresentationSchema'};
   readonly 'quests/native-spots.json':{readonly schema:typeof NativeQuestServiceSpotsSchema;readonly source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'};
   readonly 'quests/contracts.json':{readonly schema:typeof ContractCatalogueSchema;readonly source:'@wildshard/format/contracts#ContractCatalogueSchema'};
-  readonly 'quests/carried.json':{readonly schema:typeof CarriedQuestSchema;readonly source:'@wildshard/format/questSteps#CarriedQuestSchema'};
   readonly 'quests/panels.json':{readonly schema:typeof QuestPanelCatalogueSchema;readonly source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'};
   readonly 'quests/hints.json':{readonly schema:typeof QuestHintRowsSchema;readonly source:'@wildshard/format/questSteps#QuestHintRowsSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
@@ -336,11 +333,8 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'models/held-cards.json':{schema:HeldGraphCardsSchema,source:'@wildshard/format/heldArms#HeldGraphCardsSchema'},
   'quests/interaction-source.json':{schema:QuestInteractionSourceSchema,source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'},
   'quests/runtime.json':{schema:QuestRuntimeDocumentSchema,source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'},
-  'quests/content.json':{schema:ChapterViewSchema,source:'@wildshard/format/questPageComposition#ChapterViewSchema'},
-  'quests/chapters.json':{schema:ChapterStoryPresentationSchema,source:'@wildshard/format/questStory#ChapterStoryPresentationSchema'},
   'quests/native-spots.json':{schema:NativeQuestServiceSpotsSchema,source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'},
   'quests/contracts.json':{schema:ContractCatalogueSchema,source:'@wildshard/format/contracts#ContractCatalogueSchema'},
-  'quests/carried.json':{schema:CarriedQuestSchema,source:'@wildshard/format/questSteps#CarriedQuestSchema'},
   'quests/panels.json':{schema:QuestPanelCatalogueSchema,source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'},
   'quests/hints.json':{schema:QuestHintRowsSchema,source:'@wildshard/format/questSteps#QuestHintRowsSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
@@ -512,7 +506,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/fabric.json':parseWorldSceneWeld(value);break;
     case 'quests/native-spots.json':parseNativeQuestServiceSpots(value);break;
     case 'quests/contracts.json':parseContractCatalogue(value);break;
-    case 'quests/carried.json':parseCarriedQuest(value);break;
     case 'quests/panels.json':parseQuestPanelCatalogue(value);break;
     case 'quests/hints.json':parseQuestHintRows(value);break;
     case 'world/portals/scene.json':parseWorldScene(value);break;
@@ -528,8 +521,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'quests/story.json':parseQuestStory(value);break;
     case 'quests/interaction-source.json':v.parse(QuestInteractionSourceSchema,value);break;
     case 'quests/runtime.json':v.parse(QuestRuntimeDocumentSchema,value);break;
-    case 'quests/content.json':v.parse(ChapterViewSchema,value);break;
-    case 'quests/chapters.json':parseChapterStoryPresentation(value);break;
     case 'quests/stall.json':v.parse(QuestTraderSchema,value);break;
     case 'quests/achievements.json':parseAchievementCounterData(value);break;
     case 'quests/page-composition.json':v.parse(QuestPageCompositionSchema,value);break;
