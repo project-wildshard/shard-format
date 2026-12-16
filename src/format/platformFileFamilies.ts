@@ -147,7 +147,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/specimenCatalogue#SpecimenBookSchema', reader: 'src/game/loadout/claims.ts' },
   { pattern: /^models\/held-cards\.json$/u, schema: HeldGraphCardsSchema,
     source: '@wildshard/format/heldArms#HeldGraphCardsSchema', reader: 'src/game/models/explorerCatalogue.ts' },
-  { pattern: /^look\/cover-appearance\.json$/u, schema: CoverAppearanceSchema,
+  { pattern: /^look\/(?:cover-appearance|appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: CoverAppearanceSchema,
     source: '@wildshard/format/coverAppearance#CoverAppearanceSchema', reader: 'src/game/looks/coverAppearance.ts' },
   // G1004: Jake approved these exact complete single-user documents.
   { pattern: /^world\/(?:island\/plan-(?:phone|desktop)|baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: BakedPlacementPlanSchema,

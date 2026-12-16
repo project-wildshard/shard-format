@@ -408,7 +408,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^models\/cover-desktop\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
 | `^models\/gear-book\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
 | `^models\/held-cards\.json$` | `@wildshard/format/heldArms#HeldGraphCardsSchema` | nine-dragon-stack |
-| `^look\/cover-appearance\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | pine-hollow |
+| `^look\/(?:cover-appearance\|appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | — |
 | `^world\/(?:island\/plan-(?:phone\|desktop)\|baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | — |
 | `^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | — |
 | `^world\/(?:building-life\|building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | — |
