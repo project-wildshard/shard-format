@@ -83,6 +83,12 @@ export interface NativeAssemblyPlan {
    * `riding.environment` host's place.
    */
   environment?: NativeAssemblyRead;
+  /**
+   * HOST-AUDIT HA17 (0.118): the group runner, a read of the world's native group rows (creatures
+   * `NativeGroupRowsSchema`: its packs and herds, each run by its guest in the zone's module group step, the raid delay,
+   * the bounds and contacts). It stands in the `riding.groups` host's place, after the environment.
+   */
+  groups?: NativeAssemblyRead;
   features: NativeAssemblyFeature[];
 }
 
@@ -155,6 +161,7 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> 
   entries: entriesSchema,
   boot: v.exactOptional(read), field: v.exactOptional(v.strictObject({ rows: read, pond: key })),
   environment: v.exactOptional(read),
+  groups: v.exactOptional(read),
   // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
   features: v.pipe(v.array(feature), v.maxLength(64)),
 }));
