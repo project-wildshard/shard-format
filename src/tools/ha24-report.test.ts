@@ -37,7 +37,7 @@ function shard(slug: string, names: Readonly<Names> = {}): ProductFacts {
 }
 const WATER = {
   kind: 'json',
-  name: 'world/water.json',
+  name: 'world/waters/main.json',
   jsonSchema: {
     $comment: '@wildshard/format/waterWorld#WaterWorldSchema',
   },
@@ -120,8 +120,8 @@ test('a fresh product may add no name the pins lack, families included', (): voi
     [
       'sections world/new',
       'kinds view.new',
-      // HOST-AUDIT HA13 (lane gaps-2, 0.117): world/water.json shares its contract with the world/waters/<id> family
-      String.raw`families ^world\/(?:water|waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$`,
+      // HOST-AUDIT HA13 (lane gaps-2): the world/waters/<id> family; its exact world/water.json went at the delete
+      String.raw`families ^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$`,
     ],
   )
   assert.ok(!done(added))
