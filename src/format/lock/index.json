@@ -1,5 +1,5 @@
 {
- "chainId": "3bfcb81649cd7f9fff84110365c13442d72dcadbce926e1873f70ae9b038d316",
+ "chainId": "4c2fc1225539bc06b83f870efb765a1e3e1f9405619b82cf7fe2307586dedd95",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -372,6 +372,9 @@
   "./lookStyle#lookStyleFileRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./lookStyle#lookStyleRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./lookStyle#styleSourceOf": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./lookWorldRows#lookWorldRowsRules": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./lookWorldRows#toonLookOf": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./lookWorldRows#toonLookRows": "function: behaviour, not a shape (its schema inputs are locked)",
   "./lootBag#lootBagRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./lootEconomy#lootEconomyRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./lootEconomy#parseBarterEconomy": "function: behaviour, not a shape (its schema inputs are locked)",

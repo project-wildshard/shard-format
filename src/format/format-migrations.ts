@@ -33,6 +33,7 @@ import {
 } from './format-migration-prune.ts'
 import { skyLeftovers } from './format-migration-sky-leftovers.ts'
 import { lookStyle } from './format-migration-style.ts'
+import { toonRows } from './format-migration-toon.ts'
 import { seaSwell } from './format-migration-water.ts'
 import { weatherClimate } from './format-migration-weather.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
@@ -104,6 +105,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   modelLibrary,
   weatherClimate,
   skyLeftovers,
+  toonRows,
 ]
 
 /** Whether a file at `version` still needs a step that writes `to`. */

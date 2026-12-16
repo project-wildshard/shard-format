@@ -130,4 +130,4 @@ function paintedLookRules(
   ]
 }
 
-export { paintedLookRules, toonDayRules }
+export { drawsToonDome, paintedLookRules, toonDayRules }

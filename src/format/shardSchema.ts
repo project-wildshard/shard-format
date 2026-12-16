@@ -33,6 +33,8 @@ import { WaterSchema } from './water.ts';
 import { fallRules, WaterFallsSchema } from './water-motion.ts';
 import { shardWaypointRules } from './waypoints.ts';
 import { paintedLookRules, toonDayRules } from './look-day-rules.ts';
+import { LookBackdropSchema, LookGroundSchema, lookWorldRowsRules } from './look-world-rows.ts';
+import type { LookBackdrop, LookGround } from './look-world-rows.ts';
 import { modelLibraryRules } from './model-library.ts';
 import { shardScenePagesRules } from './scene-page-rules.ts';
 import { goodIcons, shardPlayerLevelRules } from './player-level-rules.ts';
@@ -115,7 +117,7 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   map: v.exactOptional(MapSchema),
   requires: RequiresSchema,
   budgets: BudgetsSchema,
-  look: v.strictObject({ families: names, materials: v.optional(MaterialsSchema, {}), familyLooks: v.optional(FamilyLooksSchema, {}), curves: v.exactOptional(MaterialCurvesSchema), samplers: v.exactOptional(TextureSamplersSchema), post: v.exactOptional(PostStackSchema), painted: v.exactOptional(PaintedWorldSchema), sky: v.exactOptional(LookSkySchema), light: v.exactOptional(LookLightSchema), level: v.exactOptional(LookLevelSchema), details: v.exactOptional(LookDetailsSchema), style: v.exactOptional(LookStyleSchema), fields: v.exactOptional(WorldFieldsSchema), grade: lookGrade, clock: v.literal('engine'), day: v.optional(day), dayOverride: v.nullable(channel), keys: v.pipe(v.array(key), v.maxLength(64)) }),
+  look: v.strictObject({ families: names, materials: v.optional(MaterialsSchema, {}), familyLooks: v.optional(FamilyLooksSchema, {}), curves: v.exactOptional(MaterialCurvesSchema), samplers: v.exactOptional(TextureSamplersSchema), post: v.exactOptional(PostStackSchema), painted: v.exactOptional(PaintedWorldSchema), ground: v.exactOptional(LookGroundSchema), backdrop: v.exactOptional(LookBackdropSchema), sky: v.exactOptional(LookSkySchema), light: v.exactOptional(LookLightSchema), level: v.exactOptional(LookLevelSchema), details: v.exactOptional(LookDetailsSchema), style: v.exactOptional(LookStyleSchema), fields: v.exactOptional(WorldFieldsSchema), grade: lookGrade, clock: v.literal('engine'), day: v.optional(day), dayOverride: v.nullable(channel), keys: v.pipe(v.array(key), v.maxLength(64)) }),
   sim: SimSchema,
   state: StateSchema,
   migrations: v.optional(MigrationsSchema, []),
@@ -233,6 +235,8 @@ export interface Shardfile {
     samplers?: v.InferOutput<typeof TextureSamplersSchema>;
     post?: v.InferOutput<typeof PostStackSchema>;
     painted?: v.InferOutput<typeof PaintedWorldSchema>;
+    ground?: LookGround;
+    backdrop?: LookBackdrop;
     sky?: LookSky;
     light?: LookLight;
     level?: LookLevel;
@@ -373,7 +377,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
     errors.push(...parsed.success ? vehicleRules(parsed.output, s) : ['world/vehicles parses']);
   }
   // HOST-AUDIT HA8 (G12): every tag a placed row names is declared, every place rides what is there.
-  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...toonDayRules(sections, s.rows.days), ...paintedLookRules(sections, s.rows.days, s.look.style?.lighting), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...shardEncounterFightRules(s, sections), ...(sections?.has('world/waypoints') === true ? wholeProductRespawnRules(s, sections) : []), ...shardQuestTableRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
+  errors.push(...shardPlaceTagRules(s, sections), ...fallRules(s.falls, s.water), ...shardWaypointRules(sections, s.state), ...toonDayRules(sections, s.rows.days), ...lookWorldRowsRules(s.look, s.rows.days), ...paintedLookRules(sections, s.rows.days, s.look.style?.lighting), ...modelLibraryRules(sections, s.look.materials), ...shardWeatherClimateRules(s, sections), ...shardPopulationRules(s, sections), ...shardScenePagesRules(s, sections), ...shardPlayerLevelRules(s, sections), ...shardBodyRules(s, sections), ...shardEncounterFightRules(s, sections), ...(sections?.has('world/waypoints') === true ? wholeProductRespawnRules(s, sections) : []), ...shardQuestTableRules(s, sections), ...strikeDebrisCatalogueRules({ strikes: debrisStrikes, species: s.rows.species }));
   const harvestItems = new Set((s.items.catalogue ?? []).map((row: Readonly<{ id: string }>): string => row.id));
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');
@@ -537,6 +541,8 @@ interface ShardfileRowsInputFields {
         samplers?: v.InferInput<typeof TextureSamplersSchema>;
         post?: v.InferInput<typeof PostStackSchema>;
         painted?: v.InferInput<typeof PaintedWorldSchema>;
+        ground?: LookGround;
+        backdrop?: LookBackdrop;
         sky?: LookSkyInput;
         light?: LookLightInput;
         level?: LookLevelInput;

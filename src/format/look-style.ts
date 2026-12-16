@@ -48,8 +48,10 @@ import {
 } from 'valibot'
 
 import { GRAPH_FIELD_ID, GRAPH_MASK_CHANNELS } from './graph-style-ops.ts'
+import { RampFogSchema, ShadowRigSchema } from './look-world-rows.ts'
 import { WORLD_FIELD_BYTE_ENTRIES } from './world-field-bytes.ts'
 
+import type { RampFog, ShadowRig } from './look-world-rows.ts'
 import type { WorldFieldEncoding } from './world-field-bytes.ts'
 import type { GenericSchema } from 'valibot'
 
@@ -253,6 +255,10 @@ type LookStyle = {
   costs?: LookCosts
   over?: LookOver[]
   chain?: LookChainPass[]
+  /** HA7 (lane ha7-5): a colour-ramp fog (`look-world-rows.ts`). */
+  fog?: RampFog
+  /** HA7 (lane ha7-5): the shadow rig (`look-world-rows.ts`). */
+  shadows?: ShadowRig
 }
 /** A world-space field over the zone: RGBA cells a graph samples by world position. */
 type WorldField = {
@@ -555,6 +561,8 @@ const LookStyleSchema: GenericSchema<LookStyle, LookStyle> = pipe(
         ),
       ),
     ),
+    fog: exactOptional(RampFogSchema),
+    shadows: exactOptional(ShadowRigSchema),
   }),
   check(
     passesOnWhereCosted,
