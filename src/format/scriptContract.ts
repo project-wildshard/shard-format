@@ -74,7 +74,7 @@ export function decisionModuleContracts(input: ScriptAdmissionRows, files: reado
   if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Duplicate script admission id');
   for (const row of rows) {
     // WASM-HOST H26: a row that reaches module admission names a module it runs, so it must be ABI v2. A program's
-    // names-only '1.0' script descriptor (a v2 program's, in actors/species or player/stealth) never reaches here.
+    // names-only '1.0' script descriptor (a v2 program's, in actors/species) never reaches here.
     if (row.abi === '1.0') { throw retiredDecisionRow(row.id); }
     const file = files.find(value => value.kind === 'wasm' && `blobs/wasm/${value.hash}.wasm` === row.module && (value.path === undefined || value.path === row.module));
     if (file === undefined) throw new Error('Decision script module is not an exact declared Wasm path');

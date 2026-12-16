@@ -2782,8 +2782,8 @@
   },
   "src/format/platformDataSections.ts": {
    "eslint(id-length)": 1,
-   "import(consistent-type-specifier-style)": 23,
-   "import(group-exports)": 27,
+   "import(consistent-type-specifier-style)": 22,
+   "import(group-exports)": 26,
    "import(max-dependencies)": 1,
    "import(no-namespace)": 1,
    "unicorn(filename-case)": 1
@@ -4372,17 +4372,6 @@
    "unicorn(filename-case)": 1,
    "unicorn(max-nested-calls)": 8
   },
-  "src/format/stealth.ts": {
-   "eslint(id-length)": 2,
-   "eslint(no-magic-numbers)": 32,
-   "eslint(sort-vars)": 1,
-   "import(exports-last)": 5,
-   "import(group-exports)": 6,
-   "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 3,
-   "typescript(prefer-readonly-parameter-types)": 1,
-   "unicorn(max-nested-calls)": 47
-  },
   "src/format/stillImage.ts": {
    "eslint(complexity)": 3,
    "eslint(curly)": 38,
@@ -5407,7 +5396,6 @@
   "src/format/standards/format-standards.d.ts",
   "src/format/state.ts",
   "src/format/stateLineage.ts",
-  "src/format/stealth.ts",
   "src/format/stillImage.ts",
   "src/format/streamedCover.ts",
   "src/format/surfaceLooks.ts",

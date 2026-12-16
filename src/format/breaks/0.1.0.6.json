@@ -2268,6 +2268,14 @@
     {
       "path": "./primitives#OUT_OF_SCOPE_HOSTS",
       "noFileChange": "HOST-AUDIT HA20 D (lane ha20), G14: the stealth.entry page kind goes; the senses (actors/senses) carry stealth and play.entry (0.118) does what the row still did (the timed owners take the play's animals, the ride's entry, a shot's landing). Only nalati-grasslands wrote the row (contract users)."
+    },
+    {
+      "path": "./stealth#StealthRowsSchema",
+      "deprecation": "senses.stealth"
+    },
+    {
+      "path": "./stealth#StealthSourcesSchema",
+      "deprecation": "senses.stealth"
     }
   ]
 }

@@ -51,7 +51,6 @@ export type OutputHostSectionName = (typeof OUTPUT_SECTION_FIELDS)[number]['name
 const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   'models/baked-blocks': true,
   'models/displays': true,
-  "player/stealth": true,
   "explore/catalogue": true,
   "look/painted": true,
   "look/keyed-sky": true,

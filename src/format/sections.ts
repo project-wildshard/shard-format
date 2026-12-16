@@ -1,6 +1,5 @@
 import type { CollectionDisplaysRows } from './collectionDisplay.ts';
 import type { ResolvedIslandLibraryRows } from './islandLibrary.ts';
-import type {StealthRows} from './stealth.ts';
 import type { PaintedLookRow } from './paintedLook.ts';
 import type { ExplorerCatalogue } from './explorerCatalogue.ts';
 import type { KeyedSkyStyle } from './keyedSky.ts';
@@ -53,7 +52,6 @@ export interface PlatformSections {
   'models/baked-blocks': ResolvedIslandLibraryRows;
   /** HOST-AUDIT HA11 (G6): display models and their flag-placed keepsakes under a generic name (`collections/displays`'s rows). */
   'models/displays': CollectionDisplaysRows;
-  'player/stealth':StealthRows;
   'view/modules': ViewModuleRow[];
   /** WASM-HOST H13: the ABI v2 modules numeric hosts run. */
   'sim/modules': OwnedSimModuleRows[];

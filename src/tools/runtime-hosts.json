@@ -105,7 +105,7 @@
     },
     "actors/senses": {
       "hosts": [],
-      "note": "HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down."
+      "note": "HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) and the page's crouch answer and touch crouch disc (`crouchDisc`). The old `player/stealth` host and section are deleted (lane ha20-2)."
     },
     "player/levels": {
       "hosts": [],
@@ -122,10 +122,6 @@
     "models/displays": {
       "hosts": ["page CollectionCatalogue"],
       "note": "HOST-AUDIT HA11 (G6, lane dw-books): `collections/displays`'s rows under a generic name; a quest continuation names the section it reads."
-    },
-    "player/stealth": {
-      "hosts": ["page StealthController", "shard-format StealthRowsSchema"],
-      "note": "HOST-AUDIT HA20: read by a `stealth.entry` row only on a product with no `actors/senses`; a senses shard keeps its `stealth.entry` (night, riding, shot reactions) with no `player/stealth`, so the kind requires no section. An engine before the HA20 senses gate (lane ha-engine3) still lists the section for the kind and refuses a plan without it."
     },
     "quests/directors": {
       "hosts": ["both DirectorStageLane"]

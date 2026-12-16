@@ -2806,14 +2806,9 @@ to them (`on`, event ids 21 to 23, [actor, player seat]; ABI 2 rows
 only, as are the world reads `worldLight`, `waterLevel`,
 `weatherShare` and `night`, ids 27 to 30) and a
 `quests/quests` `sense` trigger raises a flag on them. Deprecated with
-no migration: `senses.stealth` (the `player/stealth` section and the
-`stealth.entry` kind). From 0.102.0 a `stealth.entry` row requires no
-`player/stealth`: a senses shard keeps the row for the night, riding
-and the shot's reactions, and the old stealth host stands down. The
-engine must have the HA20 senses gate for that (the first engine
-release after v0.1.134); an older engine still lists the section for
-the kind and refuses a plan without it, so keep `player/stealth` until
-your pinned engine has the gate.
+no migration, and now deleted: `senses.stealth` (the `player/stealth`
+section and the `stealth.entry` kind). Hide on `actors/senses`; the
+night, riding and the shot's reactions are a `play.entry` row.
 
 ### Mounts (the species `mount`, HOST-AUDIT HA17, G9)
 

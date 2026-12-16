@@ -1,7 +1,6 @@
 import { CollectionDisplaysSchema, type CollectionDisplaysRows } from './collectionDisplay.ts';
 import { ResolvedIslandLibrarySchema, type ResolvedIslandLibraryRows } from './islandLibrary.ts';
 import { DeclaredBodyOpsSchema, type DeclaredBodyOpsRows } from './bodySlots.ts';
-import {StealthRowsSchema,type StealthRows} from './stealth.ts';
 import { PaintedLookSchema, type PaintedLookRow } from './paintedLook.ts';
 import { ExplorerCatalogueSchema, type ExplorerCatalogue } from './explorerCatalogue.ts';
 import { KEYED_SKY, type KeyedSkyStyle } from './keyedSky.ts';
@@ -54,7 +53,6 @@ import type { Waypoints } from './waypoints.ts';
 export interface PlatformDataSections {
   'models/baked-blocks': ResolvedIslandLibraryRows;
   'models/displays': CollectionDisplaysRows;
-  'player/stealth':StealthRows;
   'explore/catalogue': ExplorerCatalogue;
   'look/painted': PaintedLookRow;
   'look/keyed-sky': KeyedSkyStyle;
@@ -101,7 +99,6 @@ export interface PlatformDataSections {
 export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSections]: { readonly schema: v.GenericSchema<unknown, PlatformDataSections[Name]> } }> = {
   'models/baked-blocks': { schema: ResolvedIslandLibrarySchema },
   'models/displays': { schema: CollectionDisplaysSchema },
-  'player/stealth':{schema:StealthRowsSchema},
   'explore/catalogue': { schema: ExplorerCatalogueSchema },
   'look/painted': { schema: PaintedLookSchema },
   'look/keyed-sky': { schema: KEYED_SKY },
@@ -148,7 +145,6 @@ export const CLIENT_ENVELOPE_SECTIONS: { readonly 'world/movers': { readonly sch
 export type PlatformDataSectionName = keyof PlatformDataSections;
 
 /** Parse the named section without treating its plain payload as fields of the v1 Shardfile. */
-export function parsePlatformDataSection(name:'player/stealth',value:unknown):StealthRows;
 export function parsePlatformDataSection(name: 'explore/catalogue', value: unknown): ExplorerCatalogue;
 export function parsePlatformDataSection(name: 'look/painted', value: unknown): PaintedLookRow;
 export function parsePlatformDataSection(name: 'look/keyed-sky', value: unknown): KeyedSkyStyle;

@@ -396,7 +396,6 @@
     "./standaloneControl": "./src/format/standaloneControl.ts",
     "./state": "./src/format/state.ts",
     "./stateLineage": "./src/format/stateLineage.ts",
-    "./stealth": "./src/format/stealth.ts",
     "./stillImage": "./src/format/stillImage.ts",
     "./streamedCover": "./src/format/streamedCover.ts",
     "./surfaceLooks": "./src/format/surfaceLooks.ts",

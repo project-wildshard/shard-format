@@ -445,7 +445,6 @@
     "look/painted": ["far-reach", "sunscar-dunes"],
     "look/toon": ["driftwood-isle"],
     "models/island-library": ["driftwood-isle"],
-    "player/stealth": ["nalati-grasslands"],
     "quests/directors": ["far-reach", "nine-dragon-stack", "sunscar-dunes"],
     "quests/host": [
       "driftwood-isle",

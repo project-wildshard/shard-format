@@ -91,9 +91,6 @@ world.senses({
 
 ## Live user
 
-None yet: no pin declares `actors/senses`. HA20's planned first user
-is Nalati, whose sneaking moves here from the deprecated
-`player/stealth` section. Its `stealth.entry` row stays (the night,
-riding and the shot's reactions) and from 0.102.0 needs no
-`player/stealth`, on an engine with the HA20 senses gate (after
-engine v0.1.134; an older engine still refuses the plan without it).
+Nalati, whose sneaking moved here from the old `player/stealth`
+section. That section and its `stealth.entry` kind are deleted: the
+night, riding and the shot's reactions are `play.entry`'s (HA20).
