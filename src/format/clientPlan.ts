@@ -21,8 +21,12 @@ import { ClientHeldMeleeSchema, ClientQuestPageSchema, ClientPlayerEnterSchema, 
 const finite=v.pipe(v.number(),v.finite()),rgb=v.tuple([finite,finite,finite]);
 const label=v.pipe(v.string(),v.minLength(1),v.maxLength(512));
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128), v.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u));
+// HOST-AUDIT HA19 (lane dw-quests, 0.118): a page's entry row names its composition `file` or `pages` row (`table`), once
+const pageFile = v.exactOptional(label), pageRow = v.exactOptional(id);
+const questContinuationRow = v.pipe(v.strictObject({ kind: v.literal('quest.continuation'), file: pageFile, table: pageRow }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
+const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
 // HOST-AUDIT HA22 (HA11, HA13): a quest composition's figure rows, and the catalogue and model rows it reads them by
-const questFigureFiles=v.strictObject({ file: label, draws: id, catalogue: v.exactOptional(label), models: v.exactOptional(label) });
+const questFigureFiles=v.strictObject({ file: pageFile, draws: id, catalogue: v.exactOptional(label), models: v.exactOptional(label) });
 /** A page-mode texture cap (game/shard/pagePolicy pageModeCap): inputs through `through` are held to `max`. */
 const PageCapSchema = v.strictObject({ through: v.pipe(finite, v.minValue(0)), max: v.pipe(finite, v.minValue(0)) });
 const attribute = v.pipe(v.string(), v.minLength(1), v.maxLength(64), v.regex(/^[_a-zA-Z][_a-zA-Z0-9]*$/u));
@@ -117,15 +121,16 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('taming.entry'), riding: id, publish: id, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('elite.entry'), owner: id, adventure: id, body: id, rock: v.strictObject({ x: finite, z: finite, top: finite }), taming: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('quest.chapter-view'), chapterView: label, story: label, arena: id, fight: id, taming: v.exactOptional(id) }),
-  v.strictObject({ kind: v.literal('quest.continuation'), file: label }),
+  questContinuationRow,
   v.strictObject({ kind: v.literal('quest.views'), file: label }),
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
-  v.strictObject({ kind: v.literal('quest.world'), file: label, ambient: v.exactOptional(id) }),
+  questWorldRow,
   v.strictObject({ kind: v.literal('quest.reference'), id }),
   // HOST-AUDIT HA19 (0.117): `table` names the quest table's `pages` row in place of the page composition `file`
   v.strictObject({ kind: v.literal('quest.composition'), id, file: v.exactOptional(label), table: v.exactOptional(id),
     equipment: v.exactOptional(v.strictObject({ ranged: id, animals: id, sounds: id })),
     // HOST-AUDIT HA22 (HA11, HA13): the row names its figure catalogue and model rows; absent, the old fixed names
+    // HOST-AUDIT HA19 (lane dw-quests, 0.118): figures with no `file` read the composition's own page rows
     figures: v.exactOptional(questFigureFiles), reference: v.exactOptional(id) }),
   // HOST-AUDIT HA19 (0.117): `spawn` names the quest table's spawn row in place of the runtime file's `spawns`
   v.strictObject({ kind: v.literal('quest.spawns'), id, source: v.exactOptional(QuestRuntimeFileSchema), spawn: v.exactOptional(id), quest: id, animals: id, sounds: id }),
@@ -188,11 +193,11 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
   taming?: string; } | { kind: 'quest.chapter-view'; chapterView: string; story: string; arena: string; fight:
-  string; taming?: string; } | { kind: 'quest.continuation'; file: string; } | { kind: 'quest.views'; file:
+  string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
-  } | { kind: 'quest.world'; file: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
+  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
   kind: 'quest.composition'; id: string; file?: string; table?: string; equipment?: { ranged: string; animals: string; sounds:
-  string; }; figures?: { file: string; draws: string; catalogue?: string; models?: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
+  string; }; figures?: { file?: string; draws: string; catalogue?: string; models?: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
   string; source?: string; spawn?: string; quest: string; animals: string; sounds: string; } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferInput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
   v.InferInput<typeof WaterSurfaceSchema>; draw: { grid: { phone: v.InferInput<typeof BakedSourceSchema>;
@@ -248,11 +253,11 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
   taming?: string; } | { kind: 'quest.chapter-view'; chapterView: string; story: string; arena: string; fight:
-  string; taming?: string; } | { kind: 'quest.continuation'; file: string; } | { kind: 'quest.views'; file:
+  string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
-  } | { kind: 'quest.world'; file: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
+  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
   kind: 'quest.composition'; id: string; file?: string; table?: string; equipment?: { ranged: string; animals: string; sounds:
-  string; }; figures?: { file: string; draws: string; catalogue?: string; models?: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
+  string; }; figures?: { file?: string; draws: string; catalogue?: string; models?: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
   string; source?: string; spawn?: string; quest: string; animals: string; sounds: string; } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferOutput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
   v.InferOutput<typeof WaterSurfaceSchema>; draw: { grid: { phone: v.InferOutput<typeof BakedSourceSchema>;

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
+import { ClientFeatureSchema } from './clientPlan.ts'
 import {
   QuestTableDiscoverySchema,
   QuestTableHintsSchema,
@@ -96,4 +97,28 @@ test('dw-quests 0.118: the generic page parts name no zone word', (): void => {
       /\b(?<word>driftwood|castaway|captain|zipline|sailor|barrel|gulls?|wreck|isle)\b/iu,
     )
   }
+})
+
+const plan = (row: Json): boolean => safeParse(ClientFeatureSchema, row).success
+
+test('dw-quests 0.118: the entry rows that read a page name its table row in place of its file', (): void => {
+  for (const kind of ['quest.continuation', 'quest.world']) {
+    expect(plan({ kind, table: 'isle.page' }), kind).toBe(true)
+    expect(plan({ kind, file: 'quests/page-composition.json' }), kind).toBe(
+      true,
+    )
+    expect(plan({ kind }), kind).toBe(false)
+    expect(
+      plan({ kind, file: 'quests/page-composition.json', table: 'isle.page' }),
+      kind,
+    ).toBe(false)
+  }
+  expect(
+    plan({
+      kind: 'quest.composition',
+      id: 'isle.page',
+      table: 'isle.page',
+      figures: { draws: 'draws' },
+    }),
+  ).toBe(true)
 })
