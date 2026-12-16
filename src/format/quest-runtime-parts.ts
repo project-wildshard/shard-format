@@ -38,12 +38,13 @@ interface Condition {all?:string[];any?:string[];none?:string[]}
 /** HA19 (0.117): a quest's step rules, what a talk, a follow or a kill does (`questSteps.ts`'s rows, under an id). */
 export interface QuestTableStepRules {id:string;rules:v.InferOutput<typeof QuestStepRowsSchema>;decision?:QuestStepDecision}
 /** HA19 quest-wasm (0.118): the zone's step decision. The engine asks the zone's compiled program, on the signal its
- *  `signals` row names for a finished talk, follow or kill, with the flags its `observations` read; each channel the
- *  program answers non-zero commits that channel's `actions`, in the row's order. The program decides the conditions;
- *  the rows hold the rewards. It covers every signal step of `rules` (each with a target) and nothing else. */
+ *  `signals` row names for a finished talk, follow or kill, with the flags its `observations` read; each of that
+ *  signal's `actions` channels the program answers non-zero commits its effects, in the row's order. The program
+ *  decides the conditions; the rows hold the rewards. Actions are keyed by signal, so signals may share a channel (a
+ *  zone's frame may have no channel to spare). It covers every signal step of `rules` (each with a target) only. */
 export interface QuestStepDecision {
   program:ReturnProgramDocumentInput;signals:Record<string,{kind:QuestStepSignalKind;target:string}>;
-  observations:Record<string,{source:{flag:string};on?:string}>;actions:Record<string,QuestEffect[]>;
+  observations:Record<string,{source:{flag:string};on?:string}>;actions:Record<string,Record<string,QuestEffect[]>>;
 }
 export const QUEST_STEP_SIGNAL_KINDS=['talk','kill','collect','lead','follow','interact'] as const;
 export type QuestStepSignalKind=(typeof QUEST_STEP_SIGNAL_KINDS)[number];
@@ -51,11 +52,12 @@ const declared=(program:ReturnProgramDocumentInput,kind:'signals'|'fields'|'chan
 export const QuestStepDecisionSchema:v.GenericSchema<unknown,QuestStepDecision>=v.pipe(v.strictObject({program:ReturnProgramWireDocumentSchema,
   signals:v.pipe(v.record(id,v.strictObject({kind:v.picklist(QUEST_STEP_SIGNAL_KINDS),target:id})),v.maxEntries(64)),
   observations:v.pipe(v.record(id,v.strictObject({source:v.strictObject({flag:id}),on:v.exactOptional(id)})),v.maxEntries(64)),
-  actions:v.pipe(v.record(id,v.pipe(v.array(QuestEffectSchema),v.minLength(1),v.maxLength(32))),v.maxEntries(64))}),
+  actions:v.pipe(v.record(id,v.pipe(v.record(id,v.pipe(v.array(QuestEffectSchema),v.minLength(1),v.maxLength(32))),v.maxEntries(8))),v.maxEntries(64))}),
   v.check(row=>Object.values(row.observations).every(entry=>entry.on===undefined||Object.hasOwn(row.signals,entry.on)),'A step observation names a decision signal'),
+  v.check(row=>Object.keys(row.actions).every(signal=>Object.hasOwn(row.signals,signal)),'Step actions are keyed by a decision signal'),
   v.check(row=>new Set(Object.values(row.signals).map(entry=>`${entry.kind} ${entry.target}`)).size===Object.keys(row.signals).length,'One decision signal a step signal'),
   v.check(row=>{const signals=declared(row.program,'signals'),fields=declared(row.program,'fields'),channels=declared(row.program,'channels');
-    return Object.keys(row.signals).every(name=>signals.has(name))&&Object.keys(row.observations).every(name=>fields.has(name))&&Object.keys(row.actions).every(name=>channels.has(name));},
+    return Object.keys(row.signals).every(name=>signals.has(name))&&Object.keys(row.observations).every(name=>fields.has(name))&&Object.values(row.actions).every(actions=>Object.keys(actions).every(name=>channels.has(name)));},
   'A step decision names only what its program declares'));
 const stepSignal=(row:QuestTableStepRules['rules']['steps'][number]):string|null=>(QUEST_STEP_SIGNAL_KINDS as readonly string[]).includes(row.kind)&&'target' in row&&row.target!==undefined?`${row.kind} ${row.target}`:null;
 export const QuestTableStepRulesSchema:v.GenericSchema<unknown,QuestTableStepRules>=v.pipe(v.strictObject({id,rules:QuestStepRowsSchema,decision:v.exactOptional(QuestStepDecisionSchema)}),

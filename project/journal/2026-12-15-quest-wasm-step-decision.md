@@ -16,4 +16,9 @@ no guards, and every name it uses is declared by its program. Waits,
 go-tos and deliveries need a clock, a position or a pack, so a decision
 does not cover them; no zone has them on a decision today.
 
+Then Pine's frame said no: with the King's law folded into life, the
+module declares 256 of 256 channels. So actions are keyed by signal,
+then channel, and signals may share one channel. Pine's chain answers on
+life's `accept` for both its steps and adds no channel.
+
 Additive: no zone's row changes until it names a decision.

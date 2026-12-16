@@ -32,12 +32,12 @@ const DECISION: Json = {
   program: program({ signals: ['quest.talkKeeper', 'quest.followGuide'], fields: ['quest.thanked'], channels: ['quest.pay', 'quest.walk'] }),
   signals: { 'quest.talkKeeper': { kind: 'talk', target: 'keeper' }, 'quest.followGuide': { kind: 'follow', target: 'guide' } },
   observations: { 'quest.thanked': { source: { flag: 'thanked' }, on: 'quest.talkKeeper' } },
-  actions: { 'quest.pay': [{ kind: 'flag', flag: 'paid' }], 'quest.walk': [{ kind: 'flag', flag: 'followed' }] },
+  actions: { 'quest.talkKeeper': { 'quest.pay': [{ kind: 'flag', flag: 'paid' }] }, 'quest.followGuide': { 'quest.pay': [{ kind: 'flag', flag: 'followed' }] } },
 }
 const admits = (decision: Json | undefined, rules: Json = RULES): boolean =>
   safeParse(QuestTableStepRulesSchema, { id: 'hollow', rules, ...(decision === undefined ? {} : { decision }) }).success
 
-test('quest-wasm 0.118: a step rules row admits its zone decision', (): void => {
+test('quest-wasm 0.118: a step rules row admits its zone decision, signals sharing a channel', (): void => {
   expect(admits(undefined)).toBe(true)
   expect(admits(DECISION)).toBe(true)
 })
@@ -54,7 +54,8 @@ test('quest-wasm 0.118: the decision covers each signal step once, with a target
 
 test('quest-wasm 0.118: the decision names only what its program declares', (): void => {
   expect(admits({ ...DECISION, observations: { 'quest.other': { source: { flag: 'thanked' } } } })).toBe(false)
-  expect(admits({ ...DECISION, actions: { ...(DECISION['actions'] as Json), 'quest.extra': [{ kind: 'flag', flag: 'x' }] } })).toBe(false)
+  expect(admits({ ...DECISION, actions: { 'quest.talkKeeper': { 'quest.extra': [{ kind: 'flag', flag: 'x' }] } } })).toBe(false)
+  expect(admits({ ...DECISION, actions: { 'quest.elsewhere': { 'quest.pay': [{ kind: 'flag', flag: 'x' }] } } })).toBe(false)
   expect(admits({ ...DECISION, observations: { 'quest.thanked': { source: { flag: 'thanked' }, on: 'quest.nothing' } } })).toBe(false)
-  expect(admits({ ...DECISION, actions: { 'quest.pay': [] } })).toBe(false)
+  expect(admits({ ...DECISION, actions: { 'quest.talkKeeper': { 'quest.pay': [] } } })).toBe(false)
 })
