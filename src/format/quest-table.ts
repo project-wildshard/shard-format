@@ -46,6 +46,8 @@
  *   files (HA19, 0.117), one row each in the file's own words (`quest-page-parts.ts`): a stall's catalogue, the page's
  *   service actions, a chapter's director, the story, the page interaction programs and the page composition itself.
  *   A page row names them by id (`table`, a page's `row`, a plan row's `table`), so no zone ships a quest page file.
+ * - **interactionSources**, **discoveries**, **hintSets**: the rest of a page's named files (HA19, 0.118), the same way:
+ *   its interaction source (interactables and prompt spots), its discovery list and its first hints.
  *
  * What a quest does (a photo, a scan, a sabotage, a fallback) is the zone's WASM on a quest-bound decision row, which
  * raises the flags these rows read. Plain data and checks.
@@ -77,6 +79,9 @@ import { PlaceIdSchema } from './place-tags.ts'
 import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
 import {
   QuestTableDirectorSchema,
+  QuestTableDiscoverySchema,
+  QuestTableHintsSchema,
+  QuestTableInteractionSourceSchema,
   QuestTablePageSchema,
   QuestTablePageInteractionsSchema,
   QuestTableServicesSchema,
@@ -96,6 +101,9 @@ import type { ContractCatalogue } from './contracts.ts'
 import type { SpawnConditionParts } from './population.ts'
 import type {
   QuestTableDirector,
+  QuestTableDiscovery,
+  QuestTableHints,
+  QuestTableInteractionSource,
   QuestTablePage,
   QuestTablePageInteractions,
   QuestTableServices,
@@ -330,6 +338,9 @@ type QuestTable = {
   stories?: QuestTableStory[]
   pageInteractions?: QuestTablePageInteractions[]
   pages?: QuestTablePage[]
+  interactionSources?: QuestTableInteractionSource[]
+  discoveries?: QuestTableDiscovery[]
+  hintSets?: QuestTableHints[]
 }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
@@ -849,6 +860,11 @@ function questTableEntries(
       partRows(QuestTablePageInteractionsSchema, MAX_PAGES),
     ),
     pages: exactOptional(partRows(QuestTablePageSchema, ONE)),
+    interactionSources: exactOptional(
+      partRows(QuestTableInteractionSourceSchema, ONE),
+    ),
+    discoveries: exactOptional(partRows(QuestTableDiscoverySchema, ONE)),
+    hintSets: exactOptional(partRows(QuestTableHintsSchema, ONE)),
   }
 }
 

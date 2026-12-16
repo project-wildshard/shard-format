@@ -13,9 +13,10 @@ import {
 import { ChapterDirectorSchema } from './chapterDirector.ts'
 import { QuestTraderSchema } from './namedJsonContracts.ts'
 import { QuestPageInteractionsSchema } from './questInteractions.ts'
+import { QuestInteractionSourceSchema } from './questInteractionSource.ts'
 import { QuestPageCompositionSchema } from './questPageComposition.ts'
-import { QuestServiceActionsSchema } from './questSteps.ts'
-import { QuestStorySchema } from './questStory.ts'
+import { QuestHintRowsSchema, QuestServiceActionsSchema } from './questSteps.ts'
+import { AdventureContentSchema, QuestStorySchema } from './questStory.ts'
 
 import type { GenericSchema } from 'valibot'
 
@@ -118,6 +119,32 @@ const QuestTablePageSchema: GenericSchema<unknown, QuestTablePage> =
     entry: exactOptional(QuestTablePageEntrySchema),
   })
 
+// HOST-AUDIT HA19 (lane dw-quests, 0.118): the rest of a quest page's named files, one row each in the file's own schema
+/** A page's interaction source, the interactables and their prompt spots (the assembly file's rows); the server
+ *  composition reads its interactables by section path. */
+interface QuestTableInteractionSource {
+  id: string
+  source: unknown
+}
+const QuestTableInteractionSourceSchema: GenericSchema<
+  unknown,
+  QuestTableInteractionSource
+> = strictObject({ id, source: QuestInteractionSourceSchema })
+/** A page's discovery list, its places and counted finds (the discovery file's rows). */
+interface QuestTableDiscovery {
+  id: string
+  discovery: unknown
+}
+const QuestTableDiscoverySchema: GenericSchema<unknown, QuestTableDiscovery> =
+  strictObject({ id, discovery: AdventureContentSchema })
+/** A page's first hints, what it scans for and says (the hints file's rows). */
+interface QuestTableHints {
+  id: string
+  hints: unknown
+}
+const QuestTableHintsSchema: GenericSchema<unknown, QuestTableHints> =
+  strictObject({ id, hints: QuestHintRowsSchema })
+
 export {
   QuestTableStallSchema,
   QuestTableServicesSchema,
@@ -126,6 +153,9 @@ export {
   QuestTablePageInteractionsSchema,
   QuestTablePageEntrySchema,
   QuestTablePageSchema,
+  QuestTableInteractionSourceSchema,
+  QuestTableDiscoverySchema,
+  QuestTableHintsSchema,
 }
 export type {
   QuestTableStall,
@@ -135,4 +165,7 @@ export type {
   QuestTablePageInteractions,
   QuestTablePageEntry,
   QuestTablePage,
+  QuestTableInteractionSource,
+  QuestTableDiscovery,
+  QuestTableHints,
 }

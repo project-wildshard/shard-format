@@ -3074,7 +3074,7 @@
    "import(group-exports)": 4,
    "import(no-namespace)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 10
+   "unicorn(max-nested-calls)": 5
   },
   "src/format/questFigures.ts": {
    "eslint(capitalized-comments)": 5,

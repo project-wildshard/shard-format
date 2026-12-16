@@ -9,13 +9,15 @@
   "./questContinuation#QuestContinuationSchema>2.cosmetics.models": {"type":"record","expects":"Object","pipe":[{"kind":"validation","type":"max_entries","expects":"<=32","requirement":32}]},
   "./questContinuation#QuestContinuationSchema>2.cosmetics.models{k}": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
   "./questContinuation#QuestContinuationSchema>2.cosmetics.models{v}": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
-  "./questContinuation#QuestContinuationSchema>2.loot": {"type":"strict_object","expects":"Object"},
+  "./questContinuation#QuestContinuationSchema>2.loot": {"type":"strict_object","expects":"Object","pipe":[{"kind":"validation","type":"check","expects":null,"requirement":"fn:31f7ab7bfde86c8f"}]},
   "./questContinuation#QuestContinuationSchema>2.loot.bag": {"type":"exact_optional","expects":"unknown"},
   "./questContinuation#QuestContinuationSchema>2.loot.bag?": {"ref":"./lootBag#LootBagSchema"},
   "./questContinuation#QuestContinuationSchema>2.loot.before": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64}]},
   "./questContinuation#QuestContinuationSchema>2.loot.before[]": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
   "./questContinuation#QuestContinuationSchema>2.loot.id": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
   "./questContinuation#QuestContinuationSchema>2.loot.minimap": {"type":"boolean","expects":"boolean"},
-  "./questContinuation#QuestContinuationSchema>2.loot.shop": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.loot.shop": {"type":"exact_optional","expects":"string"},
+  "./questContinuation#QuestContinuationSchema>2.loot.shop?": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"},
+  "./questContinuation#QuestContinuationSchema>2.loot.stall": {"ref":"./questContinuation#QuestContinuationSchema>2.loot.shop"},
   "./questContinuation#QuestContinuationSchema>2.quest": {"ref":"./questContinuation#QuestContinuationSchema>2.collection"}
 }
