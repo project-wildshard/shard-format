@@ -73,8 +73,14 @@ export interface NativeAssemblyPlan {
   entries: { walk?: unknown; fresh?: { omit: string[] }; proven?: { lanes: number; steps: number; portalTransfers: number } };
   /** A native riding world's admitted boot rows. */
   boot?: NativeAssemblyRead;
-  /** A native riding world's field and its named masks. */
-  field?: { rows: NativeAssemblyRead; pond: string };
+  /**
+   * A native riding world's field and its named masks. `environment` (HOST-AUDIT HA17, 0.118): the field's environment
+   * brain, an `actors/return-scripts` program row that answers `grassWind` (channels `grassWindX`, `grassWindZ`,
+   * `grassWindStrength`: the wind the world starts in) and `grassHeight` (fields `grassBase`, `grassAmount`: the standing
+   * grass and its trampled share; channel `grassHeight`: the height the senses see). It stands in the
+   * `riding.environment` host's place.
+   */
+  field?: { rows: NativeAssemblyRead; pond: string; environment?: NativeAssemblyRead };
   features: NativeAssemblyFeature[];
 }
 
@@ -145,7 +151,7 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> 
   bake: v.exactOptional(bakeSchema),
   collision: v.exactOptional(collisionSchema),
   entries: entriesSchema,
-  boot: v.exactOptional(read), field: v.exactOptional(v.strictObject({ rows: read, pond: key })),
+  boot: v.exactOptional(read), field: v.exactOptional(v.strictObject({ rows: read, pond: key, environment: v.exactOptional(read) })),
   // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
   features: v.pipe(v.array(feature), v.maxLength(64)),
 }));

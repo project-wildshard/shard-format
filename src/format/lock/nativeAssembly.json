@@ -261,6 +261,8 @@
   "./nativeAssembly#NativeAssemblySchema>2.features[]|9.policy": {"ref":"./nativeAssembly#NativeAssemblySchema>2.bake?.owners?"},
   "./nativeAssembly#NativeAssemblySchema>2.field": {"type":"exact_optional","expects":"Object"},
   "./nativeAssembly#NativeAssemblySchema>2.field?": {"type":"strict_object","expects":"Object"},
+  "./nativeAssembly#NativeAssemblySchema>2.field?.environment": {"type":"exact_optional","expects":"Object"},
+  "./nativeAssembly#NativeAssemblySchema>2.field?.environment?": {"ref":"./nativeAssembly#NativeAssemblySchema>2.bake?.owners?"},
   "./nativeAssembly#NativeAssemblySchema>2.field?.pond": {"ref":"./nativeAssembly#NativeAssemblySchema>2.bake?.colliders[]"},
   "./nativeAssembly#NativeAssemblySchema>2.field?.rows": {"ref":"./nativeAssembly#NativeAssemblySchema>2.bake?.owners?"},
   "./nativeAssembly#NativeAssemblySchema>2.kind": {"type":"literal","expects":"\"native-assembly\"","literal":"native-assembly"},
