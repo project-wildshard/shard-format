@@ -237,7 +237,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `held.ranged-feel` | view | — | `installHeldRangedFeel` | — | — |
 | `held.ranged-page` | both | `heldRanged` | `installEntryRangedPage`, `prepareRangedPage` | `held/finishes` | pine-hollow |
 | `light.emitters` | view | — | `installLightEmitters` | `world/scenes` | glowfen, sunscar-dunes |
-| `look.painterly` | view | — | `setPainterlyLook` | — | nalati-grasslands |
 | `motion.channels` | view | — | `installSceneMotion` | `world/scenes` | far-reach, sunscar-dunes |
 | `page.life` | view | — | `installClientPageLife` | — | — |
 | `play.entry` | view | — | `installClientPlayEntry` | — | — |

@@ -20,7 +20,7 @@ import { EasedFieldsSchema } from './easedFields.ts';
 import { SceneMotionSchema } from './sceneMotion.ts';
 import { ClientHeldMeleeSchema, ClientQuestPageSchema, ClientPlayerEnterSchema, ClientBossTelegraphSchema } from './clientNative.ts';
 
-const finite=v.pipe(v.number(),v.finite()),rgb=v.tuple([finite,finite,finite]);
+const finite=v.pipe(v.number(),v.finite());
 const label=v.pipe(v.string(),v.minLength(1),v.maxLength(512));
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128), v.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u));
 // HOST-AUDIT HA19 (lane dw-quests, 0.118): a page's entry row names its composition `file` or `pages` row (`table`), once; (lane nal-quests) a chapter view its two files or its `chapterViews` row
@@ -124,7 +124,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('held.cosmetics') }),
   v.strictObject({ kind: v.literal('held.ranged-feel') }),
   v.strictObject({kind:v.literal('bag.finds'),id,quest:id,file:label}),
-  v.strictObject({kind:v.literal('look.painterly'),shadeTint:rgb,rimColor:rgb,wind:v.strictObject({x:finite,z:finite,strength:finite})}),
   v.strictObject({ kind: v.literal('audio.scene') }),
   // G571: a shard's declared weather and its ambient life (HOST-AUDIT HA12: its page is `world.scene-page`)
   v.strictObject({ kind: v.literal('weather.forest'), file: label, owner: v.exactOptional(id), hud: v.exactOptional(v.literal(true)) }),
@@ -189,8 +188,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   blurb: string; icon: string; art: string; file: string; } | { kind: 'held.claims.prepare'; id: string;
   source?: { slots: string; library: string; }; } | { kind: 'held.claims.install'; claims: string; preparation?: 'kit' | 'world'; } |
   { kind: 'portal.ride'; rows: v.InferInput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
-  kind: 'bag.finds'; id: string; quest: string; file: string; } | { kind: 'look.painterly'; shadeTint: [number,
-  number, number]; rimColor: [number, number, number]; wind: { x: number; z: number; strength: number; }; } | {
+  kind: 'bag.finds'; id: string; quest: string; file: string; } | {
   kind: 'audio.scene'; } | { kind: 'world.scene-page'; file: string; interior?: { file: string; cap: { shard: ({ through: number; max: number; }) |
   null; grid: ({ through: number; max: number; }) | null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
@@ -245,8 +243,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   blurb: string; icon: string; art: string; file: string; } | { kind: 'held.claims.prepare'; id: string;
   source?: { slots: string; library: string; }; } | { kind: 'held.claims.install'; claims: string; preparation?: 'kit' | 'world'; } |
   { kind: 'portal.ride'; rows: v.InferOutput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
-  kind: 'bag.finds'; id: string; quest: string; file: string; } | { kind: 'look.painterly'; shadeTint: [number,
-  number, number]; rimColor: [number, number, number]; wind: { x: number; z: number; strength: number; }; } | {
+  kind: 'bag.finds'; id: string; quest: string; file: string; } | {
   kind: 'audio.scene'; } | { kind: 'world.scene-page'; file: string; interior?: { file: string; cap: { shard: ({ through: number; max: number; }) |
   null; grid: ({ through: number; max: number; }) | null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {

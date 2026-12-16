@@ -5,6 +5,10 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { deprecationsUsed } from './deprecations.ts'
+import {
+  deletedFieldsIn,
+  mendDeletedFields,
+} from './format-migration-deleted.ts'
 import { lookStyle } from './format-migration-style.ts'
 import { GRAPH_STYLE_OPS } from './graph-style-ops.ts'
 import {
@@ -675,4 +679,36 @@ test('Codex HA7 r3: an old pair keeps two items, numbers or not past them', (): 
   expect(look.style.lighting.params['rim']).toEqual([1, 0.9, 0.7])
   expect(look.style.lighting.params['rimBack']).toEqual([0.2, 0.9])
   expect(look.style.lighting.params['rimSide']).toEqual([0.1, 0.3])
+})
+
+test('HA7 delete: a copy with the painterly page row gets its style, and the row leaves both plans', (): void => {
+  const row = {
+    kind: 'look.painterly',
+    shadeTint: [0.1, 0.16, 0.36],
+    rimColor: [1.5, 1.28, 0.95],
+    wind: { x: 1, z: 0.35, strength: 1 },
+  }
+  const shard = shardOf({
+    'look/look': fixture.before.sections['look/look'],
+    'client/plan': { version: 1, features: [row, { kind: 'audio.scene' }] },
+    'server/plan': { version: 1, features: [row, { kind: 'audio.scene' }] },
+  })
+  expect(deletedFieldsIn(shard)).toEqual(['ha7-delete-painterly-page'])
+  expect(mendDeletedFields(shard)).toEqual(['ha7-delete-painterly-page'])
+  expect(deletedFieldsIn(shard)).toEqual([])
+  for (const name of ['client/plan', 'server/plan']) {
+    expect(shard.sections.get(name)).toEqual({
+      version: 1,
+      features: [{ kind: 'audio.scene' }],
+    })
+  }
+  expect(
+    (shard.sections.get('look/look') as { look: { style: unknown } }).look
+      .style,
+  ).toEqual({
+    lighting: {
+      preset: 'painterly',
+      params: { shade: [0.1, 0.16, 0.36], rim: [1.5, 1.28, 0.95] },
+    },
+  })
 })

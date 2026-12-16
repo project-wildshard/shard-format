@@ -1,4 +1,4 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types, eslint/max-lines -- a step edits the shard it is handed, in place; the step, its legacy readers and its deprecations read as one
+// oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place; the step, its legacy readers and its deprecations read as one
 /**
  * HOST-AUDIT HA7 (G5, J486): one look style. A shard whose light model lives in a look section of its own (`look/toon`'s
  * `lighting`, `look/painted`'s `look.light`) or in a client page feature (`look.painterly`) gets the same model as
@@ -259,27 +259,6 @@ const STYLE_DEPRECATIONS: readonly StyleDeprecation[] = [
       const painted = shard.sections.get('look/painted')
       const look = isRecord(painted) ? painted['look'] : undefined
       return isRecord(look) && look['light'] !== undefined
-    },
-  },
-  {
-    id: 'look.painterly-page',
-    path: 'client/plan feature look.painterly (HOST-AUDIT HA7, G5)',
-    since: CURRENT,
-    replacement:
-      'look/look look.style.lighting: the painterly preset and its params',
-    migration: 'ha7-look-style',
-    uses: (
-      shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
-    ): boolean => {
-      const plan = shard.sections.get('client/plan')
-      const features = isRecord(plan) ? plan['features'] : undefined
-      return (
-        Array.isArray(features) &&
-        features.some(
-          (row: unknown): boolean =>
-            isRecord(row) && row['kind'] === 'look.painterly',
-        )
-      )
     },
   },
   {

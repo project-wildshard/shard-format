@@ -49,7 +49,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'held.ranged-feel': VIEW,
     'held.ranged-page': both('heldRanged'),
     'light.emitters': VIEW,
-    'look.painterly': VIEW,
     'motion.channels': VIEW,
     'page.life': VIEW,
     'player.enter': both('fallFloor'),

@@ -369,10 +369,6 @@
       "page": ["installLightEmitters"],
       "reads": ["world/scenes"]
     },
-    "look.painterly": {
-      "page": ["setPainterlyLook"],
-      "reads": []
-    },
     "motion.channels": {
       "page": ["installSceneMotion"],
       "reads": ["world/scenes"]

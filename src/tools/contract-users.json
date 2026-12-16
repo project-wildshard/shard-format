@@ -1266,7 +1266,6 @@
     "held.melee": ["far-reach", "sunscar-dunes"],
     "held.ranged-page": ["pine-hollow"],
     "light.emitters": ["glowfen", "sunscar-dunes"],
-    "look.painterly": ["nalati-grasslands"],
     "motion.channels": ["far-reach", "sunscar-dunes"],
     "player.enter": ["far-reach", "sunscar-dunes"],
     "population.wildlife": ["nalati-grasslands"],

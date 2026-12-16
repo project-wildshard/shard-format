@@ -32,7 +32,83 @@ function holds(value: unknown, key: string): boolean {
   )
 }
 
+const PAINTERLY = 'look.painterly'
+const PLANS = ['client/plan', 'server/plan'] as const
+const RGB = 3
+const NONE = 0
+
+/** A plan section's painterly page rows. */
+function painterlyRows(plan: unknown): readonly Record<string, unknown>[] {
+  const features = isRecord(plan) ? plan['features'] : undefined
+  return Array.isArray(features)
+    ? features.filter(
+        (row: unknown): row is Record<string, unknown> =>
+          isRecord(row) && row['kind'] === PAINTERLY,
+      )
+    : []
+}
+
+/** Three finite numbers, as a style colour. */
+function rgb(value: unknown): value is [number, number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length === RGB &&
+    value.every(
+      (part: unknown): boolean =>
+        typeof part === 'number' && Number.isFinite(part),
+    )
+  )
+}
+
+/** HA7's delete (D): a copy that still names the `look.painterly` page row. */
+function carriesPainterlyPage(shard: Readonly<MigratingShard>): boolean {
+  return PLANS.some(
+    (name: string): boolean =>
+      painterlyRows(shard.sections.get(name)).length > NONE,
+  )
+}
+
+/** The style the row stood for (what `ha7-look-style` writes: shade and rim), when `look/look` has none; then the row
+ *  leaves both plans (the client plan and its server mirror). */
+function fillPainterlyStyle(shard: MigratingShard): void {
+  const [row] = PLANS.flatMap(
+    (name: string): readonly Record<string, unknown>[] =>
+      painterlyRows(shard.sections.get(name)),
+  )
+  const section = shard.sections.get('look/look')
+  const look = isRecord(section) ? section['look'] : undefined
+  if (row !== undefined && isRecord(look) && look['style'] === undefined) {
+    const params: Record<string, [number, number, number]> = {}
+    if (rgb(row['shadeTint'])) {
+      params['shade'] = row['shadeTint']
+    }
+    if (rgb(row['rimColor'])) {
+      params['rim'] = row['rimColor']
+    }
+    look['style'] = { lighting: { preset: 'painterly', params } }
+  }
+}
+
+/** The row leaves both plans once its style is filled. */
+function dropPainterlyPage(shard: MigratingShard): void {
+  fillPainterlyStyle(shard)
+  for (const name of PLANS) {
+    const plan = shard.sections.get(name)
+    if (isRecord(plan) && Array.isArray(plan['features'])) {
+      plan['features'] = plan['features'].filter(
+        (item: unknown): boolean =>
+          !(isRecord(item) && item['kind'] === PAINTERLY),
+      )
+    }
+  }
+}
+
 const DELETED_FIELDS: readonly DeletedField[] = [
+  {
+    id: 'ha7-delete-painterly-page',
+    carries: carriesPainterlyPage,
+    mend: dropPainterlyPage,
+  },
   {
     id: 'fp33-delete-requires-sdk',
     carries: (shard: Readonly<MigratingShard>): boolean => {
