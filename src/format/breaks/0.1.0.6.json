@@ -2212,6 +2212,10 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.quests.pages[].rows",
       "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, nal-quests, f114 at the 0.117 merge-back): the composition's check also asks the assembly, discovery, hints and trader to be named at most once, by file or table row; a 0.117 page's table can name none of those, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./speciesActorsFile#SpeciesActorsFileSchema>3.draws>0",
+      "noFileChange": "HOST-AUDIT HA15 (lane ha15-5): the sheep document's schema is unchanged and still exported; the gate now first reaches its draws inside the crowd body (0.119 CrowdBodySchema), so no file changes"
     }
   ]
 }
