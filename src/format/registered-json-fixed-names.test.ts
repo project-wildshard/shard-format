@@ -16,8 +16,6 @@ const STILL_SERVED: readonly string[] = [
   'combat/timed-encounters.json',
   'combat/titan-fight.json',
   'combat/titan-geometry.json',
-  'riding/mounted-figure.json',
-  'riding/session.json',
   'sim/population-metadata.json',
   // Nalati r24 and Pine r37
   'quests/panels.json',

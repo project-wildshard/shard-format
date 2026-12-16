@@ -14,8 +14,6 @@ import { PopulationHabitatSchema, PopulationFieldSchema } from './populationEnvi
 import { ContractCatalogueSchema } from './contracts.ts';
 import { NativeQuestServiceSpotsSchema } from './nativeQuestComposition.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
-import { ClientRidingSessionSchema } from './riding.ts';
-import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts';
 import { ArenaScriptFightFileSchema, ArenaScriptGeometrySchema } from './arenaScriptRows.ts';
 import { TimedEncountersSchema, CloudSpecimenSchema } from './encounterRows.ts';
 import { ArenaRoomDocumentSchema } from './arenaRoomDocument.ts';
@@ -114,10 +112,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema', reader: 'src/game/boss/openArenaFight.ts' },
   { pattern: /^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CloudSpecimenSchema,
     source: '@wildshard/format/encounterRows#CloudSpecimenSchema', reader: 'src/game/boss/encounterView.ts' },
-  { pattern: /^riding\/mounted-figure\.json$/u, schema: MountedSpecimenSeatSchema,
-    source: '@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema', reader: 'src/game/riding/seatedFigure.ts' },
-  { pattern: /^riding\/session\.json$/u, schema: ClientRidingSessionSchema,
-    source: '@wildshard/format/riding#ClientRidingSessionSchema', reader: 'src/game/riding/client.ts' },
 
   { pattern: /^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$/u, schema: FixedPracticeFileSchema,
     source: '@wildshard/format/practiceCourseRows#FixedPracticeFileSchema', reader: 'src/game/practice/course.ts' },

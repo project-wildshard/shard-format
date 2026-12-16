@@ -322,11 +322,9 @@ test('HA20 and HA17: rows name only what the file declares', (): void => {
 
 test('HA20 and HA17 deprecations: the stealth and riding words', (): void => {
   expect(used([['player/stealth', {}]])).toContain('senses.stealth')
-  expect(
-    used([['client/plan', { features: [{ kind: 'taming.entry' }] }]]),
-  ).toContain('mounts.riding')
   expect(used([['server/riding', {}]])).toContain('mounts.riding')
-  expect(used([], ['riding/session.json'])).toContain('mounts.riding')
+  // HA17 (ha17-4): the session file and the two plan kinds are deleted, so only the section names the word
+  expect(used([], ['riding/session.json'])).not.toContain('mounts.riding')
   expect(used([])).not.toContain('mounts.riding')
 })
 

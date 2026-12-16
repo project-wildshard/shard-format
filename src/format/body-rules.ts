@@ -254,8 +254,8 @@ const BODY_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
       'senses on the species row, and actors/senses: cover, stance, noise, ambush, safe volumes, talk grace',
   }),
   pageWord('mounts.riding', {
-    kinds: ['riding.session', 'taming.entry'],
-    files: ['riding/session.json', 'riding/mounted-figure.json'],
+    kinds: [],
+    files: [],
     sections: ['server/riding'],
     row: 'HA17, G9, S1',
     replacement:

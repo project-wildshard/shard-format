@@ -2428,6 +2428,22 @@
     {
       "path": "./deprecations#mounts.riding",
       "noFileChange": "HOST-AUDIT HA17 D (lane ha17-2): the deprecation's word list drops sim/taming-poses.json, a family deleted here; the engine reads the tamed kinds' joints from the look book, and only Nalati wrote the file (contract users), behind its mounts switch's off build"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=riding_session",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-4), G9: the riding.session and taming.entry plan kinds go with the riding/session and riding/mounted-figure families; a species mount session (0.118 creature-mount-session) carries the page ride law, its taming publish and the seated figure, and the engine stands its own rows in. Held until Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=taming_entry",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-4), G9: the riding.session and taming.entry plan kinds go with the riding/session and riding/mounted-figure families; a species mount session (0.118 creature-mount-session) carries the page ride law, its taming publish and the seated figure, and the engine stands its own rows in. Held until Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=riding_session",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-4), G9: the riding.session and taming.entry plan kinds go with the riding/session and riding/mounted-figure families; a species mount session (0.118 creature-mount-session) carries the page ride law, its taming publish and the seated figure, and the engine stands its own rows in. Held until Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=taming_entry",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-4), G9: the riding.session and taming.entry plan kinds go with the riding/session and riding/mounted-figure families; a species mount session (0.118 creature-mount-session) carries the page ride law, its taming publish and the seated figure, and the engine stands its own rows in. Held until Nalati's pin and production head are a mounts build (rule 11)."
     }
   ]
 }

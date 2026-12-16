@@ -2860,9 +2860,9 @@ shortest road the reins can steer on.
 The deck's mover is declared and native, and follows one spawn of the
 species (no `count`) with the deck's `carry` and `clearance`. A zone's hunt, herd and elite
 rules live in its own WASM. Deprecated with no migration:
-`mounts.riding` (the `server/riding` section, the `riding.session`
-and `taming.entry` kinds, and the riding session, mounted-figure and
-taming-poses files).
+`mounts.riding` (the `server/riding` section; the `riding.session`
+and `taming.entry` kinds and the riding session, mounted-figure and
+taming-poses files are deleted: a species `mount` carries the session).
 
 ### Boss, arena, tells (`combat/encounters`, HOST-AUDIT HA18, G10)
 

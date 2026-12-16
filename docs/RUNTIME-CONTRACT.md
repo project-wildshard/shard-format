@@ -243,10 +243,8 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `quest.spawns` | view | — | `installDeclaredQuestSpawns`, `publishEntryOwner` | — | pine-hollow |
 | `quest.views` | view | — | `installEntryQuestViews` | `world/scenes` | — |
 | `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | driftwood-isle |
-| `riding.session` | view | — | `installClientRiding` | — | nalati-grasslands |
 | `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
-| `taming.entry` | view | — | `installTamingEntry` | — | nalati-grasslands |
 | `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — | nalati-grasslands |
 | `view.program` | both | `poseViews` | `installViewProgram` | `view/modules` | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
 | `weather.fields` | view | — | `installWeatherFields` | — | — |
@@ -377,8 +375,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^combat\/(?:titan-fight\|fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | — |
 | `^combat\/(?:titan-geometry\|fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | — |
 | `^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | — |
-| `^riding\/mounted-figure\.json$` | `@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema` | nalati-grasslands |
-| `^riding\/session\.json$` | `@wildshard/format/riding#ClientRidingSessionSchema` | nalati-grasslands |
 | `^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | nine-dragon-stack |
 | `^models\/fixed-geometry(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | driftwood-isle |
 | `^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | — |

@@ -5,8 +5,6 @@ import { BladeDocumentSchema, PolearmDocumentSchema } from './heldWeaponDocument
 import { HeldBowFileSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
-import { ClientRidingSessionSchema } from './riding.ts';
-import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts';
 import { ArenaScriptFightFileSchema, ArenaScriptGeometrySchema } from './arenaScriptRows.ts';
 import { TimedEncountersSchema, CloudSpecimenSchema } from './encounterRows.ts';
 import { ArenaRoomDocumentSchema } from './arenaRoomDocument.ts';
@@ -263,8 +261,6 @@ export interface RegisteredJsonContracts {
   readonly 'combat/timed-encounters.json':{readonly schema:typeof TimedEncountersSchema;readonly source:'@wildshard/format/encounterRows#TimedEncountersSchema'};
   readonly 'combat/titan-fight.json':{readonly schema:typeof ArenaScriptFightFileSchema;readonly source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'};
   readonly 'combat/titan-geometry.json':{readonly schema:typeof ArenaScriptGeometrySchema;readonly source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'};
-  readonly 'riding/mounted-figure.json':{readonly schema:typeof MountedSpecimenSeatSchema;readonly source:'@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema'};
-  readonly 'riding/session.json':{readonly schema:typeof ClientRidingSessionSchema;readonly source:'@wildshard/format/riding#ClientRidingSessionSchema'};
 
   readonly 'geometry/fixed-kits.json':{readonly schema:typeof FixedPracticeFileSchema;readonly source:'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'};
   readonly 'models/fixed-geometry.json':{readonly schema:typeof FixedGeometryGroupsSchema;readonly source:'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'};
@@ -306,8 +302,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'combat/timed-encounters.json':{schema:TimedEncountersSchema,source:'@wildshard/format/encounterRows#TimedEncountersSchema'},
   'combat/titan-fight.json':{schema:ArenaScriptFightFileSchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'},
   'combat/titan-geometry.json':{schema:ArenaScriptGeometrySchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'},
-  'riding/mounted-figure.json':{schema:MountedSpecimenSeatSchema,source:'@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema'},
-  'riding/session.json':{schema:ClientRidingSessionSchema,source:'@wildshard/format/riding#ClientRidingSessionSchema'},
 
   'geometry/fixed-kits.json':{schema:FixedPracticeFileSchema,source:'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'},
   'models/fixed-geometry.json':{schema:FixedGeometryGroupsSchema,source:'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'},
@@ -467,8 +461,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'combat/timed-encounters.json':v.parse(TimedEncountersSchema,value);break;
     case 'combat/titan-fight.json':v.parse(ArenaScriptFightFileSchema,value);break;
     case 'combat/titan-geometry.json':v.parse(ArenaScriptGeometrySchema,value);break;
-    case 'riding/mounted-figure.json':v.parse(MountedSpecimenSeatSchema,value);break;
-    case 'riding/session.json':v.parse(ClientRidingSessionSchema,value);break;
 
     case 'geometry/fixed-kits.json':v.parse(FixedPracticeFileSchema,value);break;
     case 'models/fixed-geometry.json':v.parse(FixedGeometryGroupsSchema,value);break;

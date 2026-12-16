@@ -400,10 +400,6 @@
       "page": ["prepareQuestWorldEntry"],
       "reads": []
     },
-    "riding.session": {
-      "page": ["installClientRiding"],
-      "reads": []
-    },
     "state.records": {
       "page": ["installClientAdventurePersistence"],
       "reads": []
@@ -411,10 +407,6 @@
     "strings.register": {
       "page": ["levelRegistrations.strings"],
       "reads": ["ui/strings"]
-    },
-    "taming.entry": {
-      "page": ["installTamingEntry"],
-      "reads": []
     },
     "timed.encounters": {
       "page": ["installClientTimedEncounters"],

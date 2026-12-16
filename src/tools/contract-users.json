@@ -1274,7 +1274,6 @@
     "quest.reference": ["driftwood-isle"],
     "quest.spawns": ["pine-hollow"],
     "quest.world": ["driftwood-isle"],
-    "riding.session": ["nalati-grasslands"],
     "strings.register": [
       "driftwood-isle",
       "far-reach",
@@ -1283,7 +1282,6 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "taming.entry": ["nalati-grasslands"],
     "timed.encounters": ["nalati-grasslands"],
     "view.program": [
       "driftwood-isle",
@@ -1443,8 +1441,6 @@
     "^quests\\/services\\.json$": ["driftwood-isle", "pine-hollow"],
     "^quests\\/stall\\.json$": ["driftwood-isle", "pine-hollow"],
     "^quests\\/story\\.json$": ["driftwood-isle", "pine-hollow"],
-    "^riding\\/mounted-figure\\.json$": ["nalati-grasslands"],
-    "^riding\\/session\\.json$": ["nalati-grasslands"],
     "^server\\/[a-z0-9][a-z0-9.-]*\\.json$": [
       "driftwood-isle",
       "nalati-grasslands",

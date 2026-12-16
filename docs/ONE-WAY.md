@@ -188,10 +188,10 @@ shard starts to use also leaves the count.
   `world.ambient-life`.
 - **HA17** (S1, S63): hosts `riding.roster` (`riding.trample` deleted),
   `riding.environment`, `riding.groups`, `riding.elites`,
-  `riding.hunt`, `riding.elites-ready`; kinds
-  `riding.session`, `taming.entry`; section `server/riding`; families
-  `riding/session`, `riding/mounted-figure` (`sim/taming-poses`
-  deleted).
+  `riding.hunt`, `riding.elites-ready`; section `server/riding`
+  (kinds `riding.session`, `taming.entry` and families
+  `riding/session`, `riding/mounted-figure`, `sim/taming-poses`
+  deleted: the species `mount` session carries them).
 - **HA18** (S2, S5, S7, S42, S43): hosts `boss.arena`,
   `boss.open-arena`, `boss.ground`; kinds `arena-room.entry`,
   `timed.encounters`, `elite.construct`, `elite.entry`; families

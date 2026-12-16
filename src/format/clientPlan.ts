@@ -98,7 +98,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
     crowd: v.strictObject({ json: label, binary: label }), navSteer: v.boolean(), publish: v.exactOptional(id),
     frame: v.strictObject({ id, after: v.pipe(v.array(id), v.maxLength(16)), before: v.pipe(v.array(id), v.maxLength(16)) }) }),
   v.strictObject({kind:v.literal('world.sets'),rows:v.pipe(v.array(v.strictObject({place:label,id:label,name:label,file:label,pois:v.optional(v.pipe(v.array(label),v.maxLength(128),v.check(names=>new Set(names).size===names.length)),[]),x:finite,z:finite,r:v.pipe(finite,v.minValue(0)),mode:v.exactOptional(v.picklist(['centre','bounds']))})),v.maxLength(128),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length)),bind:v.exactOptional(setBind)}),
-  v.strictObject({ kind: v.literal('riding.session'), file: label, owner: v.exactOptional(id) }),
   // HOST-AUDIT HA20 (0.118): the play's entry, after native animals and equipment exist: the timed owners in `animals`
   // take the play's animals, the ride `ride` names is entered with the `claims` kit (exposed as `debug`), a fired shot
   // tells the wild air its time, and a shot landing past `landing.exclusion` metres from the shooter disturbs the herd
@@ -123,7 +122,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('page.life'), file: label, ranged: label, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('held.ranged-page'), file: label, shadowBatch: v.exactOptional(v.strictObject({ shard: v.boolean(), grid: v.boolean() })) }),
   v.strictObject({ kind: v.literal('arena-room.entry'), owner: id, claims: id, reward: id, publish: id, equipment: v.exactOptional(v.literal('held-finishes')) }),
-  v.strictObject({ kind: v.literal('taming.entry'), riding: id, publish: id, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('elite.entry'), owner: id, adventure: id, body: id, rock: v.strictObject({ x: finite, z: finite, top: finite }), taming: v.exactOptional(id) }),
   questChapterViewRow,
   questContinuationRow,
@@ -162,8 +160,8 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   })[]; } | { kind: 'world.paths'; rows: v.InferInput<typeof PagePathRampSchema>; } | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary: string; };
   navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; }; } | {
   kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois?: (string)[] |
-  undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session';
-  file: string; owner?: string; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
+  undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } |
+  { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
   debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferInput<typeof EliteEntryPageRowsSchema>;
   admission: string; fight: string; models: string; program: string; weather: string; night: string; ledges: {
   part: string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
@@ -178,7 +176,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
   kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
-  'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
+  'held-finishes'; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
   taming?: string; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
@@ -211,8 +209,8 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary:
   string; }; navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; };
   } | { kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois: (string)[]; x:
-  number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session'; file: string;
-  owner?: string; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
+  number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } |
+  { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
   debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferOutput<typeof EliteEntryPageRowsSchema>; admission:
   string; fight: string; models: string; program: string; weather: string; night: string; ledges: { part:
   string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
@@ -227,7 +225,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
   kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
-  'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
+  'held-finishes'; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
   taming?: string; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
