@@ -97,6 +97,8 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/materials` | `wildshard:look/materials@1` | root `rows.looks` | `clientMaterials` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) | far-reach, sunscar-dunes |
 | `look/toon` | `wildshard:look/toon@1` | plain value | `toonLook` (page) | driftwood-isle |
+| `models/baked-blocks` | `wildshard:models/baked-blocks@1` | plain value | `IslandLibrary` (page) | — |
+| `models/displays` | `wildshard:models/displays@1` | plain value | `CollectionCatalogue` (page) | — |
 | `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) | driftwood-isle |
 | `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
 | `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. | — |

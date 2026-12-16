@@ -59,6 +59,10 @@ export interface PlatformSections {
   'collections/displays': CollectionDisplaysRows;
   /** Synchronous product-owned fixed draws, figures and collection slots. */
   'models/island-library': ResolvedIslandLibraryRows;
+  /** HOST-AUDIT HA11 (G6): the same baked geometry book under a generic name (`models/island-library`'s rows). */
+  'models/baked-blocks': ResolvedIslandLibraryRows;
+  /** HOST-AUDIT HA11 (G6): display models and their flag-placed keepsakes under a generic name (`collections/displays`'s rows). */
+  'models/displays': CollectionDisplaysRows;
   'player/stealth':StealthRows;
   'view/modules': ViewModuleRow[];
   /** WASM-HOST H13: the ABI v2 modules numeric hosts run. */

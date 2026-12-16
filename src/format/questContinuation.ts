@@ -7,7 +7,8 @@ const id = v.pipe(v.string(), v.minLength(1), v.maxLength(256));
  * model, economy and scheduling choice is an admitted data identity. */
 export const QuestContinuationSchema: v.GenericSchema<QuestContinuationRowsInput, QuestContinuationRows> = v.pipe(v.unknown(), v.check(isJsonData, 'Quest continuation requires JSON rows'), v.strictObject({
   quest: id, collection: id,
-  collections: v.literal('collections/displays'),
+  // HOST-AUDIT HA11 (lane dw-books): the displays' section, its one-zone name or the generic `models/displays`
+  collections: v.picklist(['collections/displays', 'models/displays']),
   cosmetics: v.strictObject({ file: id, models: v.pipe(v.record(id, id), v.maxEntries(32)) }),
   loot: v.strictObject({ bag: v.exactOptional(LootBagSchema), id, shop: id, minimap: v.boolean(), before: v.pipe(v.array(id), v.maxLength(64)) }),
 }));
@@ -26,7 +27,7 @@ export type QuestContinuationRowsInput = unknown;
 interface QuestContinuationRowsFields {
     quest: string;
     collection: string;
-    collections: 'collections/displays';
+    collections: 'collections/displays' | 'models/displays';
     cosmetics: {
         file: string;
         models: Record<string, string>;

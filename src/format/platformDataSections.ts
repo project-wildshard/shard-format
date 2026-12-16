@@ -61,6 +61,8 @@ import type { Waypoints } from './waypoints.ts';
 export interface PlatformDataSections {
   'collections/displays': CollectionDisplaysRows;
   'models/island-library': ResolvedIslandLibraryRows;
+  'models/baked-blocks': ResolvedIslandLibraryRows;
+  'models/displays': CollectionDisplaysRows;
   'player/stealth':StealthRows;
   'explore/catalogue': ExplorerCatalogue;
   'look/toon': ToonLookRow;
@@ -114,6 +116,8 @@ export interface PlatformDataSections {
 export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSections]: { readonly schema: v.GenericSchema<unknown, PlatformDataSections[Name]> } }> = {
   'collections/displays': { schema: CollectionDisplaysSchema },
   'models/island-library': { schema: ResolvedIslandLibrarySchema },
+  'models/baked-blocks': { schema: ResolvedIslandLibrarySchema },
+  'models/displays': { schema: CollectionDisplaysSchema },
   'player/stealth':{schema:StealthRowsSchema},
   'explore/catalogue': { schema: ExplorerCatalogueSchema },
   'look/toon': { schema: ToonLookSchema },
