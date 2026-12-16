@@ -501,6 +501,8 @@
   "./questRuntime#QuestTableServerSchema.board?.finish": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"regex","expects":"/^[a-z][a-z0-9.:_-]{0,127}$/u","requirement":"re:/^[a-z][a-z0-9.:_-]{0,127}$/u"}]},
   "./questRuntime#QuestTableServerSchema.board?.ids": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=64","requirement":64}]},
   "./questRuntime#QuestTableServerSchema.board?.ids[]": {"ref":"./questRuntime#QuestTableServerSchema.board?.finish"},
+  "./questRuntime#QuestTableServerSchema.director": {"type":"exact_optional","expects":"true"},
+  "./questRuntime#QuestTableServerSchema.director?": {"type":"literal","expects":"true","literal":true},
   "./questRuntime#QuestTableServerSchema.id": {"ref":"./questRuntime#QuestTableDeathsSchema.id"},
   "./questRuntime#QuestTableServerSchema.lead": {"type":"exact_optional","expects":"Object"},
   "./questRuntime#QuestTableServerSchema.lead?": {"type":"strict_object","expects":"Object"},

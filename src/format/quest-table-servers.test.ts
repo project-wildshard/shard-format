@@ -7,13 +7,15 @@ import { QuestDataSchema } from './quests.ts'
 type Json = Readonly<Record<string, unknown>>
 
 // HOST-AUDIT HA19 (lane quest-wasm-2, 0.118): the server owners' rows (a reading's pace, the board's finish, the
-// trader's counter, the lead's follow) on one quest table row, so no zone ships them in a composition rows file
+// trader's counter, the lead's follow, the page's director run on the server) on one quest table row, so no zone
+// ships them in a composition rows file
 const SERVER: Json = {
   id: 'hollow',
   reading: { primary: 'keeper', delay: 0.4 },
   board: { finish: 'cloak', claims: 3, ids: ['cloak', 'hood'] },
   trade: { pack: 'pack', finish: 'cloak', speaker: 'trader' },
   lead: { step: 'follow-stag', target: 'stag' },
+  director: true,
 }
 const admits = (row: Json): boolean => safeParse(QuestTableServerSchema, row).success
 
@@ -31,6 +33,7 @@ test('a server row refuses an owner without what it needs, or a finish it does n
   expect(admits({ ...SERVER, reading: { primary: 'keeper', delay: -1 } })).toBe(false)
   expect(admits({ ...SERVER, lead: { step: 'follow-stag' } })).toBe(false)
   expect(admits({ ...SERVER, chapter: {} })).toBe(false)
+  expect(admits({ ...SERVER, director: false })).toBe(false)
 })
 
 const table = (servers: readonly unknown[]): boolean => safeParse(QuestDataSchema, { flags: [], dialogue: [], triggers: [], quests: [], servers }).success
