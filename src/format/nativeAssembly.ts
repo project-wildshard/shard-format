@@ -41,6 +41,7 @@ export type NativeAssemblyFeature =
   | { host: 'encounter.patrol'; step: string; rows: string; actors?: string; looks: string; herds: string; external: NativeAssemblyRead }
   | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
 /** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
+// oxlint-disable-next-line import/exports-last, import/group-exports -- the 0.119 elites read sits beside the plan's other reads, as this file's exports do
 export interface NativeAssemblyElites { rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
 /** How an elite row's condition word maps to its programme's inputs. */
 export interface NativeEliteConditions { rules: Record<string, { rule: number; phase: boolean; storm: boolean }>; phases: Record<string, number>; storm: { calm: number; storm: number } }

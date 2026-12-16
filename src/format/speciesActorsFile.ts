@@ -82,12 +82,16 @@ const fileShape=v.strictObject({
  page:v.strictObject({world:page,specimen:page}),draws:v.pipe(FixedDrawRowsSchema,v.length(1)),
  pivots:v.pipe(v.array(triple),v.maxLength(32)),parts:v.pipe(v.array(v.string()),v.maxLength(32)),radius:n,
 });
+// oxlint-disable-next-line import/exports-last, import/group-exports -- the sheep document's schema; the crowd body that frames it follows (0.119)
 export const SpeciesActorsFileSchema:v.GenericSchema<unknown,SpeciesActorsFileRows>=v.pipe(v.unknown(),v.check(isJsonData),
  v.check(input=>isJsonData(input)&&retainedBy(fileShape,input),'Complete file field retention'),fileShape);
 /** HOST-AUDIT HA15 (0.119): a page herd's crowd body (the crowd pages, its one fixed draw, the parts' pivots and its bound)
  *  under `look/crowd-bodies/<id>`, which the camps' `herd` names, where a shard shipped it beside its species book in
  *  `actors/sheep.json`. */
+// oxlint-disable-next-line import/exports-last, import/group-exports -- the crowd body's schema sits beside the sheep document it frames
 export type CrowdBodyRows=Omit<SpeciesActorsFileRows,'species'>;
 const crowdShape=v.strictObject({page:fileShape.entries.page,draws:fileShape.entries.draws,pivots:fileShape.entries.pivots,parts:fileShape.entries.parts,radius:n});
+// oxlint-disable-next-line import/group-exports -- the crowd body's type sits beside its schema
 export const CrowdBodySchema:v.GenericSchema<unknown,CrowdBodyRows>=v.pipe(v.unknown(),v.check(isJsonData),
+ // oxlint-disable-next-line typescript/explicit-function-return-type -- a valibot check callback; its boolean is the check
  v.check(input=>isJsonData(input)&&retainedBy(crowdShape,input),'Complete file field retention'),crowdShape);

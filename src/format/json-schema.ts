@@ -344,7 +344,10 @@ import {
   ShardSkinFileSchema,
 } from './skins.ts'
 import { SocketLiftSchema } from './socketLift.ts'
-import { CrowdBodySchema, SpeciesActorsFileSchema as SpeciesActorsDocumentSchema } from './speciesActorsFile.ts'
+import {
+  CrowdBodySchema,
+  SpeciesActorsFileSchema as SpeciesActorsDocumentSchema,
+} from './speciesActorsFile.ts'
 import { SpeciesActorsFileSchema } from './speciesBookRows.ts'
 import {
   CreatureInstallSchema,

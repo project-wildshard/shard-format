@@ -18,15 +18,18 @@ export const LookFrameSchema: v.GenericSchema<LookFrameRowsInput, LookFrameRows>
   look: v.tuple([number, number, number]), smooth: v.pipe(v.array(v.strictObject({ input: text, output: text, initial: v.nullable(number) })), v.maxLength(16)),
   floor: v.strictObject({ lift: text, death: text }), memory: v.record(text, number) });
 /** HOST-AUDIT HA15 (0.119): a packed skeleton's bones, rest positions in body space, each parent before its children. */
+// oxlint-disable-next-line unicorn/max-nested-calls, eslint/no-magic-numbers -- a valibot schema nests its pipes; the bounds are the look book's caps
 const LookBonesSchema = v.pipe(v.array(v.strictObject({ name: text, parent: v.nullable(text), pos: rgb })), v.minLength(1), v.maxLength(32));
 /** Client-only rest looks over an admitted packed body and numeric joint poses. */
 export const PackedCreatureLooksSchema: v.GenericSchema<PackedCreatureLooksRowsInput, PackedCreatureLooksRows> = v.pipe(v.unknown(), v.check(isJsonData), v.strictObject({
   poses: v.record(text, NumericPoseSchema), frames: v.optional(v.record(text, LookFrameSchema), {}),
   // HOST-AUDIT HA15 (0.119): each row's `skeleton`'s bones, so a world poses a kind's contact joints from the look book
   // alone, where a shard shipped them in its own species book's packed bodies
+  // oxlint-disable-next-line unicorn/max-nested-calls, eslint/no-magic-numbers -- a valibot schema nests its pipes; the bounds are the look book's caps
   skeletons: v.exactOptional(v.pipe(v.record(text, LookBonesSchema), v.maxEntries(256))),
   // HOST-AUDIT HA15 (0.119): the species program its directed kinds decide by, where a shard shipped it on its own
   // species book's look book
+  // oxlint-disable-next-line unicorn/max-nested-calls -- a valibot schema nests its pipes
   program: v.exactOptional(v.unknown()),
   rows: v.pipe(v.array(v.strictObject({ id: text, species: text, kind: text, skeleton: text,
     sockets: v.array(text), clips: v.array(SkinClipNameSchema), pose: v.exactOptional(text),

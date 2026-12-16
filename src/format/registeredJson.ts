@@ -199,6 +199,19 @@ function folderFamily(name:string):FolderFamily|undefined{
   for(const family of folderFamilies){if(family.pattern.test(name)){return family;}}
   return undefined;
 }
+/** HOST-AUDIT HA15 (0.119): a file under one of these folders with no one bounded id is refused, not unknown, as a scene
+ *  page is (the folder family above admits only `<folder>/<id>.json`). */
+const BOUNDED_FOLDERS:readonly (readonly [string,string])[]=[
+  ['look/creature-books/','Creature look book'],['look/crowd-bodies/','Crowd body'],
+  ['actors/populations/','Population table'],['world/habitats/','Habitat'],
+];
+function boundedFolderId(name:string):void{
+  for(const [folder,label] of BOUNDED_FOLDERS){
+    if(name.endsWith('.json')&&name.startsWith(folder)&&folderFamily(name)===undefined){
+      throw new Error(`${label} JSON requires one bounded platform id`);
+    }
+  }
+}
 function folderContract(name:string):RegisteredFolderContracts|undefined{
   const family=folderFamily(name);
   return family===undefined?undefined:family.contract;
@@ -475,6 +488,7 @@ function namedContract(name:string):RegisteredJsonContract|undefined{
 export function registeredJsonContract(name:RegisteredSchemaJsonName):RegisteredJsonContract;
 export function registeredJsonContract(name:string):RegisteredJsonContract|undefined;
 export function registeredJsonContract(name:string):RegisteredJsonContract|undefined{
+  boundedFolderId(name);
   const named=namedContract(name);
   if(named!==undefined){return named;}
   const page=pageContract(name);

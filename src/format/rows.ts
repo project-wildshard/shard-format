@@ -143,6 +143,7 @@ const species = v.strictObject({ ...SPECIES_PARTS, id, kind: id, label: text, ca
   // never boots (an encounter's riders, an arena guest) from the row, where a shard shipped its own species book
   sim: v.exactOptional(SpeciesSchema),
   // HOST-AUDIT HA15 (0.119): the look book that holds the kind's packed look row and its skeleton's bones
+  // oxlint-disable-next-line unicorn/max-nested-calls -- a valibot schema nests its pipes
   book: v.exactOptional(v.pipe(v.string(), v.regex(/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u))),
   // HOST-AUDIT HA15 (0.119): a directed kind's row (an encounter's riders steered by a signal and clock), where a shard
   // shipped it on its own species book's look row
