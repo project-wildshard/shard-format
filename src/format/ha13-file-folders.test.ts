@@ -38,11 +38,14 @@ function familySource(name: string): string | undefined {
   return source
 }
 
-test('each folder takes the old fixed name contract', (): void => {
+test('each folder keeps the contract; the old fixed names are gone', (): void => {
   for (const [folder, old, source] of FOLDERS) {
-    for (const name of [folder, ...old]) {
-      expect(registeredJsonContract(name)?.source, name).toBe(source)
-      expect(familySource(name), name).toBe(source)
+    expect(registeredJsonContract(folder)?.source, folder).toBe(source)
+    expect(familySource(folder), folder).toBe(source)
+    // HA13 delete (lane ha13-2): the old fixed names are gone
+    for (const name of old) {
+      expect(registeredJsonContract(name), name).toBeUndefined()
+      expect(familySource(name), name).toBeUndefined()
     }
     expect((): void => {
       validateRegisteredJson(folder, { nope: true })

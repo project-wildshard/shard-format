@@ -295,7 +295,6 @@ export interface RegisteredJsonContracts {
   readonly 'actors/elites.json':{readonly schema:typeof EliteFeatureSchema;readonly source:'@wildshard/format/eliteFeature#EliteFeatureSchema'};
   readonly 'sim/returns.json':{readonly schema:typeof PageReturnRowsSchema;readonly source:'@wildshard/format/namedJsonContracts#PageReturnRowsSchema'};
   readonly 'quests/hints.json':{readonly schema:typeof QuestHintRowsSchema;readonly source:'@wildshard/format/questSteps#QuestHintRowsSchema'};
-  readonly 'world/cover-composition.json':{readonly schema:typeof CoverCompositionSchema;readonly source:'@wildshard/format/streamedCover#CoverCompositionSchema'};
   readonly 'world/meadow.json':{readonly schema:typeof PopulationFieldSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
   readonly 'world/portals/sparks.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
@@ -316,9 +315,6 @@ export interface RegisteredJsonContracts {
   readonly 'quests/trader.json':{readonly schema:typeof QuestPageInteractionsSchema;readonly source:'@wildshard/format/questInteractions#QuestPageInteractionsSchema'};
   readonly 'quests/mill-door.json':{readonly schema:typeof QuestPageInteractionsSchema;readonly source:'@wildshard/format/questInteractions#QuestPageInteractionsSchema'};
   readonly 'quests/lanterns.json':{readonly schema:typeof QuestPageInteractionsSchema;readonly source:'@wildshard/format/questInteractions#QuestPageInteractionsSchema'};
-  readonly 'world/building-life.json': { readonly schema: typeof BuildingLifeDocumentSchema; readonly source: '@wildshard/format/buildings#BuildingLifeDocumentSchema' };
-  readonly 'world/island/plan-phone.json': { readonly schema: typeof BakedPlacementPlanSchema; readonly source: '@wildshard/format/bakedTiles#BakedPlacementPlanSchema' };
-  readonly 'world/island/plan-desktop.json': { readonly schema: typeof BakedPlacementPlanSchema; readonly source: '@wildshard/format/bakedTiles#BakedPlacementPlanSchema' };
   readonly 'world/casts.json': { readonly schema: typeof WorldSceneWeldSchema; readonly source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' };
   readonly 'world/fabric.json': { readonly schema: typeof WorldSceneWeldSchema; readonly source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' };
   readonly 'world/sources/bakes.json': { readonly schema: typeof SceneBakeSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' };
@@ -360,7 +356,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'actors/elites.json':{schema:EliteFeatureSchema,source:'@wildshard/format/eliteFeature#EliteFeatureSchema'},
   'sim/returns.json':{schema:PageReturnRowsSchema,source:'@wildshard/format/namedJsonContracts#PageReturnRowsSchema'},
   'quests/hints.json':{schema:QuestHintRowsSchema,source:'@wildshard/format/questSteps#QuestHintRowsSchema'},
-  'world/cover-composition.json':{schema:CoverCompositionSchema,source:'@wildshard/format/streamedCover#CoverCompositionSchema'},
   'world/meadow.json':{schema:PopulationFieldSchema,source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
   'world/portals/sparks.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
@@ -381,9 +376,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'quests/trader.json': {schema:QuestPageInteractionsSchema,source:'@wildshard/format/questInteractions#QuestPageInteractionsSchema'},
   'quests/mill-door.json': {schema:QuestPageInteractionsSchema,source:'@wildshard/format/questInteractions#QuestPageInteractionsSchema'},
   'quests/lanterns.json': {schema:QuestPageInteractionsSchema,source:'@wildshard/format/questInteractions#QuestPageInteractionsSchema'},
-  'world/building-life.json': { schema: BuildingLifeDocumentSchema, source: '@wildshard/format/buildings#BuildingLifeDocumentSchema' },
-  'world/island/plan-phone.json': { schema: BakedPlacementPlanSchema, source: '@wildshard/format/bakedTiles#BakedPlacementPlanSchema' },
-  'world/island/plan-desktop.json': { schema: BakedPlacementPlanSchema, source: '@wildshard/format/bakedTiles#BakedPlacementPlanSchema' },
   'world/casts.json': { schema: WorldSceneWeldSchema, source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' },
   'world/fabric.json': { schema: WorldSceneWeldSchema, source: '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema' },
   'world/sources/bakes.json': { schema: SceneBakeSourceSchema, source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' },
@@ -532,11 +524,8 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'models/fixed-geometry.json':v.parse(FixedGeometryGroupsSchema,value);break;
     case 'models/held-cards.json':v.parse(HeldGraphCardsSchema,value);break;
     case 'world/sources/bakes.json':v.parse(SceneBakeSourceSchema,value);break;
-    case 'world/island/plan-phone.json':
-    case 'world/island/plan-desktop.json':v.parse(BakedPlacementPlanSchema,value);break;
     case 'world/casts.json':
     case 'world/fabric.json':parseWorldSceneWeld(value);break;
-    case 'world/building-life.json':v.parse(BuildingLifeDocumentSchema,value);break;
     case 'quests/native-spots.json':parseNativeQuestServiceSpots(value);break;
     case 'quests/contracts.json':parseContractCatalogue(value);break;
     case 'quests/carried.json':parseCarriedQuest(value);break;
@@ -551,7 +540,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'actors/elites.json':parseEliteFeature(value);break;
     case 'sim/returns.json':v.parse(PageReturnRowsSchema,value);break;
     case 'quests/persistence.json':v.parse(AdventurePersistenceSchema,value);break;
-    case 'world/cover-composition.json':v.parse(CoverCompositionSchema,value);break;
     case 'world/meadow.json':v.parse(PopulationFieldSchema,value);break;
     case 'world/forest-weather.json':v.parse(ForestWeatherSchema,value);break;
     case 'models/world-scenes.json':parseWorldSceneModels(value);break;

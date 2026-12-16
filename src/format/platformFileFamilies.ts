@@ -149,14 +149,14 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   { pattern: /^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CoverAppearanceSchema,
     source: '@wildshard/format/coverAppearance#CoverAppearanceSchema', reader: 'src/game/looks/coverAppearance.ts' },
   // G1004: Jake approved these exact complete single-user documents.
-  { pattern: /^world\/(?:island\/plan-(?:phone|desktop)|baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: BakedPlacementPlanSchema,
+  { pattern: /^world\/baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: BakedPlacementPlanSchema,
     source: '@wildshard/format/bakedTiles#BakedPlacementPlanSchema', reader: 'src/game/shardfile/bakedTiles.ts' },
   // G1004: exact single-user documents approved with their existing native owners.
   { pattern: /^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$/u, schema: KitFigureCardsSchema,
     source: '@wildshard/format/questFigures#KitFigureCardsSchema', reader: 'src/game/models/kitFigureCard.ts' },
-  { pattern: /^world\/(?:building-life|building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: BuildingLifeDocumentSchema,
+  { pattern: /^world\/building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: BuildingLifeDocumentSchema,
     source: '@wildshard/format/buildings#BuildingLifeDocumentSchema', reader: 'src/game/shardfile/worldAssembly.ts' },
-  { pattern: /^world\/(?:cover-composition|compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: CoverCompositionSchema,
+  { pattern: /^world\/compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CoverCompositionSchema,
     source: '@wildshard/format/streamedCover#CoverCompositionSchema', reader: 'src/game/shardfile/worldAssembly.ts' },
   { pattern: /^models\/fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: FixedDrawRowsSchema,
     source: '@wildshard/format/fixedDraws#FixedDrawRowsSchema', reader: 'src/game/models/fixedDraws.ts' },

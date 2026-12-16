@@ -63,10 +63,6 @@ const STILL_SERVED: readonly string[] = [
   'quests/interaction-source.json',
   'quests/trader.json',
   'sim/returns.json',
-  'world/building-life.json',
-  'world/cover-composition.json',
-  'world/island/plan-desktop.json',
-  'world/island/plan-phone.json',
   // Nine r21
   'geometry/fixed-kits.json',
   'models/held-cards.json',
