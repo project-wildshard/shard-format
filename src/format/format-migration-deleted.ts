@@ -10,6 +10,7 @@ import { ColourFunctionSchema } from './colourFunction.ts'
 import { dropRequiresSdk } from './format-migration-envelope.ts'
 import { OLD_POINTER, shardfilePointer } from './format-migration-prune.ts'
 import { MaterialsSchema } from './materials.ts'
+import { postLookRows } from './post-lowering.ts'
 
 import type { MigratingShard } from './format-migrations.ts'
 
@@ -149,6 +150,53 @@ function dropColourFunctions(shard: MigratingShard): void {
   shard.sections.delete(COLOUR_FUNCTIONS)
 }
 
+const POST_FILE = 'look/post.json'
+/** The index's files rows. */
+function filesOf(shard: Readonly<MigratingShard>): readonly unknown[] {
+  const { files } = shard.index
+  return Array.isArray(files) ? files : []
+}
+
+/** Whether a files row names look/post.json. */
+function isPostFile(row: unknown): boolean {
+  return isRecord(row) && row['name'] === POST_FILE
+}
+
+/** The file's rows into `look/look` while it has a style and none of them (as `ha7-post` fills, with no byte-fit check,
+ * which keeps the mend out of the chain's import cycle). */
+// oxlint-disable-next-line eslint/max-statements -- the fill's guards read as one, as ha7-post's `filled` does
+function fillPostRows(shard: MigratingShard): void {
+  const section = shard.sections.get('look/look')
+  const look = isRecord(section) ? section['look'] : undefined
+  const style = isRecord(look) ? look['style'] : undefined
+  const rows = postLookRows(shard.named?.get(POST_FILE))
+  const post = isRecord(look) ? look['post'] : undefined
+  if (
+    !isRecord(look) ||
+    !isRecord(style) ||
+    rows === undefined ||
+    style['chain'] !== undefined ||
+    look['painted'] !== undefined ||
+    (Array.isArray(post) && post.length > NONE)
+  ) {
+    return
+  }
+  look['post'] = rows.post
+  look['style'] = { ...style, chain: rows.chain }
+  if (rows.painted !== undefined) {
+    look['painted'] = rows.painted
+  }
+}
+
+/** HA7's delete (D, lane ha7-4): an old copy's look/post.json fills `look/look`'s rows (where the runner reads named
+ * files), then the index stops naming the file. */
+function dropPostFile(shard: MigratingShard): void {
+  fillPostRows(shard)
+  shard.index['files'] = filesOf(shard).filter(
+    (row: unknown): boolean => !isPostFile(row),
+  )
+}
+
 const DELETED_FIELDS: readonly DeletedField[] = [
   {
     id: 'ha7-delete-painterly-page',
@@ -160,6 +208,12 @@ const DELETED_FIELDS: readonly DeletedField[] = [
     carries: (shard: Readonly<MigratingShard>): boolean =>
       shard.sections.has(COLOUR_FUNCTIONS),
     mend: dropColourFunctions,
+  },
+  {
+    id: 'ha7-delete-post',
+    carries: (shard: Readonly<MigratingShard>): boolean =>
+      filesOf(shard).some((row: unknown): boolean => isPostFile(row)),
+    mend: dropPostFile,
   },
   {
     id: 'fp33-delete-requires-sdk',

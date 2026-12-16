@@ -7,7 +7,10 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { deprecationsUsed } from './deprecations.ts'
+import {
+  deletedFieldsIn,
+  mendDeletedFields,
+} from './format-migration-deleted.ts'
 import { postGraphFile } from './format-migration-post.ts'
 import { FORMAT_MIGRATIONS } from './format-migrations.ts'
 import {
@@ -115,20 +118,17 @@ test('ha7-post never overwrites, and needs the file and a style', () => {
   expect(postGraphFile.repairs?.(blind)).toBe(false)
 })
 
-test('the step is in the chain and the deprecation names it', () => {
+test('the step is in the chain; at the delete, the mend fills the rows and the index stops naming the file', () => {
   expect(
     FORMAT_MIGRATIONS.map((step: { id: string }): string => step.id),
   ).toContain('ha7-post')
   expect(postGraphFile.affects).toEqual([])
-  const used = deprecationsUsed({
-    index: fixture.before.index,
-    sections: new Map(),
-  })
-  expect(
-    used.find(
-      (one: { id: string }): boolean => one.id === 'look.post-graph-file',
-    )?.migration,
-  ).toBe('ha7-post')
+  const shard = shardOf()
+  expect(deletedFieldsIn(shard)).toContain('ha7-delete-post')
+  mendDeletedFields(shard)
+  expect(postLookOf(lookOf(shard))).toEqual(row)
+  expect(shard.index['files']).toEqual([])
+  expect(deletedFieldsIn(shard)).not.toContain('ha7-delete-post')
 })
 
 test('the rules refuse a lowering the chain does not draw', () => {

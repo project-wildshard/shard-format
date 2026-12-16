@@ -219,17 +219,6 @@ interface StyleDeprecation {
   ) => boolean
 }
 
-/** Whether the index names the named file `name`. */
-function namesFile(index: unknown, name: string): boolean {
-  const files = isRecord(index) ? index['files'] : undefined
-  return (
-    Array.isArray(files) &&
-    files.some(
-      (file: unknown): boolean => isRecord(file) && file['name'] === name,
-    )
-  )
-}
-
 /** HA7: the light models and look families the one style replaces (deleted at HA7's D step). */
 const STYLE_DEPRECATIONS: readonly StyleDeprecation[] = [
   {
@@ -260,16 +249,6 @@ const STYLE_DEPRECATIONS: readonly StyleDeprecation[] = [
       const look = isRecord(painted) ? painted['look'] : undefined
       return isRecord(look) && look['light'] !== undefined
     },
-  },
-  {
-    id: 'look.post-graph-file',
-    path: 'the look/post.json named post-graph look (HOST-AUDIT HA7, G5 and G27)',
-    since: CURRENT,
-    replacement:
-      'look.style.chain with a lowered look.post graph pass, and look.painted for its painted world',
-    migration: 'ha7-post',
-    uses: (shard: Readonly<{ index: unknown }>): boolean =>
-      namesFile(shard.index, 'look/post.json'),
   },
 ]
 

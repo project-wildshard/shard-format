@@ -17,7 +17,6 @@ const STILL_SERVED: readonly string[] = [
   'combat/titan-fight.json',
   'combat/titan-geometry.json',
   'held/slots.json',
-  'look/post.json',
   'quests/carried.json',
   'quests/chapters.json',
   'quests/content.json',
