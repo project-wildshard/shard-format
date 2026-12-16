@@ -9,6 +9,8 @@ import {
 
 import { GRAPH_ADMISSION_LIMITS, validateGraph, type GraphIr } from './materialGraph.ts';
 import { isJsonData } from './json.ts';
+import { ColourLoweringSchema, loweredColourFunction } from './colour-lowering.ts';
+import type { ColourLowering } from './colour-lowering.ts';
 import type { Shardfile } from './shardSchema.ts';
 
 const graph = v.pipe(v.unknown(), v.rawTransform(({ dataset, addIssue, NEVER }): GraphIr => {
@@ -20,6 +22,16 @@ const graph = v.pipe(v.unknown(), v.rawTransform(({ dataset, addIssue, NEVER }):
   return checked.graph;
 }));
 const graphMaterial = v.strictObject({ family: v.literal('graph'), graph });
+/** HOST-AUDIT HA7 (lane ha7-3): a colour graph with its `lowering` (a `look/colour-functions` entry's home): a pure colour
+ *  function a material host swaps in by name, so it stays inline (D74's files are for draw graphs; this is a few nodes) */
+const COLOUR_PROBE = 'colourFunction';
+const LOWERED_REFUSAL = 'a lowered graph is one pure colour input/output with unique declared locals';
+type LoweredEntry = Readonly<{ family: 'graph'; graph: GraphIr; lowering: ColourLowering }>;
+/** Whether a lowered entry is a colour function (under a probe name: the host names it). */
+function lowersAsColour(entry: LoweredEntry): boolean {
+  try { loweredColourFunction(entry, COLOUR_PROBE); return true; } catch { return false; }
+}
+const loweredGraph = v.pipe(v.strictObject({ family: v.literal('graph'), graph, lowering: ColourLoweringSchema }), v.check<LoweredEntry, typeof LOWERED_REFUSAL>(lowersAsColour, LOWERED_REFUSAL));
 /** a graph file: a JSON file of the product's library closure holding one material graph (validated with its bytes) */
 const graphFile = v.strictObject({ family: v.literal('graph'), file: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u)) });
 /** an engine-owned built-in preset: a family entry the engine re-expresses as graph IR (`familyPresetGraph`) */
@@ -29,7 +41,7 @@ const graphPreset = v.strictObject({ family: v.literal('graph'), preset: FamilyM
 const GRAPH_FILE_BYTES = GRAPH_ADMISSION_LIMITS.bytes;
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9.-]*$/u), v.maxLength(128));
 /** Authored material IDs select bounded platform presets or validated material graph data, never shader source. */
-export const MaterialsSchema: v.GenericSchema<MaterialsRowsInput, MaterialsRows> = v.pipe(v.record(id, v.union([FamilyMaterialSchema, graphMaterial, graphFile, graphPreset])), v.check((rows) => Object.keys(rows).length <= 256, 'bounded material catalogue'));
+export const MaterialsSchema: v.GenericSchema<MaterialsRowsInput, MaterialsRows> = v.pipe(v.record(id, v.union([FamilyMaterialSchema, graphMaterial, graphFile, graphPreset, loweredGraph])), v.check((rows) => Object.keys(rows).length <= 256, 'bounded material catalogue'));
 /** An admitted catalogue entry. */
 export type MaterialEntry = v.InferOutput<typeof MaterialsSchema>[string];
 
@@ -64,7 +76,7 @@ export const INLINE_GRAPH_REFUSAL = 'material catalogue holds no inline graph: t
 /** The wire boundary (product admission): every graph of a built product's catalogue is a graph file or a preset. An
  *  authored declaration may still hold inline graphs; the SDK lowers them before admission. */
 export function inlineGraphRules(materials: Readonly<v.InferOutput<typeof MaterialsSchema>>): string[] {
-  return Object.entries(materials).flatMap(([materialId, material]) => material.family === 'graph' && 'graph' in material ? [`material ${materialId}: ${INLINE_GRAPH_REFUSAL}`] : []);
+  return Object.entries(materials).flatMap(([materialId, material]) => material.family === 'graph' && 'graph' in material && !('lowering' in material) ? [`material ${materialId}: ${INLINE_GRAPH_REFUSAL}`] : []);
 }
 /** The texture params of the catalogue's graph files (their bytes from `bytes`; a missing or unreadable file names none). */
 export function graphFileTextureRefs(materials: Readonly<v.InferOutput<typeof MaterialsSchema>>, bytes: (hash: string) => Uint8Array | undefined): string[] {
@@ -324,24 +336,32 @@ export function materialCurveRules(source: Pick<Shardfile, 'look' | 'state' | 'r
 export type MaterialsRowsInput = Record<string, (v.InferInput<typeof FamilyMaterialSchema>) | ({
     family: 'graph';
     graph: unknown;
-}) | ({
+})  | ({
     family: 'graph';
     file: string;
 }) | ({
     family: 'graph';
     preset: v.InferInput<typeof FamilyMaterialSchema>;
     version: (typeof GRAPH_PRESET_VERSION);
+}) | ({
+    family: 'graph';
+    graph: unknown;
+    lowering: ColourLowering;
 })>;
 export type MaterialsRows = Record<string, (v.InferOutput<typeof FamilyMaterialSchema>) | ({
     family: 'graph';
     graph: GraphIr;
-}) | ({
+})  | ({
     family: 'graph';
     file: string;
 }) | ({
     family: 'graph';
     preset: v.InferOutput<typeof FamilyMaterialSchema>;
     version: (typeof GRAPH_PRESET_VERSION);
+}) | ({
+    family: 'graph';
+    graph: GraphIr;
+    lowering: ColourLowering;
 })>;
 interface FamilyLooksRowsInputFields {
     toon?: v.InferInput<typeof ToonLookSchema>;

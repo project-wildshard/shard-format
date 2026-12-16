@@ -92,6 +92,7 @@
     "./clientTrails": "./src/format/clientTrails.ts",
     "./collectionDisplay": "./src/format/collectionDisplay.ts",
     "./colourFunction": "./src/format/colourFunction.ts",
+    "./colourLowering": "./src/format/colour-lowering.ts",
     "./colourLut": "./src/format/colourLut.ts",
     "./commonsCosts": "./src/format/commonsCosts.ts",
     "./compendiumRows": "./src/format/compendiumRows.ts",

@@ -194,8 +194,9 @@ const lookStyle: FormatMigration = {
   id: 'ha7-look-style',
   to: CURRENT,
   touches: 'data',
-  // Codex HA11 r2: the engine reads none of it yet, so the cook's preparation stays good
-  affects: [],
+  // Lane ha7-3: the engine reads the style now (the painterly preset, engine plan/ha7-2), so a fill can change look/look's
+  // drawn light where the old row goes: the cook prepares again (was `[]` while no engine read it, Codex HA11 r2)
+  affects: ['render'],
   apply: (shard: MigratingShard): void => {
     const look = styleless(shard)
     const style = styleFor(shard)
@@ -296,8 +297,8 @@ const STYLE_DEPRECATIONS: readonly StyleDeprecation[] = [
     path: 'section look/colour-functions (HOST-AUDIT HA7, G5)',
     since: CURRENT,
     replacement:
-      'look.materials graphs (a lighting stage grade) or look.style.tone',
-    migration: undefined,
+      'a look.materials graph of the same id with its lowering (locals, layout)',
+    migration: 'ha7-colour-functions',
     uses: (
       shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
     ): boolean => shard.sections.has('look/colour-functions'),

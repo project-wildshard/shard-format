@@ -1,0 +1,7 @@
+{
+  "./colourLowering#ColourLoweringSchema": {"type":"strict_object","expects":"Object"},
+  "./colourLowering#ColourLoweringSchema.layout": {"type":"picklist","expects":"(\"compact\" | \"lines\" | \"spaced\")"},
+  "./colourLowering#ColourLoweringSchema.layout|": ["compact","lines","spaced"],
+  "./colourLowering#ColourLoweringSchema.locals": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"max_length","expects":"<=32","requirement":32}]},
+  "./colourLowering#ColourLoweringSchema.locals[]": {"type":"string","expects":"string"}
+}

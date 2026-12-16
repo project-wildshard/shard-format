@@ -2156,6 +2156,14 @@
     {
       "path": "./questRuntime#QuestRuntimeDocumentSchema>2.pageDeaths[].when[]",
       "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, integrate): the death match's check (one of kind, variant or label) moved to quest-runtime-parts.ts and was rewritten with named valibot imports (371812f4); the same predicate on the same fields, so no admitted file changes"
+    },
+    {
+      "path": "./deprecations#look.colour-functions",
+      "noFileChange": "HOST-AUDIT HA7 (lane ha7-3): the deprecation now names its mend, ha7-colour-functions, a same-version repair (like ha7-look-style) that fills an additive look.materials entry and moves nothing; no admitted file changes"
+    },
+    {
+      "path": "./format-chain#ha7-look-style",
+      "noFileChange": "HOST-AUDIT HA7 (lane ha7-3): the step writes the same style; only its `affects` names render now that the engine reads the style (engine plan/ha7-2), so a migrated copy's cook prepares again"
     }
   ]
 }

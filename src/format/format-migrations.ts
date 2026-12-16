@@ -1,3 +1,4 @@
+import { colourFunctions } from './format-migration-colour.ts'
 import { heldDay } from './format-migration-day-held.ts'
 import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
@@ -95,6 +96,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   itemTemplates,
   hudRowsStep,
   lookStyle,
+  colourFunctions,
   modelLibrary,
   weatherClimate,
   skyLeftovers,
