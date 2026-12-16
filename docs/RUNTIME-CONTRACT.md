@@ -347,13 +347,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | --- | --- | --- |
 | `^server\/native-assembly\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblySchema` | — |
 | `^server\/[a-z0-9][a-z0-9.-]*\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblyDataSchema` | driftwood-isle, nalati-grasslands, pine-hollow |
-| `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` | pine-hollow |
-| `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` | driftwood-isle |
 | `^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
-| `^quests\/native-spots\.json$` | `@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema` | pine-hollow |
-| `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
-| `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
-| `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
 | `^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
 | `^combat\/(?:roaming\|roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |

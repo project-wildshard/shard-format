@@ -3270,7 +3270,6 @@
    "eslint(complexity)": 1,
    "eslint(curly)": 7,
    "eslint(id-length)": 1,
-   "eslint(max-lines-per-function)": 1,
    "eslint(max-lines)": 1,
    "eslint(max-statements)": 2,
    "eslint(no-use-before-define)": 1,
@@ -3280,7 +3279,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(switch-case-braces)": 28
+   "unicorn(switch-case-braces)": 22
   },
   "src/format/returnProgramDocument.ts": {
    "eslint(id-length)": 1,

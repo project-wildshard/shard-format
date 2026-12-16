@@ -1,6 +1,4 @@
 import { CrowdBodySchema } from './speciesActorsFile.ts';
-import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
-import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema } from './heldWeaponDocuments.ts';
 import { HeldBowFileSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
@@ -19,8 +17,6 @@ import { RainPresentationSchema } from './rainPresentation.ts';
 import { ForestWeatherObservationSchema, RangedPageSchema } from './rangedPage.ts';
 import { parsePostGraphDocument } from './postGraphDocument.ts';
 import { WorldScenePageSchema } from './worldScenePages.ts';
-import {NativeQuestServiceSpotsSchema,parseNativeQuestServiceSpots} from './nativeQuestComposition.ts';
-import {ContractCatalogueSchema,parseContractCatalogue} from './contracts.ts';
 import { BuildingLifeDocumentSchema } from './buildings.ts';
 import { BakedPlacementPlanSchema } from './bakedTiles.ts';
 import { SceneModelSourceSchema, SceneBakeSourceSchema } from './sceneSources.ts';
@@ -43,8 +39,8 @@ import {ForestWeatherSchema} from './forestWeather.ts';
 import {WorldSceneModelsSchema,parseWorldSceneModels} from './worldSceneModels.ts';
 import { AchievementCounterDataSchema,parseAchievementCounterData } from './achievementCounters.ts';
 import { QuestPageCompositionSchema } from './questPageComposition.ts';
-import {QuestServiceActionsSchema,parseQuestServiceActions,QuestHintRowsSchema,parseQuestHintRows} from './questSteps.ts';
-import { QuestStorySchema,parseQuestStory, AdventureContentSchema } from './questStory.ts';
+import {QuestServiceActionsSchema,parseQuestServiceActions} from './questSteps.ts';
+import { QuestStorySchema,parseQuestStory } from './questStory.ts';
 import { ChapterDirectorSchema,parseChapterDirector } from './chapterDirector.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { PosedLibrarySchema,QuestTraderSchema } from './namedJsonContracts.ts';
@@ -251,7 +247,6 @@ function heldDocumentClass(name:string):HeldClass|undefined{
 /** Shared logical documents keep their existing names and defining parsers.
  * The private named-JSON bridge is separate until its remaining exit rows land. */
 export interface RegisteredJsonContracts {
-  readonly 'quests/discovery.json':{readonly schema:typeof AdventureContentSchema;readonly source:'@wildshard/format/questStory#AdventureContentSchema'};
   readonly 'combat/roaming.json':{readonly schema:typeof RoamingCombatSchema;readonly source:'@wildshard/format/roamingCombat#RoamingCombatSchema'};
   readonly 'client/ranged-page.json':{readonly schema:typeof RangedPageSchema;readonly source:'@wildshard/format/rangedPage#RangedPageSchema'};
   readonly 'combat/room-entry.json':{readonly schema:typeof ArenaRoomDocumentSchema;readonly source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'};
@@ -259,12 +254,7 @@ export interface RegisteredJsonContracts {
   readonly 'combat/titan-fight.json':{readonly schema:typeof ArenaScriptFightFileSchema;readonly source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'};
   readonly 'combat/titan-geometry.json':{readonly schema:typeof ArenaScriptGeometrySchema;readonly source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'};
 
-  readonly 'quests/interaction-source.json':{readonly schema:typeof QuestInteractionSourceSchema;readonly source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'};
-  readonly 'quests/runtime.json':{readonly schema:typeof QuestRuntimeDocumentSchema;readonly source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'};
-  readonly 'quests/native-spots.json':{readonly schema:typeof NativeQuestServiceSpotsSchema;readonly source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'};
-  readonly 'quests/contracts.json':{readonly schema:typeof ContractCatalogueSchema;readonly source:'@wildshard/format/contracts#ContractCatalogueSchema'};
   readonly 'quests/panels.json':{readonly schema:typeof QuestPanelCatalogueSchema;readonly source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'};
-  readonly 'quests/hints.json':{readonly schema:typeof QuestHintRowsSchema;readonly source:'@wildshard/format/questSteps#QuestHintRowsSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
   readonly 'world/portals/sparks.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
   readonly 'world/weather.json':{readonly schema:typeof WeatherDocumentSchema;readonly source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'};
@@ -283,7 +273,6 @@ export interface RegisteredJsonContracts {
   readonly 'world/sources/bakes.json': { readonly schema: typeof SceneBakeSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' };
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
-  'quests/discovery.json':{schema:AdventureContentSchema,source:'@wildshard/format/questStory#AdventureContentSchema'},
   'combat/roaming.json':{schema:RoamingCombatSchema,source:'@wildshard/format/roamingCombat#RoamingCombatSchema'},
   'client/ranged-page.json':{schema:RangedPageSchema,source:'@wildshard/format/rangedPage#RangedPageSchema'},
   'combat/room-entry.json':{schema:ArenaRoomDocumentSchema,source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'},
@@ -291,12 +280,7 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'combat/titan-fight.json':{schema:ArenaScriptFightFileSchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'},
   'combat/titan-geometry.json':{schema:ArenaScriptGeometrySchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'},
 
-  'quests/interaction-source.json':{schema:QuestInteractionSourceSchema,source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'},
-  'quests/runtime.json':{schema:QuestRuntimeDocumentSchema,source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'},
-  'quests/native-spots.json':{schema:NativeQuestServiceSpotsSchema,source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'},
-  'quests/contracts.json':{schema:ContractCatalogueSchema,source:'@wildshard/format/contracts#ContractCatalogueSchema'},
   'quests/panels.json':{schema:QuestPanelCatalogueSchema,source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'},
-  'quests/hints.json':{schema:QuestHintRowsSchema,source:'@wildshard/format/questSteps#QuestHintRowsSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
   'world/portals/sparks.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
   'world/weather.json':{schema:WeatherDocumentSchema,source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'},
@@ -433,7 +417,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(heldClass==='grapple'){parsePostGraphDocument(v.parse(HeldGrappleDocumentSchema,value).look.post);return;}
   if(heldClass!==undefined){v.parse(HELD_CLASS_SCHEMAS[heldClass].schema,value);return;}
   switch(name){
-    case 'quests/discovery.json':v.parse(AdventureContentSchema,value);break;
     case 'combat/roaming.json':v.parse(RoamingCombatSchema,value);break;
     case 'client/ranged-page.json':v.parse(RangedPageSchema,value);break;
     case 'combat/room-entry.json':v.parse(ArenaRoomDocumentSchema,value);break;
@@ -442,10 +425,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'combat/titan-geometry.json':v.parse(ArenaScriptGeometrySchema,value);break;
 
     case 'world/sources/bakes.json':v.parse(SceneBakeSourceSchema,value);break;
-    case 'quests/native-spots.json':parseNativeQuestServiceSpots(value);break;
-    case 'quests/contracts.json':parseContractCatalogue(value);break;
     case 'quests/panels.json':parseQuestPanelCatalogue(value);break;
-    case 'quests/hints.json':parseQuestHintRows(value);break;
     case 'world/portals/scene.json':parseWorldScene(value);break;
     case 'world/portals/sparks.json':parseSceneBuffers(value);break;
     case 'world/weather.json':parseWeatherDocument(value);break;
@@ -454,8 +434,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'people/catalogue.json':v.parse(FigureCatalogueSchema,value);break;
     case 'quests/chapter-director.json':parseChapterDirector(value);break;
     case 'quests/story.json':parseQuestStory(value);break;
-    case 'quests/interaction-source.json':v.parse(QuestInteractionSourceSchema,value);break;
-    case 'quests/runtime.json':v.parse(QuestRuntimeDocumentSchema,value);break;
     case 'quests/stall.json':v.parse(QuestTraderSchema,value);break;
     case 'quests/achievements.json':parseAchievementCounterData(value);break;
     case 'quests/page-composition.json':v.parse(QuestPageCompositionSchema,value);break;

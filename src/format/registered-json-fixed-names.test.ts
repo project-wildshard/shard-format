@@ -20,11 +20,8 @@ const STILL_SERVED: readonly string[] = [
   // Pine r37
   'client/ranged-page.json',
   'combat/roaming.json',
-  'quests/contracts.json',
   'quests/lanterns.json',
   'quests/mill-door.json',
-  'quests/native-spots.json',
-  'quests/runtime.json',
   // Pine r37 and Driftwood r26 (models/world-scenes: Nine r21 too)
   'models/world-scenes.json',
   'people/catalogue.json',
@@ -35,9 +32,6 @@ const STILL_SERVED: readonly string[] = [
   'quests/stall.json',
   'quests/story.json',
   // Driftwood r26
-  'quests/discovery.json',
-  'quests/hints.json',
-  'quests/interaction-source.json',
   'quests/trader.json',
   // Nine r21
   'world/portals/scene.json',

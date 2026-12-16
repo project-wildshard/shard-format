@@ -1,6 +1,4 @@
 import { CrowdBodySchema } from './speciesActorsFile.ts';
-import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
-import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
 import { HeldGrappleDocumentSchema } from './heldGrappleDocument.ts';
 import { HeldFirearmDocumentSchema, HeldLauncherDocumentSchema } from './held-class-documents.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema } from './heldWeaponDocuments.ts';
@@ -11,8 +9,6 @@ import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
 import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
 import { SceneScatterPageSchema, SceneDressingSchema } from './sceneDressing.ts';
 import { PopulationHabitatSchema, PopulationFieldSchema } from './populationEnvironment.ts';
-import { ContractCatalogueSchema } from './contracts.ts';
-import { NativeQuestServiceSpotsSchema } from './nativeQuestComposition.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
 import { ArenaScriptFightFileSchema, ArenaScriptGeometrySchema } from './arenaScriptRows.ts';
 import { TimedEncountersSchema, CloudSpecimenSchema } from './encounterRows.ts';
@@ -43,10 +39,10 @@ import { FigureCatalogueSchema } from './figures.ts';
 import { QuestPageCompositionSchema } from './questPageComposition.ts';
 import { PosedLibrarySchema, QuestTraderSchema } from './namedJsonContracts.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
-import { QuestStorySchema, AdventureContentSchema } from './questStory.ts';
+import { QuestStorySchema } from './questStory.ts';
 import { ChapterDirectorSchema } from './chapterDirector.ts';
 import { QuestPageInteractionsSchema } from './questInteractions.ts';
-import { QuestServiceActionsSchema, QuestHintRowsSchema } from './questSteps.ts';
+import { QuestServiceActionsSchema } from './questSteps.ts';
 import { DirectorDocumentSchema } from './directorDocument.ts';
 import { NativeAssemblySchema, NativeAssemblyDataSchema, NATIVE_ASSEMBLY_SCHEMA, NATIVE_ASSEMBLY_DATA_SCHEMA } from './nativeAssembly.ts';
 import { QuestPanelCatalogueSchema } from './panelTemplate.ts';
@@ -75,21 +71,8 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
   // P1-E3.1b (J90, Jake's approval): the three native shards' server inputs. Server class only (J91).
   { pattern: /^server\/native-assembly\.json$/u, schema: NativeAssemblySchema, source: NATIVE_ASSEMBLY_SCHEMA, reader: 'src/game/shardfile/nativeAssembly.ts' },
   { pattern: /^server\/[a-z0-9][a-z0-9.-]*\.json$/u, schema: NativeAssemblyDataSchema, source: NATIVE_ASSEMBLY_DATA_SCHEMA, reader: 'src/game/shardfile/nativeAssembly.ts' },
-  { pattern: /^quests\/runtime\.json$/u, schema: QuestRuntimeDocumentSchema,
-    source: '@wildshard/format/questRuntime#QuestRuntimeDocumentSchema', reader: 'src/game/quest/chapterDirector.ts' },
-
-  { pattern: /^quests\/interaction-source\.json$/u, schema: QuestInteractionSourceSchema,
-    source: '@wildshard/format/questInteractionSource#QuestInteractionSourceSchema', reader: 'src/game/quest/pageComposition.ts' },
   { pattern: /^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: PopulationHabitatSchema,
     source: '@wildshard/format/populationEnvironment#PopulationHabitatSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
-  { pattern: /^quests\/native-spots\.json$/u, schema: NativeQuestServiceSpotsSchema,
-    source: '@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema', reader: 'src/game/shardfile/nativeAssembly.ts' },
-  { pattern: /^quests\/contracts\.json$/u, schema: ContractCatalogueSchema,
-    source: '@wildshard/format/contracts#ContractCatalogueSchema', reader: 'src/game/quest/contracts.ts' },
-  { pattern: /^quests\/discovery\.json$/u, schema: AdventureContentSchema,
-    source: '@wildshard/format/questStory#AdventureContentSchema', reader: 'src/game/quest/pageReads.ts' },
-  { pattern: /^quests\/hints\.json$/u, schema: QuestHintRowsSchema,
-    source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
   { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
     source: '@wildshard/format/speciesActorsFile#CrowdBodySchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: WildlifePopulationSchema,
