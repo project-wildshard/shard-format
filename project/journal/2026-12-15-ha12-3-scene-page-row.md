@@ -13,3 +13,8 @@ new row (switch `scenes`); its patch is kept on `plan/ha12-3-delete`.
 
 The runtime contract doc was stale on this base (rows that HA22 dropped
 were still listed); rewriting it with the tool brings those along.
+
+The format ratchet (`lint:format`) caught three things: the new test used a
+namespace import and `null`, `clientPlan.ts` went past 300 lines, and
+`scene-pages.test.ts` (from ha12-2) was not formatted. All three are fixed;
+the file is back at 300 lines.

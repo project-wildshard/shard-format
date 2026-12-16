@@ -335,7 +335,10 @@ test('Codex G1 r2: one lamp map per layer; a scene step id runs to 256', (): voi
 })
 
 test('HA12 (lane ha12-2): the cave word still finds its files in their folder families', (): void => {
-  for (const name of ['world/interior-shells/any.json', 'world/interiors/any.json']) {
+  for (const name of [
+    'world/interior-shells/any.json',
+    'world/interiors/any.json',
+  ]) {
     const used = deprecationsUsed({
       index: { files: [{ name }] },
       sections: new Map<string, unknown>(),
