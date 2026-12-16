@@ -29,13 +29,12 @@ export type NativeAssemblyFeature =
   | { host: 'population.environment' | 'population.roster'; rows: NativeAssemblyRead }
   | { host: 'population.elites'; file?: string }
   | { host: 'population.spawn-script'; id: string }
-  | { host: 'riding.roster' }
   | { host: 'riding.taming'; rows: NativeAssemblyRead; poses: NativeAssemblyRead; pose: NativeAssemblyRead }
   | { host: 'grapple'; mode: string; profile: NativeAssemblyRead; hooks: NativeAssemblyRead; guard: string; rise?: boolean }
   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
   | { host: 'boss.arena'; id: string; file: string; body: { kind: string; variant: string }; reward: string; entrance: [number, number, number, number] }
   | { host: 'held.arms'; step: string; slots: string; speed: number; weather: NativeAssemblyRead; input: { attack: string; swap: string; aim: string; pitch: string } }
-  | { host: 'encounter.patrol'; step: string; rows: string; actors?: string; looks: string; herds: string; external: NativeAssemblyRead }
+  | { host: 'encounter.patrol'; step: string; rows: string; looks: string; herds: string; external: NativeAssemblyRead }
   | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
 /** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
 // oxlint-disable-next-line import/exports-last, import/group-exports -- the 0.119 elites read sits beside the plan's other reads, as this file's exports do
@@ -145,14 +144,13 @@ const feature = v.variant('host', [
   // HA15 (0.119, lane pine-elites-5): with the shard's elites row the elites name no file (their file's delete)
   v.strictObject({ host: v.literal('population.elites'), file: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
-  v.strictObject({ host: v.literal('riding.roster') }),
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),
   v.strictObject({ host: v.literal('grapple'), mode: key, profile: read, hooks: read, guard: key, rise: v.exactOptional(flag) }),
   v.strictObject({ host: v.literal('portal.ride'), step: key, rows: read }),
   v.strictObject({ host: v.literal('boss.arena'), id: key, file: key, body: v.strictObject({ kind: key, variant: key }), reward: key,
     entrance: v.tuple([number, number, number, number]) }),
   v.strictObject({ host: v.literal('held.arms'), step: key, slots: key, speed: number, weather: read, input: heldInput }),
-  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, actors: v.exactOptional(key), looks: key, herds: key, external: read }),
+  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, looks: key, herds: key, external: read }),
   v.strictObject({ host: v.literal('boss.open-arena'), id: key, fight: key, geometry: key, view: key, groups: key, input: arenaInput, target: key, grants }),
 ]);
 const names = v.pipe(v.array(key), v.maxLength(16));

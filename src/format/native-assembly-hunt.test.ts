@@ -14,7 +14,7 @@ const plan = (extra: object): object => ({
   navigation: 'shard',
   entries: {},
   ...extra,
-  features: [{ host: 'riding.roster' }],
+  features: [{ host: 'decisions' }],
 })
 const hunt = {
   config: { file: 'server/population.json' },

@@ -1,5 +1,5 @@
-/** FORMAT-PRUNE FP16d (meta): a primitive family's server hosts, each family in its own section (`server/riding`,
- * `server/boss`, `server/patrol`), so `server/native-assembly.json` lists none. Each row is the native plan's own row for
+/** FORMAT-PRUNE FP16d (meta): a primitive family's server hosts, each family in its own section (`server/boss`,
+ * `server/patrol`; `server/riding` went with its last host, HA17), so `server/native-assembly.json` lists none. Each row is the native plan's own row for
  * that host, in install order. Here a row is held to the shape that projects to JSON Schema (FP9): it names its `host`;
  * the engine admits each row with the plan's own row schema where it stands the family, as `server/plan` does (HS6b).
  * The quest family's section (`server/quest`) is typed in full (`quest-server.ts`). */

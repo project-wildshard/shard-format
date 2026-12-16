@@ -510,7 +510,6 @@
       "sunscar-dunes"
     ],
     "server/quest": ["driftwood-isle", "pine-hollow"],
-    "server/riding": ["nalati-grasslands"],
     "server/world": ["driftwood-isle", "nalati-grasslands", "pine-hollow"],
     "sim/bodies": ["driftwood-isle"],
     "sim/client-channels": [
@@ -1335,8 +1334,7 @@
     "encounter.patrol": ["nalati-grasslands"],
     "quest.chapter": ["driftwood-isle"],
     "quest.composition": ["driftwood-isle", "pine-hollow"],
-    "quest.kill-steps": ["driftwood-isle"],
-    "riding.roster": ["nalati-grasslands"]
+    "quest.kill-steps": ["driftwood-isle"]
   },
   "families": {
     "^(?:scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|world\\/scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|world\\/portals\\/scene)\\.json$": [
@@ -1348,7 +1346,7 @@
     ],
     "^actors\\/elites\\.json$": ["pine-hollow"],
     "^actors\\/roster\\.json$": ["pine-hollow"],
-    "^(?:actors\\/wildlife|actors\\/populations\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^actors\\/populations\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
     "^audio\\/(?:scene|scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
@@ -1433,7 +1431,7 @@
       "nalati-grasslands",
       "pine-hollow"
     ],
-    "^(?:sim\\/population-metadata|world\\/habitats\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^world\\/habitats\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
     "^sim\\/returns\\.json$": ["driftwood-isle"],

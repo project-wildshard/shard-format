@@ -251,9 +251,7 @@ function heldDocumentClass(name:string):HeldClass|undefined{
 /** Shared logical documents keep their existing names and defining parsers.
  * The private named-JSON bridge is separate until its remaining exit rows land. */
 export interface RegisteredJsonContracts {
-  readonly 'sim/population-metadata.json':{readonly schema:typeof PopulationHabitatSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'};
   readonly 'quests/discovery.json':{readonly schema:typeof AdventureContentSchema;readonly source:'@wildshard/format/questStory#AdventureContentSchema'};
-  readonly 'actors/wildlife.json':{readonly schema:typeof WildlifePopulationSchema;readonly source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'};
   readonly 'combat/roaming.json':{readonly schema:typeof RoamingCombatSchema;readonly source:'@wildshard/format/roamingCombat#RoamingCombatSchema'};
   readonly 'client/ranged-page.json':{readonly schema:typeof RangedPageSchema;readonly source:'@wildshard/format/rangedPage#RangedPageSchema'};
   readonly 'combat/room-entry.json':{readonly schema:typeof ArenaRoomDocumentSchema;readonly source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'};
@@ -290,9 +288,7 @@ export interface RegisteredJsonContracts {
   readonly 'world/sources/bakes.json': { readonly schema: typeof SceneBakeSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' };
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
-  'sim/population-metadata.json':{schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'},
   'quests/discovery.json':{schema:AdventureContentSchema,source:'@wildshard/format/questStory#AdventureContentSchema'},
-  'actors/wildlife.json':{schema:WildlifePopulationSchema,source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'},
   'combat/roaming.json':{schema:RoamingCombatSchema,source:'@wildshard/format/roamingCombat#RoamingCombatSchema'},
   'client/ranged-page.json':{schema:RangedPageSchema,source:'@wildshard/format/rangedPage#RangedPageSchema'},
   'combat/room-entry.json':{schema:ArenaRoomDocumentSchema,source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'},
@@ -447,9 +443,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(heldClass==='grapple'){parsePostGraphDocument(v.parse(HeldGrappleDocumentSchema,value).look.post);return;}
   if(heldClass!==undefined){v.parse(HELD_CLASS_SCHEMAS[heldClass].schema,value);return;}
   switch(name){
-    case 'sim/population-metadata.json':v.parse(PopulationHabitatSchema,value);break;
     case 'quests/discovery.json':v.parse(AdventureContentSchema,value);break;
-    case 'actors/wildlife.json':v.parse(WildlifePopulationSchema,value);break;
     case 'combat/roaming.json':v.parse(RoamingCombatSchema,value);break;
     case 'client/ranged-page.json':v.parse(RangedPageSchema,value);break;
     case 'combat/room-entry.json':v.parse(ArenaRoomDocumentSchema,value);break;

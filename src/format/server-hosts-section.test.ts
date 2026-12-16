@@ -15,7 +15,7 @@ const trample = {
   poses: { file: 'sim/taming-poses.json' },
   pose: { file: 'actors/species-looks.json' },
 }
-const SECTIONS = ['server/riding', 'server/boss', 'server/patrol'] as const
+const SECTIONS = ['server/boss', 'server/patrol'] as const
 const planOf = (row: unknown): unknown => ({
   kind: 'native-assembly',
   level: { speed: 1, ground: { size: 1, height: 0 } },
@@ -27,7 +27,7 @@ const planOf = (row: unknown): unknown => ({
 
 test('each family section holds host rows at version 1', (): void => {
   for (const name of SECTIONS) {
-    const value = { version: 1, hosts: [trample, { host: 'riding.roster' }] }
+    const value = { version: 1, hosts: [trample, { host: 'decisions' }] }
     expect(parsePlatformDataSection(name, value)).toEqual(value)
     expect(ACCEPTED_SECTION_VERSIONS[name]).toEqual([1])
   }
@@ -40,7 +40,7 @@ test('a family section refuses a row with no host, no rows and a wrong version',
     { version: 2, hosts: [trample] },
   ]) {
     expect((): unknown =>
-      parsePlatformDataSection('server/riding', bad),
+      parsePlatformDataSection('server/boss', bad),
     ).toThrow()
   }
 })
@@ -74,9 +74,9 @@ test('server/world holds a native plan without its kind and hosts, at version 1'
 })
 
 test("HOST-AUDIT HA17 (lane ha17): riding.trample is no host; the trail is the page's painted grass rows", (): void => {
-  expect(
-    parseNativeAssembly(planOf({ host: 'riding.roster' })).features,
-  ).toEqual([{ host: 'riding.roster' }])
+  expect(parseNativeAssembly(planOf({ host: 'decisions' })).features).toEqual([
+    { host: 'decisions' },
+  ])
   expect((): unknown =>
     parseNativeAssembly(
       planOf({

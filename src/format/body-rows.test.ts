@@ -320,12 +320,9 @@ test('HA20 and HA17: rows name only what the file declares', (): void => {
   ).toEqual(['actors/senses parses'])
 })
 
-test('HA20 and HA17 deprecations: the stealth and riding words', (): void => {
+test("HA20 deprecations: the stealth word (HA17's riding word went with server/riding, ha15-6)", (): void => {
   expect(used([['player/stealth', {}]])).toContain('senses.stealth')
-  expect(used([['server/riding', {}]])).toContain('mounts.riding')
-  // HA17 (ha17-4): the session file and the two plan kinds are deleted, so only the section names the word
   expect(used([], ['riding/session.json'])).not.toContain('mounts.riding')
-  expect(used([])).not.toContain('mounts.riding')
 })
 
 /** The world senses row with `extra` over the full one. */

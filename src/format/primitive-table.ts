@@ -107,7 +107,7 @@ const TABLE: readonly Primitive[] = [
       path: ['rows', 'species'],
       having: 'mount',
     },
-    hosts: ['riding.roster', 'riding.taming', 'play.entry'],
+    hosts: ['riding.taming', 'play.entry'],
   },
   {
     name: 'patrol',

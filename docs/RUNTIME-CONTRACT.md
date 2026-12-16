@@ -101,7 +101,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `server/boss` | `wildshard:server/boss@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands, pine-hollow |
 | `server/patrol` | `wildshard:server/patrol@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
 | `server/plan` | `wildshard:server/plan@1` | plain value | `serverPlan` (server) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
-| `server/riding` | `wildshard:server/riding@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
 | `server/world` | `wildshard:server/world@1` | plain value | `prepareNativeAssembly` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
 | `sim/bodies` | `wildshard:sim/bodies@1` | plain value | `DeclaredBodyOps` (server), `DeclaredBodyOpsSchema` (shard-format) | driftwood-isle |
 | `sim/client-channels` | `wildshard:sim/client-channels@1` | root `clientChannels` | `ClientScriptViews` (page) | 5 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
@@ -293,7 +292,7 @@ reads (J90). They ship only in `shard.json` `admission.server`: never in `files`
 fetch one (J91). The plan's `features[]` each name a server host:
 
 <!-- generated:server -->
-`server/native-assembly.json` `features[].host`, 33 hosts:
+`server/native-assembly.json` `features[].host`, 32 hosts:
 
 | Host | Users |
 | --- | --- |
@@ -324,7 +323,6 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `quest.chapter` | driftwood-isle |
 | `quest.composition` | driftwood-isle, pine-hollow |
 | `quest.kill-steps` | driftwood-isle |
-| `riding.roster` | nalati-grasslands |
 | `riding.taming` | — |
 | `water.field` | — |
 | `water.sea` | — |
@@ -351,13 +349,13 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^server\/[a-z0-9][a-z0-9.-]*\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblyDataSchema` | driftwood-isle, nalati-grasslands, pine-hollow |
 | `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` | pine-hollow |
 | `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` | driftwood-isle |
-| `^(?:sim\/population-metadata\|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
+| `^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
 | `^quests\/native-spots\.json$` | `@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema` | pine-hollow |
 | `^quests\/contracts\.json$` | `@wildshard/format/contracts#ContractCatalogueSchema` | pine-hollow |
 | `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
 | `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
-| `^(?:actors\/wildlife\|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
+| `^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
 | `^combat\/(?:roaming\|roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |
 | `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | pine-hollow |
 | `^combat\/(?:room-entry\|rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | — |

@@ -242,7 +242,7 @@ function shardBodyRules(
   ]
 }
 
-/** HA20 and HA17 (S33, S1): the one-zone stealth and riding words (deleted at their D steps). The old rows hold one
+/** HA20 (S33): the one-zone stealth words (deleted at their D step; HA17's riding word went with `server/riding`, ha15-6). The old rows hold one
  *  zone's tuning and programs, which the chain cannot map onto generic rows, so there is no migration. */
 const BODY_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   pageWord('senses.stealth', {
@@ -252,14 +252,6 @@ const BODY_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
     row: 'HA20, G14, S33',
     replacement:
       'senses on the species row, and actors/senses: cover, stance, noise, ambush, safe volumes, talk grace',
-  }),
-  pageWord('mounts.riding', {
-    kinds: [],
-    files: [],
-    sections: ['server/riding'],
-    row: 'HA17, G9, S1',
-    replacement:
-      "the mount on the species row (seat, gaits, riders, stamina, taming, release, deck, saddles); the zone's hunt and herd rules in its WASM",
   }),
 ]
 

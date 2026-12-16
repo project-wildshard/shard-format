@@ -67,7 +67,6 @@ export interface PlatformSections {
   'server/plan': ServerPlan;
   /** FORMAT-PRUNE FP16: the quest family's server hosts, read by a native world whose plan names none. */
   /** FORMAT-PRUNE FP16d: the riding, boss and patrol families' server hosts, read by a native world whose plan names none. */
-  'server/riding': ServerHosts;
   'server/boss': ServerHosts;
   'server/patrol': ServerHosts;
   /** FORMAT-PRUNE FP21: a native world's own settings, beside its family sections; it ships no plan file. */

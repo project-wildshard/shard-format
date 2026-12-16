@@ -2692,6 +2692,86 @@
     {
       "path": "./speciesActorsFile#SpeciesActorsFileSchema>3.draws>0",
       "noFileChange": "HOST-AUDIT HA15 (lane ha15-5): the sheep document's schema is unchanged and still exported; with actors/sheep.json's exact contract gone the gate first reaches its draws inside the crowd body (0.119 CrowdBodySchema), so no file changes"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.mode",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.step",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.body",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.entrance",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.file",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.id",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.reward",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.input",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.slots",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.herds",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.looks",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.rows|0",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.rows|1",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.rows|2",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.grants",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.groups",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.id",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.target",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.view",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27",
+      "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
     }
   ]
 }

@@ -59,7 +59,6 @@ export interface PlatformDataSections {
   'client/plan': ClientPlan;
   /** SHARD-COMPAT HS6b: the server's own copy of the feature rows, so `client/plan` stays the page's. */
   'server/plan': ServerPlan;
-  'server/riding': ServerHosts;
   'server/boss': ServerHosts;
   'server/patrol': ServerHosts;
   'server/world': ServerWorld;
@@ -104,7 +103,6 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'look/keyed-sky': { schema: KEYED_SKY },
   'client/plan': { schema: ClientPlanSchema },
   'server/plan': { schema: ServerPlanSchema },
-  'server/riding': { schema: ServerHostsSchema },
   'server/boss': { schema: ServerHostsSchema },
   'server/patrol': { schema: ServerHostsSchema },
   'server/world': { schema: ServerWorldSchema },

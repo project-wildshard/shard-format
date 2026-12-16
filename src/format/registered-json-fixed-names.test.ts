@@ -9,12 +9,10 @@ import { registeredJsonContract } from './registeredJson.ts'
 // upload that frees it, until it is empty. Never add a name: a new file takes a family pattern with no zone noun.
 const STILL_SERVED: readonly string[] = [
   // Nalati r24
-  'actors/wildlife.json',
   'combat/room-entry.json',
   'combat/timed-encounters.json',
   'combat/titan-fight.json',
   'combat/titan-geometry.json',
-  'sim/population-metadata.json',
   // Nalati r24 and Pine r37
   'quests/panels.json',
   'world/forest-weather.json',

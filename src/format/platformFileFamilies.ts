@@ -80,7 +80,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
 
   { pattern: /^quests\/interaction-source\.json$/u, schema: QuestInteractionSourceSchema,
     source: '@wildshard/format/questInteractionSource#QuestInteractionSourceSchema', reader: 'src/game/quest/pageComposition.ts' },
-  { pattern: /^(?:sim\/population-metadata|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: PopulationHabitatSchema,
+  { pattern: /^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: PopulationHabitatSchema,
     source: '@wildshard/format/populationEnvironment#PopulationHabitatSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
   { pattern: /^quests\/native-spots\.json$/u, schema: NativeQuestServiceSpotsSchema,
     source: '@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema', reader: 'src/game/shardfile/nativeAssembly.ts' },
@@ -92,7 +92,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
   { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
     source: '@wildshard/format/speciesActorsFile#CrowdBodySchema', reader: 'src/game/population/wildlife.ts' },
-  { pattern: /^(?:actors\/wildlife|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: WildlifePopulationSchema,
+  { pattern: /^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: WildlifePopulationSchema,
     source: '@wildshard/format/wildlifePopulation#WildlifePopulationSchema', reader: 'src/game/population/wildlife.ts' },
   // G1004: complete encounter/riding roots; original native owners stay authoritative.
   // HOST-AUDIT HA18 (lane enc-home, 0.120): each fight file also under any id in its folder (registeredJson.ts)

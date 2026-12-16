@@ -13,7 +13,7 @@ const plan = (extra: object): object => ({
   navigation: 'shard',
   entries: {},
   ...extra,
-  features: [{ host: 'riding.roster' }],
+  features: [{ host: 'decisions' }],
 })
 
 test('a plan names its group runner by any read', (): void => {

@@ -44,10 +44,6 @@
       "hosts": ["server prepareNativeAssembly"],
       "note": "FORMAT-PRUNE FP21: a native world's level, terrain, navigation, bake, collision, entry walks, boot and field; with the family sections it replaces server/native-assembly.json."
     },
-    "server/riding": {
-      "hosts": ["server prepareNativeAssembly"],
-      "note": "FORMAT-PRUNE FP16d: the riding family's server hosts, the native plan's own rows; engine's native world stands them where its plan names none."
-    },
     "server/boss": {
       "hosts": ["server prepareNativeAssembly"],
       "note": "FORMAT-PRUNE FP16d: the boss family's server hosts, the native plan's own rows; engine's native world stands them where its plan names none."

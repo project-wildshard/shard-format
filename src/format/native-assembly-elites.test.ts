@@ -15,7 +15,7 @@ const plan = (extra: object): object => ({
   navigation: 'shard',
   entries: {},
   ...extra,
-  features: [{ host: 'riding.roster' }],
+  features: [{ host: 'decisions' }],
 })
 const elites = {
   rows: { file: 'server/elites.json' },

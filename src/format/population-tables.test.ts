@@ -1,4 +1,4 @@
-// oxlint-disable typescript/explicit-function-return-type, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- a test: fixture rows, null cases and inline callbacks
+// oxlint-disable typescript/explicit-function-return-type, typescript/prefer-readonly-parameter-types -- a test: fixture rows, null cases and inline callbacks
 // HOST-AUDIT HA15 (lane ha15-6, 0.119): the population table. A shard's page wildlife rows (its packs, herds, flocks,
 // mountables, foragers, relations and trample) live under `actors/populations/<id>`, and the habitat its population reads
 // (the trees, their tops, the ledges, the foragers' continuation) under `world/habitats/<id>`, where a shard shipped them
@@ -25,7 +25,6 @@ test("HA15: actors/populations/<id> has the wildlife table's contract", () => {
   for (const name of [
     'actors/populations/grasslands.json',
     'actors/populations/any-1.json',
-    'actors/wildlife.json',
   ]) {
     expect(registeredJsonContract(name)?.source, name).toBe(WILDLIFE)
     expect(family(name), name).toBe(WILDLIFE)
@@ -39,6 +38,9 @@ test("HA15: actors/populations/<id> has the wildlife table's contract", () => {
     'Population table JSON requires one bounded platform id',
   )
   expect(family('actors/populations/.json')).toBeUndefined()
+  // The delete (ha15-6): the exact one-zone name has no contract
+  expect(registeredJsonContract('actors/wildlife.json')).toBeUndefined()
+  expect(family('actors/wildlife.json')).toBeUndefined()
 })
 
 test("HA15: world/habitats/<id> has the population habitat's contract", () => {
@@ -51,7 +53,6 @@ test("HA15: world/habitats/<id> has the population habitat's contract", () => {
   for (const name of [
     'world/habitats/grasslands.json',
     'world/habitats/any-1.json',
-    'sim/population-metadata.json',
   ]) {
     expect(registeredJsonContract(name)?.source, name).toBe(HABITAT)
     expect(family(name), name).toBe(HABITAT)
@@ -66,6 +67,8 @@ test("HA15: world/habitats/<id> has the population habitat's contract", () => {
     'Habitat JSON requires one bounded platform id',
   )
   expect(family('world/habitats/.json')).toBeUndefined()
+  expect(registeredJsonContract('sim/population-metadata.json')).toBeUndefined()
+  expect(family('sim/population-metadata.json')).toBeUndefined()
 })
 
 const patrol = (extra: object): object => ({
@@ -87,15 +90,16 @@ const patrol = (extra: object): object => ({
   ],
 })
 
-test('HA15: a patrol host row may name no species book', () => {
-  const read = (extra: object): unknown =>
-    safeParse(NativeAssemblySchema, patrol(extra)).output
-  expect(read({ actors: 'actors/sheep.json' })).toMatchObject({
-    features: [{ actors: 'actors/sheep.json' }],
-  })
+test('HA15: a patrol host row names no species book; the delete refuses one, and the riding.roster row', () => {
   expect(safeParse(NativeAssemblySchema, patrol({})).success).toBe(true)
-  expect(read({})).toMatchObject({ features: [{ host: 'encounter.patrol' }] })
-  expect((read({}) as { features: object[] }).features[0]).not.toHaveProperty(
-    'actors',
-  )
+  expect(
+    safeParse(NativeAssemblySchema, patrol({ actors: 'actors/sheep.json' }))
+      .success,
+  ).toBe(false)
+  expect(
+    safeParse(NativeAssemblySchema, {
+      ...patrol({}),
+      features: [{ host: 'riding.roster' }],
+    }).success,
+  ).toBe(false)
 })

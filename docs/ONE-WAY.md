@@ -186,11 +186,12 @@ shard starts to use also leaves the count.
   uploads of Pine and Driftwood, lane ha15).
 - **HA16** (S19, S20, S38): kinds `page.life`, `quest.views`,
   `world.ambient-life`.
-- **HA17** (S1, S63): hosts `riding.roster` (`riding.trample` and
-  `riding.environment` deleted: the plan's `environment` brain;
-  `riding.groups` deleted: the plan's `groups` runner; `riding.hunt`
-  deleted: the plan's `hunt`; `riding.elites` and `riding.elites-ready`
-  deleted: the plan's `elites`); section `server/riding`
+- **HA17** (S1, S63): every host deleted (`riding.roster`: the boot
+  rows' `roster`; `riding.trample` and `riding.environment`: the plan's
+  `environment` brain; `riding.groups`: the plan's `groups` runner;
+  `riding.hunt`: the plan's `hunt`; `riding.elites` and
+  `riding.elites-ready`: the plan's `elites`), and section
+  `server/riding` with its last host
   (kinds `riding.session`, `taming.entry` and families
   `riding/session`, `riding/mounted-figure`, `sim/taming-poses`
   deleted: the species `mount` session carries them).

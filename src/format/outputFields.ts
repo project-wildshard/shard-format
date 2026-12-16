@@ -56,7 +56,6 @@ const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
   "look/keyed-sky": true,
   "client/plan": true,
   "server/plan": true,
-  "server/riding": true,
   "server/boss": true,
   "server/patrol": true,
   "server/world": true,
