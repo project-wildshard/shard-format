@@ -40,7 +40,6 @@ const STILL_SERVED: readonly string[] = [
   'actors/roster.json',
   'client/ranged-page.json',
   'combat/roaming.json',
-  'look/cover-appearance.json',
   'quests/contracts.json',
   'quests/lanterns.json',
   'quests/mill-door.json',

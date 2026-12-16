@@ -220,7 +220,6 @@ test('HOST-AUDIT HA12 (lane ha12-2): the biome page, building sites and cave fil
 test('HOST-AUDIT HA11 (lane ha11-pine): the cover appearance book takes look/appearances/<id>', (): void => {
   const book = '@wildshard/format/coverAppearance#CoverAppearanceSchema'
   homes([
-    ['look/cover-appearance.json', book],
     ['look/appearances/pine-hollow.json', book],
     ['look/appearances/any.json', book],
   ])
