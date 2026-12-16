@@ -2772,6 +2772,94 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27",
       "noFileChange": "HOST-AUDIT HA17/HA15 (lane ha15-6), G9: the riding.roster native host goes (the boot rows' `roster` stands it in the host's place) and the patrol row's `actors` goes (its species rows carry `directed`, its look book `program`); the features union loses an option, so its later options renumber with their fields unchanged."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=debug_expose",
+      "noFileChange": "HOST-AUDIT gaps-2 (lane gaps-2, f114-deletes D3): the debug.expose plan kind goes; the engine's dev tools need no zone row, and its deprecation (debug.handle) goes with it. Nalati and Pine drop the row on their gaps-2 builds; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=look_painterly",
+      "noFileChange": "HOST-AUDIT HA7 (lane ha7-2, f114-deletes D15): the look.painterly plan kind goes; the painted look (look/painted) stands it, and its deprecation (look.painterly-page) goes with it. Nalati writes look/painted on its ha7 build; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=world_baked",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13-3, f114-deletes D10): the world.baked plan kind goes; the engine stands the baked blocks from world/scenes' baked tiers (pages.dressing watches no kind now). Driftwood drops the row with switch `scenes`; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=world_bind-sets",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13-3, f114-deletes D10): the world.bind-sets plan kind goes; world.sets' `bind` (0.118) carries the same placed and group rows (pages.page-movers watches world.movers alone). Driftwood writes it with switch `scenes`; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_chapter-view.chapterView",
+      "noFileChange": "HOST-AUDIT HA19 D (lane nal-quests, f114-deletes D21): a quest.chapter-view row names its quest table (`table`, required) and no longer the chapterView and story files, whose one-zone families go; Nalati writes the table row on its quests build. Apply once no served head names the files"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_chapter-view.story",
+      "noFileChange": "HOST-AUDIT HA19 D (lane nal-quests, f114-deletes D21): a quest.chapter-view row names its quest table (`table`, required) and no longer the chapterView and story files, whose one-zone families go; Nalati writes the table row on its quests build. Apply once no served head names the files"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_chapter-view.table",
+      "noFileChange": "HOST-AUDIT HA19 D (lane nal-quests, f114-deletes D21): a quest.chapter-view row names its quest table (`table`, required) and no longer the chapterView and story files, whose one-zone families go; Nalati writes the table row on its quests build. Apply once no served head names the files"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_composition",
+      "deprecation": "quests.zone-kinds"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_spawns",
+      "deprecation": "quests.zone-kinds"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=debug_expose",
+      "noFileChange": "HOST-AUDIT gaps-2 (lane gaps-2, f114-deletes D3): the debug.expose plan kind goes; the engine's dev tools need no zone row, and its deprecation (debug.handle) goes with it. Nalati and Pine drop the row on their gaps-2 builds; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=look_painterly",
+      "noFileChange": "HOST-AUDIT HA7 (lane ha7-2, f114-deletes D15): the look.painterly plan kind goes; the painted look (look/painted) stands it, and its deprecation (look.painterly-page) goes with it. Nalati writes look/painted on its ha7 build; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_baked",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13-3, f114-deletes D10): the world.baked plan kind goes; the engine stands the baked blocks from world/scenes' baked tiers (pages.dressing watches no kind now). Driftwood drops the row with switch `scenes`; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_bind-sets",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13-3, f114-deletes D10): the world.bind-sets plan kind goes; world.sets' `bind` (0.118) carries the same placed and group rows (pages.page-movers watches world.movers alone). Driftwood writes it with switch `scenes`; apply once no served head names it"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_chapter-view.chapterView",
+      "noFileChange": "HOST-AUDIT HA19 D (lane nal-quests, f114-deletes D21): a quest.chapter-view row names its quest table (`table`, required) and no longer the chapterView and story files, whose one-zone families go; Nalati writes the table row on its quests build. Apply once no served head names the files"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_chapter-view.story",
+      "noFileChange": "HOST-AUDIT HA19 D (lane nal-quests, f114-deletes D21): a quest.chapter-view row names its quest table (`table`, required) and no longer the chapterView and story files, whose one-zone families go; Nalati writes the table row on its quests build. Apply once no served head names the files"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_chapter-view.table",
+      "noFileChange": "HOST-AUDIT HA19 D (lane nal-quests, f114-deletes D21): a quest.chapter-view row names its quest table (`table`, required) and no longer the chapterView and story files, whose one-zone families go; Nalati writes the table row on its quests build. Apply once no served head names the files"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_composition",
+      "deprecation": "quests.zone-kinds"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_spawns",
+      "deprecation": "quests.zone-kinds"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema",
+      "noFileChange": "HOST-AUDIT deletes (f114-deletes): the client plan's whole-plan check closes over the kinds the deletes drop (debug.expose, the world page kinds, look.painterly, stealth.entry, state.adventure, the riding session kinds, HA18's timed and elite kinds, population.wildlife, the quest kinds); it refuses no row a kept kind admits"
+    },
+    {
+      "path": "./deprecations#pages.dressing",
+      "noFileChange": "HOST-AUDIT HA13/HA12 D (lanes ha13, ha13-3, f114-deletes D8 and D10): the deprecation word no longer watches the kinds and files the deletes drop (world.meadow and world/meadow.json, world.dressing and world.baked, world.bind-sets); its id, row and replacement stay"
+    },
+    {
+      "path": "./deprecations#pages.grass-page",
+      "noFileChange": "HOST-AUDIT HA13/HA12 D (lanes ha13, ha13-3, f114-deletes D8 and D10): the deprecation word no longer watches the kinds and files the deletes drop (world.meadow and world/meadow.json, world.dressing and world.baked, world.bind-sets); its id, row and replacement stay"
+    },
+    {
+      "path": "./deprecations#pages.page-movers",
+      "noFileChange": "HOST-AUDIT HA13/HA12 D (lanes ha13, ha13-3, f114-deletes D8 and D10): the deprecation word no longer watches the kinds and files the deletes drop (world.meadow and world/meadow.json, world.dressing and world.baked, world.bind-sets); its id, row and replacement stay"
     }
   ]
 }
