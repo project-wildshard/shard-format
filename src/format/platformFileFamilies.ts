@@ -163,7 +163,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questPageComposition#QuestPageCompositionSchema', reader: 'src/game/quest/pageComposition.ts' },
   { pattern: /^quests\/stall\.json$/u, schema: QuestTraderSchema,
     source: '@wildshard/format/namedJsonContracts#QuestTraderSchema', reader: 'src/game/quest/trader.ts' },
-  { pattern: /^(?:actors\/species-looks|look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: PackedCreatureLooksSchema,
+  { pattern: /^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: PackedCreatureLooksSchema,
     source: '@wildshard/format/speciesLooks#PackedCreatureLooksSchema', reader: 'src/game/looks/speciesBook.ts' },
   { pattern: /^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$/u, schema: PosedLibrarySchema,
     source: '@wildshard/format/namedJsonContracts#PosedLibrarySchema', reader: 'src/game/looks/posedInstances.ts' },

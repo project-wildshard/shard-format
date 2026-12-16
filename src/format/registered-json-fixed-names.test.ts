@@ -10,7 +10,6 @@ import { registeredJsonContract } from './registeredJson.ts'
 const STILL_SERVED: readonly string[] = [
   // Nalati r24
   'actors/sheep.json',
-  'actors/species-looks.json',
   'actors/wildlife.json',
   'combat/room-entry.json',
   'combat/timed-encounters.json',
