@@ -247,7 +247,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `riding.session` | view | — | `installClientRiding` | — | nalati-grasslands |
 | `state.adventure` | both | `saves` | `installClientAdventurePersistence` | — | nalati-grasslands |
 | `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
-| `stealth.entry` | both | `stealth` | `installClientStealthEntry`, `prepareClientStealthEntry` | — | nalati-grasslands |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `taming.entry` | view | — | `installTamingEntry` | — | nalati-grasslands |
 | `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — | nalati-grasslands |

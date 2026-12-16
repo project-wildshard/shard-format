@@ -2256,6 +2256,18 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_dressing",
       "noFileChange": "HOST-AUDIT HA13 D (lane ha13), G1, S12: the fieldless world.dressing plan kind goes; the engine stands a shard's dressing from world/scenes' declared dressing tiers (engine plan/ha13). Nalati drops the row with switch `scenes`; apply once no served head names world.dressing."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=stealth_entry",
+      "noFileChange": "HOST-AUDIT HA20 D (lane ha20), G14: the stealth.entry page kind goes; the senses (actors/senses) carry stealth and play.entry (0.118) does what the row still did (the timed owners take the play's animals, the ride's entry, a shot's landing). Only nalati-grasslands wrote the row (contract users)."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=stealth_entry",
+      "noFileChange": "HOST-AUDIT HA20 D (lane ha20), G14: the stealth.entry page kind goes; the senses (actors/senses) carry stealth and play.entry (0.118) does what the row still did (the timed owners take the play's animals, the ride's entry, a shot's landing). Only nalati-grasslands wrote the row (contract users)."
+    },
+    {
+      "path": "./primitives#OUT_OF_SCOPE_HOSTS",
+      "noFileChange": "HOST-AUDIT HA20 D (lane ha20), G14: the stealth.entry page kind goes; the senses (actors/senses) carry stealth and play.entry (0.118) does what the row still did (the timed owners take the play's animals, the ride's entry, a shot's landing). Only nalati-grasslands wrote the row (contract users)."
     }
   ]
 }

@@ -416,10 +416,6 @@
       "page": ["installClientAdventurePersistence"],
       "reads": []
     },
-    "stealth.entry": {
-      "page": ["installClientStealthEntry", "prepareClientStealthEntry"],
-      "reads": []
-    },
     "strings.register": {
       "page": ["levelRegistrations.strings"],
       "reads": ["ui/strings"]

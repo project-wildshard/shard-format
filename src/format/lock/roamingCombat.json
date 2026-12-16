@@ -3,7 +3,7 @@
   "./roamingCombat#RoamingCombatSchema>2": {"type":"strict_object","expects":"Object"},
   "./roamingCombat#RoamingCombatSchema>2.availability": {"type":"number","expects":"number","pipe":[{"kind":"validation","type":"finite","expects":null,"requirement":"fn:018ffd18b673b9fc"}]},
   "./roamingCombat#RoamingCombatSchema>2.dayScene": {"type":"string","expects":"string","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=256","requirement":256}]},
-  "./roamingCombat#RoamingCombatSchema>2.elitePresentation": {"ref":"./clientPlan#ClientFeatureSchema|16.rows.presentation"},
+  "./roamingCombat#RoamingCombatSchema>2.elitePresentation": {"ref":"./clientPlan#ClientFeatureSchema|15.rows.presentation"},
   "./roamingCombat#RoamingCombatSchema>2.loadout": {"ref":"./roamingCombat#RoamingCombatSchema>2.dayScene"},
   "./roamingCombat#RoamingCombatSchema>2.nightScene": {"ref":"./roamingCombat#RoamingCombatSchema>2.dayScene"},
   "./roamingCombat#RoamingCombatSchema>2.observers": {"type":"strict_object","expects":"Object"},

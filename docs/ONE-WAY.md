@@ -206,7 +206,7 @@ shard starts to use also leaves the count.
   `quests/native-spots`, `quests/contracts`, `quests/discovery`,
   `quests/hints`, `quests/interaction-source`, `quests/carried`,
   `quests/chapters`, `quests/content`, `quests/finds`.
-- **HA20** (S33): kind `stealth.entry`; section `player/stealth`.
+- **HA20** (S33): kind `stealth.entry` (deleted, lane ha20: `play.entry`); section `player/stealth`.
 - **HA21** or **HA29** (S45): kind `state.adventure`.
 - **HA30** (S30): kind `held.cosmetics`.
 - **KEEP candidates**, generic in shape with one user today (SILLY-LIST

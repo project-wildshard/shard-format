@@ -182,7 +182,6 @@ describe('the side table', (): void => {
 
   test('the gameplay kinds the audit found page-only are both, never view', (): void => {
     for (const kind of [
-      'stealth.entry',
       'world.movers',
       'world.runtime-hooks',
       'player.enter',
@@ -220,11 +219,11 @@ describe('assertSectionSides', (): void => {
   })
 
   test('refuses a real kind once its entry is missing', (): void => {
-    const { 'stealth.entry': _gone, ...features } = SIDE_TABLES.features
-    const plan = { features: [{ kind: 'stealth.entry' }], version: 1 }
+    const { 'world.movers': _gone, ...features } = SIDE_TABLES.features
+    const plan = { features: [{ kind: 'world.movers' }], version: 1 }
     expect((): void => {
       assertSectionSides('client/plan', plan, { ...SIDE_TABLES, features })
-    }).toThrow('client/plan stealth.entry')
+    }).toThrow('client/plan world.movers')
   })
 
   test('leaves other sections and malformed rows to their schemas', (): void => {

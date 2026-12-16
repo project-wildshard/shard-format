@@ -1277,7 +1277,6 @@
     "quest.world": ["driftwood-isle"],
     "riding.session": ["nalati-grasslands"],
     "state.adventure": ["nalati-grasslands"],
-    "stealth.entry": ["nalati-grasslands"],
     "strings.register": [
       "driftwood-isle",
       "far-reach",

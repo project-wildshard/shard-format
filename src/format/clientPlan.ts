@@ -100,13 +100,10 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
     frame: v.strictObject({ id, after: v.pipe(v.array(id), v.maxLength(16)), before: v.pipe(v.array(id), v.maxLength(16)) }) }),
   v.strictObject({kind:v.literal('world.sets'),rows:v.pipe(v.array(v.strictObject({place:label,id:label,name:label,file:label,pois:v.optional(v.pipe(v.array(label),v.maxLength(128),v.check(names=>new Set(names).size===names.length)),[]),x:finite,z:finite,r:v.pipe(finite,v.minValue(0)),mode:v.exactOptional(v.picklist(['centre','bounds']))})),v.maxLength(128),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length)),bind:v.exactOptional(setBind)}),
   v.strictObject({ kind: v.literal('riding.session'), file: label, owner: v.exactOptional(id) }),
-  v.strictObject({ kind: v.literal('stealth.entry'), owner: id, claims: id, riding: id, night: id, bow: id, melee: id,
-    impactExclusion: v.pipe(finite, v.minValue(0)), debugRiding: v.exactOptional(id),
-    frame: v.strictObject({ id, after: v.pipe(v.array(id), v.maxLength(16)), before: v.pipe(v.array(id), v.maxLength(16)) }) }),
   // HOST-AUDIT HA20 (0.118): the play's entry, after native animals and equipment exist: the timed owners in `animals`
   // take the play's animals, the ride `ride` names is entered with the `claims` kit (exposed as `debug`), a fired shot
   // tells the wild air its time, and a shot landing past `landing.exclusion` metres from the shooter disturbs the herd
-  // and the ride. The generic successor of `stealth.entry`, whose stealth the senses carry (`actors/senses`).
+  // and the ride. It replaced `stealth.entry` (deleted), whose stealth the senses carry (`actors/senses`).
   v.strictObject({ kind: v.literal('play.entry'), claims: id, ride: id, animals: PlayAnimalsSchema, landing: PlayLandingSchema,
     debug: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('elite.construct'), owner: id, rows: EliteEntryPageRowsSchema, admission: label, fight: id, models: id, program: id, weather: id, night: id,
@@ -168,9 +165,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; }; } | {
   kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois?: (string)[] |
   undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session';
-  file: string; owner?: string; } | { kind: 'stealth.entry'; owner: string; claims: string; riding: string;
-  night: string; bow: string; melee: string; impactExclusion: number; debugRiding?: string; frame: { id: string;
-  after: (string)[]; before: (string)[]; }; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
+  file: string; owner?: string; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
   debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferInput<typeof EliteEntryPageRowsSchema>;
   admission: string; fight: string; models: string; program: string; weather: string; night: string; ledges: {
   part: string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
@@ -220,9 +215,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   string; }; navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; };
   } | { kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois: (string)[]; x:
   number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session'; file: string;
-  owner?: string; } | { kind: 'stealth.entry'; owner: string; claims: string; riding: string; night: string;
-  bow: string; melee: string; impactExclusion: number; debugRiding?: string; frame: { id: string; after:
-  (string)[]; before: (string)[]; }; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
+  owner?: string; } | { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
   debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferOutput<typeof EliteEntryPageRowsSchema>; admission:
   string; fight: string; models: string; program: string; weather: string; night: string; ledges: { part:
   string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;

@@ -61,8 +61,8 @@ describe('runtime contract lists', (): void => {
     // HOST-AUDIT deletes (f114-deletes), sections gone: look/colour-functions, look/toon, models/island-library, collections/displays, server/quest, held/equipment, held/gear, held/loadout
     assert.equal(sectionNames().length, 80)
     // HOST-AUDIT HA13, HA20, HA21 (0.118): world.grass-field, play.entry, state.records
-    // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow, world.dressing, world.bind-sets, world.baked, look.painterly
-    assert.equal(clientPlanKinds().length, 53)
+    // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow, world.dressing, world.bind-sets, world.baked, look.painterly, stealth.entry
+    assert.equal(clientPlanKinds().length, 52)
     assert.equal(nativeAssemblyHosts().length, 39)
     assert.deepEqual(runtimePlanKinds(), ['held-melee'])
     assert.equal(assemblyStages().length, 18)
