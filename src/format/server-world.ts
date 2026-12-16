@@ -38,6 +38,8 @@ interface ServerWorld {
   readonly groups?: Settings
   /** HOST-AUDIT HA17 (0.118): the hunt's config and trample brain (nativeAssembly.ts `hunt`). */
   readonly hunt?: Settings
+  /** HOST-AUDIT HA17 (0.119): the elite roster's reads and settings (nativeAssembly.ts `elites`). */
+  readonly elites?: Settings
 }
 
 const SettingsSchema = looseObject({})
@@ -60,6 +62,7 @@ const ServerWorldSchema: GenericSchema<unknown, ServerWorld> = strictObject({
   environment: exactOptional(SettingsSchema),
   groups: exactOptional(SettingsSchema),
   hunt: exactOptional(SettingsSchema),
+  elites: exactOptional(SettingsSchema),
 })
 
 export { type ServerWorld, ServerWorldSchema }

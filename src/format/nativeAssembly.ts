@@ -40,6 +40,8 @@ export type NativeAssemblyFeature =
   | { host: 'held.arms'; step: string; slots: string; speed: number; weather: NativeAssemblyRead; input: { attack: string; swap: string; aim: string; pitch: string } }
   | { host: 'encounter.patrol'; step: string; rows: string; actors: string; looks: string; herds: string; external: NativeAssemblyRead }
   | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
+/** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
+export interface NativeAssemblyElites { rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
 /** How an elite row's condition word maps to its programme's inputs. */
 export interface NativeEliteConditions { rules: Record<string, { rule: number; phase: boolean; storm: boolean }>; phases: Record<string, number>; storm: { calm: number; storm: number } }
 /** The native bake: its rows, reader settings and binary blocks, and what joins the read. */
@@ -96,6 +98,13 @@ export interface NativeAssemblyPlan {
    * channels `huntTrample<slot>Radius`, `Strength`, `X`, `Z` for a body that presses).
    */
   hunt?: { config: NativeAssemblyRead; trample: NativeAssemblyRead };
+  /**
+   * HOST-AUDIT HA17 (0.119): the elite roster, in the `riding.elites` host's place (after the groups, before the hunt): the
+   * reads and settings the row held (`rows`, the roster; `strikes`; `conditions`, each rule's programme inputs;
+   * `projected`, the projection row's index). The roster's readiness stands with it, where `riding.elites-ready` stood
+   * (after the fights and taming).
+   */
+  elites?: NativeAssemblyElites;
   features: NativeAssemblyFeature[];
 }
 
@@ -161,6 +170,8 @@ const entriesSchema = v.strictObject({ walk: v.exactOptional(v.unknown()), fresh
 /** Admit the plan as plain bounded JSON. Each host still admits its own rows when it installs them. */
 /** HOST-AUDIT HA17 (0.118): the plan's hunt, its config and its trample brain. */
 const huntRead = v.strictObject({ config: read, trample: read });
+/** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's fields. */
+const elitesRead = v.strictObject({ rows: read, strikes: read, conditions, projected: number });
 export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Native assembly must be plain bounded JSON'), v.strictObject({
   kind: v.literal('native-assembly'),
   level: v.strictObject({ speed: number, authorCap: flag, ground: levelGround, stand: v.exactOptional(number) }),
@@ -173,6 +184,7 @@ export const NativeAssemblySchema: v.GenericSchema<unknown, NativeAssemblyPlan> 
   environment: v.exactOptional(read),
   groups: v.exactOptional(read),
   hunt: v.exactOptional(huntRead),
+  elites: v.exactOptional(elitesRead),
   // FORMAT-PRUNE FP16: a plan may name no host; each family stands from its `server/*` section
   features: v.pipe(v.array(feature), v.maxLength(64)),
 }));
