@@ -130,7 +130,7 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
       'world/pages ground pages naming their world/scenes steps, scatter and shadow flags',
   }),
   pageWord('pages.page-movers', {
-    kinds: ['world.bind-sets', 'world.movers'],
+    kinds: ['world.movers'],
     files: [],
     replacement: 'world/movers rows and world/pages pages on their layer',
   }),

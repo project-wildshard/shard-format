@@ -485,10 +485,6 @@
       "page": ["installClientBakedTiles"],
       "reads": []
     },
-    "world.bind-sets": {
-      "page": ["bindEnteredClientPlaceSets"],
-      "reads": []
-    },
     "world.scene-page": {
       "page": ["enterClientForestPage", "installClientForestPage"],
       "reads": []

@@ -29,7 +29,8 @@ const questContinuationRow = v.pipe(v.strictObject({ kind: v.literal('quest.cont
 const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row')); const questChapterViewRow = v.pipe(v.strictObject({ kind: v.literal('quest.chapter-view'), chapterView: pageFile, story: pageFile, table: pageRow, arena: id, fight: id, taming: v.exactOptional(id) }), v.check((row): boolean => row.table === undefined ? row.chapterView !== undefined && row.story !== undefined : row.chapterView === undefined && row.story === undefined, 'a chapter view names its two files or its table row'));
 // HOST-AUDIT HA22 (HA11, HA13): a quest composition's figure rows, and the catalogue and model rows it reads them by
 const questFigureFiles=v.strictObject({ file: pageFile, draws: id, catalogue: v.exactOptional(label), models: v.exactOptional(label) });
-// HOST-AUDIT HA13 (lane ha13-3): the named-place binding's fields, also a `world.sets` row's optional `bind` (0.118)
+// HOST-AUDIT HA13 (lane ha13-3): the named-place binding's fields, a `world.sets` row's optional `bind` (0.118); the
+// `world.bind-sets` kind is deleted
 const setBind = v.strictObject({ placed: v.pipe(v.array(id), v.maxLength(1024)),
   groups: v.pipe(v.array(v.strictObject({ id, placed: v.pipe(v.array(id), v.maxLength(1024)) })), v.maxLength(128),
     v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique named-place groups')), quest: v.exactOptional(id) });
@@ -95,7 +96,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
         moor: v.exactOptional(v.strictObject({ look: id, water: finite, cleats: v.tuple([finite, finite]) })) }),
       v.strictObject({ kind: v.literal('chain'), id, owner: id }),
     ])), v.minLength(1), v.maxLength(64), v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique mover ids')) }),
-  v.strictObject({ kind: v.literal('world.bind-sets'), ...setBind.entries }),
   v.strictObject({ kind: v.literal('world.paths'), rows: PagePathRampSchema }),
   // Optional publish borrows the built wildlife at the platform play slot, after chapter views.
   v.strictObject({ kind: v.literal('population.wildlife'), file: label,
@@ -175,8 +175,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   floor?: string; overhead: (string)[]; meleeSilent?: boolean; } | { kind: 'world.movers'; system: string;
   bindings: ({ kind: 'object'; id: string; owner: string; order?: 'XYZ' | 'YXZ'; visibility?: 'enabled'; moor?:
   { look: string; water: number; cleats: [number, number]; }; } | { kind: 'chain'; id: string; owner: string;
-  })[]; } | { kind: 'world.bind-sets'; placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[];
-  quest?: string; } | { kind: 'world.paths'; rows: v.InferInput<typeof PagePathRampSchema>; } | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary: string; };
+  })[]; } | { kind: 'world.paths'; rows: v.InferInput<typeof PagePathRampSchema>; } | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary: string; };
   navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; }; } | {
   kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois?: (string)[] |
   undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } | { kind: 'riding.session';
@@ -231,8 +230,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   RuntimeBounds; floor?: string; overhead: (string)[]; meleeSilent?: boolean; } | { kind: 'world.movers';
   system: string; bindings: ({ kind: 'object'; id: string; owner: string; order?: 'XYZ' | 'YXZ'; visibility?:
   'enabled'; moor?: { look: string; water: number; cleats: [number, number]; }; } | { kind: 'chain'; id: string;
-  owner: string; })[]; } | { kind: 'world.bind-sets'; placed: (string)[]; groups: ({ id: string; placed:
-  (string)[]; })[]; quest?: string; } | { kind: 'world.paths'; rows: v.InferOutput<typeof PagePathRampSchema>; }
+  owner: string; })[]; } | { kind: 'world.paths'; rows: v.InferOutput<typeof PagePathRampSchema>; }
   | { kind: 'population.wildlife'; file: string; crowd: { json: string; binary:
   string; }; navSteer: boolean; publish?: string; frame: { id: string; after: (string)[]; before: (string)[]; };
   } | { kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois: (string)[]; x:

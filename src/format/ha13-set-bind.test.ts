@@ -56,3 +56,9 @@ test('a bind keeps the binding row bounds', (): void => {
   expect(refused({ ...bind, extra: true })).toBe(true)
   expect(refused({ groups: [] })).toBe(true)
 })
+
+test('the world.bind-sets kind is deleted: the sets row carries the binding', (): void => {
+  expect(
+    safeParse(ClientFeatureSchema, { kind: 'world.bind-sets', ...bind }).success,
+  ).toBe(false)
+})
