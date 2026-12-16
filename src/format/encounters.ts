@@ -8,6 +8,8 @@ import {
   encounterFightHolds,
 } from './boss-arena.ts'
 import { BRAIN_FIGHT_ENTRIES } from './encounter-brain.ts'
+import { EncounterStandSchema, encounterStandsApart } from './encounter-stand.ts'
+import type { EncounterStand } from './encounter-stand.ts'
 
 import type { ArenaPlace, EncounterFight, PhaseFight } from './boss-arena.ts'
 import type { BrainFight } from './encounter-brain.ts'
@@ -103,6 +105,8 @@ const encounter = v.pipe(
     ...ENCOUNTER_FIGHT_ENTRIES,
     // HOST-AUDIT HA18 (0.113): an in-step brain and a deformable floor (encounter-brain.ts)
     ...BRAIN_FIGHT_ENTRIES,
+    // HOST-AUDIT HA18 (lane enc-home, 0.120): how the engine stands the fight, the old fight host row's fields
+    stand: v.exactOptional(EncounterStandSchema),
   }),
   v.check((e): boolean => {
     let last = Number.POSITIVE_INFINITY
@@ -147,6 +151,10 @@ export const EncountersSchema: v.GenericSchema<
   v.check<ShardEncounters, string>(
     wonFlagsApart,
     'each encounter raises its own won flag',
+  ),
+  v.check<ShardEncounters, string>(
+    encounterStandsApart,
+    'each stand has its own id, step and page owner',
   ),
 )
 /** Validated data-only encounter tables. */
@@ -215,6 +223,8 @@ export type ShardEncounters = (EncounterFight &
     } & ArenaPlace
     intro: number
     introShort: number
+    /** HOST-AUDIT HA18 (lane enc-home, 0.120): how the engine stands its fight (`encounter-stand.ts`). */
+    stand?: EncounterStand
     /** HOST-AUDIT HA18 (0.114): where its reward stands, when the fight's host places none of its own. */
     reward?: {
       at: [number, number, number]

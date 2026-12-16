@@ -472,6 +472,7 @@
     "./senses": "./src/format/senses.ts",
     "./bossArena": "./src/format/boss-arena.ts",
     "./encounterBrain": "./src/format/encounter-brain.ts",
+    "./encounterStand": "./src/format/encounter-stand.ts",
     "./questTable": "./src/format/quest-table.ts",
     "./vehicle-lift": "./src/format/vehicle-lift.ts",
     "./worldUpdates": "./src/format/worldUpdates.ts",

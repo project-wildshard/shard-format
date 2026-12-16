@@ -110,9 +110,27 @@ type CrowdBodiesContract=RegisteredFolderContract<typeof CrowdBodySchema,'@wilds
 type PopulationTablesContract=RegisteredFolderContract<typeof WildlifePopulationSchema,'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'>;
 // HOST-AUDIT HA15 (lane ha15-6, 0.119): a population habitat under any id, named by the bake's `owners`
 type HabitatsContract=RegisteredFolderContract<typeof PopulationHabitatSchema,'@wildshard/format/populationEnvironment#PopulationHabitatSchema'>;
-type RegisteredFolderContracts=HabitatsContract|PopulationTablesContract|CrowdBodiesContract|CreatureBooksContract|BakedPlansContract|BuildingLivesContract|CompositionsContract|PopulationFieldsContract|AppearancesContract|BiomePagesContract|BuildingSitesContract|InteriorShellsContract|InteriorsContract|SpecimenBooksContract|CloudSpecimensContract|FixedDrawsContract|WeatherEffectsContract|RainsContract|WeatherObservationsContract|WatersContract|ScatterPagesContract|DressingsContract|AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
+// HOST-AUDIT HA18 (lane enc-home, 0.120): a fight's room, fight, geometry, schedule and roaming files under any id; its
+//  `combat/encounters` row's `stand` names each
+type RoomsContract=RegisteredFolderContract<typeof ArenaRoomDocumentSchema,'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'>;
+type FightsContract=RegisteredFolderContract<typeof ArenaScriptFightFileSchema,'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'>;
+type FightGeometryContract=RegisteredFolderContract<typeof ArenaScriptGeometrySchema,'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'>;
+type SchedulesContract=RegisteredFolderContract<typeof TimedEncountersSchema,'@wildshard/format/encounterRows#TimedEncountersSchema'>;
+type RoamingContract=RegisteredFolderContract<typeof RoamingCombatSchema,'@wildshard/format/roamingCombat#RoamingCombatSchema'>;
+type RegisteredFolderContracts=RoomsContract|FightsContract|FightGeometryContract|SchedulesContract|RoamingContract|HabitatsContract|PopulationTablesContract|CrowdBodiesContract|CreatureBooksContract|BakedPlansContract|BuildingLivesContract|CompositionsContract|PopulationFieldsContract|AppearancesContract|BiomePagesContract|BuildingSitesContract|InteriorShellsContract|InteriorsContract|SpecimenBooksContract|CloudSpecimensContract|FixedDrawsContract|WeatherEffectsContract|RainsContract|WeatherObservationsContract|WatersContract|ScatterPagesContract|DressingsContract|AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
 interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
 const folderFamilies:readonly FolderFamily[]=[
+  // HOST-AUDIT HA18 (lane enc-home, 0.120): each fight file under any id, named by its encounter row's `stand`
+  {pattern:/^combat\/rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(ArenaRoomDocumentSchema,value);},
+    contract:{schema:ArenaRoomDocumentSchema,source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'}},
+  {pattern:/^combat\/fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(ArenaScriptFightFileSchema,value);},
+    contract:{schema:ArenaScriptFightFileSchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'}},
+  {pattern:/^combat\/fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(ArenaScriptGeometrySchema,value);},
+    contract:{schema:ArenaScriptGeometrySchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'}},
+  {pattern:/^combat\/schedules\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(TimedEncountersSchema,value);},
+    contract:{schema:TimedEncountersSchema,source:'@wildshard/format/encounterRows#TimedEncountersSchema'}},
+  {pattern:/^combat\/roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(RoamingCombatSchema,value);},
+    contract:{schema:RoamingCombatSchema,source:'@wildshard/format/roamingCombat#RoamingCombatSchema'}},
   // HOST-AUDIT HA15 (lane ha15-6, 0.119): a population habitat under any id, named by the bake's `owners`
   {pattern:/^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(PopulationHabitatSchema,value);},
     contract:{schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'}},
