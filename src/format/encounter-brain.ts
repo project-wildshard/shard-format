@@ -42,11 +42,11 @@ import {
   union,
 } from 'valibot'
 
+import { EncounterEliteSchema, type EncounterElite } from './eliteFeature.ts'
 import { returnProjectionV2Layout } from './returnProjectionV2.ts'
 
 import type { ReturnProjectionV2Batch } from './returnProjectionV2.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
-import { EncounterEliteSchema, type EncounterElite } from './eliteFeature.ts'
 
 const NONE = 0
 const ONE = 1
@@ -608,7 +608,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     howler: exactOptional(literal(true)),
     // HA18 (0.118): a brain in a spawn-script guest's place (Pine's elites) reads the guest's reads (`script.*`), and
     // with `bank: 'guest'` draws the guest's own stream
-    script: exactOptional(strictObject({ bank: exactOptional(literal('guest')) })),
+    script: exactOptional(
+      strictObject({ bank: exactOptional(literal('guest')) }),
+    ),
     // HA18 (0.115): arrows its adds loose (`loose`, the `shot` entry, `aim`), flown by the host from its rows
     arrows: exactOptional(strictObject({ rows: ref })),
     // HA18 (0.115): the spawn variants its `add` verb stands, by spot (a patrol's rider and its captain); unsaid, an
@@ -965,7 +967,11 @@ function brainStrikeErrors(
   brain: Readonly<Brain> | undefined,
   strikes: ReadonlySet<string> | undefined,
 ): string[] {
-  if (brain === undefined || strikes === undefined || brain.script !== undefined) {
+  if (
+    brain === undefined ||
+    strikes === undefined ||
+    brain.script !== undefined
+  ) {
     return []
   }
   return brain.strikes

@@ -22,27 +22,22 @@ test('a plan names its environment brain by any read', (): void => {
     { value: { id: 'pasture' } },
     { file: 'server/groups.json', path: ['program'] },
   ]) {
-    expect(
-      safeParse(
-        NativeAssemblySchema,
-        plan({ environment }),
-      ).success,
-    ).toBe(true)
+    expect(safeParse(NativeAssemblySchema, plan({ environment })).success).toBe(
+      true,
+    )
   }
 })
 
 test('a plan without an environment brain is admitted as before', (): void => {
   expect(
-    safeParse(NativeAssemblySchema, plan({ field: { rows, pond: 'pond.bin' } })).success,
+    safeParse(NativeAssemblySchema, plan({ field: { rows, pond: 'pond.bin' } }))
+      .success,
   ).toBe(true)
 })
 
 test('an environment that is no read is refused', (): void => {
   expect(
-    safeParse(
-      NativeAssemblySchema,
-      plan({ environment: 'pasture' }),
-    ).success,
+    safeParse(NativeAssemblySchema, plan({ environment: 'pasture' })).success,
   ).toBe(false)
 })
 
@@ -54,6 +49,13 @@ test('the server/world section carries the environment brain', (): void => {
     navigation: 'shard',
     entries: {},
   }
-  expect(safeParse(ServerWorldSchema, { ...world, environment: { value: { id: 'pasture' } } }).success).toBe(true)
-  expect(safeParse(ServerWorldSchema, { ...world, environment: 'pasture' }).success).toBe(false)
+  expect(
+    safeParse(ServerWorldSchema, {
+      ...world,
+      environment: { value: { id: 'pasture' } },
+    }).success,
+  ).toBe(true)
+  expect(
+    safeParse(ServerWorldSchema, { ...world, environment: 'pasture' }).success,
+  ).toBe(false)
 })

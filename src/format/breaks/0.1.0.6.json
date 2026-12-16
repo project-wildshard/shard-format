@@ -2116,6 +2116,46 @@
     {
       "path": "./mountedSpecimenRows#MountedSpecimenSeatSchema>2",
       "noFileChange": "HOST-AUDIT HA17 (lane ha17-3): the seat schema is unchanged and still exported; the gate now first reaches it inside the new mount session's `figure`, so no file changes"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_chapter-view",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes nal-quests, integrate): a `quest.chapter-view` row gains an optional `table` beside now optional `chapterView` and `story`, checked to name the two files or the row; every 0.117 row names both required files and no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_continuation",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.continuation` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=quest_world",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.world` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_chapter-view",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes nal-quests, integrate): a `quest.chapter-view` row gains an optional `table` beside now optional `chapterView` and `story`, checked to name the two files or the row; every 0.117 row names both required files and no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_continuation",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.continuation` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_world",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a `quest.world` entry row gains an optional `table` beside a now optional `file`, checked to name exactly one; every 0.117 row names its required `file` and no `table`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./questContinuation#QuestContinuationSchema>2.loot",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, integrate): a continuation's loot gains an optional `stall` beside a now optional `shop`, checked to name exactly one; every 0.117 loot names its required `shop` and no `stall`, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./questRuntime#QuestDeathEffectsSchema[].when[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, integrate): the death match's check (one of kind, variant or label) moved to quest-runtime-parts.ts and was rewritten with named valibot imports (371812f4); the same predicate on the same fields, so no admitted file changes"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.deaths[].when[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, integrate): the death match's check (one of kind, variant or label) moved to quest-runtime-parts.ts and was rewritten with named valibot imports (371812f4); the same predicate on the same fields, so no admitted file changes"
+    },
+    {
+      "path": "./questRuntime#QuestRuntimeDocumentSchema>2.pageDeaths[].when[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, integrate): the death match's check (one of kind, variant or label) moved to quest-runtime-parts.ts and was rewritten with named valibot imports (371812f4); the same predicate on the same fields, so no admitted file changes"
     }
   ]
 }
