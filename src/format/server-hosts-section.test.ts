@@ -7,10 +7,11 @@ import { ACCEPTED_SECTION_VERSIONS } from './section-versions.ts'
 // FORMAT-PRUNE FP16d (meta): `server/riding`, `server/boss` and `server/patrol` hold a family's native host rows, so a
 // plan names none. Each row names its host; the engine admits it with the plan's own row schema, and a plan may now be
 // empty of hosts.
-// HOST-AUDIT HA17 (lane ha17): `riding.trample` is deleted; the groups row stands for any host row
+// HOST-AUDIT HA17 (lane ha17): `riding.trample` is deleted; the hunt row stands for any host row (ha17-6: and
+// `riding.groups`)
 const trample = {
-  host: 'riding.groups',
-  rows: { file: 'server/groups.json' },
+  host: 'riding.hunt',
+  config: { file: 'server/hunt.json' },
 }
 const SECTIONS = ['server/riding', 'server/boss', 'server/patrol'] as const
 

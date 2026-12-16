@@ -3,7 +3,7 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { NativeAssemblySchema } from './nativeAssembly.ts'
+import { NativeAssemblySchema, parseNativeAssembly } from './nativeAssembly.ts'
 import { ServerWorldSchema } from './server-world.ts'
 
 const plan = (extra: object): object => ({
@@ -51,4 +51,15 @@ test('the server/world section carries the group runner', (): void => {
     safeParse(ServerWorldSchema, { ...world, groups: 'server/groups.json' })
       .success,
   ).toBe(false)
+})
+
+test("HOST-AUDIT HA17 (lane ha17-6): riding.groups is no host; the groups are the plan's runner", (): void => {
+  expect((): unknown =>
+    parseNativeAssembly({
+      ...plan({}),
+      features: [
+        { host: 'riding.groups', rows: { file: 'server/groups.json' } },
+      ],
+    }),
+  ).toThrow(/riding\.groups/u)
 })

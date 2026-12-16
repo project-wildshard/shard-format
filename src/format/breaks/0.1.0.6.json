@@ -2504,6 +2504,10 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30",
       "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|17.host|",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-6), G9: the riding.groups native host goes; the plan's `groups` (0.118, a read of the same native group rows, whose laws run as guests in the zone's module group step) stands them where the host stood. Only nalati-grasslands wrote the row (contract users)."
     }
   ]
 }
