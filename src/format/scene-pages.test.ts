@@ -257,7 +257,7 @@ test('HA12/HA13 deprecations: the one-zone page kinds and their files', (): void
           features: [
             { kind: 'world.forest-page' },
             { kind: 'world.bind-sets' },
-            { kind: 'world.dressing' },
+            { kind: 'world.baked' },
           ],
         },
       ],

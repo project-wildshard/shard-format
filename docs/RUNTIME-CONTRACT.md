@@ -267,7 +267,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `world.assembly` | both | `collision` | `installClientWorldAssembly` | `world/scenes` | driftwood-isle, nalati-grasslands, nine-dragon-stack |
 | `world.baked` | both | `collision` | `installClientBakedTiles` | — | driftwood-isle |
 | `world.bind-sets` | view | — | `bindEnteredClientPlaceSets` | — | driftwood-isle |
-| `world.dressing` | both | `collision` | `SceneDressing` | `world/scenes` | nalati-grasslands |
 | `world.grass-field` | view | — | `installClientMeadow` | — | — |
 | `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | — |
 | `world.paths` | both | `collision` | `installClientPathRamps` | — | driftwood-isle, nalati-grasslands |

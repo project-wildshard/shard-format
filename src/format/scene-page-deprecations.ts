@@ -124,7 +124,7 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
       'a world/pages cave page: its layer, box, mouths, own light, muted weather and exits',
   }),
   pageWord('pages.dressing', {
-    kinds: ['world.dressing', 'world.baked'],
+    kinds: ['world.baked'],
     files: [],
     replacement:
       'world/pages ground pages naming their world/scenes steps, scatter and shadow flags',

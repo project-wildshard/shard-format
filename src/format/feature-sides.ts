@@ -80,7 +80,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'world.baked': COLLISION,
     // SS3b: named sets only list placed models for the sets explorer; a place's gameplay (respawn, discovery) is quest.world's
     'world.bind-sets': VIEW,
-    'world.dressing': COLLISION,
     'world.scene-page': COLLISION,
     'world.grass-field': VIEW,
     'world.movers': both('movers'),

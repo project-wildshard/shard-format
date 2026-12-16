@@ -2699,7 +2699,7 @@ cannot read, so they are deprecated with no migration:
 - `pages.biome-page`: the `world.forest-page` kind and its files;
 - `pages.grass-page`: `world/population-fields/` (`world.meadow` and `world/meadow.json` deleted);
 - `pages.cave-interior`: the cave and interior files;
-- `pages.dressing`: `world.dressing` and `world.baked` (S12, S13),
+- `pages.dressing`: `world.baked` (S13; `world.dressing` deleted, S12),
   which ground pages, their scenes, scatter and shadow flags replace;
 - `pages.page-movers`: `world.bind-sets` and `world.movers`.
 

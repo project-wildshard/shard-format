@@ -2248,6 +2248,14 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_meadow",
       "noFileChange": "HOST-AUDIT HA13 D (lane ha13), G1: the world.meadow plan kind goes; its successor world.grass-field (0.118) names the same population field document, under world/population-fields/<id>. Nalati writes it with switch `scenes`; apply once no served head names world.meadow."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=world_dressing",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13), G1, S12: the fieldless world.dressing plan kind goes; the engine stands a shard's dressing from world/scenes' declared dressing tiers (engine plan/ha13). Nalati drops the row with switch `scenes`; apply once no served head names world.dressing."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_dressing",
+      "noFileChange": "HOST-AUDIT HA13 D (lane ha13), G1, S12: the fieldless world.dressing plan kind goes; the engine stands a shard's dressing from world/scenes' declared dressing tiers (engine plan/ha13). Nalati drops the row with switch `scenes`; apply once no served head names world.dressing."
     }
   ]
 }

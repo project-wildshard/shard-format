@@ -489,10 +489,6 @@
       "page": ["bindEnteredClientPlaceSets"],
       "reads": []
     },
-    "world.dressing": {
-      "page": ["SceneDressing"],
-      "reads": ["world/scenes"]
-    },
     "world.scene-page": {
       "page": ["enterClientForestPage", "installClientForestPage"],
       "reads": []
