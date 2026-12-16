@@ -2104,6 +2104,18 @@
     {
       "path": "./heldJianDocument#HeldJianDocumentSchema.aim.ribbon",
       "noFileChange": "HOST-AUDIT HA14 (lane ha14-2): the grapple held class owns the schema (heldGrappleDocument.ts, re-exported as HeldJianDocumentSchema); the ribbon check moved with it and was reformatted only, the same test on the same fields, so no admitted file changes (ha14-2-items.test.ts)."
+    },
+    {
+      "path": "./creatureLayers#CreatureMountSchema.session>2",
+      "noFileChange": "HOST-AUDIT HA17 (lane ha17-3): the optional species `mount.session` is new, so no file carries it and none changes; its required fields are required only inside it"
+    },
+    {
+      "path": "./rows#RowsSchema>2.species[].mount.session>2",
+      "noFileChange": "HOST-AUDIT HA17 (lane ha17-3): the optional species `mount.session` is new, so no file carries it and none changes; its required fields are required only inside it"
+    },
+    {
+      "path": "./mountedSpecimenRows#MountedSpecimenSeatSchema>2",
+      "noFileChange": "HOST-AUDIT HA17 (lane ha17-3): the seat schema is unchanged and still exported; the gate now first reaches it inside the new mount session's `figure`, so no file changes"
     }
   ]
 }

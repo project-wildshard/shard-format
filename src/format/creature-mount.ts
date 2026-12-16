@@ -11,11 +11,16 @@ import {
 } from 'valibot'
 
 import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
+import {
+  MountSessionSchema,
+  mountSessionRules,
+} from './creature-mount-session.ts'
 import { creatureContract } from './creature-skeletons.ts'
 import { CreatureSocketNameSchema } from './creature-volumes.ts'
 
 import type { CreatureSkeleton } from './creature-layers.ts'
 import type { MountRelease, MountSpook } from './creature-mount-ride.ts'
+import type { MountSession } from './creature-mount-session.ts'
 import type { CreatureTrail } from './creature-skeletons.ts'
 import type { GenericSchema } from 'valibot'
 
@@ -63,7 +68,12 @@ interface CreatureMount {
   dismount?: { side: number; thrown?: number }
   /** HA17: the creature signals that spook it, and how long it bolts. */
   spook?: MountSpook
+  /** HA17: the page's session for riding it (`creature-mount-session.ts`): one a shard. */
+  session?: MountSession
 }
+
+/** A mount row as written: its session is admitted JSON. */
+type CreatureMountInput = Omit<CreatureMount, 'session'> & { session?: unknown }
 
 const gait = pipe(number(), finite(), minValue(ZERO), maxValue(MAX_GAIT))
 const gaitsObject = strictObject(
@@ -84,23 +94,33 @@ function rising(gaits: Readonly<MountGaits>): boolean {
       at === ZERO || step > (steps[at - PREVIOUS] ?? step),
   )
 }
-const CreatureMountSchema: GenericSchema<CreatureMount> = strictObject(
-  {
-    seat: exactOptional(CreatureSocketNameSchema),
-    gaits: pipe(
-      gaitsObject,
-      check(rising, 'Mount gaits rise from walk to gallop'),
-    ),
-    fly: exactOptional(boolean()),
-    ...MOUNT_RIDE_FIELDS,
-  },
-  'Unknown mount field',
-)
+const CreatureMountSchema: GenericSchema<CreatureMountInput, CreatureMount> =
+  strictObject(
+    {
+      seat: exactOptional(CreatureSocketNameSchema),
+      gaits: pipe(
+        gaitsObject,
+        check(rising, 'Mount gaits rise from walk to gallop'),
+      ),
+      fly: exactOptional(boolean()),
+      ...MOUNT_RIDE_FIELDS,
+      session: exactOptional(MountSessionSchema),
+    },
+    'Unknown mount field',
+  )
 
 /** The parts of a species row the mount rules read. */
 interface MountedSpecies {
   readonly id: string
-  readonly mount?: { readonly seat?: string; readonly fly?: boolean }
+  readonly mount?: {
+    readonly seat?: string
+    readonly fly?: boolean
+    readonly thrown?: unknown
+    readonly session?: {
+      readonly owner?: string
+      readonly taming?: { readonly publish?: string; readonly object?: string }
+    }
+  }
   readonly flight?: unknown
   readonly body?: {
     readonly skeleton?: CreatureSkeleton
@@ -130,7 +150,8 @@ function seatKnown(seat: string, body: MountedSpecies['body']): boolean {
 }
 
 /** Each mount's references, as named refusals: a body to sit on, a seat it has, and a flight row to fly with. */
-function creatureMountRules(species: readonly MountedSpecies[]): string[] {
+
+function seatRules(species: readonly MountedSpecies[]): string[] {
   return species.flatMap((row: MountedSpecies): string[] => {
     const { mount, body, id } = row
     if (mount === undefined) {
@@ -149,6 +170,11 @@ function creatureMountRules(species: readonly MountedSpecies[]): string[] {
   })
 }
 
-export type { CreatureMount, MountGaits }
+/** The mount rows' refusals: each seat's, and the session's (one a shard). */
+function creatureMountRules(species: readonly MountedSpecies[]): string[] {
+  return [...seatRules(species), ...mountSessionRules(species)]
+}
+
+export type { CreatureMount, CreatureMountInput, MountGaits }
 export type { MountRelease } from './creature-mount-ride.ts'
 export { CreatureMountSchema, DEFAULT_SEAT, creatureMountRules }

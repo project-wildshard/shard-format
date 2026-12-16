@@ -1,4 +1,4 @@
 {
-  "./kitFigure#ClipRowsSchema": {"ref":"./figures#FigureCatalogueSchema.figures{v}.kit?>2.pose"},
+  "./kitFigure#ClipRowsSchema": {"ref":"./creatureLayers#CreatureMountSchema.session?>2.figure?>2.clips"},
   "./kitFigure#KitFigureSchema": {"ref":"./figures#FigureCatalogueSchema.figures{v}.kit?"}
 }

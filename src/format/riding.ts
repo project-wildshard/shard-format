@@ -99,11 +99,15 @@ export const PageRidingPresetSchema: v.GenericSchema<PageRidingPresetRowsInput, 
 const returnProgram: v.GenericSchema<unknown, ReturnProgramDocument> = v.pipe(v.unknown(), v.check(isJsonData), v.intersect([ReturnProgramSchema, ReturnProgramDocumentSchema]));
 
 const point = v.strictObject({ x: v.number(), z: v.number() });
+const profileRows = v.strictObject({ speeds: v.strictObject({ walk: v.number(), trot: v.number(), canter: v.number(), gallop: v.number() }), thrownDamage: v.number(), thrownLabel: v.string() });
+const roadLine = v.array(v.tuple([v.number(), v.number()]));
+const roadLines = v.array(roadLine);
 export const ClientRidingSessionSchema: v.GenericSchema<ClientRidingSessionRowsInput, ClientRidingSessionRows> = v.pipe(v.unknown(), v.check(isJsonData), v.strictObject({
   preset: PageRidingPresetSchema, programs: v.object({ approach: returnProgram, breaking: returnProgram, riding: returnProgram,
     initial: v.record(v.string(), v.number()), reins: ReinPresentationSchema }),
-  profile: v.strictObject({ speeds: v.strictObject({ walk: v.number(), trot: v.number(), canter: v.number(), gallop: v.number() }), thrownDamage: v.number(), thrownLabel: v.string() }),
-  roads: v.array(v.array(v.tuple([v.number(), v.number()]))), rest: v.strictObject({ ...point.entries, face: point }),
+  /** HA17: optional where a species `mount` row carries them (its `gaits`, `thrown` and `roads` tag) */
+  profile: v.exactOptional(profileRows),
+  roads: v.exactOptional(roadLines), rest: v.strictObject({ ...point.entries, face: point }),
   taming: v.strictObject({ binding: PageTamingBindingSchema, rail: point }),
   naming: v.strictObject({ panel: PanelDefinitionSchema, action: v.string(), maximum: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(128)), notice: v.string(), bondedFeat: v.string() }),
   /** the product file of a figure seated on the pasture raid's mount (format/mountedSpecimenRows), gesturing on its cues */
@@ -335,7 +339,7 @@ interface ClientRidingSessionRowsFields {
         initial: Record<string, number>;
         reins: ReinPresentationRows;
     };
-    profile: {
+    profile?: {
         speeds: {
             walk: number;
             trot: number;
@@ -345,7 +349,7 @@ interface ClientRidingSessionRowsFields {
         thrownDamage: number;
         thrownLabel: string;
     };
-    roads: (([
+    roads?: (([
         number,
         number
     ])[])[];

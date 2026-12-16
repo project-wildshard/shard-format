@@ -18,7 +18,7 @@ export const MountedSpecimenSeatSchema: v.GenericSchema<MountedSpecimenSeatRowsI
 
 /** A mounted specimen (G603 L10): its model card, the product (slug) and file of its seat rows, the species rig and variant
  * it sits on, and the rig's fur tint (0..1). */
-export const MountedSpecimenSchema: v.GenericSchema<MountedSpecimenRowsInput, MountedSpecimenRows>=v.pipe(v.unknown(),v.check(isJsonData),v.strictObject({model:SpecimenModelMetadataSchema,slug:id,json:id,
+export const MountedSpecimenSchema: v.GenericSchema<MountedSpecimenRowsInput, MountedSpecimenRows>=v.pipe(v.unknown(),v.check(isJsonData),v.strictObject({model:SpecimenModelMetadataSchema,slug:id,json:v.exactOptional(id),
   species:id,variant:id,tint:v.pipe(number,v.minValue(0),v.maxValue(1))}));
 
 /** Admitted data contracts, independent of validator implementation metadata. */
@@ -56,7 +56,8 @@ export type MountedSpecimenRowsInput = unknown;
 interface MountedSpecimenRowsFields {
     model: v.InferOutput<typeof SpecimenModelMetadataSchema>;
     slug: string;
-    json: string;
+    /** HA17: the seat file; absent, the species row's mount session figure */
+    json?: string;
     species: string;
     variant: string;
     tint: number;

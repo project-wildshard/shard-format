@@ -61,7 +61,7 @@
   "./itemTemplate#TOUCH_PRESSES": ["tap","hold","toggle","draw","charge"],
   "./itemTemplate#TouchVerbsSchema": {"type":"array","expects":"Array","pipe":[{"kind":"validation","type":"min_length","expects":">=1","requirement":1},{"kind":"validation","type":"max_length","expects":"<=7","requirement":7},{"kind":"validation","type":"check","expects":null,"requirement":"fn:586cecd671b658dd"}]},
   "./itemTemplate#TouchVerbsSchema[]": {"type":"strict_object","expects":"Object"},
-  "./itemTemplate#TouchVerbsSchema[].action": {"ref":"./inputDeclarations#InputActionSchema"},
+  "./itemTemplate#TouchVerbsSchema[].action": {"ref":"./creatureLayers#CreatureMountSchema.session?>2.preset.controls?>2.describe?[].actions[]"},
   "./itemTemplate#TouchVerbsSchema[].icon": {"type":"exact_optional","expects":"((\"lock\" | \"check\" | \"poi\" | \"you\" | \"map\" | \"pack\" | \"star\" | \"book\" | \"heart\" | \"pin\" | \"laurel\" | \"sword\" | \"meat\" | \"hide\" | \"lever\" | \"glyph\" | \"rifle\" | \"tusk\") | string)"},
   "./itemTemplate#TouchVerbsSchema[].icon?": {"ref":"./itemTemplate#ItemSlotsSchema[].icon?"},
   "./itemTemplate#TouchVerbsSchema[].label": {"type":"exact_optional","expects":"string"},

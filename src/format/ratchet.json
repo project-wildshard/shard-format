@@ -3323,7 +3323,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 3,
    "typescript(prefer-readonly-parameter-types)": 2,
-   "unicorn(max-nested-calls)": 51
+   "unicorn(max-nested-calls)": 40
   },
   "src/format/riggedHulls.ts": {
    "eslint(capitalized-comments)": 7,
