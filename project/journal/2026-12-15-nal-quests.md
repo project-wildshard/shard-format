@@ -14,3 +14,10 @@ itself. The view's `story` and `carried` name the other two rows.
 Nalati has no `server/quest` section and no composition, so no `frame`
 and no `secret`: its server is the chapters host, which reads the view
 row where it read the content file. Nothing here needs a `servers` row.
+
+The engine stands a view row's entry as a `quest.chapter-view` row that
+names the table row, as it stands a page's composition. So the plan
+kind now names its two files or its `table` row, once, as
+`quest.continuation` and `quest.world` do. At the quest-kinds delete the
+kind goes with the others and the derived row becomes the engine's own
+type, beside gaps' `DerivedPageRow`.

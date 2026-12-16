@@ -21,10 +21,10 @@ import { ClientHeldMeleeSchema, ClientQuestPageSchema, ClientPlayerEnterSchema, 
 const finite=v.pipe(v.number(),v.finite()),rgb=v.tuple([finite,finite,finite]);
 const label=v.pipe(v.string(),v.minLength(1),v.maxLength(512));
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128), v.regex(/^[a-zA-Z][a-zA-Z0-9.-]*$/u));
-// HOST-AUDIT HA19 (lane dw-quests, 0.118): a page's entry row names its composition `file` or `pages` row (`table`), once
+// HOST-AUDIT HA19 (lane dw-quests, 0.118): a page's entry row names its composition `file` or `pages` row (`table`), once; (lane nal-quests) a chapter view its two files or its `chapterViews` row
 const pageFile = v.exactOptional(label), pageRow = v.exactOptional(id);
 const questContinuationRow = v.pipe(v.strictObject({ kind: v.literal('quest.continuation'), file: pageFile, table: pageRow }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
-const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
+const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row')); const questChapterViewRow = v.pipe(v.strictObject({ kind: v.literal('quest.chapter-view'), chapterView: pageFile, story: pageFile, table: pageRow, arena: id, fight: id, taming: v.exactOptional(id) }), v.check((row): boolean => row.table === undefined ? row.chapterView !== undefined && row.story !== undefined : row.chapterView === undefined && row.story === undefined, 'a chapter view names its two files or its table row'));
 // HOST-AUDIT HA22 (HA11, HA13): a quest composition's figure rows, and the catalogue and model rows it reads them by
 const questFigureFiles=v.strictObject({ file: pageFile, draws: id, catalogue: v.exactOptional(label), models: v.exactOptional(label) });
 /** A page-mode texture cap (game/shard/pagePolicy pageModeCap): inputs through `through` are held to `max`. */
@@ -120,7 +120,7 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('arena-room.entry'), owner: id, claims: id, reward: id, publish: id, equipment: v.exactOptional(v.literal('held-finishes')) }),
   v.strictObject({ kind: v.literal('taming.entry'), riding: id, publish: id, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('elite.entry'), owner: id, adventure: id, body: id, rock: v.strictObject({ x: finite, z: finite, top: finite }), taming: v.exactOptional(id) }),
-  v.strictObject({ kind: v.literal('quest.chapter-view'), chapterView: label, story: label, arena: id, fight: id, taming: v.exactOptional(id) }),
+  questChapterViewRow,
   questContinuationRow,
   v.strictObject({ kind: v.literal('quest.views'), file: label }),
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
@@ -192,7 +192,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
   'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
-  taming?: string; } | { kind: 'quest.chapter-view'; chapterView: string; story: string; arena: string; fight:
+  taming?: string; } | { kind: 'quest.chapter-view'; chapterView?: string; story?: string; table?: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
@@ -252,7 +252,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
   'held-finishes'; } | { kind: 'taming.entry'; riding: string; publish: string; object?: string; } | { kind:
   'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
-  taming?: string; } | { kind: 'quest.chapter-view'; chapterView: string; story: string; arena: string; fight:
+  taming?: string; } | { kind: 'quest.chapter-view'; chapterView?: string; story?: string; table?: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {

@@ -2,6 +2,7 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
+import { ClientFeatureSchema } from './clientPlan.ts'
 import {
   QuestTableCarriedSchema,
   QuestTableChapterStorySchema,
@@ -84,4 +85,15 @@ test('nal-quests 0.118: the quest table holds one row of each, by id', (): void 
   expect(admits({ chapterStories: [{ ...story, spin: 1 }] })).toBe(false)
   expect(admits({ chapterViews: [{ ...ROW, view: {} }] })).toBe(false)
   expect(admits({ carriedProps: [{ id: 'goat', carried: {} }] })).toBe(false)
+})
+
+test('nal-quests 0.118: a chapter view plan row names its two files or its table row', (): void => {
+  const owners = { kind: 'quest.chapter-view', arena: 'a', fight: 'f' }
+  const plan = (row: Json): boolean =>
+    safeParse(ClientFeatureSchema, { ...owners, ...row }).success
+  expect(plan({ chapterView: 'c.json', story: 's.json' })).toBe(true)
+  expect(plan({ table: 'plains' })).toBe(true)
+  expect(plan({ chapterView: 'c.json' })).toBe(false)
+  expect(plan({ table: 'plains', story: 's.json' })).toBe(false)
+  expect(plan({})).toBe(false)
 })
