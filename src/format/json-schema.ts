@@ -344,7 +344,7 @@ import {
   ShardSkinFileSchema,
 } from './skins.ts'
 import { SocketLiftSchema } from './socketLift.ts'
-import { SpeciesActorsFileSchema as SpeciesActorsDocumentSchema } from './speciesActorsFile.ts'
+import { CrowdBodySchema, SpeciesActorsFileSchema as SpeciesActorsDocumentSchema } from './speciesActorsFile.ts'
 import { SpeciesActorsFileSchema } from './speciesBookRows.ts'
 import {
   CreatureInstallSchema,
@@ -882,6 +882,8 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'riding.ClientRidingSession': ClientRidingSessionSchema,
   'rangedPage.RangedPage': RangedPageSchema,
   'speciesActorsFile.SpeciesActorsFile': SpeciesActorsDocumentSchema,
+  // HOST-AUDIT HA15 (0.119): the page herd's crowd body, the sheep document less its species
+  'speciesActorsFile.CrowdBody': CrowdBodySchema,
 
   'forestNativeInputs.ForestNativeInputs': ForestNativeInputsSchema,
   'waterWorld.WaterWorld': WaterWorldSchema,
@@ -1078,7 +1080,7 @@ export function formatJsonSchema(
     ...(heldDefinitions === undefined ? {} : { definitions: heldDefinitions }),
     // The complete sheep document keeps both original return envelopes and
     // exact-input script/projection constraints, shared without repetition.
-    ...(schema === SpeciesActorsDocumentSchema
+    ...(schema === SpeciesActorsDocumentSchema || schema === CrowdBodySchema
       ? {
           definitions: {
             legacyReturn: ReturnProgramSchema,

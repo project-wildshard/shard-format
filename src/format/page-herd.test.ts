@@ -6,9 +6,11 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { CreaturesSchema } from './creatures.ts'
+import { namedJsonSchema } from './json-schema.ts'
 import { PLATFORM_FILE_FAMILIES } from './platformFileFamilies.ts'
 import { registeredJsonContract, validateRegisteredJson } from './registeredJson.ts'
 import { parseRows } from './rows.ts'
+import { CrowdBodySchema } from './speciesActorsFile.ts'
 import { PackedCreatureLooksSchema } from './speciesLooks.ts'
 
 const CROWD = '@wildshard/format/speciesActorsFile#CrowdBodySchema'
@@ -34,6 +36,8 @@ test('HA15: look/crowd-bodies/<id> has the crowd body contract', () => {
   expect(() => { validateRegisteredJson('look/crowd-bodies/sheep.json', { ...body, species: {} }) }).toThrow()
   expect(() => registeredJsonContract('look/crowd-bodies/a/b.json')).toThrow('Crowd body JSON requires one bounded platform id')
   expect(family('look/crowd-bodies/.json')).toBeUndefined()
+  // a producer's named JSON carries its defining root
+  expect(() => namedJsonSchema(CrowdBodySchema, { provenance: true })).not.toThrow()
 })
 
 const mods = { speed: 1, chargeDist: 1, damageTaken: 1, chargeDamage: 20, relentless: false }
