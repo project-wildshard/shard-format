@@ -24,8 +24,13 @@ interface PageDeprecation {
   ) => boolean
 }
 
-/** Whether the index lists a named file of these names. */
-function namesFile(index: unknown, names: ReadonlySet<string>): boolean {
+/** Whether the index lists a named file of these names, or one in these folders (HA12, lane ha12-2: a moved file keeps
+ *  its word until the D step). */
+function namesFile(
+  index: unknown,
+  names: ReadonlySet<string>,
+  folders: readonly string[] = [],
+): boolean {
   const files = isRecord(index) ? index['files'] : undefined
   return (
     Array.isArray(files) &&
@@ -33,7 +38,10 @@ function namesFile(index: unknown, names: ReadonlySet<string>): boolean {
       (row: unknown): boolean =>
         isRecord(row) &&
         typeof row['name'] === 'string' &&
-        names.has(row['name']),
+        (names.has(row['name']) ||
+          folders.some((folder: string): boolean =>
+            String(row['name']).startsWith(folder),
+          )),
     )
   )
 }
@@ -64,6 +72,7 @@ function pageWord(
   words: Readonly<{
     kinds: readonly string[]
     files: readonly string[]
+    folders?: readonly string[]
     replacement: string
     sections?: readonly string[]
     row?: string
@@ -86,7 +95,7 @@ function pageWord(
       }>,
     ): boolean =>
       plansKind(shard.sections, kinds) ||
-      namesFile(shard.index, files) ||
+      namesFile(shard.index, files, words.folders) ||
       named.some((name: string): boolean => shard.sections.has(name)),
   }
 }
@@ -96,6 +105,7 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
   pageWord('pages.biome-page', {
     kinds: ['world.forest-page'],
     files: ['world/forest-page.json', 'world/building-sites.json'],
+    folders: ['world/biome-pages/', 'world/building-sites/'],
     replacement:
       'world/pages ground pages (terrain material, shadow flags by tag, scatter), indoor pages for roofs, and world/tags-tagged lamps in a lamp map',
   }),
@@ -108,6 +118,7 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
   pageWord('pages.cave-interior', {
     kinds: [],
     files: ['world/crag-cave.json', 'world/cave-interior.json'],
+    folders: ['world/interior-shells/', 'world/interiors/'],
     replacement:
       'a world/pages cave page: its layer, box, mouths, own light, muted weather and exits',
   }),

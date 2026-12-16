@@ -87,7 +87,12 @@ type DressingsContract=RegisteredFolderContract<typeof SceneDressingSchema,'@wil
 type SpecimenBooksContract=RegisteredFolderContract<typeof SpecimenBookSchema,'@wildshard/format/specimenCatalogue#SpecimenBookSchema'>;
 type CloudSpecimensContract=RegisteredFolderContract<typeof CloudSpecimenSchema,'@wildshard/format/encounterRows#CloudSpecimenSchema'>;
 type FixedDrawsContract=RegisteredFolderContract<typeof FixedDrawRowsSchema,'@wildshard/format/fixedDraws#FixedDrawRowsSchema'>;
-type RegisteredFolderContracts=SpecimenBooksContract|CloudSpecimensContract|FixedDrawsContract|WeatherEffectsContract|RainsContract|WeatherObservationsContract|WatersContract|ScatterPagesContract|DressingsContract|AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
+// HOST-AUDIT HA12 (lane ha12-2): the biome page, its building sites and the cave files under any id; a row names each
+type BiomePagesContract=RegisteredFolderContract<typeof ForestPageSchema,'@wildshard/format/forestPage#ForestPageSchema'>;
+type BuildingSitesContract=RegisteredFolderContract<typeof LivingPageSitesSchema,'@wildshard/format/forestPage#LivingPageSitesSchema'>;
+type InteriorShellsContract=RegisteredFolderContract<typeof CaveFileSchema,'@wildshard/format/caveInterior#CaveFileSchema'>;
+type InteriorsContract=RegisteredFolderContract<typeof CaveInteriorSchema,'@wildshard/format/caveInterior#CaveInteriorSchema'>;
+type RegisteredFolderContracts=BiomePagesContract|BuildingSitesContract|InteriorShellsContract|InteriorsContract|SpecimenBooksContract|CloudSpecimensContract|FixedDrawsContract|WeatherEffectsContract|RainsContract|WeatherObservationsContract|WatersContract|ScatterPagesContract|DressingsContract|AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
 interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
 const folderFamilies:readonly FolderFamily[]=[
   // HOST-AUDIT HA11 (lane ha11-books): each file under any id, named by its row (the explorer's specimen `books` and
@@ -98,6 +103,16 @@ const folderFamilies:readonly FolderFamily[]=[
     contract:{schema:CloudSpecimenSchema,source:'@wildshard/format/encounterRows#CloudSpecimenSchema'}},
   {pattern:/^models\/fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(FixedDrawRowsSchema,value);},
     contract:{schema:FixedDrawRowsSchema,source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema'}},
+  // HOST-AUDIT HA12 (lane ha12-2): each file under any id, named by its row (the plan row's `file`, the biome page's
+  // `buildings.sites` and `cave.file`, the cave interior's `file`)
+  {pattern:/^world\/biome-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(ForestPageSchema,value);},
+    contract:{schema:ForestPageSchema,source:'@wildshard/format/forestPage#ForestPageSchema'}},
+  {pattern:/^world\/building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(LivingPageSitesSchema,value);},
+    contract:{schema:LivingPageSitesSchema,source:'@wildshard/format/forestPage#LivingPageSitesSchema'}},
+  {pattern:/^world\/interior-shells\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(CaveFileSchema,value);},
+    contract:{schema:CaveFileSchema,source:'@wildshard/format/caveInterior#CaveFileSchema'}},
+  {pattern:/^world\/interiors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(CaveInteriorSchema,value);},
+    contract:{schema:CaveInteriorSchema,source:'@wildshard/format/caveInterior#CaveInteriorSchema'}},
   // HOST-AUDIT HA9, HA10, HA13 (lane gaps-2): each file under any id, named by its row (the weather page's `files`, the
   // painted recipe and practice card's `file`, `world/scenes`' `dressing` tiers and a scatter row's `file`)
   {pattern:/^world\/weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{parseWeatherEffects(value);},
@@ -335,7 +350,7 @@ export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/$
 type RegisteredDirectorJsonName=`directors/${string}.json`;
 type RegisteredDrawJsonName=`look/${string}-draw.json`;
 /** HOST-AUDIT HA22 (lane ha22-2): the folder families, each `<folder>/<id>.json` with the old fixed name's contract. */
-export type RegisteredSchemaJsonName=RegisteredJsonName|`models/specimen-books/${string}.json`|`models/cloud-specimens/${string}.json`|`models/fixed-draws/${string}.json`|`world/weather-effects/${string}.json`|`world/rains/${string}.json`|`world/weather-observations/${string}.json`|`world/waters/${string}.json`|`world/scatter-pages/${string}.json`|`world/dressings/${string}.json`|`audio/scenes/${string}.json`|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
+export type RegisteredSchemaJsonName=RegisteredJsonName|`world/biome-pages/${string}.json`|`world/building-sites/${string}.json`|`world/interior-shells/${string}.json`|`world/interiors/${string}.json`|`models/specimen-books/${string}.json`|`models/cloud-specimens/${string}.json`|`models/fixed-draws/${string}.json`|`world/weather-effects/${string}.json`|`world/rains/${string}.json`|`world/weather-observations/${string}.json`|`world/waters/${string}.json`|`world/scatter-pages/${string}.json`|`world/dressings/${string}.json`|`audio/scenes/${string}.json`|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';

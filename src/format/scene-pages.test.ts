@@ -333,3 +333,18 @@ test('Codex G1 r2: one lamp map per layer; a scene step id runs to 256', (): voi
   const long = 's'.repeat(200)
   expect(admits(withPage(0, { scenes: [long] }))).toBe(true)
 })
+
+test('HA12 (lane ha12-2): the cave word still finds its files in their folder families', (): void => {
+  for (const name of ['world/interior-shells/any.json', 'world/interiors/any.json']) {
+    const used = deprecationsUsed({
+      index: { files: [{ name }] },
+      sections: new Map<string, unknown>(),
+    }).map((row: Readonly<{ id: string }>): string => row.id)
+    expect(used, name).toContain('pages.cave-interior')
+  }
+  const sites = deprecationsUsed({
+    index: { files: [{ name: 'world/building-sites/any.json' }] },
+    sections: new Map<string, unknown>(),
+  }).map((row: Readonly<{ id: string }>): string => row.id)
+  expect(sites).toContain('pages.biome-page')
+})
