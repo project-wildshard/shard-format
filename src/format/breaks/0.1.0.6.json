@@ -2444,6 +2444,66 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=taming_entry",
       "noFileChange": "HOST-AUDIT HA17 D (lane ha17-4), G9: the riding.session and taming.entry plan kinds go with the riding/session and riding/mounted-figure families; a species mount session (0.118 creature-mount-session) carries the page ride law, its taming publish and the seated figure, and the engine stands its own rows in. Held until Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.reward",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.input",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.slots",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.external",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.rows",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.step",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.grants",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.groups",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.input.aim",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.input.attack",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.input.pitch",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.input.swap",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.target",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.view",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17-5), G9: the riding.environment native host goes; the engine asks the plan's `environment` brain (0.118, a program row: `grassWind`, `grassHeight`) for the wind and the grass the senses see. Only nalati-grasslands wrote the row (contract users); later union options move one index down."
     }
   ]
 }

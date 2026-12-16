@@ -2429,7 +2429,7 @@
    "unicorn(max-nested-calls)": 7
   },
   "src/format/nativeAssembly.ts": {
-   "eslint(id-length)": 5,
+   "eslint(id-length)": 1,
    "eslint(no-magic-numbers)": 5,
    "import(exports-last)": 8,
    "import(group-exports)": 11,

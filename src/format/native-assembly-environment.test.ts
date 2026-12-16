@@ -3,7 +3,7 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { NativeAssemblySchema } from './nativeAssembly.ts'
+import { NativeAssemblySchema, parseNativeAssembly } from './nativeAssembly.ts'
 import { ServerWorldSchema } from './server-world.ts'
 
 const plan = (extra: object): object => ({
@@ -58,4 +58,19 @@ test('the server/world section carries the environment brain', (): void => {
   expect(
     safeParse(ServerWorldSchema, { ...world, environment: 'pasture' }).success,
   ).toBe(false)
+})
+
+test("HOST-AUDIT HA17 (lane ha17-5): riding.environment is no host; the environment is the plan's brain", (): void => {
+  expect((): unknown =>
+    parseNativeAssembly({
+      ...plan({}),
+      features: [
+        {
+          host: 'riding.environment',
+          wind: { strength: 0.5 },
+          flatten: 0.85,
+        },
+      ],
+    }),
+  ).toThrow(/riding\.environment/u)
 })

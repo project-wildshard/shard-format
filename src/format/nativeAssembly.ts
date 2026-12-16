@@ -30,7 +30,6 @@ export type NativeAssemblyFeature =
   | { host: 'population.elites'; file?: string }
   | { host: 'population.spawn-script'; id: string }
   | { host: 'riding.roster' }
-  | { host: 'riding.environment'; wind: { x: number; z: number; strength: number }; flatten: number }
   | { host: 'riding.elites'; rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
   | { host: 'riding.hunt'; config: NativeAssemblyRead }
   | { host: 'riding.taming'; rows: NativeAssemblyRead; poses: NativeAssemblyRead; pose: NativeAssemblyRead }
@@ -149,7 +148,6 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('population.elites'), file: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
   v.strictObject({ host: v.literal('riding.roster') }),
-  v.strictObject({ host: v.literal('riding.environment'), wind: v.strictObject({ x: number, z: number, strength: number }), flatten: number }),
   v.strictObject({ host: v.literal('riding.elites'), rows: read, strikes: read, conditions, projected: number }),
   v.strictObject({ host: v.literal('riding.hunt'), config: read }),
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),
