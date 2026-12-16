@@ -1,5 +1,5 @@
 {
-  "./postGraphLook#PaintedWorldSchema": {"ref":"./heldJianDocument#HeldJianDocumentSchema.look.post.painted?"},
-  "./postGraphLook#PostGraphLookSchema": {"ref":"./heldJianDocument#HeldJianDocumentSchema.look.post"},
-  "./postGraphLook#ScaledPostInputSchema": {"ref":"./heldJianDocument#HeldJianDocumentSchema.look.post.passes{v}"}
+  "./postGraphLook#PaintedWorldSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.post.painted?"},
+  "./postGraphLook#PostGraphLookSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.post"},
+  "./postGraphLook#ScaledPostInputSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.post.passes{v}"}
 }

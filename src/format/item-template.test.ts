@@ -309,11 +309,11 @@ test('a timed effect lasts, may tick and says how it refreshes (HD38)', (): void
 test('a held document is checked as its folder class names', (): void => {
   expect(heldClassOf('items/held/grapple/hook.json')).toBe('grapple')
   expect(heldClassOf('weapons/jian-row.json')).toBeUndefined()
-  expect(registeredJsonContract('items/held/bow/longbow.json')).toBe(
-    REGISTERED_JSON['weapons/bow-page.json'],
+  expect(registeredJsonContract('items/held/bow/longbow.json')?.schema).toBe(
+    REGISTERED_JSON['weapons/bow-page.json'].schema,
   )
-  expect(registeredJsonContract('items/held/polearm/spear.json')).toBe(
-    REGISTERED_JSON['weapons/spear.json'],
+  expect(registeredJsonContract('items/held/polearm/spear.json')?.schema).toBe(
+    REGISTERED_JSON['weapons/spear.json'].schema,
   )
   expect((): unknown =>
     registeredJsonContract('items/held/crossbow/x.json'),

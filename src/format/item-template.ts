@@ -6,7 +6,7 @@
  * - **slots**: the shard's declared equip-slot table (`combat/items` `slots`), which a row names by `equip`. No fixed
  *   union of hands, saddles or boards: a shard declares the slots it has.
  * - **held**: the row's held presentation document, a named file of one class (`items/held/<class>/<id>.json`): a
- *   `bow`, `firearm`, `blade`, `polearm` or `grapple`. The class picks the document's schema; the row names the file.
+ *   `bow`, `firearm`, `launcher`, `blade`, `polearm` or `grapple`. The class picks the document's schema; the row names the file.
  * - **ammo kind** (`equipment.ui.ammo.kind`): how a ranged item loads, which the HUD reads: `draw` (one from a pool per
  *   shot), `single` (one shot loaded at a time) or `magazine` (rounds in a magazine, a reserve behind it).
  * - **touch verbs** (`equipment.ui.verbs`): the thumb buttons the item puts on a touch screen, first the primary. The
@@ -147,10 +147,17 @@ const ItemSlotsSchema: GenericSchema<ItemSlot[]> = pipe(
 // Held documents
 
 /** The held presentation classes: each a document schema a named file under `items/held/<class>/` is checked by. */
-const HELD_CLASSES = ['bow', 'firearm', 'blade', 'polearm', 'grapple'] as const
+const HELD_CLASSES = [
+  'bow',
+  'firearm',
+  'launcher',
+  'blade',
+  'polearm',
+  'grapple',
+] as const
 type HeldClass = (typeof HELD_CLASSES)[number]
 const HELD_FILE =
-  /^items\/held\/(?<heldClass>bow|firearm|blade|polearm|grapple)\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u
+  /^items\/held\/(?<heldClass>bow|firearm|launcher|blade|polearm|grapple)\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u
 /** A row's held document: the named file of its class. */
 const ItemHeldSchema: GenericSchema<string> = pipe(string(), regex(HELD_FILE))
 /** The class a held file's path names, or `undefined` for a path outside the family. */

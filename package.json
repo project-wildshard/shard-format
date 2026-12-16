@@ -189,6 +189,8 @@
     "./heldEquipment": "./src/format/heldEquipment.ts",
     "./heldFinishes": "./src/format/heldFinishes.ts",
     "./heldGear": "./src/format/heldGear.ts",
+    "./heldClassDocuments": "./src/format/heldClassDocuments.ts",
+    "./heldGrappleDocument": "./src/format/heldGrappleDocument.ts",
     "./heldJianDocument": "./src/format/heldJianDocument.ts",
     "./heldMelee": "./src/format/heldMelee.ts",
     "./heldView": "./src/format/heldView.ts",

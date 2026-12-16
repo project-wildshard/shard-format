@@ -130,6 +130,7 @@ import {
   HeldArmsSchema,
   HeldGraphCardsSchema,
 } from './heldArms.ts'
+import { HeldEquipmentSchema } from './heldEquipment.ts'
 import { HeldFinishesSchema } from './heldFinishes.ts'
 import { HeldJianDocumentSchema } from './heldJianDocument.ts'
 import { HeldCueSchema, ArcWeaponItemSchema } from './heldMelee.ts'
@@ -147,6 +148,7 @@ import { LedgerFactSchema, LedgerRulesSchema } from './ledger.ts'
 import { LiftRiderSchema } from './liftRider.ts'
 import { LimbCollisionBake } from './limbCollision.ts'
 import { LimbRigSchema, LimbBlendSchema, BakedClipTable } from './limbRig.ts'
+import { LoadoutSchema } from './loadout.ts'
 import { LootBagSchema } from './lootBag.ts'
 import { MeshCollisionSchema } from './meshCollision.ts'
 import { LogicalStateSchema, MigrationsSchema } from './migrations.ts'
@@ -457,6 +459,36 @@ customSchemas.set(ScaledPostInputSchema, {
     '@wildshard/format/scaledPostContract#parseScaledPostRow',
   ],
 } satisfies FormatJsonSchema)
+// HOST-AUDIT HA14: the ranged loadout's action and cue checks (loadout.ts), reached through its entries
+const loadoutEntries = (
+  LoadoutSchema as unknown as {
+    readonly entries: {
+      readonly input: { readonly entries: { readonly action: object } }
+      readonly audio: { readonly entries: { readonly cycleCue: object } }
+    }
+  }
+).entries
+customSchemas.set(loadoutEntries.input.entries.action, {
+  type: 'string',
+  pattern: '^[^.]+\\..+$',
+})
+customSchemas.set(loadoutEntries.audio.entries.cycleCue, {
+  type: 'string',
+  pattern: '^cue\\..+$',
+})
+customSchemas.set(
+  (
+    HeldEquipmentSchema as unknown as {
+      readonly entries: {
+        readonly tool: { readonly entries: { readonly loadSystemId: object } }
+      }
+    }
+  ).entries.tool.entries.loadSystemId,
+  {
+    type: 'string',
+    pattern: '^shard\\.',
+  },
+)
 customSchemas.set(HeldCueSchema, {
   type: 'string',
   pattern: '^cue\\.[a-z][a-zA-Z0-9.-]*$',

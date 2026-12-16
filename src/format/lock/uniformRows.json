@@ -1,4 +1,4 @@
 {
-  "./uniformRows#UniformRowSchema": {"ref":"./heldJianDocument#HeldJianDocumentSchema.look.vm{v}"},
-  "./uniformRows#UniformRowsSchema": {"ref":"./heldJianDocument#HeldJianDocumentSchema.look.vm"}
+  "./uniformRows#UniformRowSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.vm{v}"},
+  "./uniformRows#UniformRowsSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.vm"}
 }

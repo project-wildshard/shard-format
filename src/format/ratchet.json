@@ -1666,7 +1666,7 @@
    "unicorn(filename-case)": 1,
    "unicorn(max-nested-calls)": 16
   },
-  "src/format/heldJianDocument.ts": {
+  "src/format/heldGrappleDocument.ts": {
    "eslint(curly)": 1,
    "eslint(id-length)": 1,
    "eslint(no-magic-numbers)": 27,
@@ -5194,7 +5194,6 @@
   "src/format/heldEquipment.ts",
   "src/format/heldFinishes.ts",
   "src/format/heldGear.ts",
-  "src/format/heldJianDocument.ts",
   "src/format/heldMelee.ts",
   "src/format/heldView.ts",
   "src/format/heldWeaponDocuments.ts",

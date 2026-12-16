@@ -3,11 +3,15 @@ import { isJsonData } from './json.ts';
 import { SocketRigCreatureSchema } from './socketRigCreature.ts';
 import { FigureAtlasSchema } from './figures.ts';
 import { MountedSpecimenSchema } from './mountedSpecimenRows.ts';
+import { HeldGearSchema } from './heldGear.ts';
+import type { HeldGearRows } from './heldGear.ts';
 
 const text = v.pipe(v.string(), v.minLength(1), v.maxLength(512));
 const finite = v.pipe(v.number(), v.finite(), v.minValue(-1e6), v.maxValue(1e6));
 const count = v.pipe(finite, v.integer(), v.minValue(0));
 const pipeline = v.picklist(['code', 'blender', 'trellis', 'hunyuan', 'cc0']);
+/** HOST-AUDIT HA14: the held gear cards and models an equipment row may carry (the `held/gear` section's rows). */
+const heldGear = v.exactOptional(HeldGearSchema);
 const meta = {
   id: v.exactOptional(text), name: v.exactOptional(text), file: v.exactOptional(text),
   category: v.exactOptional(v.picklist(['buildings', 'nature', 'creatures', 'people', 'gear', 'props'])),
@@ -35,7 +39,7 @@ export const ExplorerCatalogueSchema: v.GenericSchema<ExplorerCatalogueInput, Ex
     v.strictObject({ ...meta, kind: v.literal('kit-figure'), atlases: v.pipe(v.record(text, v.strictObject({ label: text, phone: FigureAtlasSchema, desktop: FigureAtlasSchema })),
       v.check(rows => Object.keys(rows).length > 0, 'at least one figure atlas'), v.maxEntries(16)) }),
     v.strictObject({ ...meta, kind: v.literal('socket-creature'), rows: SocketRigCreatureSchema }),
-    v.strictObject({ ...meta, kind: v.literal('equipment') }),
+    v.strictObject({ ...meta, kind: v.literal('equipment'), gear: heldGear }),
     v.strictObject({ ...meta, kind: v.literal('specimen'), books:v.strictObject({phone:text,desktop:text}), model:text,tierCopies:v.exactOptional(v.strictObject({phone:count,desktop:count})) }),
     // a cloud body's specimen (game/boss/encounterView `cloudBodySpecimen`) from its product rows (format/encounterRows CloudSpecimenSchema)
     v.strictObject({ ...meta, kind: v.literal('cloud'), json: text }),
@@ -237,6 +241,7 @@ interface ExplorerCatalogueFields {
         drawnAs?: 'single' | 'merged' | 'instanced' | 'skinned' | 'batched';
     }) | ({
         kind: 'equipment';
+        gear?: HeldGearRows;
     } & {
         id?: string;
         name?: string;

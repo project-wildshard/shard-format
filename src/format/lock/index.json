@@ -278,6 +278,7 @@
   "./headlessSections#productHeadlessSections": "function: behaviour, not a shape (its schema inputs are locked)",
   "./heldArms#parseHeldSlots": "function: behaviour, not a shape (its schema inputs are locked)",
   "./heldArms#parseToonArmsLook": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./heldClassDocuments#isFirearmRowsDocument": "function: behaviour, not a shape (its schema inputs are locked)",
   "./heldView#parseHeldView": "function: behaviour, not a shape (its schema inputs are locked)",
   "./herdShelter#parsePopulationShelter": "function: behaviour, not a shape (its schema inputs are locked)",
   "./hooks#hookRules": "function: behaviour, not a shape (its schema inputs are locked)",

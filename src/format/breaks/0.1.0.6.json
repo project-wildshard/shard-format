@@ -2084,6 +2084,26 @@
     {
       "path": "./questFigures#KitFigureCardsSchema>2.draws",
       "noFileChange": "HOST-AUDIT HA11 0.117 (lanes dw-books, integrate): the literal 'models/island-library' becomes a picklist of it and 'models/baked-blocks'; the old literal is an option, so every old kit card parses as it did and no admitted file changes"
+    },
+    {
+      "path": "./weaponProfiles#HeldFirearmPageSchema>2",
+      "noFileChange": "HOST-AUDIT HA14 (lane ha14-2): the items/held/firearm/ family is checked by HeldFirearmDocumentSchema, a union whose second option is HeldFirearmPageSchema unchanged (the export stays); the first option is the cartridge firearm rows form. Every firearm page an old file carries still parses as it did, so no admitted file changes (ha14-2-items.test.ts)."
+    },
+    {
+      "path": "./itemTemplate#ItemHeldSchema",
+      "noFileChange": "HOST-AUDIT HA14 (lane ha14-2): the held class pattern gains launcher; every held path an old file carries still matches it, so no admitted file changes (ha14-2-items.test.ts)."
+    },
+    {
+      "path": "./items#ItemsSchema>2.rows[]|=tool.held",
+      "noFileChange": "HOST-AUDIT HA14 (lane ha14-2): the held class pattern gains launcher; every held path an old file carries still matches it, so no admitted file changes (ha14-2-items.test.ts)."
+    },
+    {
+      "path": "./items#ItemsSchema>2.rows[]|=weapon.held",
+      "noFileChange": "HOST-AUDIT HA14 (lane ha14-2): the held class pattern gains launcher; every held path an old file carries still matches it, so no admitted file changes (ha14-2-items.test.ts)."
+    },
+    {
+      "path": "./heldJianDocument#HeldJianDocumentSchema.aim.ribbon",
+      "noFileChange": "HOST-AUDIT HA14 (lane ha14-2): the grapple held class owns the schema (heldGrappleDocument.ts, re-exported as HeldJianDocumentSchema); the ribbon check moved with it and was reformatted only, the same test on the same fields, so no admitted file changes (ha14-2-items.test.ts)."
     }
   ]
 }

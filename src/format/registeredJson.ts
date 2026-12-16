@@ -61,6 +61,8 @@ import { QuestPageInteractionsSchema,parseQuestPageInteractions } from './questI
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { heldClassOf } from './item-template.ts';
 import type { HeldClass } from './item-template.ts';
+import { HeldGrappleDocumentSchema } from './heldGrappleDocument.ts';
+import { HeldFirearmDocumentSchema, HeldLauncherDocumentSchema } from './heldClassDocuments.ts';
 import { isDirectorFile } from './director-file.ts';
 
 /** HOST-AUDIT HA22 (lane ha22-2): a generic home for a fixed name is a folder family: `<folder>/<id>.json` under any
@@ -158,12 +160,26 @@ function folderContract(name:string):RegisteredFolderContracts|undefined{
   const family=folderFamily(name);
   return family===undefined?undefined:family.contract;
 }
-/** The registered name whose contract checks a held class's documents (HOST-AUDIT HA14): the class's one-shard file. */
-const HELD_CLASS_CONTRACTS:Readonly<Record<HeldClass,string>>={bow:'weapons/bow-page.json',firearm:'weapons/rifle-page.json',blade:'weapons/sabre.json',polearm:'weapons/spear.json',grapple:'weapons/jian-row.json'};
-/** The contract name an `items/held/<class>/<id>.json` document is checked by, or `undefined` for any other name. */
-function heldDocumentContractName(name:string):string|undefined{
-  const heldClass=heldClassOf(name);
-  return heldClass===undefined?undefined:HELD_CLASS_CONTRACTS[heldClass];
+/** Each held class's own contract (HOST-AUDIT HA14): a document under `items/held/<class>/` is checked by its class's
+ *  schema, never by a one-zone file's registered name. */
+interface HeldClassContracts {
+  readonly bow:{readonly schema:typeof HeldBowFileSchema;readonly source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'};
+  readonly firearm:{readonly schema:typeof HeldFirearmDocumentSchema;readonly source:'@wildshard/format/heldClassDocuments#HeldFirearmDocumentSchema'};
+  readonly launcher:{readonly schema:typeof HeldLauncherDocumentSchema;readonly source:'@wildshard/format/heldClassDocuments#HeldLauncherDocumentSchema'};
+  readonly blade:{readonly schema:typeof BladeDocumentSchema;readonly source:'@wildshard/format/heldWeaponDocuments#BladeDocumentSchema'};
+  readonly polearm:{readonly schema:typeof PolearmDocumentSchema;readonly source:'@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema'};
+  readonly grapple:{readonly schema:typeof HeldGrappleDocumentSchema;readonly source:'@wildshard/format/heldGrappleDocument#HeldGrappleDocumentSchema'};
+}
+const HELD_CLASS_SCHEMAS:HeldClassContracts={bow:{schema:HeldBowFileSchema,source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'},
+  firearm:{schema:HeldFirearmDocumentSchema,source:'@wildshard/format/heldClassDocuments#HeldFirearmDocumentSchema'},
+  launcher:{schema:HeldLauncherDocumentSchema,source:'@wildshard/format/heldClassDocuments#HeldLauncherDocumentSchema'},
+  blade:{schema:BladeDocumentSchema,source:'@wildshard/format/heldWeaponDocuments#BladeDocumentSchema'},polearm:{schema:PolearmDocumentSchema,source:'@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema'},
+  grapple:{schema:HeldGrappleDocumentSchema,source:'@wildshard/format/heldGrappleDocument#HeldGrappleDocumentSchema'}};
+/** A held class document's own contract (HOST-AUDIT HA14). */
+type RegisteredHeldClassContract=HeldClassContracts[keyof HeldClassContracts];
+/** The held class an `items/held/<class>/<id>.json` name is checked as, or `undefined` for any other name. */
+function heldDocumentClass(name:string):HeldClass|undefined{
+  return name.endsWith('.json')&&name.startsWith('items/held/')?heldClassOf(name):undefined;
 }
 
 /** Shared logical documents keep their existing names and defining parsers.
@@ -379,7 +395,7 @@ interface RegisteredDrawContract {
   readonly schema:typeof PosedLibrarySchema;
   readonly source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema';
 }
-export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredFolderContracts|RegisteredDirectorContract|RegisteredDrawContract|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
+export type RegisteredJsonContract=RegisteredJsonContracts[RegisteredJsonName]|RegisteredHeldClassContract|RegisteredFolderContracts|RegisteredDirectorContract|RegisteredDrawContract|RegisteredScenePageContract|RegisteredPlacementContract|RegisteredPlacementPageContract|RegisteredFieldContract|RegisteredWorldSceneContract;
 const scenePageContract:RegisteredScenePageContract={schema:WorldScenePageSchema,source:'@wildshard/format/worldScenePages#WorldScenePageSchema'};
 const worldSceneContract:RegisteredWorldSceneContract={schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'};
 const directorContract:RegisteredDirectorContract={schema:DirectorDocumentSchema,source:'@wildshard/format/directorDocument#DirectorDocumentSchema'};
@@ -432,9 +448,9 @@ export function registeredJsonContract(name:string):RegisteredJsonContract|undef
   }
   // HOST-AUDIT HA14 (G7): an item's held document is checked as the class its folder names, by that class's contract
   if(name.endsWith('.json')&&name.startsWith('items/held/')){
-    const legacy=heldDocumentContractName(name);
-    if(legacy===undefined){throw new Error('Held item JSON requires a held class and one bounded id');}
-    return registeredJsonContract(legacy);
+    const heldClass=heldDocumentClass(name);
+    if(heldClass===undefined){throw new Error('Held item JSON requires a held class and one bounded id');}
+    return HELD_CLASS_SCHEMAS[heldClass];
   }
   if(name.endsWith('.json')&&placementPrefixes.some(prefix=>name.startsWith(prefix))){
     if(!/^(?:world\/placements|scenes\/placements)\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u.test(name))
@@ -450,8 +466,9 @@ export function isRegisteredJsonName(name:string):name is RegisteredJsonName {re
 /** Verify the original consumer contracts without replacing or rewriting the
  * caller's decoded document. Existing semantic checks remain authoritative. */
 export function validateRegisteredJson(name:string,value:unknown):void {
-  const held=heldDocumentContractName(name);
-  if(held!==undefined){validateRegisteredJson(held,value);return;}
+  const heldClass=heldDocumentClass(name);
+  if(heldClass==='grapple'){parsePostGraphDocument(v.parse(HeldGrappleDocumentSchema,value).look.post);return;}
+  if(heldClass!==undefined){v.parse(HELD_CLASS_SCHEMAS[heldClass].schema,value);return;}
   switch(name){
     case 'poses/monkey.json':v.parse(PerchBodyFileSchema,value);break;
     case 'world/water.json':v.parse(WaterWorldSchema,value);break;
