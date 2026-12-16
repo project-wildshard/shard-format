@@ -2,7 +2,7 @@
 
 `riding.environment` held four numbers (the wind, `flatten`) and one law (the
 height the senses see over trampled grass). Nalati moves both into its
-pasture module, so the plan now names that module's program row as
+admission module, so the plan now names that module's program row as
 `environment` (0.118, additive; top level, since Nalati's field is the
 meadow a roster stands, with no `field` row). The engine asks it `grassWind` once and
 `grassHeight` per read, and stands it where the host stood. No host row, no
