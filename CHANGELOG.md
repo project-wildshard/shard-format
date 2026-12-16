@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.117.0 (2026-12-16)
+
+- Quests read from one table: spawns, contracts, runtime parts and page files are quest rows now.
+- Thirty fixed JSON file names are gone; world sources, welds, books and figures live in named folder families.
+- Baked books and displays have one generic form.
+- Deprecated names now say when they go.
+
 ## v0.116.0 (2026-12-15)
 
 - A wind brain names no declared actor, so a wind elite runs as an encounter brain.
