@@ -1347,8 +1347,7 @@
     "riding.environment": ["nalati-grasslands"],
     "riding.groups": ["nalati-grasslands"],
     "riding.hunt": ["nalati-grasslands"],
-    "riding.roster": ["nalati-grasslands"],
-    "riding.trample": ["nalati-grasslands"]
+    "riding.roster": ["nalati-grasslands"]
   },
   "families": {
     "^(?:scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|world\\/scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|world\\/portals\\/scene)\\.json$": [

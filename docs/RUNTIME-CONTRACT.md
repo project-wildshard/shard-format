@@ -299,7 +299,7 @@ reads (J90). They ship only in `shard.json` `admission.server`: never in `files`
 fetch one (J91). The plan's `features[]` each name a server host:
 
 <!-- generated:server -->
-`server/native-assembly.json` `features[].host`, 39 hosts:
+`server/native-assembly.json` `features[].host`, 38 hosts:
 
 | Host | Users |
 | --- | --- |
@@ -337,7 +337,6 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `riding.hunt` | nalati-grasslands |
 | `riding.roster` | nalati-grasslands |
 | `riding.taming` | — |
-| `riding.trample` | nalati-grasslands |
 | `water.field` | — |
 | `water.sea` | — |
 | `weather.native` | — |

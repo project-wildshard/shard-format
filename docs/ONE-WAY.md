@@ -186,7 +186,7 @@ shard starts to use also leaves the count.
   uploads of Pine and Driftwood, lane ha15).
 - **HA16** (S19, S20, S38): kinds `page.life`, `quest.views`,
   `world.ambient-life`.
-- **HA17** (S1, S63): hosts `riding.roster`, `riding.trample`,
+- **HA17** (S1, S63): hosts `riding.roster` (`riding.trample` deleted),
   `riding.environment`, `riding.groups`, `riding.elites`,
   `riding.hunt`, `riding.elites-ready`; kinds
   `riding.session`, `taming.entry`; section `server/riding`; families

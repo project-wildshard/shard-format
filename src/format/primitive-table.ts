@@ -119,7 +119,6 @@ const TABLE: readonly Primitive[] = [
       'riding.roster',
       'riding.groups',
       'riding.hunt',
-      'riding.trample',
       'riding.environment',
       'riding.taming',
       'riding.session',

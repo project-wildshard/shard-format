@@ -2284,6 +2284,146 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=state_adventure",
       "deprecation": "saves.zone-lists"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.id",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.radius",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.speedLimit",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.strength",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.flatten",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.wind",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.conditions",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.projected",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.rows",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.strikes",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.config",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.pose",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.poses",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25.rows",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.guard",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.hooks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.mode",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26.rise",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|27.reward",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.body",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.entrance",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.file",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|28.id",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.herds",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.looks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.speed",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29.weather",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.actors",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.external",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.grants",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.herds",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.input",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.looks",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|30.view",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|31",
+      "noFileChange": "HOST-AUDIT HA17 D (lane ha17), G9: the riding.trample native host goes; the engine stands the player's trail from the page's painted grass trail rows (look/post.json view: playerRadius, trail). The paths are the later union options one index down. Held until engine refuses the host and Nalati's pin and production head are a mounts build (rule 11)."
     }
   ]
 }
