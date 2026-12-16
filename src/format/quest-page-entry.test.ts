@@ -86,3 +86,18 @@ test('dw-quests-2 0.118: an entry whose figures name no file reads the page row'
   ).toBe(true)
   expect(admits({ figures: {} })).toBe(false)
 })
+
+test('zone-on 0.118: entry figures may name their catalogue and models rows', (): void => {
+  expect(
+    admits({
+      figures: {
+        draws: 'gate.draws',
+        catalogue: 'gate.catalogue',
+        models: 'gate.models',
+      },
+    }),
+  ).toBe(true)
+  expect(
+    admits({ figures: { draws: 'gate.draws', shapes: 'gate.shapes' } }),
+  ).toBe(false)
+})
