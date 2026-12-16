@@ -227,7 +227,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` | far-reach, sunscar-dunes |
 | `combat.targets` | both | `heldArms` | `installCombatTargets` | — | — |
 | `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` | driftwood-isle, nalati-grasslands, pine-hollow |
-| `debug.expose` | view | — | `SceneDressing` | — | nalati-grasslands |
 | `elite.construct` | both | `windElite` | `installClientEliteConstruction` | — | nalati-grasslands |
 | `elite.entry` | both | `windElite` | `installClientEliteEntry` | — | nalati-grasslands |
 | `fx.trail` | view | — | `installClientTrails` | `world/scenes` | far-reach |

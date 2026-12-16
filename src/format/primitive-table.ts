@@ -37,7 +37,6 @@ const TABLE: readonly Primitive[] = [
       'engine.creatures.update',
       'strings.register',
       'content.catalogue',
-      'debug.expose',
       'audio.cues',
       'audio.scene',
       'player.enter',

@@ -26,10 +26,5 @@ test('HA21 (S45, S52): a zone save list and a debug handle are deprecated platfo
   expect(used({}, { files: [{ name: 'quests/persistence.json' }] })).toEqual([
     'saves.zone-lists',
   ])
-  expect(
-    used({
-      'client/plan': { features: [{ kind: 'debug.expose', name: 'x' }] },
-    }),
-  ).toEqual(['debug.handle'])
   expect(used({ 'state/state': { shared: [], player: [] } })).toEqual([])
 })

@@ -39,7 +39,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'boss.telegraph': VIEW,
     'combat.targets': both('heldArms'),
     'content.catalogue': both('loadout'),
-    'debug.expose': VIEW,
     'elite.construct': both('windElite'),
     'elite.entry': both('windElite'),
     'fx.trail': VIEW,

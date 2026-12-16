@@ -329,10 +329,6 @@
       "page": ["installClientCatalogue"],
       "reads": ["held/finishes"]
     },
-    "debug.expose": {
-      "page": ["SceneDressing"],
-      "reads": []
-    },
     "elite.construct": {
       "page": ["installClientEliteConstruction"],
       "reads": []

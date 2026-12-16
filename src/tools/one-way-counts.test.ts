@@ -80,7 +80,7 @@ const product = [
       { kind: 'world.surface' },
       { kind: 'view.rig' },
       { kind: 'page.life' },
-      { kind: 'debug.expose' },
+      { kind: 'world.dressing' },
       { kind: 'population.creatures' },
     ],
   }),

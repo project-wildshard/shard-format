@@ -158,18 +158,12 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   ClientPlayerEnterSchema, ClientBossTelegraphSchema,
   v.strictObject({ kind: v.literal('light.emitters'), rows: LightEmittersSchema }),
   v.strictObject({ kind: v.literal('weather.fields'), rows: EasedFieldsSchema, quest: id }),
-  v.pipe(v.strictObject({ kind: v.literal('debug.expose'), name: id, objects: v.exactOptional(v.pipe(v.array(id), v.minLength(1), v.maxLength(16), v.check(keys => new Set(keys).size === keys.length, 'Unique debug object keys'))),
-    source:v.exactOptional(v.variant('kind',[
-      v.strictObject({kind:v.literal('runtime-object'),id}),v.strictObject({kind:v.literal('dressing')}),
-      v.strictObject({kind:v.literal('timed-riders'),owner:id}),v.strictObject({kind:v.literal('world-weather'),owner:id}),
-      v.strictObject({kind:v.literal('arena-room'),owner:id}),
-    ])) }),v.check(row=>row.objects===undefined||row.source===undefined,'Debug exposure requires one concrete source')),
   // HOST-AUDIT HA12 (ha12-3), HA13 (ha13): successors with no zone noun: `world.forest-page`'s page (interior: its cave), `world.meadow`'s grass field
   v.strictObject({ kind: v.literal('world.scene-page'), file: label, interior: v.exactOptional(pageInterior) }), v.strictObject({ kind: v.literal('world.grass-field'), file: label }),
 ]);
 /** Rows are unordered. Phase, rank and lifetime belong exclusively to the compiled registry. */
 export const ClientPlanSchema: v.GenericSchema<unknown, ClientPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Client plan requires plain JSON'), v.strictObject({ version: v.literal(1), features: v.pipe(v.array(ClientFeatureSchema), v.maxLength(64)) }),
-  v.check(plan => new Set(plan.features.map(row => row.kind === 'debug.expose' ? `${row.kind}:${row.name}` : row.kind === 'view.program' ? `${row.kind}:${row.id}` : row.kind === 'arena-room.entry' ? `${row.kind}:${row.owner}` : row.kind)).size === plan.features.length, 'Duplicate client feature'),
+  v.check(plan => new Set(plan.features.map(row => row.kind === 'view.program' ? `${row.kind}:${row.id}` : row.kind === 'arena-room.entry' ? `${row.kind}:${row.owner}` : row.kind)).size === plan.features.length, 'Duplicate client feature'),
   v.check(plan => { const entries=plan.features.filter(row=>row.kind==='arena-room.entry');return new Set(entries.map(row=>row.publish)).size===entries.length; },'Duplicate arena entry publication'));
 export interface ClientPlan { version: 1; features: ClientFeatureRow[] }
 export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'content.catalogue'; quests: boolean;
@@ -230,10 +224,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   ClientHeldMeleeSchema> | v.InferInput<typeof ClientQuestPageSchema> | v.InferInput<typeof ClientTrailsSchema>
   | v.InferInput<typeof ClientCuesSchema> | v.InferInput<typeof ClientPlayerEnterSchema> | v.InferInput<typeof
   ClientBossTelegraphSchema> | { kind: 'light.emitters'; rows: v.InferInput<typeof LightEmittersSchema>; } | {
-  kind: 'weather.fields'; rows: v.InferInput<typeof EasedFieldsSchema>; quest: string; } | { kind:
-  'debug.expose'; name: string; objects?: (string)[]; source?: { kind: 'runtime-object'; id: string; } | { kind:
-  'dressing'; } | { kind: 'timed-riders'; owner: string; } | { kind: 'world-weather'; owner: string; } | { kind:
-  'arena-room'; owner: string; }; };
+  kind: 'weather.fields'; rows: v.InferInput<typeof EasedFieldsSchema>; quest: string; } ;
 export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.catalogue'; quests: boolean;
   finishes: boolean; economy?: v.InferOutput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
@@ -293,9 +284,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   v.InferOutput<typeof ClientTrailsSchema> | v.InferOutput<typeof ClientCuesSchema> | v.InferOutput<typeof
   ClientPlayerEnterSchema> | v.InferOutput<typeof ClientBossTelegraphSchema> | { kind: 'light.emitters'; rows:
   v.InferOutput<typeof LightEmittersSchema>; } | { kind: 'weather.fields'; rows: v.InferOutput<typeof
-  EasedFieldsSchema>; quest: string; } | { kind: 'debug.expose'; name: string; objects?: (string)[]; source?: {
-  kind: 'runtime-object'; id: string; } | { kind: 'dressing'; } | { kind: 'timed-riders'; owner: string; } | {
-  kind: 'world-weather'; owner: string; } | { kind: 'arena-room'; owner: string; }; };
+  EasedFieldsSchema>; quest: string; } ;
 export type ClientFeatureKind = ClientFeatureRow['kind'];
 const parsedPlans = new WeakMap<object, ClientPlan>();
 function freezePlanRows(value: unknown): void {
@@ -315,9 +304,9 @@ export function parseClientPlan(input: unknown): ClientPlan {
   return plan;
 }
 
-/** Optional code selected by defining rows; debug borrows dressing only when named. */
+/** Optional code selected by defining rows. */
 export function clientPlanModuleGroups(plan: { readonly features: readonly ClientFeatureRow[] }): string[] {
-  return plan.features.filter(row => row.kind !== 'debug.expose' || row.source?.kind === 'dressing').map(row => row.kind);
+  return plan.features.map(row => row.kind);
 }
 
 /** Validated play bounds, independent of the validator implementation. */

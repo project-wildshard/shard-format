@@ -8,11 +8,11 @@ import { ACCEPTED_SECTION_VERSIONS } from './section-versions.ts'
 /** `count` rows of one kind. */
 function rows(count: number): unknown[] {
   return Array.from({ length: count }, (): unknown => ({
-    kind: 'debug.expose',
+    kind: 'world.scenes',
   }))
 }
 
-const plan = { version: 1, features: [{ kind: 'debug.expose', name: 'pine' }] }
+const plan = { version: 1, features: [{ kind: 'world.scenes' }] }
 
 test('server/plan holds the rows client/plan holds, at version 1', (): void => {
   expect(parsePlatformDataSection('server/plan', plan)).toEqual(
