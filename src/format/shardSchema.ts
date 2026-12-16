@@ -375,7 +375,9 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   errors.push(...harvestSpeciesRules(s.rows.species, harvestItems));
   if (s.migrations.some(step => step.equipmentSlots?.some(rename => !s.items.rows.some(row => row.kind === 'weapon' && row.slot === rename.to)))) errors.push('migration equipment slots resolve declared weapons');
   if ((s.items.runtimeContexts?.length ?? 0) > 0 && !pageOwner && s.runtime?.binds?.includes('items') !== true) errors.push('native input contexts require their declared page or runtime owner');
-  if (s.items.rows.some((row) => row.kind === 'tool' && row.action === null) && s.runtime?.binds?.includes('items') !== true) errors.push('native tools require runtime.binds items');
+  // HOST-AUDIT HA14 (lane nine-items): a tool row naming its held document runs in that class's mode (the grapple's), not
+  // the items runtime
+  if (s.items.rows.some((row) => row.kind === 'tool' && row.action === null && row.held === undefined) && s.runtime?.binds?.includes('items') !== true) errors.push('native tools require runtime.binds items');
   if (s.modes !== undefined && (s.modes.traverse.some(row => row.kind !== 'ladder') || (s.modes.ride?.length ?? 0) > 0 || (s.modes.grapple ?? []).some((row): boolean => row.profile === undefined)) && !pageOwner && s.runtime?.binds?.includes('modes') !== true) errors.push('traverse modes require their declared page or runtime player phase');
   // OF41c: a grapple row that carries its tool installs from the row alone (the engine's server grapple and page claw), so
   // only a timing-only row needs a page or runtime above; the looks it draws with are graph looks the page compiles from
