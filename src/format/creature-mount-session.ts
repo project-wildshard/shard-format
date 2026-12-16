@@ -5,7 +5,8 @@
  * the programs the page runs (the approach, the breaking, the ride, their initial values) and the reins' look, the
  * preset (mode, labels, taming and action rows), where a bonded mount rests and the taming rail, the naming panel, the
  * owner other plan rows name it by, the taming it publishes, and the figure seated on it. Its speeds, thrown hit and
- * roads are the mount's own `gaits`, `thrown` and `roads`.
+ * roads are the mount's own `gaits`, `thrown` and `roads`; a mount whose server never throws its rider (no `thrown`)
+ * names the page's thrown hit on its session instead.
  */
 import {
   check,
@@ -25,6 +26,7 @@ import {
   unknown,
 } from 'valibot'
 
+import { MOUNT_RIDE_FIELDS } from './creature-mount-ride.ts'
 import { isJsonData } from './json.ts'
 import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts'
 import { ReturnProgramSchema } from './namedJsonContracts.ts'
@@ -79,6 +81,8 @@ interface MountSession {
   }
   /** The figure seated on the mount (the page's rider and the Explorer's specimen) */
   figure?: MountedSpecimenSeatRows
+  /** The page's thrown hit, for a mount with no `thrown` of its own */
+  thrown?: { damage: number; label: string }
 }
 
 const ONE = 1
@@ -127,6 +131,7 @@ const MountSessionSchema: GenericSchema<unknown, MountSession> = pipe(
         bondedFeat: string(),
       }),
       figure: exactOptional(MountedSpecimenSeatSchema),
+      thrown: MOUNT_RIDE_FIELDS.thrown,
     },
     'Unknown mount session field',
   ),
@@ -139,6 +144,7 @@ interface SessionSpecies {
     readonly thrown?: unknown
     readonly session?: {
       readonly owner?: string
+      readonly thrown?: unknown
       readonly taming?: { readonly publish?: string; readonly object?: string }
     }
   }
@@ -147,27 +153,30 @@ interface SessionSpecies {
 /** One session's refusals. */
 function sessionRules(row: SessionSpecies): string[] {
   const session = row.mount?.session
-  const refusals: string[] = []
-  if (row.mount?.thrown === undefined) {
-    refusals.push(`Mount session on ${row.id} needs the mount's thrown hit`)
-  }
-  if (session?.taming?.publish !== undefined && session.owner === undefined) {
-    refusals.push(
-      `Mount session on ${row.id} publishes its taming with no owner`,
+  const thrown = row.mount?.thrown !== undefined
+  const own = session?.thrown !== undefined
+  const checks: readonly (readonly [boolean, string])[] = [
+    [!thrown && !own, 'needs a thrown hit'],
+    [thrown && own, "repeats the mount's thrown hit"],
+    [
+      session?.taming?.publish !== undefined && session.owner === undefined,
+      'publishes its taming with no owner',
+    ],
+    [
+      session?.taming?.object !== undefined &&
+        session.taming.publish === undefined,
+      'names a taming object it does not publish',
+    ],
+  ]
+  return checks
+    .filter(([refused]: readonly [boolean, string]): boolean => refused)
+    .map(
+      ([, why]: readonly [boolean, string]): string =>
+        `Mount session on ${row.id} ${why}`,
     )
-  }
-  if (
-    session?.taming?.object !== undefined &&
-    session.taming.publish === undefined
-  ) {
-    refusals.push(
-      `Mount session on ${row.id} names a taming object it does not publish`,
-    )
-  }
-  return refusals
 }
 
-/** HA17: one session a shard, on a mount with its thrown hit; a published taming under the session's owner. */
+/** HA17: one session a shard, with one thrown hit (the mount's or its own); a published taming under the session's owner. */
 function mountSessionRules(species: readonly SessionSpecies[]): string[] {
   const sessions = species.filter(
     (row: SessionSpecies): boolean => row.mount?.session !== undefined,

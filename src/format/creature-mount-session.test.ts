@@ -80,7 +80,13 @@ test('HA17: one session a shard, on a thrown mount, publishing under its owner',
     ]),
   ).toEqual(['One mount session a shard: horse-0, horse-1'])
   expect(rules([{ session: {} }])).toEqual([
-    "Mount session on horse-0 needs the mount's thrown hit",
+    'Mount session on horse-0 needs a thrown hit',
+  ])
+  expect(
+    rules([{ session: { owner: 'zone.riding', thrown: THROWN } }]),
+  ).toEqual([])
+  expect(rules([{ thrown: THROWN, session: { thrown: THROWN } }])).toEqual([
+    "Mount session on horse-0 repeats the mount's thrown hit",
   ])
   expect(
     rules([{ thrown: THROWN, session: { taming: { publish: 'riding' } } }]),

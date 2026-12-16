@@ -13,3 +13,8 @@ refused on the mount session (they are the mount's own). One session a shard,
 on a mount with its thrown hit; a published taming needs the owner. The
 Explorer's specimen may leave out its seat file and read the figure from the
 species row. Additive for 0.118; the gate's three names are noFileChange.
+
+Then a catch: Nalati's mount has no `thrown`. Its server never threw a rider
+(switching that on changes play, Jake's call), but its page does throw one.
+So a session may name the page's thrown hit itself, when the mount has none;
+both is a refusal.
