@@ -1,4 +1,4 @@
-import { SpeciesActorsFileSchema } from './speciesActorsFile.ts';
+import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { PerchBodyFileSchema } from './mixedPopulation.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
@@ -113,6 +113,8 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/eliteFeature#EliteFeatureSchema', reader: 'src/game/quest/eliteFeature.ts' },
   { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
     source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
+  { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,
+    source: '@wildshard/format/speciesActorsFile#CrowdBodySchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^actors\/wildlife\.json$/u, schema: WildlifePopulationSchema,
     source: '@wildshard/format/wildlifePopulation#WildlifePopulationSchema', reader: 'src/game/population/wildlife.ts' },
   // G1004: complete encounter/riding roots; original native owners stay authoritative.

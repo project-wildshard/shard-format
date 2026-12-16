@@ -394,6 +394,7 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^actors\/roster\.json$` | `@wildshard/format/populationRoster#NativePopulationRowsSchema` | pine-hollow |
 | `^actors\/elites\.json$` | `@wildshard/format/eliteFeature#EliteFeatureSchema` | pine-hollow |
 | `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
+| `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
 | `^actors\/wildlife\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
 | `^combat\/roaming\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | pine-hollow |
 | `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | pine-hollow |

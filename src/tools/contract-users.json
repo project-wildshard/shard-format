@@ -1402,6 +1402,9 @@
       "driftwood-isle",
       "pine-hollow"
     ],
+    "^look\\/crowd-bodies\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
     "^look\\/post\\.json$": ["nalati-grasslands"],
     "^models\\/(?:cloud-specimen|cloud-specimens\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
       "nalati-grasslands"

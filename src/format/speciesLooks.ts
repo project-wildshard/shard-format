@@ -25,6 +25,9 @@ export const PackedCreatureLooksSchema: v.GenericSchema<PackedCreatureLooksRowsI
   // HOST-AUDIT HA15 (0.119): each row's `skeleton`'s bones, so a world poses a kind's contact joints from the look book
   // alone, where a shard shipped them in its own species book's packed bodies
   skeletons: v.exactOptional(v.pipe(v.record(text, LookBonesSchema), v.maxEntries(256))),
+  // HOST-AUDIT HA15 (0.119): the species program its directed kinds decide by, where a shard shipped it on its own
+  // species book's look book
+  program: v.exactOptional(v.unknown()),
   rows: v.pipe(v.array(v.strictObject({ id: text, species: text, kind: text, skeleton: text,
     sockets: v.array(text), clips: v.array(SkinClipNameSchema), pose: v.exactOptional(text),
     rig: v.exactOptional(v.picklist(['quadruped', 'custom'])), family: v.exactOptional(text),
@@ -200,6 +203,7 @@ interface PackedCreatureLooksRowsFields {
     poses: Record<string, v.InferOutput<typeof NumericPoseSchema>>;
     frames: Record<string, LookFrameRows>;
     skeletons?: Record<string, { name: string; parent: string | null; pos: [number, number, number] }[]>;
+    program?: unknown;
     rows: ({
         id: string;
         species: string;

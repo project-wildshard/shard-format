@@ -20,6 +20,8 @@ import { SKIN_CLIPS_RECIPE, SkinClipMapSchema } from './skins.ts';
 import type { SkinClipMap } from './skins.ts';
 import { WeatherClimateSchema } from './weather-climate.ts';
 import { SpeciesSchema } from './speciesPrograms.ts';
+import { DirectedSpeciesSchema } from './speciesLooks.ts';
+import type { DirectedSpeciesRows } from './speciesLooks.ts';
 import type { SpeciesData, SpeciesDataInput } from './speciesPrograms.ts';
 import type { WeatherClimate } from './weather-climate.ts';
 
@@ -141,7 +143,10 @@ const species = v.strictObject({ ...SPECIES_PARTS, id, kind: id, label: text, ca
   // never boots (an encounter's riders, an arena guest) from the row, where a shard shipped its own species book
   sim: v.exactOptional(SpeciesSchema),
   // HOST-AUDIT HA15 (0.119): the look book that holds the kind's packed look row and its skeleton's bones
-  book: v.exactOptional(v.pipe(v.string(), v.regex(/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u))) });
+  book: v.exactOptional(v.pipe(v.string(), v.regex(/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u))),
+  // HOST-AUDIT HA15 (0.119): a directed kind's row (an encounter's riders steered by a signal and clock), where a shard
+  // shipped it on its own species book's look row
+  directed: v.exactOptional(DirectedSpeciesSchema) });
 const parameter = v.union([finite, v.boolean(), text, v.pipe(v.array(finite), v.maxLength(16))]);
 const animationParameters = v.record(id, parameter);
 const lookAnimation = v.strictObject({
@@ -247,7 +252,7 @@ type ShardRows = { strikes: (StrikeRows)[]; weather: (({ id: string; states: ({ 
 type SpeciesRowInput = Omit<SpeciesRow, "abilities" | "mount" | "sim"> & { abilities?: CreatureAbilityInput[]; mount?: CreatureMountInput; sim?: SpeciesDataInput };
 
 /** A species keeps its old fields, with optional explicit creature layers. */
-interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; sim?: SpeciesData; book?: string; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
+interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; sim?: SpeciesData; book?: string; directed?: DirectedSpeciesRows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
 
 export { rowRules, RowsSchema, parseRows };
 export type { StrikeRowsInput, StrikeRows, ShardRowsInput, ShardRows, SpeciesRow };

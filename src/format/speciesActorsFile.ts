@@ -84,3 +84,10 @@ const fileShape=v.strictObject({
 });
 export const SpeciesActorsFileSchema:v.GenericSchema<unknown,SpeciesActorsFileRows>=v.pipe(v.unknown(),v.check(isJsonData),
  v.check(input=>isJsonData(input)&&retainedBy(fileShape,input),'Complete file field retention'),fileShape);
+/** HOST-AUDIT HA15 (0.119): a page herd's crowd body (the crowd pages, its one fixed draw, the parts' pivots and its bound)
+ *  under `look/crowd-bodies/<id>`, which the camps' `herd` names, where a shard shipped it beside its species book in
+ *  `actors/sheep.json`. */
+export type CrowdBodyRows=Omit<SpeciesActorsFileRows,'species'>;
+const crowdShape=v.strictObject({page:fileShape.entries.page,draws:fileShape.entries.draws,pivots:fileShape.entries.pivots,parts:fileShape.entries.parts,radius:n});
+export const CrowdBodySchema:v.GenericSchema<unknown,CrowdBodyRows>=v.pipe(v.unknown(),v.check(isJsonData),
+ v.check(input=>isJsonData(input)&&retainedBy(crowdShape,input),'Complete file field retention'),crowdShape);
