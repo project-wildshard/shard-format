@@ -160,6 +160,13 @@ const BOOK_FILES = new Set([
   'people/cards.json',
 ])
 
+/** HOST-AUDIT HA11 (lane ha11-books): the same books under their folder families. */
+const BOOK_FOLDERS: readonly string[] = [
+  'models/specimen-books/',
+  'models/cloud-specimens/',
+  'models/fixed-draws/',
+]
+
 /** Whether the index names one of the model book files. */
 function namesBookFile(index: unknown): boolean {
   const files = isRecord(index) ? index['files'] : undefined
@@ -169,7 +176,10 @@ function namesBookFile(index: unknown): boolean {
       (row: unknown): boolean =>
         isRecord(row) &&
         typeof row['name'] === 'string' &&
-        BOOK_FILES.has(row['name']),
+        (BOOK_FILES.has(row['name']) ||
+          BOOK_FOLDERS.some((folder: string): boolean =>
+            String(row['name']).startsWith(folder),
+          )),
     )
   )
 }

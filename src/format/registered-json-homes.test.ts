@@ -179,13 +179,8 @@ test('HOST-AUDIT HA11 (lane ha11-books): specimen books, cloud specimens and fix
   const cloud = '@wildshard/format/encounterRows#CloudSpecimenSchema'
   const draws = '@wildshard/format/fixedDraws#FixedDrawRowsSchema'
   homes([
-    ['models/cover-phone.json', book],
-    ['models/cover-desktop.json', book],
-    ['models/gear-book.json', book],
     ['models/specimen-books/any-phone.json', book],
-    ['models/cloud-specimen.json', cloud],
     ['models/cloud-specimens/any.json', cloud],
-    ['models/shape-book.json', draws],
     ['models/fixed-draws/any.json', draws],
   ])
   for (const name of [
