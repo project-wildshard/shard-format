@@ -105,7 +105,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `server/boss` | `wildshard:server/boss@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands, pine-hollow |
 | `server/patrol` | `wildshard:server/patrol@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
 | `server/plan` | `wildshard:server/plan@1` | plain value | `serverPlan` (server) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
-| `server/quest` | `wildshard:server/quest@1` | plain value | `prepareNativeAssembly` (server) | driftwood-isle, pine-hollow |
 | `server/riding` | `wildshard:server/riding@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
 | `server/world` | `wildshard:server/world@1` | plain value | `prepareNativeAssembly` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
 | `sim/bodies` | `wildshard:sim/bodies@1` | plain value | `DeclaredBodyOps` (server), `DeclaredBodyOpsSchema` (shard-format) | driftwood-isle |

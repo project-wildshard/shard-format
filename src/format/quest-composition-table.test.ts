@@ -116,7 +116,7 @@ test('HA19 0.117: the contract board keeps its own catalogue rules', (): void =>
   expect(admits({ contracts: [{ ...CONTRACTS, slots: 9 }] })).toBe(false)
 })
 
-test('HA19 0.117: a quest.spawns row names a table spawn in place of the runtime file', (): void => {
+test('HA19 delete: a quest.spawns row is refused, table spawn or runtime file', (): void => {
   const row = {
     kind: 'quest.spawns',
     id: 'pine.quest-spawns',
@@ -124,7 +124,7 @@ test('HA19 0.117: a quest.spawns row names a table spawn in place of the runtime
     animals: 'pine.animals',
     sounds: 'pine.quest-sounds',
   }
-  expect(plan({ ...row, spawn: 'night' })).toBe(true)
-  expect(plan({ ...row, source: 'quests/runtime.json' })).toBe(true)
-  expect(plan({ ...row, source: 'quests/other.json' })).toBe(false)
+  // HOST-AUDIT HA19 (lane quest-wasm-3 delete): the kind is gone; the page row's entry names the spawn
+  expect(plan({ ...row, spawn: 'night' })).toBe(false)
+  expect(plan({ ...row, source: 'quests/runtime.json' })).toBe(false)
 })

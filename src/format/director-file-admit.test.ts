@@ -1,15 +1,12 @@
-// oxlint-disable import/max-dependencies, eslint/max-statements, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- a test edits its own copy of the corpus
+// oxlint-disable import/max-dependencies, typescript/no-unsafe-type-assertion -- a test edits its own copy of the corpus
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { beforeAll, expect, test } from 'vitest'
 
-import { parseIncomingIndex } from './incoming.ts'
 import { issueCodeOf } from './issue-codes.ts'
 import { NATIVE_ASSEMBLY_SCHEMA } from './nativeAssembly.ts'
-import { assembleOutputShardfile } from './outputIndex.ts'
-import { writtenSourceBytes } from './save-revision.ts'
 import { prepareAssetDecoders } from './shardfile-assets.ts'
 import { nodeStreamPorts } from './shardfile-stream-node.ts'
 import { validateShardfileStream } from './shardfile-stream.ts'
@@ -18,7 +15,7 @@ import { readTar, writeTar } from './tar.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
 
 // HOST-AUDIT HA22 (Codex r2): a row naming a director file the folder does not carry is refused alike by the folder
-// validator and the streaming one (the upload path), on the made-up CLI product with a `server/quest` section added.
+// validator and the streaming one (the upload path), on the made-up CLI product with a native assembly plan added.
 
 type Files = ReadonlyMap<string, Readonly<Uint8Array>>
 type Json = Record<string, unknown>
@@ -91,38 +88,6 @@ function withPlan(director: boolean | string): Files {
   return files
 }
 
-/** The corpus with a `server/quest` section whose one composition row names `director`, its source hash restated. */
-function withQuest(director: boolean | string): Files {
-  const files = corpusFiles()
-  const index = parsed(files.get('shard.json'))
-  const section = { version: 1, hosts: [composition(director)] }
-  const bytes = validationSourceBytes(section)
-  files.set('sections/server/quest.json', bytes)
-  const sections = index['sections'] as Json[]
-  sections.push({
-    name: 'server/quest',
-    path: 'sections/server/quest.json',
-    schema: 'wildshard:server/quest@1',
-    hash: sha256(bytes),
-    bytes: bytes.length,
-  })
-  const payloads = new Map(
-    sections.map((row: Json): [string, unknown] => [
-      String(row['name']),
-      parsed(files.get(String(row['path']))),
-    ]),
-  )
-  const declared = parseIncomingIndex(structuredClone(index))
-  ;(index['build'] as Json)['sourceHash'] = sha256(
-    writtenSourceBytes(
-      assembleOutputShardfile(declared, payloads),
-      declared.formatVersion,
-    ),
-  )
-  files.set('shard.json', validationSourceBytes(index))
-  return files
-}
-
 function coded(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error)
   return `[${issueCodeOf(error) ?? 'none'}] ${message}`
@@ -162,18 +127,8 @@ beforeAll(async (): Promise<void> => {
   await prepareAssetDecoders()
 })
 
-test('HOST-AUDIT HA22 (Codex r2): both validators refuse a named director the folder does not carry', async (): Promise<void> => {
-  const [folder, stream] = await verdicts(withQuest('directors/finale.json'))
-  expect(folder).toBe(
-    '[director-file] server/quest names director directors/finale.json, which the folder does not carry',
-  )
-  expect(stream).toBe(folder)
-})
-
-test('HOST-AUDIT HA22 (Codex r2): both validators let a row read the default director', async (): Promise<void> => {
-  expect(await verdicts(withQuest(true))).toEqual(['ok', 'ok'])
-})
-
+// HOST-AUDIT HA19 (lane quest-wasm-3 delete): no `server/quest` section carries a quest row's director any more; the
+// quest table's servers row runs the default director
 test('HOST-AUDIT HA22 (Codex r3): both validators refuse a native assembly plan naming a director the folder does not carry', async (): Promise<void> => {
   const [folder, stream] = await verdicts(withPlan('directors/plan.json'))
   expect(folder).toBe(

@@ -7,7 +7,6 @@ import type { KeyedSkyStyle } from './keyedSky.ts';
 import type { SpawnScriptRows } from './spawnScripts.ts';
 import type { ClientPlan } from './clientPlan.ts';
 import type { ServerPlan } from './server-plan.ts';
-import type { QuestServer } from './quest-server.ts';
 import type { ServerHosts } from './server-hosts.ts';
 import type { ServerWorld } from './server-world.ts';
 import type { NativeSweptPolicyRows } from './items.ts';
@@ -72,7 +71,6 @@ export interface PlatformSections {
   /** SHARD-COMPAT HS6b: the feature rows the server reads, written beside `client/plan` so the page's plan is the page's. */
   'server/plan': ServerPlan;
   /** FORMAT-PRUNE FP16: the quest family's server hosts, read by a native world whose plan names none. */
-  'server/quest': QuestServer;
   /** FORMAT-PRUNE FP16d: the riding, boss and patrol families' server hosts, read by a native world whose plan names none. */
   'server/riding': ServerHosts;
   'server/boss': ServerHosts;

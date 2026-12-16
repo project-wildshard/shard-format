@@ -1,4 +1,3 @@
-import { QuestRuntimeFileSchema } from './questRuntime.ts';
 import { EliteEntryPageRowsSchema } from './eliteEntryRows.ts';
 import { DeclaredPortalRideSchema } from './portalRide.ts';
 import { CatalogueEconomySchema } from './catalogueEconomy.ts';
@@ -27,8 +26,6 @@ const id = v.pipe(v.string(), v.minLength(1), v.maxLength(128), v.regex(/^[a-zA-
 const pageFile = v.exactOptional(label), pageRow = v.exactOptional(id);
 const questContinuationRow = v.pipe(v.strictObject({ kind: v.literal('quest.continuation'), file: pageFile, table: pageRow }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row'));
 const questWorldRow = v.pipe(v.strictObject({ kind: v.literal('quest.world'), file: pageFile, table: pageRow, ambient: v.exactOptional(id) }), v.check((row): boolean => (row.file === undefined) !== (row.table === undefined), 'a page entry names its file or its table row')); const questChapterViewRow = v.pipe(v.strictObject({ kind: v.literal('quest.chapter-view'), chapterView: pageFile, story: pageFile, table: pageRow, arena: id, fight: id, taming: v.exactOptional(id) }), v.check((row): boolean => row.table === undefined ? row.chapterView !== undefined && row.story !== undefined : row.chapterView === undefined && row.story === undefined, 'a chapter view names its two files or its table row'));
-// HOST-AUDIT HA22 (HA11, HA13): a quest composition's figure rows, and the catalogue and model rows it reads them by
-const questFigureFiles=v.strictObject({ file: pageFile, draws: id, catalogue: v.exactOptional(label), models: v.exactOptional(label) });
 // HOST-AUDIT HA13 (lane ha13-3): the named-place binding's fields, a `world.sets` row's optional `bind` (0.118); the
 // `world.bind-sets` kind is deleted
 const setBind = v.strictObject({ placed: v.pipe(v.array(id), v.maxLength(1024)),
@@ -138,14 +135,8 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
   questWorldRow,
   v.strictObject({ kind: v.literal('quest.reference'), id }),
-  // HOST-AUDIT HA19 (0.117): `table` names the quest table's `pages` row in place of the page composition `file`
-  v.strictObject({ kind: v.literal('quest.composition'), id, file: v.exactOptional(label), table: v.exactOptional(id),
-    equipment: v.exactOptional(v.strictObject({ ranged: id, animals: id, sounds: id })),
-    // HOST-AUDIT HA22 (HA11, HA13): the row names its figure catalogue and model rows; absent, the old fixed names
-    // HOST-AUDIT HA19 (lane dw-quests, 0.118): figures with no `file` read the composition's own page rows
-    figures: v.exactOptional(questFigureFiles), reference: v.exactOptional(id) }),
-  // HOST-AUDIT HA19 (0.117): `spawn` names the quest table's spawn row in place of the runtime file's `spawns`
-  v.strictObject({ kind: v.literal('quest.spawns'), id, source: v.exactOptional(QuestRuntimeFileSchema), spawn: v.exactOptional(id), quest: id, animals: id, sounds: id }),
+  // HOST-AUDIT HA19 (lane quest-wasm-3 delete): `quest.composition` and `quest.spawns` are gone; a page stands from the
+  // quest table's `pages` row and its `entry`
   v.strictObject({kind:v.literal('world.water'),rows:v.pipe(v.array(v.union([v.strictObject({id,surface:WaterSurfaceSchema,geometry:v.pipe(v.string(),v.minLength(1),v.maxLength(256))}),v.strictObject({id,surface:WaterSurfaceSchema,draw:WaterDrawSchema})])),v.minLength(1),v.maxLength(8),v.check(rows=>new Set(rows.map(row=>row.id)).size===rows.length))}),
   v.strictObject({ kind: v.literal('world.scenes') }),
   v.strictObject({ kind: v.literal('motion.channels'), rows: SceneMotionSchema }),
@@ -199,10 +190,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   taming?: string; } | { kind: 'quest.chapter-view'; chapterView?: string; story?: string; table?: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
-  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
-  kind: 'quest.composition'; id: string; file?: string; table?: string; equipment?: { ranged: string; animals: string; sounds:
-  string; }; figures?: { file?: string; draws: string; catalogue?: string; models?: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
-  string; source?: string; spawn?: string; quest: string; animals: string; sounds: string; } | { kind: 'world.water'; rows: ({
+  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferInput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
   v.InferInput<typeof WaterSurfaceSchema>; draw: { grid: { phone: v.InferInput<typeof BakedSourceSchema>;
   desktop: v.InferInput<typeof BakedSourceSchema>; }; attributes: Record<string, string>; level: number; floor?:
@@ -254,10 +242,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   taming?: string; } | { kind: 'quest.chapter-view'; chapterView?: string; story?: string; table?: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.continuation'; file?: string; table?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
-  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | {
-  kind: 'quest.composition'; id: string; file?: string; table?: string; equipment?: { ranged: string; animals: string; sounds:
-  string; }; figures?: { file?: string; draws: string; catalogue?: string; models?: string; }; reference?: string; } | { kind: 'quest.spawns'; id:
-  string; source?: string; spawn?: string; quest: string; animals: string; sounds: string; } | { kind: 'world.water'; rows: ({
+  } | { kind: 'quest.world'; file?: string; table?: string; ambient?: string; } | { kind: 'quest.reference'; id: string; } | { kind: 'world.water'; rows: ({
   id: string; surface: v.InferOutput<typeof WaterSurfaceSchema>; geometry: string; } | { id: string; surface:
   v.InferOutput<typeof WaterSurfaceSchema>; draw: { grid: { phone: v.InferOutput<typeof BakedSourceSchema>;
   desktop: v.InferOutput<typeof BakedSourceSchema>; }; attributes: Record<string, string>; level: number;

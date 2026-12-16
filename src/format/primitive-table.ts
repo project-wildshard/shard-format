@@ -205,7 +205,8 @@ const TABLE: readonly Primitive[] = [
   {
     name: 'quest',
     row: 'FP16',
-    on: { section: 'server/quest', path: ['hosts'] },
+    // HOST-AUDIT HA19 (lane quest-wasm-3 delete): the quest table's servers row stands the family
+    on: { section: 'quests/quests', path: ['quests', 'servers'] },
     hosts: ['quest.chapter', 'quest.kill-steps', 'quest.composition'],
   },
   {

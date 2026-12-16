@@ -56,10 +56,6 @@
       "hosts": ["server prepareNativeAssembly"],
       "note": "FORMAT-PRUNE FP16d: the patrol family's server hosts, the native plan's own rows; engine's native world stands them where its plan names none."
     },
-    "server/quest": {
-      "hosts": ["server prepareNativeAssembly"],
-      "note": "FORMAT-PRUNE FP16: the quest family's server hosts (`quest.chapter`, `quest.kill-steps`, `quest.composition`); engine's native world stands them where its plan names no quest host."
-    },
     "combat/encounters": {
       "hosts": ["server createShardfileSim"]
     },

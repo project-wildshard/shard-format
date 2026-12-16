@@ -2,13 +2,24 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { QuestServerSchema } from './quest-server.ts'
+import { NativeAssemblySchema } from './nativeAssembly.ts'
 import { questTableShardRules } from './quest-table.ts'
 import { QuestDataSchema, questDataRules } from './quests.ts'
 
 import type { NativeAssemblyFeature } from './nativeAssembly.ts'
 import type { QuestTableContext } from './quest-table.ts'
 import type { QuestData } from './quests.ts'
+
+// HOST-AUDIT HA19 (lane quest-wasm-3 delete): no `server/quest` section; the quest host row is a native assembly row,
+// as the engine stands it from the quest table's servers row
+const plan = (feature: object): object => ({
+  kind: 'native-assembly',
+  level: { speed: 1, ground: { size: 1, height: 0 } },
+  terrain: { kind: 'flat' },
+  navigation: 'shard',
+  entries: {},
+  features: [feature],
+})
 
 type Json = Record<string, unknown>
 
@@ -136,12 +147,13 @@ test('HA19 spots: each spot stands at a declared point, a prompt with its radius
 test('HA19 spots: a composition reads its spots placed, from the table', (): void => {
   const host: NativeAssemblyFeature = {
     host: 'quest.composition',
-    rows: { file: 'server/quest-policy.json' },
+    rows: {
+      section: 'quests/quests',
+      path: ['quests', 'servers', '0', 'frame'],
+    },
     spots: { section: 'quests/quests', path: ['spots'] },
     counters: { file: 'quests/achievements.json' },
     placed: true,
   }
-  expect(
-    safeParse(QuestServerSchema, { version: 1, hosts: [host] }).success,
-  ).toBe(true)
+  expect(safeParse(NativeAssemblySchema, plan(host)).success).toBe(true)
 })

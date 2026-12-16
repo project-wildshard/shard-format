@@ -1,7 +1,5 @@
-import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { ClientPlanSchema } from './clientPlan.ts'
 import { PLATFORM_FILE_FAMILIES } from './platformFileFamilies.ts'
 import {
   registeredJsonContract,
@@ -115,23 +113,6 @@ test('HOST-AUDIT HA22 (HA11, HA13): a book folder checks its contract', (): void
       validateRegisteredJson(name, { not: 'a book' })
     }, name).toThrow()
   }
-})
-
-test('HOST-AUDIT HA22 (HA11, HA13): a quest composition row names its figure catalogue and model rows', (): void => {
-  const row = {
-    kind: 'quest.composition',
-    id: 'page',
-    file: 'quests/page.json',
-    figures: {
-      file: 'people/cards/crew.json',
-      draws: 'crew',
-      catalogue: 'people/catalogue/crew.json',
-      models: 'models/world-scenes/site.json',
-    },
-  }
-  expect(
-    safeParse(ClientPlanSchema, { version: 1, features: [row] }).success,
-  ).toBe(true)
 })
 
 test('HOST-AUDIT HA4: an audio scene takes audio/scenes/<id>', (): void => {

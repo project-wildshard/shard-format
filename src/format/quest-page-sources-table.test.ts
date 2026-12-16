@@ -113,6 +113,7 @@ test('dw-quests 0.118: the entry rows that read a page name its table row in pla
       kind,
     ).toBe(false)
   }
+  // The kind is gone (quest-wasm-3 delete): the page row's entry holds it
   expect(
     plan({
       kind: 'quest.composition',
@@ -120,5 +121,5 @@ test('dw-quests 0.118: the entry rows that read a page name its table row in pla
       table: 'isle.page',
       figures: { draws: 'draws' },
     }),
-  ).toBe(true)
+  ).toBe(false)
 })

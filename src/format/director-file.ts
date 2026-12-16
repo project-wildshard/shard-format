@@ -23,7 +23,7 @@ const DirectorFileSchema: GenericSchema<string> = pipe(
 /** Where rows name a director file: the quest hosts' section and the native assembly plan's server file (its
  *  features, inline chapter rows included), keyed by name without `.json`. Rows kept in a named file are not read
  *  here; the engine refuses a missing one at load. */
-const DIRECTOR_SECTIONS = ['server/quest', 'server/native-assembly'] as const
+const DIRECTOR_SECTIONS = ['server/native-assembly'] as const
 
 /** Every director file named under a `director` key anywhere in a value (a name that is not a file is a key). */
 function namedDirectors(value: unknown): string[] {

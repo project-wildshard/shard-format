@@ -4,8 +4,19 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { QuestServerSchema } from './quest-server.ts'
+import { NativeAssemblySchema } from './nativeAssembly.ts'
 import { QuestDataSchema } from './quests.ts'
+
+// HOST-AUDIT HA19 (lane quest-wasm-3 delete): no `server/quest` section; the quest host row is a native assembly row,
+// as the engine stands it from the quest table's servers row
+const plan = (feature: object): object => ({
+  kind: 'native-assembly',
+  level: { speed: 1, ground: { size: 1, height: 0 } },
+  terrain: { kind: 'flat' },
+  navigation: 'shard',
+  entries: {},
+  features: [feature],
+})
 
 type Json = Record<string, unknown>
 
@@ -122,7 +133,10 @@ const at = (part: string): Json => ({
 test('HA19 0.117: the server quest row reads each runtime part from the table', (): void => {
   const row = {
     host: 'quest.composition',
-    rows: { file: 'server/quest-policy.json' },
+    rows: {
+      section: 'quests/quests',
+      path: ['quests', 'servers', '0', 'frame'],
+    },
     spots: at('spots'),
     counters: { file: 'quests/achievements.json' },
     table: at('interactions'),
@@ -131,7 +145,5 @@ test('HA19 0.117: the server quest row reads each runtime part from the table', 
     readings: at('readings'),
     lead: at('leads'),
   }
-  expect(
-    safeParse(QuestServerSchema, { version: 1, hosts: [row] }).success,
-  ).toBe(true)
+  expect(safeParse(NativeAssemblySchema, plan(row)).success).toBe(true)
 })

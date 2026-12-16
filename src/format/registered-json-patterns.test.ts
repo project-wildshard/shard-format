@@ -11,7 +11,6 @@ import {
   platformFileFamily,
   validatePlatformFile,
 } from './platformFileFamilies.ts'
-import { QuestServerSchema } from './quest-server.ts'
 import {
   registeredJsonContract,
   validateRegisteredJson,
@@ -83,9 +82,6 @@ test('HOST-AUDIT HA22: quest.composition names its director by file, or true for
   for (const director of [true, false, 'directors/finale.json']) {
     const row = { ...composition, director }
     expect(safeParse(NativeAssemblySchema, plan(row)).success).toBe(true)
-    expect(
-      safeParse(QuestServerSchema, { version: 1, hosts: [row] }).success,
-    ).toBe(true)
   }
   for (const director of [
     'finale',
@@ -94,9 +90,6 @@ test('HOST-AUDIT HA22: quest.composition names its director by file, or true for
   ]) {
     const row = { ...composition, director }
     expect(safeParse(NativeAssemblySchema, plan(row)).success).toBe(false)
-    expect(
-      safeParse(QuestServerSchema, { version: 1, hosts: [row] }).success,
-    ).toBe(false)
   }
 })
 
@@ -195,16 +188,6 @@ test('HOST-AUDIT HA22 (Codex r1, r2): quest and native assembly rows name only a
   const named = { director: 'directors/chapter.json' }
   const payloads = new Map<string, unknown>([
     [
-      'server/quest',
-      {
-        version: 1,
-        hosts: [
-          { ...composition, director: 'directors/finale.json' },
-          { host: 'quest.chapter', input: named },
-        ],
-      },
-    ],
-    [
       'server/native-assembly',
       {
         features: [
@@ -227,15 +210,15 @@ test('HOST-AUDIT HA22 (Codex r1, r2): quest and native assembly rows name only a
   // A director that is a key (a quest host's summons, a reward's) is no file
   expect(
     namedDirectorErrors(
-      new Map([['server/quest', { summons: [{ director: 'gate.keeper' }] }]]),
+      new Map([
+        ['server/native-assembly', { summons: [{ director: 'gate.keeper' }] }],
+      ]),
       [],
     ),
   ).toEqual([])
   expect(
     namedDirectorErrors(payloads, [{ name: DEFAULT_DIRECTOR_FILE }]),
   ).toEqual([
-    'server/quest names director directors/finale.json, which the folder does not carry',
-    'server/quest names director directors/chapter.json, which the folder does not carry',
     'server/native-assembly names director directors/plan.json, which the folder does not carry',
     'server/native-assembly names director directors/chapter.json, which the folder does not carry',
   ])

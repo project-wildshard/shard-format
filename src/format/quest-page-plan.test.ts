@@ -16,14 +16,14 @@ test('HA19 0.117: the generic page parts name no zone word', (): void => {
   }
 })
 
-test('HA19 0.117: a plan row names the page by its table row', (): void => {
+test('HA19 delete: a quest.composition plan row is refused, by table row or file', (): void => {
   const row = { kind: 'quest.composition', id: 'gate.page', table: 'gate' }
-  expect(safeParse(ClientFeatureSchema, row).success).toBe(true)
+  expect(safeParse(ClientFeatureSchema, row).success).toBe(false)
   expect(
     safeParse(ClientFeatureSchema, {
       kind: 'quest.composition',
       id: 'gate.page',
       file: 'quests/page-composition.json',
     }).success,
-  ).toBe(true)
+  ).toBe(false)
 })
