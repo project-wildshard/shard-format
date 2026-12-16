@@ -13,19 +13,18 @@
  * The engine assembles the held presentation from the rows' documents; the parts are the `held/equipment` section's,
  * one owner each. Plain data, no engine.
  */
-import * as v from 'valibot'
+import { exactOptional, strictObject, union } from 'valibot'
 
-import {
-  HeldEquipmentSchema,
-  type HeldEquipmentInput,
-  type HeldEquipmentRows,
-} from './heldEquipment.ts'
+import { HeldEquipmentSchema } from './heldEquipment.ts'
 import { HeldFirearmPageSchema } from './weaponProfiles.ts'
+
+import type { HeldEquipmentInput, HeldEquipmentRows } from './heldEquipment.ts'
+import type { GenericSchema, InferInput, InferOutput } from 'valibot'
 
 const parts = HeldEquipmentSchema.entries
 
 /** The held rig parts: what poses and dresses every held item, owned by one launcher document. */
-export type HeldRigPart =
+type HeldRigPart =
   | 'playback'
   | 'inputs'
   | 'sights'
@@ -35,76 +34,97 @@ export type HeldRigPart =
   | 'coatTextures'
   | 'handNames'
 /** The held rig, as admitted. */
-export type HeldRig = Pick<HeldEquipmentRows, HeldRigPart>
+type HeldRig = Pick<HeldEquipmentRows, HeldRigPart>
 /** The held rig, as written. */
-export type HeldRigInput = Pick<HeldEquipmentInput, HeldRigPart>
+type HeldRigInput = Pick<HeldEquipmentInput, HeldRigPart>
 /** The held rig: hands, coat, the posing programs and the hand tool. */
-export const HeldRigSchema: v.GenericSchema<HeldRigInput, HeldRig> =
-  v.strictObject({
-    playback: parts.playback,
-    inputs: parts.inputs,
-    sights: parts.sights,
-    action: parts.action,
-    tool: parts.tool,
-    hands: parts.hands,
-    coatTextures: parts.coatTextures,
-    handNames: parts.handNames,
-  })
+const HeldRigSchema: GenericSchema<HeldRigInput, HeldRig> = strictObject({
+  playback: parts.playback,
+  inputs: parts.inputs,
+  sights: parts.sights,
+  action: parts.action,
+  tool: parts.tool,
+  hands: parts.hands,
+  coatTextures: parts.coatTextures,
+  handNames: parts.handNames,
+})
 
 /** A launcher class document, as admitted. */
-export interface HeldLauncherDocument {
+interface HeldLauncherDocument {
   launcher: HeldEquipmentRows['launcher']
   tuning: HeldEquipmentRows['launcherTuning']
   rig?: HeldRig
 }
 /** A launcher class document, as written. */
-export interface HeldLauncherDocumentInput {
+interface HeldLauncherDocumentInput {
   launcher: HeldEquipmentInput['launcher']
   tuning: HeldEquipmentInput['launcherTuning']
   rig?: HeldRigInput
 }
 /** The launcher held class (`items/held/launcher/<id>.json`). */
-export const HeldLauncherDocumentSchema: v.GenericSchema<
+const HeldLauncherDocumentSchema: GenericSchema<
   HeldLauncherDocumentInput,
   HeldLauncherDocument
-> = v.strictObject({
+> = strictObject({
   launcher: parts.launcher,
   tuning: parts.launcherTuning,
-  rig: v.exactOptional(HeldRigSchema),
+  rig: exactOptional(HeldRigSchema),
 })
 
 /** A cartridge firearm's rows, as admitted. */
-export interface HeldFirearmRowsDocument {
+interface HeldFirearmRowsDocument {
   firearm: HeldEquipmentRows['firearm']
   tuning: HeldEquipmentRows['firearmTuning']
 }
 /** A cartridge firearm's rows, as written. */
-export interface HeldFirearmRowsDocumentInput {
+interface HeldFirearmRowsDocumentInput {
   firearm: HeldEquipmentInput['firearm']
   tuning: HeldEquipmentInput['firearmTuning']
 }
 /** A cartridge firearm's rows: the firearm class's second form. */
-export const HeldFirearmRowsDocumentSchema: v.GenericSchema<
+const HeldFirearmRowsDocumentSchema: GenericSchema<
   HeldFirearmRowsDocumentInput,
   HeldFirearmRowsDocument
-> = v.strictObject({ firearm: parts.firearm, tuning: parts.firearmTuning })
+> = strictObject({ firearm: parts.firearm, tuning: parts.firearmTuning })
 
 /** A firearm class document, as admitted: a mounted firearm page or a cartridge firearm's rows. */
-export type HeldFirearmDocument =
-  | v.InferOutput<typeof HeldFirearmPageSchema>
+type HeldFirearmDocument =
+  | InferOutput<typeof HeldFirearmPageSchema>
   | HeldFirearmRowsDocument
-/** A firearm class document, as written. */
-export type HeldFirearmDocumentInput =
-  | v.InferInput<typeof HeldFirearmPageSchema>
-  | HeldFirearmRowsDocumentInput
+/** A firearm class document, as written: the page form is checked from any value, so either form is written as one. */
+type HeldFirearmDocumentInput = InferInput<typeof HeldFirearmPageSchema>
 /** The firearm held class (`items/held/firearm/<id>.json`): either form, told apart by `firearm`. */
-export const HeldFirearmDocumentSchema: v.GenericSchema<
+const HeldFirearmDocumentSchema: GenericSchema<
   HeldFirearmDocumentInput,
   HeldFirearmDocument
-> = v.union([HeldFirearmRowsDocumentSchema, HeldFirearmPageSchema])
+> = union([HeldFirearmRowsDocumentSchema, HeldFirearmPageSchema])
 /** Whether a firearm class document is the cartridge rows form. */
-export function isFirearmRowsDocument(
-  document: HeldFirearmDocument,
+function isFirearmRowsDocument(
+  document: unknown,
 ): document is HeldFirearmRowsDocument {
-  return Object.hasOwn(document, 'firearm') && Object.hasOwn(document, 'tuning')
+  return (
+    typeof document === 'object' &&
+    document !== null &&
+    Object.hasOwn(document, 'firearm') &&
+    Object.hasOwn(document, 'tuning')
+  )
+}
+
+export {
+  HeldFirearmDocumentSchema,
+  HeldFirearmRowsDocumentSchema,
+  HeldLauncherDocumentSchema,
+  HeldRigSchema,
+  isFirearmRowsDocument,
+}
+export type {
+  HeldFirearmDocument,
+  HeldFirearmDocumentInput,
+  HeldFirearmRowsDocument,
+  HeldFirearmRowsDocumentInput,
+  HeldLauncherDocument,
+  HeldLauncherDocumentInput,
+  HeldRig,
+  HeldRigInput,
+  HeldRigPart,
 }

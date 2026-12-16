@@ -5,10 +5,8 @@ import * as v from 'valibot';
 import { ItemArmsSchema, itemArmsRules } from './item-arms.ts';
 import type { ItemArms, ItemArmsInput } from './item-arms.ts';
 import { AtlasCellSchema } from './ui-icons.ts';
-import { LevelLoadoutSchema } from './level-start-rows.ts';
-import { LoadoutSchema } from './loadout.ts';
-import type { LoadoutRows } from './loadout.ts';
-import type { LevelLoadout } from './level-start-rows.ts';
+import { ITEM_LOADOUT_MEMBERS } from './item-loadout.ts';
+import type { LevelLoadout, LoadoutRows } from './item-loadout.ts';
 import { MeleeContactsSchema, NativeMeleeRowSchema, WeaponProfileSchema, type MeleeContactRow } from './weaponProfiles.ts';
 import { isJsonData } from './json.ts';
 import { AmmoKindSchema, ItemHeldSchema, ItemSlotsSchema, ItemUpgradesSchema, KillCreditSchema, STRIKE_PARTS, TouchVerbsSchema, itemTemplateRules } from './item-template.ts';
@@ -137,9 +135,9 @@ const raw: v.StrictObjectSchema<{ readonly version: v.GenericSchema<ShardItemsIn
     pause: v.boolean(), sliceMs: v.exactOptional(v.pipe(finite, v.minValue(1), v.maxValue(1000))),
     owners: v.pipe(v.array(v.strictObject({ item: weaponId, slot: v.picklist(['primary', 'rifle', 'secondary', 'extra']),
       row: v.picklist(['native', 'declared']), presentation: v.exactOptional(v.boolean()) })), v.minLength(1), v.maxLength(16)),
-  })), native: v.exactOptional(NativeLoadoutRowSchema), inventory: v.exactOptional(inventory), primary: v.nullable(weaponId), secondary: v.nullable(weaponId), tools: v.pipe(v.array(toolId), v.maxLength(16)), level: v.exactOptional(LevelLoadoutSchema),
-    // HOST-AUDIT HA14: the ranged loadout's slot owners, pouch and saved state (the `held/loadout` section's rows)
-    ranged: v.exactOptional(LoadoutSchema) }) });
+  })), native: v.exactOptional(NativeLoadoutRowSchema), inventory: v.exactOptional(inventory), primary: v.nullable(weaponId), secondary: v.nullable(weaponId), tools: v.pipe(v.array(toolId), v.maxLength(16)),
+    // HOST-AUDIT HA14: `ranged`, the ranged loadout's slot owners, pouch and saved state (the `held/loadout` section's rows)
+    ...ITEM_LOADOUT_MEMBERS }) });
 /** Admit an item's JSON-only contacts without copying its original event-lifetime tag arrays. */
 export function parseMeleeContacts(input: unknown): readonly MeleeContactRow[] {
   v.assert(v.custom(isJsonData, 'JSON-only melee contacts'), input);

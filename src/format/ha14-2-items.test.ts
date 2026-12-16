@@ -1,7 +1,7 @@
 // HOST-AUDIT HA14 (G7), lane ha14-2: Pine's and Nine's held names get homes in the item classes. The crossbow's launcher
 // rows are the `launcher` class, the lever's cartridge rows a `firearm` form, the grapple has a schema of its own, the
 // Explorer's held gear cards ride the catalogue's `equipment` row, and the ranged loadout is the items' `loadout.ranged`.
-import * as v from 'valibot'
+import { ValiError, null_, parse } from 'valibot'
 import { describe, expect, it } from 'vitest'
 
 import { ExplorerCatalogueSchema } from './explorerCatalogue.ts'
@@ -28,29 +28,29 @@ const CLASSES: readonly (readonly [string, string])[] = [
   ],
 ]
 
-describe('HA14-2: held class homes', () => {
-  it('names the launcher a held class', () => {
+describe('HA14-2: held class homes', (): void => {
+  it('names the launcher a held class', (): void => {
     expect(heldClassOf('items/held/launcher/crossbow.json')).toBe('launcher')
     expect(heldClassOf('items/held/crossbow/crossbow.json')).toBeUndefined()
   })
 
-  it('checks launcher, firearm and grapple documents by their own class schemas', () => {
+  it('checks launcher, firearm and grapple documents by their own class schemas', (): void => {
     for (const [name, source] of CLASSES) {
       expect(registeredJsonContract(name)?.source, name).toBe(source)
       expect(platformFileFamily(name, source)?.source, name).toBe(source)
     }
   })
 
-  it('refuses a launcher document without its rows', () => {
-    expect(() => {
+  it('refuses a launcher document without its rows', (): void => {
+    expect((): void => {
       validateRegisteredJson('items/held/launcher/crossbow.json', {
         tuning: {},
       })
-    }).toThrow(v.ValiError)
+    }).toThrow(ValiError)
   })
 
-  it('keeps the old names while their zones still ship them', () => {
-    expect(registeredJsonContract('weapons/jian-row.json')?.source).toBe(
+  it('keeps the old names while their zones still ship them', (): void => {
+    expect(registeredJsonContract('weapons/jian-row.json').source).toBe(
       '@wildshard/format/heldJianDocument#HeldJianDocumentSchema',
     )
   })
@@ -77,7 +77,12 @@ const RANGED = {
     grantToast: 'Bow',
   },
   tints: {},
-  parked: { name: 'parked', y: -500, materialPrefix: 'bolt-' },
+  // The parked bolts' height is the schema's one-letter key
+  parked: Object.fromEntries<number | string>([
+    ['name', 'parked'],
+    ['y', -500],
+    ['materialPrefix', 'bolt-'],
+  ]),
   audio: {
     echoVoice: 'e',
     impactVoice: 'i',
@@ -107,16 +112,23 @@ const RANGED = {
   },
 }
 /** An items section with no rows and the given loadout part. */
+/** No held weapon: the loadout's `null`, read as JSON writes it. */
+const NONE: null = parse(null_(), JSON.parse('null'))
 const items = (ranged: unknown): unknown => ({
   version: 1,
   rows: [],
   contexts: [],
-  loadout: { primary: null, secondary: null, tools: [], ranged },
+  loadout: {
+    primary: NONE,
+    secondary: NONE,
+    tools: [],
+    ranged,
+  },
 })
 
-describe('HA14-2: gear and loadout parts', () => {
-  it('admits the held gear cards on the catalogue equipment row', () => {
-    const catalogue = v.parse(ExplorerCatalogueSchema, {
+describe('HA14-2: gear and loadout parts', (): void => {
+  it('admits the held gear cards on the catalogue equipment row', (): void => {
+    const catalogue = parse(ExplorerCatalogueSchema, {
       version: 1,
       entries: [{ kind: 'equipment', gear: GEAR }],
     })
@@ -126,12 +138,12 @@ describe('HA14-2: gear and loadout parts', () => {
     })
   })
 
-  it('admits a ranged loadout on the items loadout', () => {
+  it('admits a ranged loadout on the items loadout', (): void => {
     expect(parseItems(items(RANGED)).loadout.ranged?.launcher.slot).toBe(
       'declared.weapon.crossbow',
     )
-    expect(() => parseItems(items({ ...RANGED, pouch: undefined }))).toThrow(
-      v.ValiError,
-    )
+    expect((): unknown =>
+      parseItems(items({ ...RANGED, pouch: undefined })),
+    ).toThrow(ValiError)
   })
 })

@@ -5,7 +5,9 @@
  *
  * - `id`: the arms' stable id, which the arms' steps and saves key off (the old document's `id`).
  * - `slots`: each held item row (`item`, a row with a `held` document) under a stable slot `id`, in construction
- *   order; `registration` the order they register in (default: the same).
+ *   order; `registration` the order they register in (default: the same). A `starter` slot (lane ha14-3, Nine's wood
+ *   jian) holds a weapon row with no held document: a starter `blade` (`wood` or `iron`), its `viewmodel` (`wood`,
+ *   `iron`, or `declared` by the shard) and an optional `framing` document, the held slot grammar's starter form.
  * - `bindAt` (`equipment`, the default, or `entered`) and `pause` (the loader yields between slot constructions).
  * - `primary`, `rifle` (a firearm), `secondary`, `extras` and `order`: where each slot goes among the hands, every
  *   weapon slot once (`order` the display order).
@@ -48,13 +50,23 @@ const MAX_SLOTS = 32
 const MAX_CHANGES = 16
 
 const slotId = pipe(string(), regex(/^[a-z][a-z0-9.-]*$/u), maxLength(MAX_ID))
+const fileName = pipe(
+  string(),
+  regex(/^[a-z0-9][a-z0-9_./-]*\.json$/u),
+  maxLength(MAX_NAME),
+)
 const itemId = pipe(string(), minLength(ONE), maxLength(MAX_ID))
 const WEAPON_ITEM = /^weapon\.[a-zA-Z0-9][a-zA-Z0-9.-]*$/u
 /** The longest trail a charged bow power draws. */
 const MAX_TRAIL_POINTS = 48
 const slotList = pipe(array(slotId), maxLength(MAX_SLOTS))
 
-type ArmsSlot = { id: string; item: string }
+type ArmsStarter = {
+  blade: 'wood' | 'iron'
+  viewmodel: 'wood' | 'iron' | 'declared'
+  framing?: string
+}
+type ArmsSlot = { id: string; item: string; starter?: ArmsStarter }
 type ArmsRefill = { slot: string; kind: 'add-magazine' | 'fill-capacity' }
 type ArmsUpgrade = {
   id: string
@@ -91,7 +103,19 @@ type ItemArmsInput = Omit<ItemArms, 'upgrades'> & {
 const ItemArmsSchema: GenericSchema<ItemArmsInput, ItemArms> = strictObject({
   id: slotId,
   slots: pipe(
-    array(strictObject({ id: slotId, item: itemId })),
+    array(
+      strictObject({
+        id: slotId,
+        item: itemId,
+        starter: exactOptional(
+          strictObject({
+            blade: picklist(['wood', 'iron']),
+            viewmodel: picklist(['wood', 'iron', 'declared']),
+            framing: exactOptional(fileName),
+          }),
+        ),
+      }),
+    ),
     minLength(ONE),
     maxLength(MAX_SLOTS),
   ),
@@ -164,6 +188,8 @@ const REFILL_CLASS: Readonly<Record<ArmsRefill['kind'], string>> = {
   'add-magazine': 'bow',
   'fill-capacity': 'polearm',
 }
+/** A starter slot's class (a blade with no held document). */
+const STARTER = 'starter'
 const UPGRADE_CLASS: Readonly<Record<ArmsUpgrade['kind'], string>> = {
   bow: 'bow',
   'blade-pass': 'blade',
@@ -214,10 +240,13 @@ function itemArmsRules(
       classOf(row),
     ]),
   )
+  // A starter slot's class is `starter`: a hand's blade with no held document, never mounted, refilled or upgraded
+  const slotClass = (slot: ArmsSlot): string | undefined =>
+    slot.starter === undefined ? classes.get(slot.item) : STARTER
   const slots = new Map(
     arms.slots.map((slot: ArmsSlot): [string, string | undefined] => [
       slot.id,
-      classes.get(slot.item),
+      slotClass(slot),
     ]),
   )
   const errors: string[] = []
@@ -230,10 +259,25 @@ function itemArmsRules(
   }
   if (
     arms.slots.some(
-      (slot: ArmsSlot): boolean => classes.get(slot.item) === undefined,
+      (slot: ArmsSlot): boolean =>
+        slot.starter === undefined && classes.get(slot.item) === undefined,
     )
   ) {
     errors.push('an arms slot names an item row with a held document')
+  }
+  if (
+    arms.slots.some(
+      (slot: ArmsSlot): boolean =>
+        slot.starter !== undefined &&
+        !rows.some(
+          (row: ArmsItem): boolean =>
+            row.id === slot.item &&
+            row.kind === 'weapon' &&
+            row.held === undefined,
+        ),
+    )
+  ) {
+    errors.push('an arms starter slot names a weapon row with no held document')
   }
   const used = new Set(arms.slots.map((slot: ArmsSlot): string => slot.item))
   if (
@@ -340,6 +384,7 @@ export type {
   ArmsItem,
   ArmsRefill,
   ArmsSlot,
+  ArmsStarter,
   ArmsUpgrade,
   ItemArms,
   ItemArmsInput,

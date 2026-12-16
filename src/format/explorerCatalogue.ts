@@ -5,6 +5,8 @@ import { FigureAtlasSchema } from './figures.ts';
 import { MountedSpecimenSchema } from './mountedSpecimenRows.ts';
 import { HeldGearSchema } from './heldGear.ts';
 import type { HeldGearRows } from './heldGear.ts';
+import { HeldGraphCardsSchema } from './heldArms.ts';
+import type { HeldGraphCardsRows } from './heldArms.ts';
 
 const text = v.pipe(v.string(), v.minLength(1), v.maxLength(512));
 const finite = v.pipe(v.number(), v.finite(), v.minValue(-1e6), v.maxValue(1e6));
@@ -12,6 +14,8 @@ const count = v.pipe(finite, v.integer(), v.minValue(0));
 const pipeline = v.picklist(['code', 'blender', 'trellis', 'hunyuan', 'cc0']);
 /** HOST-AUDIT HA14: the held gear cards and models an equipment row may carry (the `held/gear` section's rows). */
 const heldGear = v.exactOptional(HeldGearSchema);
+/** HOST-AUDIT HA14 (lane ha14-3): the card book a held row may carry (a held cards file's rows). */
+const heldBook = v.exactOptional(HeldGraphCardsSchema);
 const meta = {
   id: v.exactOptional(text), name: v.exactOptional(text), file: v.exactOptional(text),
   category: v.exactOptional(v.picklist(['buildings', 'nature', 'creatures', 'people', 'gear', 'props'])),
@@ -26,7 +30,8 @@ export const ExplorerCatalogueSchema: v.GenericSchema<ExplorerCatalogueInput, Ex
   v.strictObject({ version: v.literal(1), entries: v.pipe(v.array(v.variant('kind', [
     v.strictObject({ ...meta, kind: v.literal('species'), species: text, spawnOnly: v.exactOptional(v.boolean()) }),
     v.strictObject({ ...meta, kind: v.literal('rigs'), library: text }),
-    v.strictObject({ ...meta, kind: v.literal('held'), item: text, cards: v.exactOptional(text) }),
+    // HOST-AUDIT HA14 (lane ha14-3): the row's own card `book` in place of a one-zone cards file (Nine's models/held-cards.json); the book wins over a file
+    v.strictObject({ ...meta, kind: v.literal('held'), item: text, cards: v.exactOptional(text), book: heldBook }),
     v.strictObject({ ...meta, kind: v.literal('npc'), npc: text }),
     v.strictObject({ ...meta, kind: v.literal('scene'), part: text }),
     v.strictObject({ ...meta, kind: v.literal('library'), library: text, model: text }),
@@ -89,6 +94,8 @@ interface ExplorerCatalogueFields {
         item: string;
         /** Existing graph card book; its product, primary and view must match. */
         cards?: string;
+        /** The card book itself, in place of a cards file (HOST-AUDIT HA14). */
+        book?: HeldGraphCardsRows;
     } & {
         id?: string;
         name?: string;

@@ -125,6 +125,7 @@ import {
   GrazerSchema,
 } from './grazers.ts'
 import { GroupBrainSchema } from './groupBrains.ts'
+import { HeldJianDocumentSchema } from './held-jian-document.ts'
 import {
   ToonArmsLookSchema,
   HeldArmsSchema,
@@ -132,7 +133,6 @@ import {
 } from './heldArms.ts'
 import { HeldEquipmentSchema } from './heldEquipment.ts'
 import { HeldFinishesSchema } from './heldFinishes.ts'
-import { HeldJianDocumentSchema } from './heldJianDocument.ts'
 import { HeldCueSchema, ArcWeaponItemSchema } from './heldMelee.ts'
 import {
   BladeDocumentSchema,

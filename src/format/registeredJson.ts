@@ -2,7 +2,7 @@ import { SpeciesActorsFileSchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { PerchBodyFileSchema } from './mixedPopulation.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
-import { HeldJianDocumentSchema } from './heldJianDocument.ts';
+import { HeldJianDocumentSchema } from './held-jian-document.ts';
 import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } from './heldWeaponDocuments.ts';
 import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
@@ -62,7 +62,7 @@ import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { heldClassOf } from './item-template.ts';
 import type { HeldClass } from './item-template.ts';
 import { HeldGrappleDocumentSchema } from './heldGrappleDocument.ts';
-import { HeldFirearmDocumentSchema, HeldLauncherDocumentSchema } from './heldClassDocuments.ts';
+import { HeldFirearmDocumentSchema, HeldLauncherDocumentSchema } from './held-class-documents.ts';
 import { isDirectorFile } from './director-file.ts';
 
 /** HOST-AUDIT HA22 (lane ha22-2): a generic home for a fixed name is a folder family: `<folder>/<id>.json` under any
