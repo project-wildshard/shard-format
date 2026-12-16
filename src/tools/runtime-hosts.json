@@ -493,6 +493,10 @@
       "page": ["enterClientForestPage", "installClientForestPage"],
       "reads": []
     },
+    "world.scene-page": {
+      "page": ["enterClientForestPage", "installClientForestPage"],
+      "reads": []
+    },
     "world.meadow": {
       "page": ["installClientMeadow"],
       "reads": []

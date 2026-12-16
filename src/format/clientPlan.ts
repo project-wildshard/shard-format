@@ -50,6 +50,9 @@ export const RuntimeBoundsSchema: v.GenericSchema<RuntimeBounds> = v.pipe(v.stri
   outer: v.strictObject({ maxAbsXZ: v.pipe(finite, v.minValue(0)), floor: finite }),
 }), v.check(row => row.x[0] < row.x[1] && row.z[0] < row.z[1], 'ordered play bounds'));
 /** Client-only declarations select compiled platform features, never modules, owners or property paths. */
+const pageInterior = v.strictObject({ file: label,
+  cap: v.strictObject({ shard: v.nullable(PageCapSchema), grid: v.nullable(PageCapSchema) }),
+  spots: v.exactOptional(v.strictObject({ ranged: label, zone: id, fade: finite, max: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(256)) })) })
 export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeatureRow> = v.variant('kind', [
   v.strictObject({ kind: v.literal('strings.register') }),
   v.strictObject({ kind: v.literal('content.catalogue'), quests: v.boolean(), finishes: v.boolean(),
@@ -111,9 +114,7 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({kind:v.literal('look.painterly'),shadeTint:rgb,rimColor:rgb,wind:v.strictObject({x:finite,z:finite,strength:finite})}),
   v.strictObject({ kind: v.literal('audio.scene') }),
   // G571: a shard's declared forest page (and its cave at the page-mode texture cap), its weather and its ambient life
-  v.strictObject({ kind: v.literal('world.forest-page'), file: label, cave: v.exactOptional(v.strictObject({ file: label,
-    cap: v.strictObject({ shard: v.nullable(PageCapSchema), grid: v.nullable(PageCapSchema) }),
-    spots: v.exactOptional(v.strictObject({ ranged: label, zone: id, fade: finite, max: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(256)) })) })) }),
+  v.strictObject({ kind: v.literal('world.forest-page'), file: label, cave: v.exactOptional(pageInterior) }),
   v.strictObject({ kind: v.literal('weather.forest'), file: label, owner: v.exactOptional(id), hud: v.exactOptional(v.literal(true)) }),
   v.strictObject({ kind: v.literal('page.life'), file: label, ranged: label, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('held.ranged-page'), file: label, shadowBatch: v.exactOptional(v.strictObject({ shard: v.boolean(), grid: v.boolean() })) }),
@@ -148,6 +149,9 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
       v.strictObject({kind:v.literal('timed-riders'),owner:id}),v.strictObject({kind:v.literal('world-weather'),owner:id}),
       v.strictObject({kind:v.literal('arena-room'),owner:id}),
     ])) }),v.check(row=>row.objects===undefined||row.source===undefined,'Debug exposure requires one concrete source')),
+  // HOST-AUDIT HA12 (ha12-3): the generic page row, `world.forest-page`'s successor with no zone noun: the page document
+  // and its optional interior (an interior shell at the page-mode texture cap, with its ambience spots)
+  v.strictObject({ kind: v.literal('world.scene-page'), file: label, interior: v.exactOptional(pageInterior) }),
 ]);
 /** Rows are unordered. Phase, rank and lifetime belong exclusively to the compiled registry. */
 export const ClientPlanSchema: v.GenericSchema<unknown, ClientPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Client plan requires plain JSON'), v.strictObject({ version: v.literal(1), features: v.pipe(v.array(ClientFeatureSchema), v.maxLength(64)) }),
@@ -186,7 +190,9 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   number, number]; rimColor: [number, number, number]; wind: { x: number; z: number; strength: number; }; } | {
   kind: 'audio.scene'; } | { kind: 'world.forest-page'; file: string; cave?: { file: string; cap: { shard: ({
   through: number; max: number; }) | null; grid: ({ through: number; max: number; }) | null; }; spots?: {
-  ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
+  ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'world.scene-page'; file: string; interior?: {
+  file: string; cap: { shard: ({ through: number; max: number; }) | null; grid: ({ through: number; max: number; }) |
+  null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
   kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
@@ -246,7 +252,9 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   number, number]; rimColor: [number, number, number]; wind: { x: number; z: number; strength: number; }; } | {
   kind: 'audio.scene'; } | { kind: 'world.forest-page'; file: string; cave?: { file: string; cap: { shard: ({
   through: number; max: number; }) | null; grid: ({ through: number; max: number; }) | null; }; spots?: {
-  ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
+  ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'world.scene-page'; file: string; interior?: {
+  file: string; cap: { shard: ({ through: number; max: number; }) | null; grid: ({ through: number; max: number; }) |
+  null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
   kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
   'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
