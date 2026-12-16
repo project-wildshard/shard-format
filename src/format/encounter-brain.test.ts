@@ -11,6 +11,7 @@ import {
   brainEntries,
   brainFields,
   brainFrame,
+  SCRIPT_FIELDS,
 } from './encounter-brain.ts'
 import { EncountersSchema, encounterRules } from './encounters.ts'
 import { returnProjectionV2Layout } from './returnProjectionV2.ts'
@@ -835,4 +836,49 @@ test('HA18 (0.116, lane elites-3): a howler reads its target and its last hit af
     'grass',
     'struck',
   ])
+})
+
+const ELITE = {
+  def: {
+    id: 'imperial-bull',
+    name: 'The Imperial Bull',
+    epithet: 'Seven by Seven',
+    lair: { x: -40, z: 78, r: 20 },
+    awareR: 75,
+    engageR: 45,
+    leashR: 110,
+    rule: 'dusk',
+    respawnMin: 30,
+    signature: 'bugle',
+    phase2: 'rage',
+    drop: { skin: 'imperial', skinName: 'IMPERIAL', weapon: 'crossbow', blurb: 'seven tines' },
+  },
+  kind: 'elk',
+  variant: 'imperial',
+  observations: [{ field: 'engaged', source: 'engaged' }],
+  forces: { bugle: 1, charge: 2 },
+  defaultForce: 2,
+  modes: ['idle', 'home', 'bugle', 'charge', 'posture'],
+  mode: 'mode',
+}
+
+test("HA18 (0.118, lane pine-elites-2): a script brain reads its guest's reads after every earlier field", (): void => {
+  // So a brain without the piece keeps its frame; the guest's own draws need no field (its rng bank)
+  const own = brainFrame({ ...BRAIN, elite: true } as never)
+  const frame = brainFrame({ ...BRAIN, elite: true, script: { bank: 'guest' } } as never)
+  expect(frame.fields.slice(0, own.fields.length)).toEqual(own.fields)
+  expect(frame.fields.slice(own.fields.length)).toEqual([...SCRIPT_FIELDS])
+  expect(SCRIPT_FIELDS).toContain('script.self')
+  const row = { ...FIGHT, entity: 'aqbars', panel: null, brain: { ...BRAIN, elite: true, script: {} } }
+  expect(safeParse(EncountersSchema, [row]).success).toBe(true)
+  // named break: the bank is the guest's or the shared stream (unsaid), nothing else
+  expect(safeParse(EncountersSchema, [{ ...row, brain: { ...BRAIN, elite: true, script: { bank: 'shared' } } }]).success).toBe(false)
+})
+
+test("HA18 (0.118, lane pine-elites-2): an elite fight's own rows ride its encounter row", (): void => {
+  const row = { ...FIGHT, entity: 'aqbars', panel: null, brain: { ...BRAIN, elite: true, script: { bank: 'guest' } }, elite: ELITE }
+  expect(safeParse(EncountersSchema, [row]).success).toBe(true)
+  // named breaks: its rule is a known one, and it names its modes
+  expect(safeParse(EncountersSchema, [{ ...row, elite: { ...ELITE, def: { ...ELITE.def, rule: 'noon' } } }]).success).toBe(false)
+  expect(safeParse(EncountersSchema, [{ ...row, elite: { ...ELITE, modes: [] } }]).success).toBe(false)
 })

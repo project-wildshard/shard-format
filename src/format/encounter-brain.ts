@@ -46,6 +46,7 @@ import { returnProjectionV2Layout } from './returnProjectionV2.ts'
 
 import type { ReturnProjectionV2Batch } from './returnProjectionV2.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
+import { EncounterEliteSchema, type EncounterElite } from './eliteFeature.ts'
 
 const NONE = 0
 const ONE = 1
@@ -133,6 +134,7 @@ type Brain = {
   wind?: true
   elite?: true
   howler?: true
+  script?: BrainScript
   arrows?: BrainArrows
   variants?: string[]
 }
@@ -179,7 +181,13 @@ type BrainShares = {
   batch?: ReturnProjectionV2Batch
 }
 /** What an encounter row gains. */
-type BrainFight = { brain?: Brain; floor?: Floor }
+/**
+ * HA18 (0.118): a brain in a spawn-script guest's place (Pine's elites): the guest's reads the frame had no names for
+ * (`SCRIPT_FIELDS`), and with `bank: 'guest'` its draws are the guest's own stream (the binding's v2 RNG continuation,
+ * algorithm 2, lent in the projection's rng bank) rather than the shared creature stream's Mulberry32.
+ */
+type BrainScript = { bank?: 'guest' }
+type BrainFight = { brain?: Brain; floor?: Floor; elite?: EncounterElite }
 
 type Optional<Value> = ExactOptionalSchema<GenericSchema<Value>, undefined>
 type BrainFightEntries = {
@@ -401,6 +409,27 @@ function clockFields(brain: Readonly<Brain>): string[] {
   ]
 }
 
+/**
+ * HA18 (0.118): a `script` brain's guest reads, after every earlier piece's fields: the guest's strike clock, its body's
+ * seed and last hit, the target's yaw, the calling body's handle (one law may answer several: the Imperial Bull's main
+ * and rivals), the target's handle (0: none), the distance to it, and the program's `clock`, `call`, `callYaw`, `dusk`
+ * and `night` fields (0 when the program has none).
+ */
+const SCRIPT_FIELDS: readonly string[] = Object.freeze([
+  'script.strikeTime',
+  'script.seed',
+  'script.lastHit',
+  'script.targetYaw',
+  'script.self',
+  'script.target',
+  'script.distance',
+  'script.clock',
+  'script.call',
+  'script.callYaw',
+  'script.dusk',
+  'script.night',
+])
+
 /** HA18 (0.114): the fields a brain's pieces add, after the add slots, so a brain without them keeps its frame. */
 function pieceFields(brain: Readonly<Brain>): string[] {
   const tracked = Array.from(
@@ -418,6 +447,7 @@ function pieceFields(brain: Readonly<Brain>): string[] {
     ]),
     ...presenceFields(brain),
     ...clockFields(brain),
+    ...(brain.script === undefined ? [] : SCRIPT_FIELDS),
   ]
 }
 
@@ -576,6 +606,9 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     elite: exactOptional(literal(true)),
     // HA18 (0.116): a howler elite (Nalati's Kokbori) reads its target's look, crouch and grass, and its last hit
     howler: exactOptional(literal(true)),
+    // HA18 (0.118): a brain in a spawn-script guest's place (Pine's elites) reads the guest's reads (`script.*`), and
+    // with `bank: 'guest'` draws the guest's own stream
+    script: exactOptional(strictObject({ bank: exactOptional(literal('guest')) })),
     // HA18 (0.115): arrows its adds loose (`loose`, the `shot` entry, `aim`), flown by the host from its rows
     arrows: exactOptional(strictObject({ rows: ref })),
     // HA18 (0.115): the spawn variants its `add` verb stands, by spot (a patrol's rider and its captain); unsaid, an
@@ -622,6 +655,8 @@ const BrainSchema: GenericSchema<Brain> = pipe(
 const BRAIN_FIGHT_ENTRIES: BrainFightEntries = {
   brain: exactOptional(BrainSchema),
   floor: exactOptional(FloorSchema),
+  // HA18 (0.118): an elite fight's own rows (`eliteFeature.ts`), so its fight needs no `actors/elites` row
+  elite: exactOptional(EncounterEliteSchema),
 }
 
 /**
@@ -946,6 +981,7 @@ export {
   brainFrame,
   brainProgramErrors,
   brainStrikeErrors,
+  SCRIPT_FIELDS,
 }
 export type {
   Brain,
@@ -955,6 +991,7 @@ export type {
   BrainFight,
   BrainProgram,
   BrainRows,
+  BrainScript,
   BrainWeather,
   Floor,
   Raised,

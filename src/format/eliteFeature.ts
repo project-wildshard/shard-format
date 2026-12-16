@@ -14,6 +14,21 @@ const definition: v.GenericSchema<RawRowsInput['fights'][number]['def'], RawRows
   once: v.exactOptional(v.boolean()), signature: text, phase2: text,
   drop: v.strictObject({ skin: v.nullable(id), skinName: text, weapon: id, blurb: text, trophyName: v.exactOptional(text) }),
 });
+/**
+ * HOST-AUDIT HA18 (format 0.118): an elite fight's own rows on its `combat/encounters` row (its `elite` piece), so a
+ * fight whose law is a brain needs no `actors/elites` row: its definition (name, lair, radii, rule, respawn, drop), what
+ * its body observes (the program's `observed` fields), its forced moves (`forces`, the `act` entry's signals) and its
+ * modes (the brain memory slot `mode` names them, by index).
+ */
+type EliteRowKeys = 'def' | 'kind' | 'variant' | 'observations' | 'forces' | 'defaultForce' | 'modes' | 'mode';
+/** An encounter row's `elite` piece (HA18 0.118): an `actors/elites` fight's own rows. */
+export type EncounterElite = Pick<RawRows['fights'][number], EliteRowKeys>;
+export const EncounterEliteSchema: v.GenericSchema<Pick<RawRowsInput['fights'][number], EliteRowKeys>, EncounterElite> = v.strictObject({
+  def: definition, kind: id, variant: id,
+  observations: v.pipe(v.array(v.strictObject({ field: id, source: v.picklist(['engaged', 'leashing', 'phase2', 'clock', 'god', 'dusk', 'night']) })), v.maxLength(16)),
+  forces: v.record(id, finite), defaultForce: finite,
+  modes: v.pipe(v.array(id), v.minLength(1), v.maxLength(32)), mode: id,
+});
 /** Entered elite pickup and score presentation; rewards and bodies retain their callers. */
 export const EliteEnteredPresentationSchema: v.GenericSchema<EliteEnteredPresentationInput, EliteEnteredPresentation> = v.record(id, v.strictObject({
   prompt: text, toast: text, hum: v.boolean(),
