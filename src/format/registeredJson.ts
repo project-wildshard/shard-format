@@ -311,7 +311,6 @@ export interface RegisteredJsonContracts {
   readonly 'models/shape-book.json':{readonly schema:typeof FixedDrawRowsSchema;readonly source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
   readonly 'world/portals/sparks.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
-  readonly 'audio/scene.json':{readonly schema:typeof AudioSceneSchema;readonly source:'@wildshard/format/audioScene#AudioSceneSchema'};
   readonly 'world/weather.json':{readonly schema:typeof WeatherDocumentSchema;readonly source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'};
   readonly 'world/weather-fx.json':{readonly schema:typeof WeatherEffectsSchema;readonly source:'@wildshard/format/weatherEffects#WeatherEffectsSchema'};
   readonly 'world/rain.json':{readonly schema:typeof RainPresentationSchema;readonly source:'@wildshard/format/rainPresentation#RainPresentationSchema'};
@@ -395,7 +394,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'models/shape-book.json':{schema:FixedDrawRowsSchema,source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
   'world/portals/sparks.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
-  'audio/scene.json':{schema:AudioSceneSchema,source:'@wildshard/format/audioScene#AudioSceneSchema'},
   'world/weather.json':{schema:WeatherDocumentSchema,source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'},
   'world/weather-fx.json':{schema:WeatherEffectsSchema,source:'@wildshard/format/weatherEffects#WeatherEffectsSchema'},
   'world/rain.json':{schema:RainPresentationSchema,source:'@wildshard/format/rainPresentation#RainPresentationSchema'},
@@ -592,7 +590,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/dressing-phone.json':v.parse(SceneDressingSchema,value);break;
     case 'world/portals/scene.json':parseWorldScene(value);break;
     case 'world/portals/sparks.json':parseSceneBuffers(value);break;
-    case 'audio/scene.json':v.parse(AudioSceneSchema,value);break;
     case 'world/weather.json':parseWeatherDocument(value);break;
     case 'world/weather-fx.json':parseWeatherEffects(value);break;
     case 'world/rain.json':v.parse(RainPresentationSchema,value);break;

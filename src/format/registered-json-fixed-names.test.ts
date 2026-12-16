@@ -12,7 +12,6 @@ const STILL_SERVED: readonly string[] = [
   'actors/sheep.json',
   'actors/species-looks.json',
   'actors/wildlife.json',
-  'audio/scene.json',
   'combat/room-entry.json',
   'combat/timed-encounters.json',
   'combat/titan-fight.json',

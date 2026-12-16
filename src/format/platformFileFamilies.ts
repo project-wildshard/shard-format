@@ -168,7 +168,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questStory#ChapterStoryPresentationSchema', reader: 'src/game/quest/story.ts' },
   { pattern: /^world\/weather\.json$/u, schema: WeatherDocumentSchema,
     source: '@wildshard/format/weatherBundle#WeatherDocumentSchema', reader: 'src/game/weather/forest.ts' },
-  { pattern: /^audio\/(?:scene|scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: AudioSceneSchema,
+  { pattern: /^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: AudioSceneSchema,
     source: '@wildshard/format/audioScene#AudioSceneSchema', reader: 'src/game/audio/sceneDirector.ts' },
   { pattern: /^look\/post\.json$/u, schema: PostGraphLookSchema,
     source: '@wildshard/format/postGraphLook#PostGraphLookSchema', reader: 'src/game/looks/postGraphLook.ts' },
