@@ -13,3 +13,6 @@ ha13-3's two new tests, and the ratchet baseline moved for the rises
 (ha13-3's `worldScenes.ts` and tests, ha21's `clientPlan.ts` import and
 test). Owners fix those in code. Record: meta W4-integrate.md,
 "integrate-3".
+
+The contract test counts 60 plan kinds (grass-field, play.entry and
+state.records are new).
