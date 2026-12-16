@@ -254,10 +254,7 @@ test('HA12/HA13 deprecations: the one-zone page kinds and their files', (): void
       [
         'client/plan',
         {
-          features: [
-            { kind: 'world.forest-page' },
-            { kind: 'world.movers' },
-          ],
+          features: [{ kind: 'world.forest-page' }, { kind: 'world.movers' }],
         },
       ],
     ]),

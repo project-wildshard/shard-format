@@ -2,7 +2,6 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { ClientFeatureSchema } from './clientPlan.ts'
-
 import { tierLibrarySteps } from './tierSelection.ts'
 import { parseWorldScenes } from './worldScenes.ts'
 
@@ -115,6 +114,7 @@ test('the tier selection keeps only this tier of a scene baked row', (): void =>
 
 test('the world.baked kind is deleted: world/scenes carries the rows', (): void => {
   expect(
-    safeParse(ClientFeatureSchema, { kind: 'world.baked', rows: [row] }).success,
+    safeParse(ClientFeatureSchema, { kind: 'world.baked', rows: [row] })
+      .success,
   ).toBe(false)
 })
