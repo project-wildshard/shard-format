@@ -409,10 +409,10 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^models\/gear-book\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
 | `^models\/held-cards\.json$` | `@wildshard/format/heldArms#HeldGraphCardsSchema` | nine-dragon-stack |
 | `^look\/cover-appearance\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | pine-hollow |
-| `^world\/island\/plan-(?:phone\|desktop)\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | driftwood-isle |
+| `^world\/(?:island\/plan-(?:phone\|desktop)\|baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | — |
 | `^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | — |
-| `^world\/building-life\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | driftwood-isle |
-| `^world\/cover-composition\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | driftwood-isle |
+| `^world\/(?:building-life\|building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | — |
+| `^world\/(?:cover-composition\|compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | — |
 | `^models\/(?:shape-book\|fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | — |
 | `^quests\/chapters\.json$` | `@wildshard/format/questStory#ChapterStoryPresentationSchema` | nalati-grasslands |
 | `^world\/weather\.json$` | `@wildshard/format/weatherBundle#WeatherDocumentSchema` | nalati-grasslands, pine-hollow |
