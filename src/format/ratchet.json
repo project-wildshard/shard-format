@@ -3061,43 +3061,11 @@
    "typescript(strict-boolean-expressions)": 3,
    "unicorn(max-nested-calls)": 37
   },
-  "src/format/quest-page-parts.ts": {
-   "eslint(id-length)": 1,
-   "eslint(no-magic-numbers)": 2,
-   "import(group-exports)": 12,
-   "import(no-namespace)": 1
-  },
-  "src/format/quest-page-table.test.ts": {
-   "eslint(curly)": 1,
-   "eslint(prefer-named-capture-group)": 1,
-   "import(max-dependencies)": 1
-  },
-  "src/format/quest-runtime-parts.ts": {
-   "eslint(id-length)": 11,
-   "eslint(no-magic-numbers)": 28,
-   "eslint(sort-vars)": 2,
-   "import(consistent-type-specifier-style)": 1,
-   "import(exports-last)": 13,
-   "import(group-exports)": 15,
-   "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 3,
-   "typescript(prefer-readonly-parameter-types)": 2,
-   "unicorn(max-nested-calls)": 31
-  },
-  "src/format/quest-runtime-table.test.ts": {
-   "eslint(id-length)": 8,
-   "typescript(non-nullable-type-assertion-style)": 1,
-   "unicorn(consistent-function-scoping)": 1
-  },
   "src/format/quest-step-declarations.test.ts": {
    "eslint(id-length)": 1,
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 4,
    "unused-disable-directive": 1
-  },
-  "src/format/quest-table.ts": {
-   "eslint(max-lines-per-function)": 1,
-   "typescript(no-unsafe-type-assertion)": 11
   },
   "src/format/questContinuation.ts": {
    "eslint(id-length)": 1,
@@ -3184,10 +3152,8 @@
    "import(group-exports)": 5,
    "import(max-dependencies)": 1,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 2,
-   "typescript(prefer-readonly-parameter-types)": 2,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 115
+   "unicorn(max-nested-calls)": 99
   },
   "src/format/questPageFacets.ts": {
    "eslint(capitalized-comments)": 4,
@@ -3203,15 +3169,12 @@
   "src/format/questRuntime.ts": {
    "eslint(id-length)": 15,
    "eslint(no-magic-numbers)": 25,
-   "import(consistent-type-specifier-style)": 4,
-   "import(exports-last)": 9,
-   "import(first)": 1,
-   "import(group-exports)": 11,
-   "import(newline-after-import)": 1,
+   "import(consistent-type-specifier-style)": 2,
+   "import(exports-last)": 8,
+   "import(group-exports)": 10,
    "import(no-namespace)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 70,
-   "unicorn(prefer-export-from)": 4
+   "unicorn(max-nested-calls)": 70
   },
   "src/format/quests.ts": {
    "eslint(curly)": 9,
@@ -5342,12 +5305,7 @@
   "src/format/presentation.ts",
   "src/format/propMaterials.ts",
   "src/format/props.ts",
-  "src/format/quest-page-parts.ts",
-  "src/format/quest-page-table.test.ts",
-  "src/format/quest-runtime-parts.ts",
-  "src/format/quest-runtime-table.test.ts",
   "src/format/quest-step-declarations.test.ts",
-  "src/format/quest-table.ts",
   "src/format/questContinuation.ts",
   "src/format/questFigures.ts",
   "src/format/questGraph.ts",

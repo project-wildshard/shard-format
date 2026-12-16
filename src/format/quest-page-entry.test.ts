@@ -4,33 +4,78 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { QuestTablePageEntrySchema, QuestTablePageSchema } from './quest-page-parts.ts'
+import {
+  QuestTablePageEntrySchema,
+  QuestTablePageSchema,
+} from './quest-page-parts.ts'
 
 type Json = Record<string, unknown>
 
 // HOST-AUDIT HA19 (lane quest-page, 0.118): a page row carries its own entry, so no plan row names the page or its spawns
-const EQUIPMENT: Json = { ranged: 'gate.ranged', animals: 'gate.animals', sounds: 'gate.sounds' }
-const admits = (entry: unknown): boolean => safeParse(QuestTablePageEntrySchema, entry).success
+const EQUIPMENT: Json = {
+  ranged: 'gate.ranged',
+  animals: 'gate.animals',
+  sounds: 'gate.sounds',
+}
+const admits = (entry: unknown): boolean =>
+  safeParse(QuestTablePageEntrySchema, entry).success
 const entries = (schema: unknown): Json => (schema as { entries: Json }).entries
 
 test('quest-page 0.118: a page row may carry its entry', (): void => {
-  const member = entries(QuestTablePageSchema)['entry'] as { type: string; wrapped: unknown }
+  const member = entries(QuestTablePageSchema)['entry'] as {
+    type: string
+    wrapped: unknown
+  }
   expect(member.type).toBe('exact_optional')
   expect(member.wrapped).toBe(QuestTablePageEntrySchema)
 })
 
-test('quest-page 0.118: the entry holds the plan rows\' owners and the table spawns it draws', (): void => {
+test("quest-page 0.118: the entry holds the plan rows' owners and the table spawns it draws", (): void => {
   expect(admits({})).toBe(true)
-  expect(admits({ equipment: EQUIPMENT, figures: { file: 'quests/figures.json', draws: 'gate.draws' }, reference: 'gate.places' })).toBe(true)
-  expect(admits({ equipment: EQUIPMENT, spawns: [{ id: 'gate.spawns', spawn: 'night' }] })).toBe(true)
-  // a spawn draws on the page's animals and sounds
-  expect(admits({ spawns: [{ id: 'gate.spawns', spawn: 'night' }] })).toBe(false)
-  expect(admits({ equipment: EQUIPMENT, spawns: [{ id: 'a', spawn: 'night' }, { id: 'a', spawn: 'day' }] })).toBe(false)
+  expect(
+    admits({
+      equipment: EQUIPMENT,
+      figures: { file: 'quests/figures.json', draws: 'gate.draws' },
+      reference: 'gate.places',
+    }),
+  ).toBe(true)
+  expect(
+    admits({
+      equipment: EQUIPMENT,
+      spawns: [{ id: 'gate.spawns', spawn: 'night' }],
+    }),
+  ).toBe(true)
+  // A spawn draws on the page's animals and sounds
+  expect(admits({ spawns: [{ id: 'gate.spawns', spawn: 'night' }] })).toBe(
+    false,
+  )
+  expect(
+    admits({
+      equipment: EQUIPMENT,
+      spawns: [
+        { id: 'a', spawn: 'night' },
+        { id: 'a', spawn: 'day' },
+      ],
+    }),
+  ).toBe(false)
   expect(admits({ equipment: { ranged: 'gate.ranged' } })).toBe(false)
   expect(admits({ file: 'quests/page.json' })).toBe(false)
 })
 
 test('quest-page 0.118: the entry names no zone word', (): void => {
-  const source = readFileSync(new URL('quest-page-parts.ts', import.meta.url), 'utf8')
-  for (const word of ['pine', 'brandt', 'lantern', 'mill', 'antler', 'stag', 'driftwood']) expect(source.toLowerCase().includes(word), word).toBe(false)
+  const source = readFileSync(
+    new URL('quest-page-parts.ts', import.meta.url),
+    'utf8',
+  )
+  for (const word of [
+    'pine',
+    'brandt',
+    'lantern',
+    'mill',
+    'antler',
+    'stag',
+    'driftwood',
+  ]) {
+    expect(source.toLowerCase().includes(word), word).toBe(false)
+  }
 })

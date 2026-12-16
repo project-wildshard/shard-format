@@ -5,12 +5,13 @@ import { QuestStepRowsSchema, QuestSpawnPageSchema, QuestLeadPageSchema } from '
 import { NpcDialogueRowSchema } from './npcs.ts';
 import { ContractOfferSchema, type ContractCatalogue } from './contracts.ts';
 import { QuestPresentationChapterSchema } from './quests.ts';
-import { QuestDeathEffectsSchema, QuestLeadRowsSchema, type QuestDeathRow, type QuestLeadRows } from './quest-runtime-parts.ts';
-export { QuestDeathEffectsSchema, QuestLeadRowsSchema, type QuestDeathRow, type QuestLeadRows };
-// HA19 (0.117): the table rows of these parts, for readers of the package's named modules
-export { QuestTableDeathsSchema, QuestTableInteractionsSchema, QuestTableLeadSchema, QuestTableReadingsSchema, QuestTableServerSchema, QuestTableStepRulesSchema } from './quest-runtime-parts.ts';
-export type { QuestTableDeaths, QuestTableInteraction, QuestTableInteractions, QuestTableLead, QuestTableReadings, QuestTableServer, QuestTableStepRules } from './quest-runtime-parts.ts';
+import { QuestDeathEffectsSchema } from './quest-runtime-parts.ts';
+import type { QuestDeathRow, QuestLeadRows } from './quest-runtime-parts.ts';
 import type { QuestPresentationChapterRows } from './quest-chapter-rows.ts';
+
+// HA19 (0.117): the runtime parts and their table rows, for readers of the package's named modules
+export { QuestDeathEffectsSchema, QuestLeadRowsSchema, QuestTableDeathsSchema, QuestTableInteractionsSchema, QuestTableLeadSchema, QuestTableReadingsSchema, QuestTableServerSchema, QuestTableStepRulesSchema } from './quest-runtime-parts.ts';
+export type { QuestDeathRow, QuestLeadRows, QuestTableDeaths, QuestTableInteraction, QuestTableInteractions, QuestTableLead, QuestTableReadings, QuestTableServer, QuestTableStepRules } from './quest-runtime-parts.ts';
 
 const finite=v.pipe(v.number(),v.finite()),text=v.pipe(v.string(),v.maxLength(2048));
 /** The complete quest runtime has one admitted named-file address. */

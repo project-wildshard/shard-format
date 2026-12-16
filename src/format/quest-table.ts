@@ -74,14 +74,7 @@ import {
 
 import { ContractCatalogueSchema } from './contracts.ts'
 import { PlaceIdSchema } from './place-tags.ts'
-import {
-  QuestTableDeathsSchema,
-  QuestTableInteractionsSchema,
-  QuestTableServerSchema,
-  QuestTableLeadSchema,
-  QuestTableReadingsSchema,
-  QuestTableStepRulesSchema,
-} from './quest-runtime-parts.ts'
+import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
 import {
   QuestTableDirectorSchema,
   QuestTablePageSchema,
@@ -90,18 +83,17 @@ import {
   QuestTableStallSchema,
   QuestTableStorySchema,
 } from './quest-page-parts.ts'
-import { SPAWN_CONDITION_PARTS, conditionCoherent } from './population.ts'
+import {
+  QuestTableDeathsSchema,
+  QuestTableInteractionsSchema,
+  QuestTableServerSchema,
+  QuestTableLeadSchema,
+  QuestTableReadingsSchema,
+  QuestTableStepRulesSchema,
+} from './quest-runtime-parts.ts'
 
 import type { ContractCatalogue } from './contracts.ts'
 import type { SpawnConditionParts } from './population.ts'
-import type {
-  QuestTableDeaths,
-  QuestTableInteractions,
-  QuestTableServer,
-  QuestTableLead,
-  QuestTableReadings,
-  QuestTableStepRules,
-} from './quest-runtime-parts.ts'
 import type {
   QuestTableDirector,
   QuestTablePage,
@@ -110,6 +102,14 @@ import type {
   QuestTableStall,
   QuestTableStory,
 } from './quest-page-parts.ts'
+import type {
+  QuestTableDeaths,
+  QuestTableInteractions,
+  QuestTableServer,
+  QuestTableLead,
+  QuestTableReadings,
+  QuestTableStepRules,
+} from './quest-runtime-parts.ts'
 import type { ExactOptionalSchema, GenericSchema } from 'valibot'
 
 const SENSES = ['noticed', 'seen', 'lost'] as const
@@ -810,6 +810,13 @@ const QuestSpawnSchema: GenericSchema<QuestSpawn> = strictObject({
 })
 
 /** HA19: the table's lists, spread into `quests/quests`; a happening's conditions use `quests.ts`'s condition. */
+/** HA19 (0.117): a part's rows. Its row schema reads unknown input; the table names its rows as both. */
+const partRows = <Row extends { id: string }>(
+  row: GenericSchema<unknown, Row>,
+  most: number,
+): GenericSchema<Row[]> =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a parsed row is its own input; the part reads unknown
+  rowsOf(row as GenericSchema<Row>, most)
 function questTableEntries(
   condition: GenericSchema<QuestCondition>,
 ): QuestTableEntries {
@@ -828,45 +835,20 @@ function questTableEntries(
     contracts: exactOptional(
       rowsOf(ContractCatalogueSchema as GenericSchema<ContractCatalogue>, ONE),
     ),
-    stepRules: exactOptional(
-      rowsOf(QuestTableStepRulesSchema as GenericSchema<QuestTableStepRules>, ONE),
-    ),
-    deaths: exactOptional(
-      rowsOf(QuestTableDeathsSchema as GenericSchema<QuestTableDeaths>, ONE),
-    ),
-    readings: exactOptional(
-      rowsOf(QuestTableReadingsSchema as GenericSchema<QuestTableReadings>, ONE),
-    ),
-    leads: exactOptional(
-      rowsOf(QuestTableLeadSchema as GenericSchema<QuestTableLead>, ONE),
-    ),
-    interactions: exactOptional(
-      rowsOf(
-        QuestTableInteractionsSchema as GenericSchema<QuestTableInteractions>,
-        ONE,
-      ),
-    ),
-    servers: exactOptional(
-      rowsOf(QuestTableServerSchema as GenericSchema<QuestTableServer>, ONE),
-    ),
-    stalls: exactOptional(
-      rowsOf(QuestTableStallSchema as GenericSchema<QuestTableStall>, ONE),
-    ),
-    serviceActions: exactOptional(
-      rowsOf(QuestTableServicesSchema as GenericSchema<QuestTableServices>, ONE),
-    ),
-    directors: exactOptional(
-      rowsOf(QuestTableDirectorSchema as GenericSchema<QuestTableDirector>, ONE),
-    ),
-    stories: exactOptional(
-      rowsOf(QuestTableStorySchema as GenericSchema<QuestTableStory>, ONE),
-    ),
+    stepRules: exactOptional(partRows(QuestTableStepRulesSchema, ONE)),
+    deaths: exactOptional(partRows(QuestTableDeathsSchema, ONE)),
+    readings: exactOptional(partRows(QuestTableReadingsSchema, ONE)),
+    leads: exactOptional(partRows(QuestTableLeadSchema, ONE)),
+    interactions: exactOptional(partRows(QuestTableInteractionsSchema, ONE)),
+    servers: exactOptional(partRows(QuestTableServerSchema, ONE)),
+    stalls: exactOptional(partRows(QuestTableStallSchema, ONE)),
+    serviceActions: exactOptional(partRows(QuestTableServicesSchema, ONE)),
+    directors: exactOptional(partRows(QuestTableDirectorSchema, ONE)),
+    stories: exactOptional(partRows(QuestTableStorySchema, ONE)),
     pageInteractions: exactOptional(
-      rowsOf(QuestTablePageInteractionsSchema as GenericSchema<QuestTablePageInteractions>, MAX_PAGES),
+      partRows(QuestTablePageInteractionsSchema, MAX_PAGES),
     ),
-    pages: exactOptional(
-      rowsOf(QuestTablePageSchema as GenericSchema<QuestTablePage>, ONE),
-    ),
+    pages: exactOptional(partRows(QuestTablePageSchema, ONE)),
   }
 }
 

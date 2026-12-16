@@ -23,6 +23,13 @@ const runtimeFile: v.LiteralSchema<'quests/runtime.json', undefined> = v.literal
 const tableRead = v.exactOptional(v.literal(true));
 /** Entered quest composition names resources and ordered effects, never functions.
  * Every facet past the shared entry, kit, talks, trader, cable and places is optional. */
+const optionalId = v.exactOptional(id);
+/** HOST-AUDIT HA19 (0.117): the quest table rows a page reads in place of its files, each by row id. */
+const pageTable = v.exactOptional(v.strictObject({ stall: optionalId, services: optionalId, director: optionalId, story: optionalId }));
+/** HA19 (0.117): a page interaction names its file or its quest table row, never both. */
+const pageInteraction = v.pipe(v.strictObject({ file: v.exactOptional(id), row: v.exactOptional(id), prompts: v.optional(ids, []), requires: v.optional(ids, []) }),
+  // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- valibot's output type, only read
+  v.check((page): boolean => (page.file === undefined) !== (page.row === undefined), 'a page names its file or its table row'));
 export const QuestPageSchema: v.GenericSchema<unknown, QuestPageRows> = v.pipe(v.unknown(), v.check(isJsonData, 'Quest page composition requires JSON rows'), v.strictObject({
   id, debug: id,
   /** Optional entry resources share this admitted document without new file names. */
@@ -32,12 +39,12 @@ export const QuestPageSchema: v.GenericSchema<unknown, QuestPageRows> = v.pipe(v
   placement: v.exactOptional(v.strictObject({ platforms: v.exactOptional(v.boolean()), registryReach: v.exactOptional(v.pipe(n, v.minValue(Number.MIN_VALUE))) })),
   // HOST-AUDIT HA19 (0.117): `table` names the quest table rows a page reads in place of its files (`quest-page-parts.ts`):
   // the stall, the service actions, the chapter director and the story, each by row id; a page names each one way
-  table: v.exactOptional(v.strictObject({ stall: v.exactOptional(id), services: v.exactOptional(id), director: v.exactOptional(id), story: v.exactOptional(id) })),
-  files: v.strictObject({ services: v.exactOptional(id), stall: v.exactOptional(id), discovery: v.exactOptional(id), assembly: v.exactOptional(id), encounter: v.exactOptional(id),
+  table: pageTable,
+  files: v.strictObject({ services: optionalId, stall: optionalId, discovery: v.exactOptional(id), assembly: v.exactOptional(id), encounter: v.exactOptional(id),
     hints: v.exactOptional(id), returns: v.exactOptional(id), contracts: v.exactOptional(id), director: v.exactOptional(id), trader: v.exactOptional(id) }),
   /** The interaction table: assembly constants, or a complete named runtime document. */
   // HOST-AUDIT HA19 (0.117): `table` places the quest table's `interactions` row in place of the runtime file's table
-  kit: v.exactOptional(v.strictObject({ file: v.exactOptional(runtimeFile), table: v.exactOptional(v.literal(true)), platforms: v.exactOptional(v.boolean()),
+  kit: v.exactOptional(v.strictObject({ file: v.exactOptional(runtimeFile), table: tableRead, platforms: v.exactOptional(v.boolean()),
     registryReach: v.exactOptional(v.pipe(n, v.minValue(Number.MIN_VALUE))) })),
   events: v.unknown(), services: v.array(id),
   deaths: v.unknown(), deathOrder: n, deathMoves: v.array(v.strictObject({ effect: id, target: id })), deathKill: v.exactOptional(n),
@@ -59,8 +66,7 @@ export const QuestPageSchema: v.GenericSchema<unknown, QuestPageRows> = v.pipe(v
   /** admitted page interaction files: `prompts` it creates and registers, over the page's borrowed owners; a page whose
    * `requires` owner is absent (an unbuilt door) is not bound */
   // HOST-AUDIT HA19 (0.117): a page's `row` names the quest table's `pageInteractions` row in place of its `file`
-  pages: v.optional(v.pipe(v.array(v.pipe(v.strictObject({ file: v.exactOptional(id), row: v.exactOptional(id), prompts: v.optional(ids, []), requires: v.optional(ids, []) }),
-    v.check(page => (page.file === undefined) !== (page.row === undefined), 'a page names its file or its table row'))), v.maxLength(16)), []),
+  pages: v.optional(v.pipe(v.array(pageInteraction), v.maxLength(16)), []),
   /** named prompt points, lent to the pages as owner `points`: the floor under (x, z) plus `height` */
   points: v.optional(v.pipe(v.array(v.strictObject({ id, x: n, z: n, height: n })), v.maxLength(128)), []),
   /** the entry cable rows; `a`/`b`/`anchor` name scene points, `publish` the anchor they set */
@@ -77,8 +83,11 @@ export const QuestPageSchema: v.GenericSchema<unknown, QuestPageRows> = v.pipe(v
   guideHeight: v.exactOptional(n), placeInterval: n,
   systems: v.strictObject({ kit: id, kitAfter: v.optional(ids, []), talks: id, cable: id, places: id, before: ids,
     speakerPose: v.exactOptional(id), traderPose: v.exactOptional(id), trader: v.exactOptional(id), guide: v.exactOptional(id), sway: v.exactOptional(id) }),
-}), v.check(rows => (rows.files.stall === undefined) !== (rows.table?.stall === undefined) && (rows.files.services === undefined) !== (rows.table?.services === undefined)
-  && !(rows.files.director !== undefined && rows.table?.director !== undefined), 'a page names its stall and services once, by file or table row, and its director at most once'));
+}),
+// HA19 (0.117): the stall and services by file or table row, once each; the director at most once
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- valibot's output type, only read
+v.check((rows): boolean => (rows.files.stall === undefined) !== (rows.table?.stall === undefined)
+  && (rows.files.services === undefined) !== (rows.table?.services === undefined) && !(rows.files.director !== undefined && rows.table?.director !== undefined), 'a page names its stall and services once, by file or table row, and its director at most once'));
 export interface QuestPageRows { id: string; debug: string; entryResources?: { world: v.InferOutput<typeof QuestWorldSchema>; figures: v.InferOutput<typeof QuestFiguresSchema>; continuation: v.InferOutput<typeof QuestContinuationSchema>; }; world?: string; frames?: Record<string, { x: number; z: number; rot: number; }>; placement?: { platforms?: boolean; registryReach?: number; }; table?: { stall?: string; services?: string; director?: string; story?: string; }; files: { services?: string; stall?: string; discovery?: string; assembly?: string; encounter?: string; hints?: string; returns?: string; contracts?: string; director?: string; trader?: string; }; kit?: { file?: string; table?: true; platforms?: boolean; registryReach?: number; }; events: unknown; services: (string)[]; deaths: unknown; deathOrder: number; deathMoves: ({ effect: string; target: string; })[]; deathKill?: number; talks: v.InferOutput<typeof QuestPageTalksSchema>; held?: string; quietPlaces: (string)[]; peopleLod: boolean; chapter: { publishFlags?: boolean; placements: boolean; completion: boolean; remaining?: string; program?: unknown; }; speaker?: { figure: string; feet: { poi: string; x: number; z: number; y?: number; dy?: number; yaw?: number; anchor?: string; }; fire: { poi: string; x: number; z: number; y?: number; dy?: number; yaw?: number; anchor?: string; }; }; trader?: { figure: string; counter: string; offer: string; label: string; radius: number; }; shop: boolean; board?: { panel: string; table?: true; } & Omit<v.InferOutput<typeof ContractBoardPageSchema>, 'contracts' | 'panel'>; forest?: string; ranged?: string; placed: ({ owner: string; scene: string; })[]; door?: v.InferOutput<typeof QuestPageDoorSchema>; mover?: v.InferOutput<typeof QuestPageMoverSchema>; collections?: v.InferOutput<typeof QuestPageCollectionsSchema>; map?: v.InferOutput<typeof QuestPageMapSchema>; pages: ({ file?: string; row?: string; prompts: (string)[]; requires: (string)[]; })[]; points: ({ id: string; x: number; z: number; height: number; })[]; cable: { view: unknown; drawDistance?: number; ends?: { a: string; b: string; anchor: string; publish: string; }; }; places?: ({ id: string; label: string; x: number; z: number; r: number; quiet: boolean; })[]; jumps: Record<string, { x: number; z: number; flags: (string)[]; look: { x: number; z: number; }; height?: { x: number; z: number; up: number; }; phase?: number; }>; browser?: string; boss?: { pool: { poi: string; x: number; z: number; y?: number; dy?: number; yaw?: number; anchor?: string; }; reward: string; }; sway?: { piece: string; height: number; ease: number; threshold: number; rate: number; speed: number; rollHz: number; roll: number; dipHz: number; dip: number; }; guideHeight?: number; placeInterval: number; systems: { kit: string; kitAfter: (string)[]; talks: string; cable: string; places: string; before: (string)[]; speakerPose?: string; traderPose?: string; trader?: string; guide?: string; sway?: string; }; }
 /** The admitted schema both shards' composition files are published under. */
 export const QuestPageCompositionSchema: v.GenericSchema<unknown, QuestPageRows> = QuestPageSchema;
