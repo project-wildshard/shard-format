@@ -15,6 +15,8 @@ import { graphBindingSources, graphFileJson } from './materials.ts';
 import { graphTierLimits } from './budget-tiers.ts';
 import { isJsonData } from './json.ts';
 import type { Shardfile } from './shardSchema.ts';
+import { PostLoweringSchema } from './post-lowering.ts';
+import type { PostLowering } from './post-lowering.ts';
 
 /** budget v1: at most 4 authored post passes and 1,000 post instructions per pixel at 2× (a pair at a blend included) */
 export const POST_STACK_BUDGET: Readonly<{passes:4;instructions:1000}> = Object.freeze({ passes: 4, instructions: 1000 });
@@ -34,7 +36,8 @@ const postGraph: v.GenericSchema<PostGraphRowsInput, PostGraphRows> = v.pipe(v.u
 }));
 /** one authored pass: inline post graph IR, or a graph file of the library closure */
 const PostPassSchema: v.GenericSchema<PostPassInput, PostPass> = v.union([
-  v.strictObject({ graph: postGraph }),
+  // HA7 (lane ha7-4): an inline pass may carry its `lowering`, how the engine's post-graph look draws it (post-lowering.ts)
+  v.strictObject({ graph: postGraph, lowering: v.exactOptional(PostLoweringSchema) }),
   v.strictObject({ file: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/u)) }),
 ]);
 /** `look.post`: the shard's ordered post passes (empty: the platform's own post only) */
@@ -104,11 +107,13 @@ export type PostGraphRowsInput = unknown;
 export type PostGraphRows = GraphIr;
 export type PostPassInput = ({
     graph: PostGraphRowsInput;
+    lowering?: PostLowering;
 }) | ({
     file: string;
 });
 export type PostPass = ({
     graph: PostGraphRows;
+    lowering?: PostLowering;
 }) | ({
     file: string;
 });

@@ -1,0 +1,2475 @@
+{
+ "before": {
+  "index": {
+   "files": [
+    {
+     "name": "look/post.json",
+     "hash": "cc392e888e4d5d3d71f2c51c68003b8edddf631b0918b18f16a5c285820fe0de"
+    }
+   ]
+  },
+  "sections": {
+   "look/look": {
+    "look": {
+     "families": [
+      "painterly"
+     ],
+     "materials": {
+      "sky": {
+       "family": "graph",
+       "file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+     },
+     "grade": {
+      "exposure": 1,
+      "saturation": 1,
+      "contrast": 1,
+      "lut": null
+     },
+     "clock": "engine",
+     "dayOverride": null,
+     "keys": [],
+     "style": {
+      "lighting": {
+       "preset": "painterly"
+      }
+     }
+    }
+   }
+  },
+  "mounts": {},
+  "named": {
+   "look/post.json": {
+    "composite": {
+     "output": "frame",
+     "pass": "grade"
+    },
+    "inputs": {
+     "tBloom": {
+      "output": "bloom",
+      "side": "bloom"
+     }
+    },
+    "live": "nalati-grade",
+    "painted": {
+     "air": {
+      "drift": [
+       1.6,
+       2
+      ],
+      "softness": 0.06,
+      "strength": 0.66,
+      "threshold": 0.53,
+      "tile": 520
+     },
+     "capture": {
+      "contact": 0.45,
+      "contactSize": 1024,
+      "depthBias": 0.25,
+      "half": 262,
+      "heightOrigin": -256,
+      "heightSize": 512,
+      "layer": 7,
+      "rekeyDegrees": 1.5,
+      "shadowSize": {
+       "desktop": 2048,
+       "phone": 1024
+      },
+      "staticOffCsm": {
+       "desktop": false,
+       "phone": true
+      }
+     },
+     "fog": {
+      "aerial": [
+       0.0032,
+       30,
+       -10,
+       0.002
+      ],
+      "edge": [
+       0.95,
+       251,
+       270,
+       20
+      ],
+      "end": 600,
+      "haze": [
+       0.2,
+       0.21,
+       0.26
+      ],
+      "lut": [
+       0.496785,
+       0.464207,
+       0.523182,
+       0.486726,
+       0.459113,
+       0.520935
+      ],
+      "order": 300,
+      "start": 30
+     },
+     "grass": {
+      "rows": {
+       "desktop": {
+        "channels": {
+         "file": "look/grass/desktop-channels.bin"
+        },
+        "flowers": {
+         "G": 14,
+         "T": 8,
+         "s": 0.22
+        },
+        "near": [
+         2.3,
+         3.4
+        ],
+        "per": 12,
+        "rings": [
+         {
+          "G": 8,
+          "T": 4,
+          "s": 0.06,
+          "seg": 3,
+          "w": 0.034
+         },
+         {
+          "G": 14,
+          "T": 8,
+          "s": 0.15,
+          "seg": 3,
+          "w": 0.08
+         },
+         {
+          "G": 18,
+          "T": 16,
+          "s": 0.34,
+          "seg": 2,
+          "w": 0.16
+         }
+        ],
+        "scenes": {
+         "blades": {
+          "file": "look/grass/desktop-blades.bin"
+         },
+         "flowers": {
+          "file": "look/grass/desktop-flowers.bin"
+         }
+        }
+       },
+       "field": {
+        "file": "look/grass/field.bin"
+       },
+       "ground": {
+        "file": "look/grass/ground.bin"
+       },
+       "height": {
+        "file": "look/grass/height.bin"
+       },
+       "mask": {
+        "file": "look/grass/mask.bin"
+       },
+       "phone": {
+        "channels": {
+         "file": "look/grass/phone-channels.bin"
+        },
+        "flowers": {
+         "G": 10,
+         "T": 8,
+         "s": 0.3
+        },
+        "near": [
+         2.3,
+         3.4
+        ],
+        "per": 10,
+        "rings": [
+         {
+          "G": 8,
+          "T": 4,
+          "s": 0.085,
+          "seg": 3,
+          "w": 0.047
+         },
+         {
+          "G": 12,
+          "T": 8,
+          "s": 0.2,
+          "seg": 2,
+          "w": 0.1
+         },
+         {
+          "G": 14,
+          "T": 16,
+          "s": 0.45,
+          "seg": 1,
+          "w": 0.2
+         }
+        ],
+        "scenes": {
+         "blades": {
+          "file": "look/grass/phone-blades.bin"
+         },
+         "flowers": {
+          "file": "look/grass/phone-flowers.bin"
+         }
+        }
+       },
+       "sources": [
+        {
+         "kind": "bin",
+         "name": "look/grass/height.bin",
+         "options": {
+          "decoded": 524288
+         },
+         "source": "data/grass-height.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/mask.bin",
+         "options": {
+          "decoded": 1048576
+         },
+         "source": "data/grass-mask.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/field.bin",
+         "options": {
+          "decoded": 63504
+         },
+         "source": "data/grass-field.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/ground.bin",
+         "options": {
+          "decoded": 63504
+         },
+         "source": "data/grass-ground.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/phone-blades.bin",
+         "options": {
+          "decoded": 5235
+         },
+         "source": "data/grass-phone-blades.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/phone-flowers.bin",
+         "options": {
+          "decoded": 1799
+         },
+         "source": "data/grass-phone-flowers.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/desktop-blades.bin",
+         "options": {
+          "decoded": 5290
+         },
+         "source": "data/grass-desktop-blades.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/desktop-flowers.bin",
+         "options": {
+          "decoded": 1814
+         },
+         "source": "data/grass-desktop-flowers.bin"
+        }
+       ],
+       "view": {
+        "gain": 1.8,
+        "gainFalloff": [
+         0.18,
+         0.5,
+         0.52
+        ],
+        "half": 250,
+        "heightOrigin": -256,
+        "heightSize": 512,
+        "lattice": 4,
+        "looks": [
+         "nalati-grass-blades",
+         "nalati-grass-flowers"
+        ],
+        "playerRadius": 0.55,
+        "ringHeight": 0.9,
+        "saturationFalloff": [
+         0.25,
+         0.5,
+         0.42
+        ],
+        "tintNight": [
+         -0.22,
+         -0.12,
+         0.12
+        ],
+        "tintStorm": [
+         -0.08,
+         -0.04,
+         0.04
+        ],
+        "trail": {
+         "speedLimit": 30,
+         "strength": 1
+        }
+       }
+      }
+     },
+     "ground": {
+      "colour": "terrain",
+      "layers": [
+       "meadow",
+       "path",
+       "gravel",
+       "rock",
+       "snow"
+      ],
+      "material": {
+       "bands": 0.5,
+       "rim": 0,
+       "shade": 0.85
+      },
+      "mesh": "ground",
+      "recipe": {
+       "file": "world/water.json",
+       "key": "terrain"
+      },
+      "shapes": [
+       "ground",
+       "slab"
+      ],
+      "surface": {
+       "ice": {
+        "from": [
+         -150,
+         -55
+        ],
+        "half": 24,
+        "to": [
+         -48,
+         -92
+        ]
+       },
+       "maps": {
+        "base": "meadow",
+        "gravel": "gravel",
+        "rock": "rock",
+        "snow": "snow",
+        "track": "path"
+       },
+       "means": {
+        "base": [
+         0.25,
+         0.245,
+         0.056
+        ],
+        "rock": [
+         0.297,
+         0.247,
+         0.181
+        ]
+       },
+       "metres": {
+        "base": 2.5,
+        "gravel": 1.6,
+        "rock": 4,
+        "snow": 3,
+        "track": 2
+       },
+       "snow": {
+        "high": [
+         44,
+         84
+        ],
+        "line": 55
+       },
+       "wet": [
+        -9.2,
+        -9.9
+       ]
+      },
+      "tiles": true
+     },
+     "tiles": {
+      "meadow": {
+       "bands": 0.8,
+       "family": "painterly",
+       "id": "nalati-texture:meadow",
+       "rim": 0.3,
+       "texture": {
+        "name": "nalati-meadow",
+        "phoneUrl": "/assets/nalati-grasslands/tex/meadow.phone.webp",
+        "url": "/assets/nalati-grasslands/tex/meadow.webp"
+       }
+      }
+     },
+     "world": {
+      "grade": {
+       "lend": "nalati-grade",
+       "saturation": "uV2LookSat",
+       "uniforms": {
+        "uV2Exposure": 1,
+        "uV2LookSat": 1,
+        "uV2Sat": 1.05
+       }
+      },
+      "key": null,
+      "panorama": null,
+      "ridge": [
+       0.3352,
+       0.3418,
+       0.3491,
+       0.3672
+      ],
+      "rows": null,
+      "tint": {
+       "uV2Flash": "flash",
+       "uV2KeyTint": "key",
+       "uV2Light": "light",
+       "uV2Moon": "moon",
+       "uV2Veil": "veil",
+       "uV2VeilCol": "veilColour"
+      }
+     }
+    },
+    "passes": {
+     "grade": {
+      "draws": [
+       {
+        "program": "grade",
+        "textures": {
+         "tSrc": "input"
+        },
+        "to": "frame"
+       }
+      ],
+      "name": "GradeV2Graph",
+      "outputs": {
+       "frame": "frame"
+      },
+      "programs": {
+       "grade": {
+        "graph": {
+         "kind": "post",
+         "nodes": {
+          "n0": {
+           "op": "screenUV"
+          },
+          "n1": {
+           "in": [
+            "n0"
+           ],
+           "op": "texture",
+           "param": "tSrc"
+          },
+          "n10": {
+           "in": [
+            "n7",
+            "n9"
+           ],
+           "op": "sub"
+          },
+          "n11": {
+           "in": [
+            "n10",
+            [
+             0,
+             0,
+             0
+            ]
+           ],
+           "op": "max"
+          },
+          "n12": {
+           "in": [
+            "n11",
+            1.12
+           ],
+           "op": "mul"
+          },
+          "n13": {
+           "op": "param",
+           "param": "uV2Exposure"
+          },
+          "n14": {
+           "in": [
+            "n12",
+            "n13"
+           ],
+           "op": "mul"
+          },
+          "n15": {
+           "in": [
+            "n14",
+            9
+           ],
+           "op": "div"
+          },
+          "n16": {
+           "in": [
+            "n15",
+            [
+             1,
+             1,
+             1
+            ]
+           ],
+           "op": "add"
+          },
+          "n17": {
+           "in": [
+            "n14",
+            "n16"
+           ],
+           "op": "mul"
+          },
+          "n18": {
+           "in": [
+            "n14",
+            [
+             1,
+             1,
+             1
+            ]
+           ],
+           "op": "add"
+          },
+          "n19": {
+           "in": [
+            "n17",
+            "n18"
+           ],
+           "op": "div"
+          },
+          "n2": {
+           "in": [
+            "n1"
+           ],
+           "mask": "xyz",
+           "op": "swizzle"
+          },
+          "n20": {
+           "in": [
+            "n19",
+            [
+             0.2126,
+             0.7152,
+             0.0722
+            ]
+           ],
+           "op": "dot"
+          },
+          "n21": {
+           "in": [
+            "n20",
+            "n20",
+            "n20"
+           ],
+           "op": "combine"
+          },
+          "n22": {
+           "op": "param",
+           "param": "uV2Sat"
+          },
+          "n23": {
+           "in": [
+            "n21",
+            "n19",
+            "n22"
+           ],
+           "op": "mix"
+          },
+          "n24": {
+           "in": [
+            0.05,
+            0.6,
+            "n20"
+           ],
+           "op": "smoothstep"
+          },
+          "n25": {
+           "in": [
+            [
+             0.92,
+             0.96,
+             1.05
+            ],
+            [
+             1.07,
+             0.99,
+             0.84
+            ],
+            "n24"
+           ],
+           "op": "mix"
+          },
+          "n26": {
+           "in": [
+            "n23",
+            "n25"
+           ],
+           "op": "mul"
+          },
+          "n27": {
+           "in": [
+            "n26"
+           ],
+           "op": "saturate"
+          },
+          "n28": {
+           "in": [
+            "n27",
+            "n27"
+           ],
+           "op": "mul"
+          },
+          "n29": {
+           "in": [
+            "n27",
+            2
+           ],
+           "op": "mul"
+          },
+          "n3": {
+           "in": [
+            "n0"
+           ],
+           "op": "texture",
+           "param": "tBloom"
+          },
+          "n30": {
+           "in": [
+            [
+             3,
+             3,
+             3
+            ],
+            "n29"
+           ],
+           "op": "sub"
+          },
+          "n31": {
+           "in": [
+            "n28",
+            "n30"
+           ],
+           "op": "mul"
+          },
+          "n32": {
+           "in": [
+            "n31",
+            0.35
+           ],
+           "op": "mul"
+          },
+          "n33": {
+           "in": [
+            "n27",
+            0.65
+           ],
+           "op": "mul"
+          },
+          "n34": {
+           "in": [
+            "n32",
+            "n33"
+           ],
+           "op": "add"
+          },
+          "n35": {
+           "in": [
+            "n34",
+            [
+             0.2126,
+             0.7152,
+             0.0722
+            ]
+           ],
+           "op": "dot"
+          },
+          "n36": {
+           "in": [
+            "n35",
+            "n35",
+            "n35"
+           ],
+           "op": "combine"
+          },
+          "n37": {
+           "op": "param",
+           "param": "uV2LookSat"
+          },
+          "n38": {
+           "in": [
+            "n36",
+            "n34",
+            "n37"
+           ],
+           "op": "mix"
+          },
+          "n39": {
+           "in": [
+            "n1"
+           ],
+           "mask": "w",
+           "op": "swizzle"
+          },
+          "n4": {
+           "in": [
+            "n3"
+           ],
+           "mask": "xyz",
+           "op": "swizzle"
+          },
+          "n5": {
+           "op": "param",
+           "param": "uBloomIntensity"
+          },
+          "n6": {
+           "in": [
+            "n4",
+            "n5"
+           ],
+           "op": "mul"
+          },
+          "n7": {
+           "in": [
+            "n2",
+            "n6"
+           ],
+           "op": "add"
+          },
+          "n8": {
+           "in": [
+            "n2",
+            "n6"
+           ],
+           "op": "mul"
+          },
+          "n9": {
+           "in": [
+            "n8",
+            [
+             1,
+             1,
+             1
+            ]
+           ],
+           "op": "min"
+          }
+         },
+         "params": {
+          "tBloom": {
+           "role": "lent",
+           "type": "texture",
+           "value": "tBloom"
+          },
+          "tSrc": {
+           "role": "lent",
+           "type": "texture",
+           "value": "tSrc"
+          },
+          "uBloomIntensity": {
+           "type": "float",
+           "value": 0.28
+          },
+          "uV2Exposure": {
+           "type": "float",
+           "value": 1
+          },
+          "uV2LookSat": {
+           "type": "float",
+           "value": 1
+          },
+          "uV2Sat": {
+           "type": "float",
+           "value": 1.05
+          }
+         },
+         "stages": {
+          "post": {
+           "alpha": "n39",
+           "colour": "n38"
+          }
+         },
+         "version": 1
+        },
+        "links": [
+         "tBloom",
+         "uBloomIntensity",
+         "uV2Exposure",
+         "uV2Sat",
+         "uV2LookSat"
+        ]
+       }
+      },
+      "settings": {},
+      "targets": {
+       "frame": {
+        "filter": "nearest",
+        "name": "GradeV2.frame",
+        "of": "input",
+        "scale": 1
+       }
+      }
+     }
+    },
+    "scene": {},
+    "sides": [
+     {
+      "bloom": "bloom",
+      "radius": 0.7,
+      "smoothing": 0.3,
+      "threshold": 0.95,
+      "tiers": [
+       "desktop"
+      ]
+     }
+    ],
+    "uniforms": {
+     "uBloomIntensity": 0.28
+    }
+   }
+  }
+ },
+ "after": {
+  "index": {
+   "files": [
+    {
+     "name": "look/post.json",
+     "hash": "cc392e888e4d5d3d71f2c51c68003b8edddf631b0918b18f16a5c285820fe0de"
+    }
+   ]
+  },
+  "sections": {
+   "look/look": {
+    "look": {
+     "families": [
+      "painterly"
+     ],
+     "materials": {
+      "sky": {
+       "family": "graph",
+       "file": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+     },
+     "grade": {
+      "exposure": 1,
+      "saturation": 1,
+      "contrast": 1,
+      "lut": null
+     },
+     "clock": "engine",
+     "dayOverride": null,
+     "keys": [],
+     "style": {
+      "lighting": {
+       "preset": "painterly"
+      },
+      "chain": [
+       {
+        "pass": "bloom",
+        "tiers": [
+         "desktop"
+        ],
+        "params": {
+         "threshold": 0.95,
+         "smoothing": 0.3,
+         "radius": 0.7
+        }
+       },
+       {
+        "pass": "graph",
+        "post": 0,
+        "params": {
+         "uBloomIntensity": 0.28
+        }
+       }
+      ]
+     },
+     "post": [
+      {
+       "graph": {
+        "kind": "post",
+        "nodes": {
+         "n0": {
+          "op": "screenUV"
+         },
+         "n1": {
+          "in": [
+           "n0"
+          ],
+          "op": "texture",
+          "param": "tSrc"
+         },
+         "n10": {
+          "in": [
+           "n7",
+           "n9"
+          ],
+          "op": "sub"
+         },
+         "n11": {
+          "in": [
+           "n10",
+           [
+            0,
+            0,
+            0
+           ]
+          ],
+          "op": "max"
+         },
+         "n12": {
+          "in": [
+           "n11",
+           1.12
+          ],
+          "op": "mul"
+         },
+         "n13": {
+          "op": "param",
+          "param": "uV2Exposure"
+         },
+         "n14": {
+          "in": [
+           "n12",
+           "n13"
+          ],
+          "op": "mul"
+         },
+         "n15": {
+          "in": [
+           "n14",
+           9
+          ],
+          "op": "div"
+         },
+         "n16": {
+          "in": [
+           "n15",
+           [
+            1,
+            1,
+            1
+           ]
+          ],
+          "op": "add"
+         },
+         "n17": {
+          "in": [
+           "n14",
+           "n16"
+          ],
+          "op": "mul"
+         },
+         "n18": {
+          "in": [
+           "n14",
+           [
+            1,
+            1,
+            1
+           ]
+          ],
+          "op": "add"
+         },
+         "n19": {
+          "in": [
+           "n17",
+           "n18"
+          ],
+          "op": "div"
+         },
+         "n2": {
+          "in": [
+           "n1"
+          ],
+          "mask": "xyz",
+          "op": "swizzle"
+         },
+         "n20": {
+          "in": [
+           "n19",
+           [
+            0.2126,
+            0.7152,
+            0.0722
+           ]
+          ],
+          "op": "dot"
+         },
+         "n21": {
+          "in": [
+           "n20",
+           "n20",
+           "n20"
+          ],
+          "op": "combine"
+         },
+         "n22": {
+          "op": "param",
+          "param": "uV2Sat"
+         },
+         "n23": {
+          "in": [
+           "n21",
+           "n19",
+           "n22"
+          ],
+          "op": "mix"
+         },
+         "n24": {
+          "in": [
+           0.05,
+           0.6,
+           "n20"
+          ],
+          "op": "smoothstep"
+         },
+         "n25": {
+          "in": [
+           [
+            0.92,
+            0.96,
+            1.05
+           ],
+           [
+            1.07,
+            0.99,
+            0.84
+           ],
+           "n24"
+          ],
+          "op": "mix"
+         },
+         "n26": {
+          "in": [
+           "n23",
+           "n25"
+          ],
+          "op": "mul"
+         },
+         "n27": {
+          "in": [
+           "n26"
+          ],
+          "op": "saturate"
+         },
+         "n28": {
+          "in": [
+           "n27",
+           "n27"
+          ],
+          "op": "mul"
+         },
+         "n29": {
+          "in": [
+           "n27",
+           2
+          ],
+          "op": "mul"
+         },
+         "n3": {
+          "in": [
+           "n0"
+          ],
+          "op": "texture",
+          "param": "tBloom"
+         },
+         "n30": {
+          "in": [
+           [
+            3,
+            3,
+            3
+           ],
+           "n29"
+          ],
+          "op": "sub"
+         },
+         "n31": {
+          "in": [
+           "n28",
+           "n30"
+          ],
+          "op": "mul"
+         },
+         "n32": {
+          "in": [
+           "n31",
+           0.35
+          ],
+          "op": "mul"
+         },
+         "n33": {
+          "in": [
+           "n27",
+           0.65
+          ],
+          "op": "mul"
+         },
+         "n34": {
+          "in": [
+           "n32",
+           "n33"
+          ],
+          "op": "add"
+         },
+         "n35": {
+          "in": [
+           "n34",
+           [
+            0.2126,
+            0.7152,
+            0.0722
+           ]
+          ],
+          "op": "dot"
+         },
+         "n36": {
+          "in": [
+           "n35",
+           "n35",
+           "n35"
+          ],
+          "op": "combine"
+         },
+         "n37": {
+          "op": "param",
+          "param": "uV2LookSat"
+         },
+         "n38": {
+          "in": [
+           "n36",
+           "n34",
+           "n37"
+          ],
+          "op": "mix"
+         },
+         "n39": {
+          "in": [
+           "n1"
+          ],
+          "mask": "w",
+          "op": "swizzle"
+         },
+         "n4": {
+          "in": [
+           "n3"
+          ],
+          "mask": "xyz",
+          "op": "swizzle"
+         },
+         "n5": {
+          "op": "param",
+          "param": "uBloomIntensity"
+         },
+         "n6": {
+          "in": [
+           "n4",
+           "n5"
+          ],
+          "op": "mul"
+         },
+         "n7": {
+          "in": [
+           "n2",
+           "n6"
+          ],
+          "op": "add"
+         },
+         "n8": {
+          "in": [
+           "n2",
+           "n6"
+          ],
+          "op": "mul"
+         },
+         "n9": {
+          "in": [
+           "n8",
+           [
+            1,
+            1,
+            1
+           ]
+          ],
+          "op": "min"
+         }
+        },
+        "params": {
+         "tBloom": {
+          "role": "lent",
+          "type": "texture",
+          "value": "tBloom"
+         },
+         "tSrc": {
+          "role": "lent",
+          "type": "texture",
+          "value": "tSrc"
+         },
+         "uBloomIntensity": {
+          "type": "float",
+          "value": 0.28
+         },
+         "uV2Exposure": {
+          "type": "float",
+          "value": 1
+         },
+         "uV2LookSat": {
+          "type": "float",
+          "value": 1
+         },
+         "uV2Sat": {
+          "type": "float",
+          "value": 1.05
+         }
+        },
+        "stages": {
+         "post": {
+          "alpha": "n39",
+          "colour": "n38"
+         }
+        },
+        "version": 1
+       },
+       "lowering": {
+        "pass": "grade",
+        "program": "grade",
+        "name": "GradeV2Graph",
+        "links": [
+         "tBloom",
+         "uBloomIntensity",
+         "uV2Exposure",
+         "uV2Sat",
+         "uV2LookSat"
+        ],
+        "targets": {
+         "frame": {
+          "filter": "nearest",
+          "name": "GradeV2.frame",
+          "of": "input",
+          "scale": 1
+         }
+        },
+        "draws": [
+         {
+          "program": "grade",
+          "textures": {
+           "tSrc": "input"
+          },
+          "to": "frame"
+         }
+        ],
+        "settings": {},
+        "outputs": {
+         "frame": "frame"
+        },
+        "display": "frame",
+        "reads": {
+         "tBloom": "bloom"
+        },
+        "live": "nalati-grade",
+        "scene": {}
+       }
+      }
+     ],
+     "painted": {
+      "air": {
+       "drift": [
+        1.6,
+        2
+       ],
+       "softness": 0.06,
+       "strength": 0.66,
+       "threshold": 0.53,
+       "tile": 520
+      },
+      "capture": {
+       "contact": 0.45,
+       "contactSize": 1024,
+       "depthBias": 0.25,
+       "half": 262,
+       "heightOrigin": -256,
+       "heightSize": 512,
+       "layer": 7,
+       "rekeyDegrees": 1.5,
+       "shadowSize": {
+        "desktop": 2048,
+        "phone": 1024
+       },
+       "staticOffCsm": {
+        "desktop": false,
+        "phone": true
+       }
+      },
+      "fog": {
+       "aerial": [
+        0.0032,
+        30,
+        -10,
+        0.002
+       ],
+       "edge": [
+        0.95,
+        251,
+        270,
+        20
+       ],
+       "end": 600,
+       "haze": [
+        0.2,
+        0.21,
+        0.26
+       ],
+       "lut": [
+        0.496785,
+        0.464207,
+        0.523182,
+        0.486726,
+        0.459113,
+        0.520935
+       ],
+       "order": 300,
+       "start": 30
+      },
+      "grass": {
+       "rows": {
+        "desktop": {
+         "channels": {
+          "file": "look/grass/desktop-channels.bin"
+         },
+         "flowers": {
+          "G": 14,
+          "T": 8,
+          "s": 0.22
+         },
+         "near": [
+          2.3,
+          3.4
+         ],
+         "per": 12,
+         "rings": [
+          {
+           "G": 8,
+           "T": 4,
+           "s": 0.06,
+           "seg": 3,
+           "w": 0.034
+          },
+          {
+           "G": 14,
+           "T": 8,
+           "s": 0.15,
+           "seg": 3,
+           "w": 0.08
+          },
+          {
+           "G": 18,
+           "T": 16,
+           "s": 0.34,
+           "seg": 2,
+           "w": 0.16
+          }
+         ],
+         "scenes": {
+          "blades": {
+           "file": "look/grass/desktop-blades.bin"
+          },
+          "flowers": {
+           "file": "look/grass/desktop-flowers.bin"
+          }
+         }
+        },
+        "field": {
+         "file": "look/grass/field.bin"
+        },
+        "ground": {
+         "file": "look/grass/ground.bin"
+        },
+        "height": {
+         "file": "look/grass/height.bin"
+        },
+        "mask": {
+         "file": "look/grass/mask.bin"
+        },
+        "phone": {
+         "channels": {
+          "file": "look/grass/phone-channels.bin"
+         },
+         "flowers": {
+          "G": 10,
+          "T": 8,
+          "s": 0.3
+         },
+         "near": [
+          2.3,
+          3.4
+         ],
+         "per": 10,
+         "rings": [
+          {
+           "G": 8,
+           "T": 4,
+           "s": 0.085,
+           "seg": 3,
+           "w": 0.047
+          },
+          {
+           "G": 12,
+           "T": 8,
+           "s": 0.2,
+           "seg": 2,
+           "w": 0.1
+          },
+          {
+           "G": 14,
+           "T": 16,
+           "s": 0.45,
+           "seg": 1,
+           "w": 0.2
+          }
+         ],
+         "scenes": {
+          "blades": {
+           "file": "look/grass/phone-blades.bin"
+          },
+          "flowers": {
+           "file": "look/grass/phone-flowers.bin"
+          }
+         }
+        },
+        "sources": [
+         {
+          "kind": "bin",
+          "name": "look/grass/height.bin",
+          "options": {
+           "decoded": 524288
+          },
+          "source": "data/grass-height.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/mask.bin",
+          "options": {
+           "decoded": 1048576
+          },
+          "source": "data/grass-mask.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/field.bin",
+          "options": {
+           "decoded": 63504
+          },
+          "source": "data/grass-field.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/ground.bin",
+          "options": {
+           "decoded": 63504
+          },
+          "source": "data/grass-ground.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/phone-blades.bin",
+          "options": {
+           "decoded": 5235
+          },
+          "source": "data/grass-phone-blades.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/phone-flowers.bin",
+          "options": {
+           "decoded": 1799
+          },
+          "source": "data/grass-phone-flowers.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/desktop-blades.bin",
+          "options": {
+           "decoded": 5290
+          },
+          "source": "data/grass-desktop-blades.bin"
+         },
+         {
+          "kind": "bin",
+          "name": "look/grass/desktop-flowers.bin",
+          "options": {
+           "decoded": 1814
+          },
+          "source": "data/grass-desktop-flowers.bin"
+         }
+        ],
+        "view": {
+         "gain": 1.8,
+         "gainFalloff": [
+          0.18,
+          0.5,
+          0.52
+         ],
+         "half": 250,
+         "heightOrigin": -256,
+         "heightSize": 512,
+         "lattice": 4,
+         "looks": [
+          "nalati-grass-blades",
+          "nalati-grass-flowers"
+         ],
+         "playerRadius": 0.55,
+         "ringHeight": 0.9,
+         "saturationFalloff": [
+          0.25,
+          0.5,
+          0.42
+         ],
+         "tintNight": [
+          -0.22,
+          -0.12,
+          0.12
+         ],
+         "tintStorm": [
+          -0.08,
+          -0.04,
+          0.04
+         ],
+         "trail": {
+          "speedLimit": 30,
+          "strength": 1
+         }
+        }
+       }
+      },
+      "ground": {
+       "colour": "terrain",
+       "layers": [
+        "meadow",
+        "path",
+        "gravel",
+        "rock",
+        "snow"
+       ],
+       "material": {
+        "bands": 0.5,
+        "rim": 0,
+        "shade": 0.85
+       },
+       "mesh": "ground",
+       "recipe": {
+        "file": "world/water.json",
+        "key": "terrain"
+       },
+       "shapes": [
+        "ground",
+        "slab"
+       ],
+       "surface": {
+        "ice": {
+         "from": [
+          -150,
+          -55
+         ],
+         "half": 24,
+         "to": [
+          -48,
+          -92
+         ]
+        },
+        "maps": {
+         "base": "meadow",
+         "gravel": "gravel",
+         "rock": "rock",
+         "snow": "snow",
+         "track": "path"
+        },
+        "means": {
+         "base": [
+          0.25,
+          0.245,
+          0.056
+         ],
+         "rock": [
+          0.297,
+          0.247,
+          0.181
+         ]
+        },
+        "metres": {
+         "base": 2.5,
+         "gravel": 1.6,
+         "rock": 4,
+         "snow": 3,
+         "track": 2
+        },
+        "snow": {
+         "high": [
+          44,
+          84
+         ],
+         "line": 55
+        },
+        "wet": [
+         -9.2,
+         -9.9
+        ]
+       },
+       "tiles": true
+      },
+      "tiles": {
+       "meadow": {
+        "bands": 0.8,
+        "family": "painterly",
+        "id": "nalati-texture:meadow",
+        "rim": 0.3,
+        "texture": {
+         "name": "nalati-meadow",
+         "phoneUrl": "/assets/nalati-grasslands/tex/meadow.phone.webp",
+         "url": "/assets/nalati-grasslands/tex/meadow.webp"
+        }
+       }
+      },
+      "world": {
+       "grade": {
+        "lend": "nalati-grade",
+        "saturation": "uV2LookSat",
+        "uniforms": {
+         "uV2Exposure": 1,
+         "uV2LookSat": 1,
+         "uV2Sat": 1.05
+        }
+       },
+       "key": null,
+       "panorama": null,
+       "ridge": [
+        0.3352,
+        0.3418,
+        0.3491,
+        0.3672
+       ],
+       "rows": null,
+       "tint": {
+        "uV2Flash": "flash",
+        "uV2KeyTint": "key",
+        "uV2Light": "light",
+        "uV2Moon": "moon",
+        "uV2Veil": "veil",
+        "uV2VeilCol": "veilColour"
+       }
+      }
+     }
+    }
+   }
+  },
+  "mounts": {},
+  "named": {
+   "look/post.json": {
+    "composite": {
+     "output": "frame",
+     "pass": "grade"
+    },
+    "inputs": {
+     "tBloom": {
+      "output": "bloom",
+      "side": "bloom"
+     }
+    },
+    "live": "nalati-grade",
+    "painted": {
+     "air": {
+      "drift": [
+       1.6,
+       2
+      ],
+      "softness": 0.06,
+      "strength": 0.66,
+      "threshold": 0.53,
+      "tile": 520
+     },
+     "capture": {
+      "contact": 0.45,
+      "contactSize": 1024,
+      "depthBias": 0.25,
+      "half": 262,
+      "heightOrigin": -256,
+      "heightSize": 512,
+      "layer": 7,
+      "rekeyDegrees": 1.5,
+      "shadowSize": {
+       "desktop": 2048,
+       "phone": 1024
+      },
+      "staticOffCsm": {
+       "desktop": false,
+       "phone": true
+      }
+     },
+     "fog": {
+      "aerial": [
+       0.0032,
+       30,
+       -10,
+       0.002
+      ],
+      "edge": [
+       0.95,
+       251,
+       270,
+       20
+      ],
+      "end": 600,
+      "haze": [
+       0.2,
+       0.21,
+       0.26
+      ],
+      "lut": [
+       0.496785,
+       0.464207,
+       0.523182,
+       0.486726,
+       0.459113,
+       0.520935
+      ],
+      "order": 300,
+      "start": 30
+     },
+     "grass": {
+      "rows": {
+       "desktop": {
+        "channels": {
+         "file": "look/grass/desktop-channels.bin"
+        },
+        "flowers": {
+         "G": 14,
+         "T": 8,
+         "s": 0.22
+        },
+        "near": [
+         2.3,
+         3.4
+        ],
+        "per": 12,
+        "rings": [
+         {
+          "G": 8,
+          "T": 4,
+          "s": 0.06,
+          "seg": 3,
+          "w": 0.034
+         },
+         {
+          "G": 14,
+          "T": 8,
+          "s": 0.15,
+          "seg": 3,
+          "w": 0.08
+         },
+         {
+          "G": 18,
+          "T": 16,
+          "s": 0.34,
+          "seg": 2,
+          "w": 0.16
+         }
+        ],
+        "scenes": {
+         "blades": {
+          "file": "look/grass/desktop-blades.bin"
+         },
+         "flowers": {
+          "file": "look/grass/desktop-flowers.bin"
+         }
+        }
+       },
+       "field": {
+        "file": "look/grass/field.bin"
+       },
+       "ground": {
+        "file": "look/grass/ground.bin"
+       },
+       "height": {
+        "file": "look/grass/height.bin"
+       },
+       "mask": {
+        "file": "look/grass/mask.bin"
+       },
+       "phone": {
+        "channels": {
+         "file": "look/grass/phone-channels.bin"
+        },
+        "flowers": {
+         "G": 10,
+         "T": 8,
+         "s": 0.3
+        },
+        "near": [
+         2.3,
+         3.4
+        ],
+        "per": 10,
+        "rings": [
+         {
+          "G": 8,
+          "T": 4,
+          "s": 0.085,
+          "seg": 3,
+          "w": 0.047
+         },
+         {
+          "G": 12,
+          "T": 8,
+          "s": 0.2,
+          "seg": 2,
+          "w": 0.1
+         },
+         {
+          "G": 14,
+          "T": 16,
+          "s": 0.45,
+          "seg": 1,
+          "w": 0.2
+         }
+        ],
+        "scenes": {
+         "blades": {
+          "file": "look/grass/phone-blades.bin"
+         },
+         "flowers": {
+          "file": "look/grass/phone-flowers.bin"
+         }
+        }
+       },
+       "sources": [
+        {
+         "kind": "bin",
+         "name": "look/grass/height.bin",
+         "options": {
+          "decoded": 524288
+         },
+         "source": "data/grass-height.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/mask.bin",
+         "options": {
+          "decoded": 1048576
+         },
+         "source": "data/grass-mask.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/field.bin",
+         "options": {
+          "decoded": 63504
+         },
+         "source": "data/grass-field.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/ground.bin",
+         "options": {
+          "decoded": 63504
+         },
+         "source": "data/grass-ground.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/phone-blades.bin",
+         "options": {
+          "decoded": 5235
+         },
+         "source": "data/grass-phone-blades.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/phone-flowers.bin",
+         "options": {
+          "decoded": 1799
+         },
+         "source": "data/grass-phone-flowers.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/desktop-blades.bin",
+         "options": {
+          "decoded": 5290
+         },
+         "source": "data/grass-desktop-blades.bin"
+        },
+        {
+         "kind": "bin",
+         "name": "look/grass/desktop-flowers.bin",
+         "options": {
+          "decoded": 1814
+         },
+         "source": "data/grass-desktop-flowers.bin"
+        }
+       ],
+       "view": {
+        "gain": 1.8,
+        "gainFalloff": [
+         0.18,
+         0.5,
+         0.52
+        ],
+        "half": 250,
+        "heightOrigin": -256,
+        "heightSize": 512,
+        "lattice": 4,
+        "looks": [
+         "nalati-grass-blades",
+         "nalati-grass-flowers"
+        ],
+        "playerRadius": 0.55,
+        "ringHeight": 0.9,
+        "saturationFalloff": [
+         0.25,
+         0.5,
+         0.42
+        ],
+        "tintNight": [
+         -0.22,
+         -0.12,
+         0.12
+        ],
+        "tintStorm": [
+         -0.08,
+         -0.04,
+         0.04
+        ],
+        "trail": {
+         "speedLimit": 30,
+         "strength": 1
+        }
+       }
+      }
+     },
+     "ground": {
+      "colour": "terrain",
+      "layers": [
+       "meadow",
+       "path",
+       "gravel",
+       "rock",
+       "snow"
+      ],
+      "material": {
+       "bands": 0.5,
+       "rim": 0,
+       "shade": 0.85
+      },
+      "mesh": "ground",
+      "recipe": {
+       "file": "world/water.json",
+       "key": "terrain"
+      },
+      "shapes": [
+       "ground",
+       "slab"
+      ],
+      "surface": {
+       "ice": {
+        "from": [
+         -150,
+         -55
+        ],
+        "half": 24,
+        "to": [
+         -48,
+         -92
+        ]
+       },
+       "maps": {
+        "base": "meadow",
+        "gravel": "gravel",
+        "rock": "rock",
+        "snow": "snow",
+        "track": "path"
+       },
+       "means": {
+        "base": [
+         0.25,
+         0.245,
+         0.056
+        ],
+        "rock": [
+         0.297,
+         0.247,
+         0.181
+        ]
+       },
+       "metres": {
+        "base": 2.5,
+        "gravel": 1.6,
+        "rock": 4,
+        "snow": 3,
+        "track": 2
+       },
+       "snow": {
+        "high": [
+         44,
+         84
+        ],
+        "line": 55
+       },
+       "wet": [
+        -9.2,
+        -9.9
+       ]
+      },
+      "tiles": true
+     },
+     "tiles": {
+      "meadow": {
+       "bands": 0.8,
+       "family": "painterly",
+       "id": "nalati-texture:meadow",
+       "rim": 0.3,
+       "texture": {
+        "name": "nalati-meadow",
+        "phoneUrl": "/assets/nalati-grasslands/tex/meadow.phone.webp",
+        "url": "/assets/nalati-grasslands/tex/meadow.webp"
+       }
+      }
+     },
+     "world": {
+      "grade": {
+       "lend": "nalati-grade",
+       "saturation": "uV2LookSat",
+       "uniforms": {
+        "uV2Exposure": 1,
+        "uV2LookSat": 1,
+        "uV2Sat": 1.05
+       }
+      },
+      "key": null,
+      "panorama": null,
+      "ridge": [
+       0.3352,
+       0.3418,
+       0.3491,
+       0.3672
+      ],
+      "rows": null,
+      "tint": {
+       "uV2Flash": "flash",
+       "uV2KeyTint": "key",
+       "uV2Light": "light",
+       "uV2Moon": "moon",
+       "uV2Veil": "veil",
+       "uV2VeilCol": "veilColour"
+      }
+     }
+    },
+    "passes": {
+     "grade": {
+      "draws": [
+       {
+        "program": "grade",
+        "textures": {
+         "tSrc": "input"
+        },
+        "to": "frame"
+       }
+      ],
+      "name": "GradeV2Graph",
+      "outputs": {
+       "frame": "frame"
+      },
+      "programs": {
+       "grade": {
+        "graph": {
+         "kind": "post",
+         "nodes": {
+          "n0": {
+           "op": "screenUV"
+          },
+          "n1": {
+           "in": [
+            "n0"
+           ],
+           "op": "texture",
+           "param": "tSrc"
+          },
+          "n10": {
+           "in": [
+            "n7",
+            "n9"
+           ],
+           "op": "sub"
+          },
+          "n11": {
+           "in": [
+            "n10",
+            [
+             0,
+             0,
+             0
+            ]
+           ],
+           "op": "max"
+          },
+          "n12": {
+           "in": [
+            "n11",
+            1.12
+           ],
+           "op": "mul"
+          },
+          "n13": {
+           "op": "param",
+           "param": "uV2Exposure"
+          },
+          "n14": {
+           "in": [
+            "n12",
+            "n13"
+           ],
+           "op": "mul"
+          },
+          "n15": {
+           "in": [
+            "n14",
+            9
+           ],
+           "op": "div"
+          },
+          "n16": {
+           "in": [
+            "n15",
+            [
+             1,
+             1,
+             1
+            ]
+           ],
+           "op": "add"
+          },
+          "n17": {
+           "in": [
+            "n14",
+            "n16"
+           ],
+           "op": "mul"
+          },
+          "n18": {
+           "in": [
+            "n14",
+            [
+             1,
+             1,
+             1
+            ]
+           ],
+           "op": "add"
+          },
+          "n19": {
+           "in": [
+            "n17",
+            "n18"
+           ],
+           "op": "div"
+          },
+          "n2": {
+           "in": [
+            "n1"
+           ],
+           "mask": "xyz",
+           "op": "swizzle"
+          },
+          "n20": {
+           "in": [
+            "n19",
+            [
+             0.2126,
+             0.7152,
+             0.0722
+            ]
+           ],
+           "op": "dot"
+          },
+          "n21": {
+           "in": [
+            "n20",
+            "n20",
+            "n20"
+           ],
+           "op": "combine"
+          },
+          "n22": {
+           "op": "param",
+           "param": "uV2Sat"
+          },
+          "n23": {
+           "in": [
+            "n21",
+            "n19",
+            "n22"
+           ],
+           "op": "mix"
+          },
+          "n24": {
+           "in": [
+            0.05,
+            0.6,
+            "n20"
+           ],
+           "op": "smoothstep"
+          },
+          "n25": {
+           "in": [
+            [
+             0.92,
+             0.96,
+             1.05
+            ],
+            [
+             1.07,
+             0.99,
+             0.84
+            ],
+            "n24"
+           ],
+           "op": "mix"
+          },
+          "n26": {
+           "in": [
+            "n23",
+            "n25"
+           ],
+           "op": "mul"
+          },
+          "n27": {
+           "in": [
+            "n26"
+           ],
+           "op": "saturate"
+          },
+          "n28": {
+           "in": [
+            "n27",
+            "n27"
+           ],
+           "op": "mul"
+          },
+          "n29": {
+           "in": [
+            "n27",
+            2
+           ],
+           "op": "mul"
+          },
+          "n3": {
+           "in": [
+            "n0"
+           ],
+           "op": "texture",
+           "param": "tBloom"
+          },
+          "n30": {
+           "in": [
+            [
+             3,
+             3,
+             3
+            ],
+            "n29"
+           ],
+           "op": "sub"
+          },
+          "n31": {
+           "in": [
+            "n28",
+            "n30"
+           ],
+           "op": "mul"
+          },
+          "n32": {
+           "in": [
+            "n31",
+            0.35
+           ],
+           "op": "mul"
+          },
+          "n33": {
+           "in": [
+            "n27",
+            0.65
+           ],
+           "op": "mul"
+          },
+          "n34": {
+           "in": [
+            "n32",
+            "n33"
+           ],
+           "op": "add"
+          },
+          "n35": {
+           "in": [
+            "n34",
+            [
+             0.2126,
+             0.7152,
+             0.0722
+            ]
+           ],
+           "op": "dot"
+          },
+          "n36": {
+           "in": [
+            "n35",
+            "n35",
+            "n35"
+           ],
+           "op": "combine"
+          },
+          "n37": {
+           "op": "param",
+           "param": "uV2LookSat"
+          },
+          "n38": {
+           "in": [
+            "n36",
+            "n34",
+            "n37"
+           ],
+           "op": "mix"
+          },
+          "n39": {
+           "in": [
+            "n1"
+           ],
+           "mask": "w",
+           "op": "swizzle"
+          },
+          "n4": {
+           "in": [
+            "n3"
+           ],
+           "mask": "xyz",
+           "op": "swizzle"
+          },
+          "n5": {
+           "op": "param",
+           "param": "uBloomIntensity"
+          },
+          "n6": {
+           "in": [
+            "n4",
+            "n5"
+           ],
+           "op": "mul"
+          },
+          "n7": {
+           "in": [
+            "n2",
+            "n6"
+           ],
+           "op": "add"
+          },
+          "n8": {
+           "in": [
+            "n2",
+            "n6"
+           ],
+           "op": "mul"
+          },
+          "n9": {
+           "in": [
+            "n8",
+            [
+             1,
+             1,
+             1
+            ]
+           ],
+           "op": "min"
+          }
+         },
+         "params": {
+          "tBloom": {
+           "role": "lent",
+           "type": "texture",
+           "value": "tBloom"
+          },
+          "tSrc": {
+           "role": "lent",
+           "type": "texture",
+           "value": "tSrc"
+          },
+          "uBloomIntensity": {
+           "type": "float",
+           "value": 0.28
+          },
+          "uV2Exposure": {
+           "type": "float",
+           "value": 1
+          },
+          "uV2LookSat": {
+           "type": "float",
+           "value": 1
+          },
+          "uV2Sat": {
+           "type": "float",
+           "value": 1.05
+          }
+         },
+         "stages": {
+          "post": {
+           "alpha": "n39",
+           "colour": "n38"
+          }
+         },
+         "version": 1
+        },
+        "links": [
+         "tBloom",
+         "uBloomIntensity",
+         "uV2Exposure",
+         "uV2Sat",
+         "uV2LookSat"
+        ]
+       }
+      },
+      "settings": {},
+      "targets": {
+       "frame": {
+        "filter": "nearest",
+        "name": "GradeV2.frame",
+        "of": "input",
+        "scale": 1
+       }
+      }
+     }
+    },
+    "scene": {},
+    "sides": [
+     {
+      "bloom": "bloom",
+      "radius": 0.7,
+      "smoothing": 0.3,
+      "threshold": 0.95,
+      "tiers": [
+       "desktop"
+      ]
+     }
+    ],
+    "uniforms": {
+     "uBloomIntensity": 0.28
+    }
+   }
+  }
+ }
+}

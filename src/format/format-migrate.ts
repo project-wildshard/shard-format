@@ -95,6 +95,10 @@ function admitOriginal(files: Files, hash: Hash, to: string): Admitted {
 
 const MOUNT = /^mounts\/.*\.json$/u
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 /** Each JSON cook mount under `mounts/`, parsed, with its text as read (to write back only what a step changed). */
 function readMounts(
   files: Files,
@@ -164,14 +168,35 @@ function writeMeasured(
   }
 }
 
+/** HA7 (lane ha7-4): each named JSON file the copy holds (`blobs/json/<hash>.json`), parsed, by name; read only. */
+function readNamed(files: Files, index: unknown): ReadonlyMap<string, unknown> {
+  const named = new Map<string, unknown>()
+  const rows =
+    isRecord(index) && Array.isArray(index['files']) ? index['files'] : []
+  for (const row of rows) {
+    const name: unknown = isRecord(row) ? row['name'] : undefined
+    const hash: unknown = isRecord(row) ? row['hash'] : undefined
+    const bytes =
+      typeof hash === 'string'
+        ? files.get(`blobs/json/${hash}.json`)
+        : undefined
+    if (typeof name === 'string' && bytes !== undefined && !named.has(name)) {
+      const value: unknown = JSON.parse(new TextDecoder().decode(bytes))
+      named.set(name, value)
+    }
+  }
+  return named
+}
+
 /** A fresh copy of the original's index and sections for one pass. */
 function readShard(
   files: Files,
   admitted: Readonly<Admitted>,
-): Pick<MigratingShard, 'index' | 'sections'> {
+): Pick<MigratingShard, 'index' | 'sections' | 'named'> {
   return {
     index: structuredClone(admitted.index),
     sections: readSections(files, admitted.index),
+    named: readNamed(files, admitted.index),
   }
 }
 

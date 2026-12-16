@@ -17,6 +17,7 @@ interface StepJson {
   readonly index: Record<string, unknown>
   readonly sections: Readonly<Record<string, unknown>>
   readonly mounts: Readonly<Record<string, unknown>>
+  readonly named?: Readonly<Record<string, unknown>>
 }
 
 const STEPS = path.resolve(import.meta.dirname, '../../corpus/format-steps')
@@ -32,6 +33,9 @@ function shardOf(json: Readonly<StepJson>): MigratingShard {
     index: own.index,
     sections: new Map(Object.entries(own.sections)),
     mounts: new Map(Object.entries(own.mounts)),
+    ...(own.named === undefined
+      ? {}
+      : { named: new Map(Object.entries(own.named)) }),
   }
 }
 
@@ -40,6 +44,9 @@ function jsonOf(shard: Readonly<MigratingShard>): StepJson {
     index: shard.index,
     sections: Object.fromEntries(shard.sections),
     mounts: Object.fromEntries(shard.mounts),
+    ...(shard.named === undefined
+      ? {}
+      : { named: Object.fromEntries(shard.named) }),
   }
 }
 

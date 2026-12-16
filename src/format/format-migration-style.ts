@@ -287,8 +287,8 @@ const STYLE_DEPRECATIONS: readonly StyleDeprecation[] = [
     path: 'the look/post.json named post-graph look (HOST-AUDIT HA7, G5 and G27)',
     since: CURRENT,
     replacement:
-      'look.style.chain with look.post graph passes, tone and screen states',
-    migration: undefined,
+      'look.style.chain with a lowered look.post graph pass, and look.painted for its painted world',
+    migration: 'ha7-post',
     uses: (shard: Readonly<{ index: unknown }>): boolean =>
       namesFile(shard.index, 'look/post.json'),
   },

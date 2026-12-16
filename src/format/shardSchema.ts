@@ -89,6 +89,8 @@ import { LookDetailsSchema, detailLayerRules } from './look-details.ts';
 import { LookStyleSchema, WorldFieldsSchema, lookStyleRules, styleSourceOf } from './look-style.ts';
 import type { LookStyle, WorldField } from './look-style.ts';
 import { LookLevelSchema, lookLevelRules } from './look-level.ts';
+import { postLoweringRules } from './post-lowering.ts';
+import { PaintedWorldSchema } from './postGraphLook.ts';
 import { VehiclesSchema, vehicleRules } from './vehicles.ts';
 import { shardPlaceTagRules } from './place-tag-rules.ts';
 import type { LookLevel, LookLevelInput } from './look-level.ts';
@@ -113,7 +115,7 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   map: v.exactOptional(MapSchema),
   requires: RequiresSchema,
   budgets: BudgetsSchema,
-  look: v.strictObject({ families: names, materials: v.optional(MaterialsSchema, {}), familyLooks: v.optional(FamilyLooksSchema, {}), curves: v.exactOptional(MaterialCurvesSchema), samplers: v.exactOptional(TextureSamplersSchema), post: v.exactOptional(PostStackSchema), sky: v.exactOptional(LookSkySchema), light: v.exactOptional(LookLightSchema), level: v.exactOptional(LookLevelSchema), details: v.exactOptional(LookDetailsSchema), style: v.exactOptional(LookStyleSchema), fields: v.exactOptional(WorldFieldsSchema), grade: lookGrade, clock: v.literal('engine'), day: v.optional(day), dayOverride: v.nullable(channel), keys: v.pipe(v.array(key), v.maxLength(64)) }),
+  look: v.strictObject({ families: names, materials: v.optional(MaterialsSchema, {}), familyLooks: v.optional(FamilyLooksSchema, {}), curves: v.exactOptional(MaterialCurvesSchema), samplers: v.exactOptional(TextureSamplersSchema), post: v.exactOptional(PostStackSchema), painted: v.exactOptional(PaintedWorldSchema), sky: v.exactOptional(LookSkySchema), light: v.exactOptional(LookLightSchema), level: v.exactOptional(LookLevelSchema), details: v.exactOptional(LookDetailsSchema), style: v.exactOptional(LookStyleSchema), fields: v.exactOptional(WorldFieldsSchema), grade: lookGrade, clock: v.literal('engine'), day: v.optional(day), dayOverride: v.nullable(channel), keys: v.pipe(v.array(key), v.maxLength(64)) }),
   sim: SimSchema,
   state: StateSchema,
   migrations: v.optional(MigrationsSchema, []),
@@ -230,6 +232,7 @@ export interface Shardfile {
     curves?: v.InferOutput<typeof MaterialCurvesSchema>;
     samplers?: v.InferOutput<typeof TextureSamplersSchema>;
     post?: v.InferOutput<typeof PostStackSchema>;
+    painted?: v.InferOutput<typeof PaintedWorldSchema>;
     sky?: LookSky;
     light?: LookLight;
     level?: LookLevel;
@@ -308,7 +311,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   if ((s.clientChannels?.length ?? 0) > 0 && !pageOwner && s.runtime?.binds?.includes('clientChannels') !== true) errors.push('native visual channels require their declared page or runtime owner');
   if (s.runtime?.binds?.includes('state') === true && (s.state.player.length > 0 || s.state.shared.some((field) => field.privacy !== 'host' && !(field.privacy === 'public' && field.type !== 'string' && ((s.runtime?.spawns?.bosses.length ?? 0) > 0 || retainedBoss))))) errors.push('runtime-bound state supports host fields and retained-actor numeric fields');
   const bindings = graphBindingSources(s), styleSource = styleSourceOf(s, bindings.state);
-  errors.push(...materialGraphRules(s), ...materialCurveRules(s), ...textureSamplerRules(s.look, s.files, skinLookTextureRefs(s)), ...postStackRules(s), ...lookSkyRules(s.look.sky?.graph, bindings), ...lookStyleRules(styleSource));
+  errors.push(...materialGraphRules(s), ...materialCurveRules(s), ...textureSamplerRules(s.look, s.files, skinLookTextureRefs(s)), ...postStackRules(s), ...postLoweringRules(s.look), ...lookSkyRules(s.look.sky?.graph, bindings), ...lookStyleRules(styleSource));
   const materialRefs = materialTextureRefs(s.look.materials), libraryClosure = new Set<string>();
   const libraryPending = [...s.library];
   while (libraryPending.length > 0) {
@@ -533,6 +536,7 @@ interface ShardfileRowsInputFields {
         curves?: v.InferInput<typeof MaterialCurvesSchema>;
         samplers?: v.InferInput<typeof TextureSamplersSchema>;
         post?: v.InferInput<typeof PostStackSchema>;
+        painted?: v.InferInput<typeof PaintedWorldSchema>;
         sky?: LookSkyInput;
         light?: LookLightInput;
         level?: LookLevelInput;

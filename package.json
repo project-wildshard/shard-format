@@ -93,6 +93,7 @@
     "./collectionDisplay": "./src/format/collectionDisplay.ts",
     "./colourFunction": "./src/format/colourFunction.ts",
     "./colourLowering": "./src/format/colour-lowering.ts",
+    "./postLowering": "./src/format/post-lowering.ts",
     "./colourLut": "./src/format/colourLut.ts",
     "./commonsCosts": "./src/format/commonsCosts.ts",
     "./compendiumRows": "./src/format/compendiumRows.ts",

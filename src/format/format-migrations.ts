@@ -25,6 +25,7 @@ import {
 } from './format-migration-manifest.ts'
 import { modelLibrary } from './format-migration-models.ts'
 import { spawnPosts } from './format-migration-places.ts'
+import { postGraphFile } from './format-migration-post.ts'
 import {
   dropRuntimeTrust,
   schemaSource,
@@ -43,11 +44,13 @@ import {
 } from './version.ts'
 
 /** What a migration may read and rewrite: the parsed `shard.json`, each section by name and each JSON cook mount under
- * `mounts/` by path. */
+ * `mounts/` by path. `named` (read only, HA7 lane ha7-4) is each named JSON file the runner holds, parsed, by name;
+ * a runner with no blobs leaves it out, and a step that needs it does nothing there. */
 interface MigratingShard {
   readonly index: Record<string, unknown>
   readonly sections: Map<string, unknown>
   readonly mounts: Map<string, unknown>
+  readonly named?: ReadonlyMap<string, unknown> | undefined
 }
 
 /** One step of the chain. `to` is the format version the step writes; it runs on every file below it. A repair step
@@ -97,6 +100,7 @@ const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
   hudRowsStep,
   lookStyle,
   colourFunctions,
+  postGraphFile,
   modelLibrary,
   weatherClimate,
   skyLeftovers,
