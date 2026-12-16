@@ -51,10 +51,6 @@ const STILL_SERVED: readonly string[] = [
   'quests/mill-door.json',
   'quests/native-spots.json',
   'quests/runtime.json',
-  'world/building-sites.json',
-  'world/cave-interior.json',
-  'world/crag-cave.json',
-  'world/forest-page.json',
   // Pine r37 and Driftwood r26 (models/world-scenes: Nine r21 too)
   'models/world-scenes.json',
   'people/catalogue.json',

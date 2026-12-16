@@ -205,13 +205,9 @@ test('HOST-AUDIT HA12 (lane ha12-2): the biome page, building sites and cave fil
   const cave = '@wildshard/format/caveInterior#CaveFileSchema'
   const interior = '@wildshard/format/caveInterior#CaveInteriorSchema'
   homes([
-    ['world/forest-page.json', biome],
     ['world/biome-pages/any.json', biome],
-    ['world/building-sites.json', sites],
     ['world/building-sites/any.json', sites],
-    ['world/crag-cave.json', cave],
     ['world/interior-shells/any.json', cave],
-    ['world/cave-interior.json', interior],
     ['world/interiors/any.json', interior],
   ])
   for (const name of [
