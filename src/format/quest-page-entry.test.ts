@@ -79,3 +79,10 @@ test('quest-page 0.118: the entry names no zone word', (): void => {
     expect(source.toLowerCase().includes(word), word).toBe(false)
   }
 })
+
+test('dw-quests-2 0.118: an entry whose figures name no file reads the page row', (): void => {
+  expect(
+    admits({ figures: { draws: 'gate.draws' }, reference: 'gate.ref' }),
+  ).toBe(true)
+  expect(admits({ figures: {} })).toBe(false)
+})

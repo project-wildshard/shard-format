@@ -73,7 +73,7 @@ const QuestTablePageInteractionsSchema: GenericSchema<
  *  publishes to, and the table spawns it draws on its animals and sounds, each under the owner id its moments carry. */
 interface QuestTablePageEntry {
   equipment?: { ranged: string; animals: string; sounds: string }
-  figures?: { file: string; draws: string }
+  figures?: { file?: string; draws: string }
   reference?: string
   spawns?: { id: string; spawn: string }[]
 }
@@ -84,7 +84,10 @@ const QuestTablePageEntrySchema: GenericSchema<unknown, QuestTablePageEntry> =
       equipment: exactOptional(
         strictObject({ ranged: id, animals: id, sounds: id }),
       ),
-      figures: exactOptional(strictObject({ file: label, draws: id })),
+      // HA19 (lane dw-quests-2): figures with no `file` read the page row's own rows, as a composition row's do
+      figures: exactOptional(
+        strictObject({ file: exactOptional(label), draws: id }),
+      ),
       reference: exactOptional(id),
       spawns: exactOptional(
         pipe(
