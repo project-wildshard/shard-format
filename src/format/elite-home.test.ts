@@ -11,6 +11,7 @@ import {
   eliteFeatureOf,
   parseEliteFeature,
 } from './eliteFeature.ts'
+import { OUTPUT_SECTIONS } from './outputFields.ts'
 
 import type { EncounterElite } from './eliteFeature.ts'
 import type { RangedPageRows } from './rangedPage.ts'
@@ -226,4 +227,13 @@ test('HA18 (0.119, lane pine-elites-5): a page with the shared row names no elit
   const ranged: Pick<RangedPageRows, 'elites'> = {},
     roaming: Pick<RoamingCombatRows, 'elites'> = {}
   expect([ranged, roaming]).toEqual([{}, {}])
+})
+
+test("HA18 (0.119, lane pine-elites-5): the elites row rides the encounters' section", (): void => {
+  expect(
+    OUTPUT_SECTIONS.find(
+      (row: Readonly<{ name: string }>): boolean =>
+        row.name === 'combat/encounters',
+    )?.fields,
+  ).toEqual(['encounters', 'elites'])
 })

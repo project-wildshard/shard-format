@@ -144,7 +144,8 @@ export interface PlatformSections {
   /** new (P2b): the creature strike table species programs name by id (Sky's Roc rows), `CreatureStrikeSchema` rows */
   'actors/strikes': Readonly<CreatureStrikes>;
   'combat/items': Pick<Shardfile, 'items'>;
-  'combat/encounters': Pick<Shardfile, 'encounters'>;
+  /** HA18 (0.119, lane pine-elites-5): with the shard's elites row (the rows its elite fights share) */
+  'combat/encounters': Pick<Shardfile, 'encounters' | 'elites'>;
   'combat/strikes': { readonly rows: Pick<Rows, 'strikes'> };
   'quests/quests': Pick<Shardfile, 'quests'>;
   'quests/host': Pick<Shardfile, 'questHost'>;
