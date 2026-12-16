@@ -1,22 +1,22 @@
-// HOST-AUDIT HA17 (lane ha17-5, 0.118): a native riding world's field names its environment brain, the program row
-// that stands in the `riding.environment` host's place. A field without one reads as before.
+// HOST-AUDIT HA17 (lane ha17-5, 0.118): a native riding world names its environment brain, the program row that stands
+// in the `riding.environment` host's place. A plan without one reads as before.
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { NativeAssemblySchema } from './nativeAssembly.ts'
 
-const plan = (field: object): object => ({
+const plan = (extra: object): object => ({
   kind: 'native-assembly',
   level: { speed: 1, ground: { size: 1, height: 0 } },
   terrain: { kind: 'flat' },
   navigation: 'shard',
   entries: {},
-  field,
+  ...extra,
   features: [{ host: 'riding.roster' }],
 })
 const rows = { file: 'server/field.json' }
 
-test('a field names its environment brain by any read', (): void => {
+test('a plan names its environment brain by any read', (): void => {
   for (const environment of [
     { value: { id: 'pasture' } },
     { file: 'server/groups.json', path: ['program'] },
@@ -24,15 +24,15 @@ test('a field names its environment brain by any read', (): void => {
     expect(
       safeParse(
         NativeAssemblySchema,
-        plan({ rows, pond: 'pond.bin', environment }),
+        plan({ environment }),
       ).success,
     ).toBe(true)
   }
 })
 
-test('a field without an environment brain is admitted as before', (): void => {
+test('a plan without an environment brain is admitted as before', (): void => {
   expect(
-    safeParse(NativeAssemblySchema, plan({ rows, pond: 'pond.bin' })).success,
+    safeParse(NativeAssemblySchema, plan({ field: { rows, pond: 'pond.bin' } })).success,
   ).toBe(true)
 })
 
@@ -40,7 +40,7 @@ test('an environment that is no read is refused', (): void => {
   expect(
     safeParse(
       NativeAssemblySchema,
-      plan({ rows, pond: 'pond.bin', environment: 'pasture' }),
+      plan({ environment: 'pasture' }),
     ).success,
   ).toBe(false)
 })
