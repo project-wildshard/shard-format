@@ -2168,6 +2168,50 @@
     {
       "path": "./format-chain#ha7-look-style",
       "noFileChange": "HOST-AUDIT HA7 (lane ha7-3): the step writes the same style; only its `affects` names render now that the engine reads the style (engine plan/ha7-2), so a migrated copy's cook prepares again"
+    },
+    {
+      "path": "./questRuntime#QuestTableStepRulesSchema",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm, f114 at the 0.117 merge-back): a step rules row gains an optional `decision`, and its check runs only when one is named (every signal step asked, no guards); every 0.117 row names no decision, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./quests#QuestDataSchema.stepRules[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm, f114 at the 0.117 merge-back): a step rules row gains an optional `decision`, and its check runs only when one is named (every signal step asked, no guards); every 0.117 row names no decision, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.quests.stepRules[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm, f114 at the 0.117 merge-back): a step rules row gains an optional `decision`, and its check runs only when one is named (every signal step asked, no guards); every 0.117 row names no decision, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./questRuntime#QuestTableDeathsSchema.rows[].when[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, f114 at the 0.117 merge-back): the death match's check (one of kind, variant or label) was rewritten with named valibot imports in quest-runtime-parts.ts; the same predicate on the same fields, so no admitted file changes"
+    },
+    {
+      "path": "./quests#QuestDataSchema.deaths[].rows[].when[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, f114 at the 0.117 merge-back): the death match's check (one of kind, variant or label) was rewritten with named valibot imports in quest-runtime-parts.ts; the same predicate on the same fields, so no admitted file changes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.quests.deaths[].rows[].when[]",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, f114 at the 0.117 merge-back): the death match's check (one of kind, variant or label) was rewritten with named valibot imports in quest-runtime-parts.ts; the same predicate on the same fields, so no admitted file changes"
+    },
+    {
+      "path": "./questRuntime#QuestTableInteractionsSchema.rows",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, f114 at the 0.117 merge-back): the interactions' check (each interactable id once) was rewritten with named valibot imports in quest-runtime-parts.ts; the same predicate, so no admitted file changes"
+    },
+    {
+      "path": "./quests#QuestDataSchema.interactions[].rows",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, f114 at the 0.117 merge-back): the interactions' check (each interactable id once) was rewritten with named valibot imports in quest-runtime-parts.ts; the same predicate, so no admitted file changes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.quests.interactions[].rows",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes quest-wasm-3, f114 at the 0.117 merge-back): the interactions' check (each interactable id once) was rewritten with named valibot imports in quest-runtime-parts.ts; the same predicate, so no admitted file changes"
+    },
+    {
+      "path": "./quests#QuestDataSchema.pages[].rows",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, nal-quests, f114 at the 0.117 merge-back): the composition's check also asks the assembly, discovery, hints and trader to be named at most once, by file or table row; a 0.117 page's table can name none of those, so it passes and no admitted file changes"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.quests.pages[].rows",
+      "noFileChange": "HOST-AUDIT 0.118 (lanes dw-quests-2, nal-quests, f114 at the 0.117 merge-back): the composition's check also asks the assembly, discovery, hints and trader to be named at most once, by file or table row; a 0.117 page's table can name none of those, so it passes and no admitted file changes"
     }
   ]
 }
