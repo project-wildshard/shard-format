@@ -26,7 +26,7 @@ import {
   ItemEquipmentSchema,
   ItemsSchema,
 } from './items.ts'
-import { registeredJsonContract, REGISTERED_JSON } from './registeredJson.ts'
+import { registeredJsonContract } from './registeredJson.ts'
 import { parseRows } from './rows.ts'
 import { IconRefSchema } from './ui-icons.ts'
 
@@ -309,11 +309,11 @@ test('a timed effect lasts, may tick and says how it refreshes (HD38)', (): void
 test('a held document is checked as its folder class names', (): void => {
   expect(heldClassOf('items/held/grapple/hook.json')).toBe('grapple')
   expect(heldClassOf('weapons/jian-row.json')).toBeUndefined()
-  expect(registeredJsonContract('items/held/bow/longbow.json')?.schema).toBe(
-    REGISTERED_JSON['weapons/bow-page.json'].schema,
+  expect(registeredJsonContract('items/held/bow/longbow.json')?.source).toBe(
+    '@wildshard/format/weaponProfiles#HeldBowFileSchema',
   )
-  expect(registeredJsonContract('items/held/polearm/spear.json')?.schema).toBe(
-    REGISTERED_JSON['weapons/spear.json'].schema,
+  expect(registeredJsonContract('items/held/polearm/spear.json')?.source).toBe(
+    '@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema',
   )
   expect((): unknown =>
     registeredJsonContract('items/held/crossbow/x.json'),

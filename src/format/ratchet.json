@@ -2782,8 +2782,8 @@
   },
   "src/format/platformDataSections.ts": {
    "eslint(id-length)": 1,
-   "import(consistent-type-specifier-style)": 26,
-   "import(group-exports)": 30,
+   "import(consistent-type-specifier-style)": 23,
+   "import(group-exports)": 27,
    "import(max-dependencies)": 1,
    "import(no-namespace)": 1,
    "unicorn(filename-case)": 1
@@ -3280,7 +3280,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(switch-case-braces)": 47
+   "unicorn(switch-case-braces)": 40
   },
   "src/format/returnProgramDocument.ts": {
    "eslint(id-length)": 1,

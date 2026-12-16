@@ -22,10 +22,7 @@ import type { ScenePages } from './scene-pages.ts';
 import type { PlayerLevels } from './player-levels.ts';
 import type { Senses } from './senses.ts';
 import type { HeldArmsRows } from './heldArms.ts';
-import type { HeldGearRows } from './heldGear.ts';
 import type { HeldFinishesRows } from './heldFinishes.ts';
-import type { LoadoutRows } from './loadout.ts';
-import type { HeldEquipmentRows } from './heldEquipment.ts';
 import type { CompletionRows } from './completion.ts';
 import type { Shardfile } from './shardSchema.ts';
 import type { DeclaredBodyOpsRows } from './bodySlots.ts';
@@ -78,10 +75,7 @@ export interface PlatformSections {
   /** FORMAT-PRUNE FP21: a native world's own settings, beside its family sections; it ships no plan file. */
   'server/world': ServerWorld;
   'held/arms': HeldArmsRows;
-  'held/gear': HeldGearRows;
   'held/finishes': HeldFinishesRows;
-  'held/loadout': LoadoutRows;
-  'held/equipment': HeldEquipmentRows;
   /** ONE-FORMAT OF22d1: the swept sword kit, read by a native world with no `item.swept` host. */
   'held/melee': NativeSweptPolicyRows;
   'ui/completion': CompletionRows;

@@ -1,9 +1,8 @@
 import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
-import { HeldJianDocumentSchema } from './held-jian-document.ts';
-import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } from './heldWeaponDocuments.ts';
-import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
+import { BladeDocumentSchema, PolearmDocumentSchema } from './heldWeaponDocuments.ts';
+import { HeldBowFileSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
 import { ClientRidingSessionSchema } from './riding.ts';
@@ -15,7 +14,6 @@ import { RoamingCombatSchema } from './roamingCombat.ts';
 import { FixedPracticeFileSchema } from './practiceCourseRows.ts';
 import { FixedGeometryGroupsSchema } from './islandLibrary.ts';
 import { CoverAppearanceSchema } from './coverAppearance.ts';
-import { HeldGraphCardsSchema, parseHeldSlots } from './heldArms.ts';
 import { SpecimenBookSchema } from './specimenCatalogue.ts';
 import { WeatherDocumentSchema, parseWeatherDocument } from './weatherBundle.ts';
 import { WeatherEffectsSchema, parseWeatherEffects } from './weatherEffects.ts';
@@ -257,12 +255,6 @@ function heldDocumentClass(name:string):HeldClass|undefined{
  * The private named-JSON bridge is separate until its remaining exit rows land. */
 export interface RegisteredJsonContracts {
   readonly 'actors/sheep.json':{readonly schema:typeof SpeciesActorsFileSchema;readonly source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'};
-  readonly 'weapons/bow-page.json':{readonly schema:typeof HeldBowFileSchema;readonly source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'};
-  readonly 'weapons/rifle-page.json':{readonly schema:typeof HeldFirearmPageSchema;readonly source:'@wildshard/format/weaponProfiles#HeldFirearmPageSchema'};
-  readonly 'weapons/sabre.json':{readonly schema:typeof BladeDocumentSchema;readonly source:'@wildshard/format/heldWeaponDocuments#BladeDocumentSchema'};
-  readonly 'weapons/spear.json':{readonly schema:typeof PolearmDocumentSchema;readonly source:'@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema'};
-  readonly 'held/slots.json':{readonly schema:typeof HeldSlotsDocumentSchema;readonly source:'@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema'};
-  readonly 'weapons/jian-row.json':{readonly schema:typeof HeldJianDocumentSchema;readonly source:'@wildshard/format/heldJianDocument#HeldJianDocumentSchema'};
   readonly 'sim/population-metadata.json':{readonly schema:typeof PopulationHabitatSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'};
   readonly 'sim/taming-poses.json':{readonly schema:typeof TamingPoseFileSchema;readonly source:'@wildshard/format/populationRoster#TamingPoseFileSchema'};
   readonly 'quests/discovery.json':{readonly schema:typeof AdventureContentSchema;readonly source:'@wildshard/format/questStory#AdventureContentSchema'};
@@ -278,7 +270,6 @@ export interface RegisteredJsonContracts {
 
   readonly 'geometry/fixed-kits.json':{readonly schema:typeof FixedPracticeFileSchema;readonly source:'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'};
   readonly 'models/fixed-geometry.json':{readonly schema:typeof FixedGeometryGroupsSchema;readonly source:'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'};
-  readonly 'models/held-cards.json':{readonly schema:typeof HeldGraphCardsSchema;readonly source:'@wildshard/format/heldArms#HeldGraphCardsSchema'};
   readonly 'quests/interaction-source.json':{readonly schema:typeof QuestInteractionSourceSchema;readonly source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'};
   readonly 'quests/runtime.json':{readonly schema:typeof QuestRuntimeDocumentSchema;readonly source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'};
   readonly 'quests/native-spots.json':{readonly schema:typeof NativeQuestServiceSpotsSchema;readonly source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'};
@@ -308,12 +299,6 @@ export interface RegisteredJsonContracts {
   readonly 'world/sources/bakes.json': { readonly schema: typeof SceneBakeSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' };
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
-  'weapons/bow-page.json':{schema:HeldBowFileSchema,source:'@wildshard/format/weaponProfiles#HeldBowFileSchema'},
-  'weapons/rifle-page.json':{schema:HeldFirearmPageSchema,source:'@wildshard/format/weaponProfiles#HeldFirearmPageSchema'},
-  'weapons/sabre.json':{schema:BladeDocumentSchema,source:'@wildshard/format/heldWeaponDocuments#BladeDocumentSchema'},
-  'weapons/spear.json':{schema:PolearmDocumentSchema,source:'@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema'},
-  'held/slots.json':{schema:HeldSlotsDocumentSchema,source:'@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema'},
-  'weapons/jian-row.json':{schema:HeldJianDocumentSchema,source:'@wildshard/format/heldJianDocument#HeldJianDocumentSchema'},
   'sim/population-metadata.json':{schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'},
   'sim/taming-poses.json':{schema:TamingPoseFileSchema,source:'@wildshard/format/populationRoster#TamingPoseFileSchema'},
   'quests/discovery.json':{schema:AdventureContentSchema,source:'@wildshard/format/questStory#AdventureContentSchema'},
@@ -330,7 +315,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
 
   'geometry/fixed-kits.json':{schema:FixedPracticeFileSchema,source:'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'},
   'models/fixed-geometry.json':{schema:FixedGeometryGroupsSchema,source:'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'},
-  'models/held-cards.json':{schema:HeldGraphCardsSchema,source:'@wildshard/format/heldArms#HeldGraphCardsSchema'},
   'quests/interaction-source.json':{schema:QuestInteractionSourceSchema,source:'@wildshard/format/questInteractionSource#QuestInteractionSourceSchema'},
   'quests/runtime.json':{schema:QuestRuntimeDocumentSchema,source:'@wildshard/format/questRuntime#QuestRuntimeDocumentSchema'},
   'quests/native-spots.json':{schema:NativeQuestServiceSpotsSchema,source:'@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema'},
@@ -478,12 +462,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(heldClass==='grapple'){parsePostGraphDocument(v.parse(HeldGrappleDocumentSchema,value).look.post);return;}
   if(heldClass!==undefined){v.parse(HELD_CLASS_SCHEMAS[heldClass].schema,value);return;}
   switch(name){
-    case 'weapons/bow-page.json':v.parse(HeldBowFileSchema,value);break;
-    case 'weapons/rifle-page.json':v.parse(HeldFirearmPageSchema,value);break;
-    case 'weapons/sabre.json':v.parse(BladeDocumentSchema,value);break;
-    case 'weapons/spear.json':v.parse(PolearmDocumentSchema,value);break;
-    case 'held/slots.json':v.parse(HeldSlotsDocumentSchema,value);parseHeldSlots(value);break;
-    case 'weapons/jian-row.json':parsePostGraphDocument(v.parse(HeldJianDocumentSchema,value).look.post);break;
     case 'sim/population-metadata.json':v.parse(PopulationHabitatSchema,value);break;
     case 'sim/taming-poses.json':v.parse(TamingPoseFileSchema,value);break;
     case 'quests/discovery.json':v.parse(AdventureContentSchema,value);break;
@@ -500,7 +478,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
 
     case 'geometry/fixed-kits.json':v.parse(FixedPracticeFileSchema,value);break;
     case 'models/fixed-geometry.json':v.parse(FixedGeometryGroupsSchema,value);break;
-    case 'models/held-cards.json':v.parse(HeldGraphCardsSchema,value);break;
     case 'world/sources/bakes.json':v.parse(SceneBakeSourceSchema,value);break;
     case 'world/casts.json':
     case 'world/fabric.json':parseWorldSceneWeld(value);break;

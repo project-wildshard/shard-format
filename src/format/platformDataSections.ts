@@ -15,11 +15,8 @@ import type { ServerPlan } from './server-plan.ts';
 import { SpawnScriptsSchema, type SpawnScriptRows } from './spawnScripts.ts';
 import { WorldScenesSchema, type WorldScenesSection } from './worldScenes.ts';
 import { HeldArmsSchema, type HeldArmsRows } from './heldArms.ts';
-import { LoadoutSchema, type LoadoutRows } from './loadout.ts';
 import { HeldFinishesSchema, type HeldFinishesRows } from './heldFinishes.ts';
-import { HeldGearSchema, type HeldGearRows } from './heldGear.ts';
 import * as v from 'valibot';
-import { HeldEquipmentSchema, type HeldEquipmentRows } from './heldEquipment.ts';
 import { HeldMeleeSchema } from './items.ts';
 import type { NativeSweptPolicyRows } from './items.ts';
 import { CompletionSchema, type CompletionRows } from './completion.ts';
@@ -73,10 +70,7 @@ export interface PlatformDataSections {
   /** WASM-HOST H18: what the sim reads of a body or slot, as project modules the server runs (simReadsV2.ts). */
   'sim/reads': SimReadV2Row[];
   'held/arms': HeldArmsRows;
-  'held/gear': HeldGearRows;
   'held/finishes': HeldFinishesRows;
-  'held/loadout': LoadoutRows;
-  'held/equipment': HeldEquipmentRows;
   'held/melee': NativeSweptPolicyRows;
   'ui/completion': CompletionRows;
   'sim/runtime-plan': NativeRuntimePlanData;
@@ -121,10 +115,7 @@ export const PLATFORM_DATA_SECTIONS: Readonly<{ [Name in keyof PlatformDataSecti
   'sim/modules': { schema: SimModulesSchema },
   'sim/reads': { schema: SimReadsV2Schema },
   'held/arms': { schema: HeldArmsSchema },
-  'held/gear': { schema: HeldGearSchema },
   'held/finishes': { schema: HeldFinishesSchema },
-  'held/loadout': { schema: LoadoutSchema },
-  'held/equipment': { schema: HeldEquipmentSchema },
   'held/melee': { schema: HeldMeleeSchema },
   'ui/completion': { schema: CompletionSchema },
   'sim/runtime-plan': { schema: NativeRuntimePlanSchema },
@@ -164,10 +155,7 @@ export function parsePlatformDataSection(name: 'look/keyed-sky', value: unknown)
 export function parsePlatformDataSection(name: 'client/plan', value: unknown): ClientPlan;
 export function parsePlatformDataSection(name: 'view/modules', value: unknown): ViewModuleRow[];
 export function parsePlatformDataSection(name: 'held/arms', value: unknown): HeldArmsRows;
-export function parsePlatformDataSection(name: 'held/loadout', value: unknown): LoadoutRows;
 export function parsePlatformDataSection(name: 'held/finishes', value: unknown): HeldFinishesRows;
-export function parsePlatformDataSection(name: 'held/gear', value: unknown): HeldGearRows;
-export function parsePlatformDataSection(name: 'held/equipment', value: unknown): HeldEquipmentRows;
 export function parsePlatformDataSection(name: 'actors/moves', value: unknown): ActorMoves;
 export function parsePlatformDataSection(name: 'actors/strikes', value: unknown): CreatureStrikes;
 export function parsePlatformDataSection(name: 'actors/spawn-scripts', value: unknown): SpawnScriptRows[];

@@ -49,10 +49,8 @@ describe('HA14-2: held class homes', (): void => {
     }).toThrow(ValiError)
   })
 
-  it('keeps the old names while their zones still ship them', (): void => {
-    expect(registeredJsonContract('weapons/jian-row.json').source).toBe(
-      '@wildshard/format/heldJianDocument#HeldJianDocumentSchema',
-    )
+  it('admits the old jian row name no more (the HA14 delete)', (): void => {
+    expect(registeredJsonContract('weapons/jian-row.json')).toBeUndefined()
   })
 })
 

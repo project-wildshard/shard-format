@@ -357,10 +357,7 @@
       "sunscar-dunes"
     ],
     "held/arms": ["driftwood-isle", "nine-dragon-stack"],
-    "held/equipment": ["pine-hollow"],
     "held/finishes": ["nalati-grasslands", "pine-hollow"],
-    "held/gear": ["pine-hollow"],
-    "held/loadout": ["pine-hollow"],
     "look/colour-functions": ["nalati-grasslands"],
     "look/look": [
       "brasscap-mesa",

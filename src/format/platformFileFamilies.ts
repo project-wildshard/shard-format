@@ -1,11 +1,10 @@
 import { CrowdBodySchema, SpeciesActorsFileSchema } from './speciesActorsFile.ts';
 import { QuestRuntimeDocumentSchema } from './questRuntime.ts';
 import { QuestInteractionSourceSchema } from './questInteractionSource.ts';
-import { HeldJianDocumentSchema } from './held-jian-document.ts';
 import { HeldGrappleDocumentSchema } from './heldGrappleDocument.ts';
 import { HeldFirearmDocumentSchema, HeldLauncherDocumentSchema } from './held-class-documents.ts';
-import { BladeDocumentSchema, PolearmDocumentSchema, HeldSlotsDocumentSchema } from './heldWeaponDocuments.ts';
-import { HeldBowFileSchema, HeldFirearmPageSchema } from './weaponProfiles.ts';
+import { BladeDocumentSchema, PolearmDocumentSchema } from './heldWeaponDocuments.ts';
+import { HeldBowFileSchema } from './weaponProfiles.ts';
 import { WaterWorldSchema } from './waterWorld.ts';
 import { currentSchemaSource } from './schema-source.ts';
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
@@ -25,7 +24,6 @@ import { RoamingCombatSchema } from './roamingCombat.ts';
 import { FixedPracticeFileSchema } from './practiceCourseRows.ts';
 import { FixedGeometryGroupsSchema } from './islandLibrary.ts';
 import { CoverAppearanceSchema } from './coverAppearance.ts';
-import { HeldGraphCardsSchema } from './heldArms.ts';
 import { SpecimenBookSchema } from './specimenCatalogue.ts';
 import { BakedPlacementPlanSchema } from './bakedTiles.ts';
 import { CoverCompositionSchema } from './streamedCover.ts';
@@ -130,8 +128,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/islandLibrary#FixedGeometryGroupsSchema', reader: 'src/game/models/islandLibrary.ts' },
   { pattern: /^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: SpecimenBookSchema,
     source: '@wildshard/format/specimenCatalogue#SpecimenBookSchema', reader: 'src/game/models/explorerCatalogue.ts' },
-  { pattern: /^models\/held-cards\.json$/u, schema: HeldGraphCardsSchema,
-    source: '@wildshard/format/heldArms#HeldGraphCardsSchema', reader: 'src/game/models/explorerCatalogue.ts' },
   { pattern: /^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CoverAppearanceSchema,
     source: '@wildshard/format/coverAppearance#CoverAppearanceSchema', reader: 'src/game/looks/coverAppearance.ts' },
   // G1004: Jake approved these exact complete single-user documents.
@@ -221,18 +217,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/populationEnvironment#PopulationFieldSchema', reader: 'src/game/shardfile/clientMeadow.ts' },
   { pattern: /^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: WaterWorldSchema,
     source: '@wildshard/format/waterWorld#WaterWorldSchema', reader: 'src/game/practice/registration.ts' },
-  { pattern: /^weapons\/bow-page\.json$/u, schema: HeldBowFileSchema,
-    source: '@wildshard/format/weaponProfiles#HeldBowFileSchema', reader: 'src/game/loadout/claims.ts' },
-  { pattern: /^weapons\/rifle-page\.json$/u, schema: HeldFirearmPageSchema,
-    source: '@wildshard/format/weaponProfiles#HeldFirearmPageSchema', reader: 'src/game/loadout/claims.ts' },
-  { pattern: /^weapons\/sabre\.json$/u, schema: BladeDocumentSchema,
-    source: '@wildshard/format/heldWeaponDocuments#BladeDocumentSchema', reader: 'src/game/weapons/mountedBlade.ts' },
-  { pattern: /^weapons\/spear\.json$/u, schema: PolearmDocumentSchema,
-    source: '@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema', reader: 'src/game/weapons/heldPolearm.ts' },
-  { pattern: /^held\/slots\.json$/u, schema: HeldSlotsDocumentSchema,
-    source: '@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema', reader: 'src/game/loadout/claims.ts' },
-  { pattern: /^weapons\/jian-row\.json$/u, schema: HeldJianDocumentSchema,
-    source: '@wildshard/format/heldJianDocument#HeldJianDocumentSchema', reader: 'src/game/loadout/claims.ts' },
   { pattern: /^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: HeldBowFileSchema, source: '@wildshard/format/weaponProfiles#HeldBowFileSchema', reader: 'src/game/loadout/claims.ts' }, { pattern: /^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: HeldFirearmDocumentSchema, source: '@wildshard/format/heldClassDocuments#HeldFirearmDocumentSchema', reader: 'src/game/weapons/heldEquipment.ts' },
   { pattern: /^items\/held\/launcher\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: HeldLauncherDocumentSchema, source: '@wildshard/format/heldClassDocuments#HeldLauncherDocumentSchema', reader: 'src/game/weapons/heldEquipment.ts' },
   { pattern: /^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: BladeDocumentSchema, source: '@wildshard/format/heldWeaponDocuments#BladeDocumentSchema', reader: 'src/game/weapons/mountedBlade.ts' }, { pattern: /^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$/u, schema: PolearmDocumentSchema, source: '@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema', reader: 'src/game/weapons/heldPolearm.ts' },

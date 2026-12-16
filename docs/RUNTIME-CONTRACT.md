@@ -84,10 +84,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `economy/loot` | `wildshard:economy/loot@1` | root `rows.loot` | `declaredLootPresentation` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `explore/catalogue` | `wildshard:explore/catalogue@1` | plain value | `explorerRoster` (page) | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `held/arms` | `wildshard:held/arms@1` | plain value | `HeldClaims` (page), `HeldView` (page) | driftwood-isle, nine-dragon-stack |
-| `held/equipment` | `wildshard:held/equipment@1` | plain value | `HeldEquipment` (page) | pine-hollow |
 | `held/finishes` | `wildshard:held/finishes@1` | plain value | `HeldFinishes` (page) | nalati-grasslands, pine-hollow |
-| `held/gear` | `wildshard:held/gear@1` | plain value | `heldGear` (page) | pine-hollow |
-| `held/loadout` | `wildshard:held/loadout@1` | plain value | `installHeldLoadout` (page) | pine-hollow |
 | `held/melee` | `wildshard:held/melee@1` | plain value | none: Read by a native world whose plan names no item.swept host (engine, meta ONE-FORMAT OF22d2); until then each shard's item.swept host reads its server policy file. | — |
 | `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) | — |
 | `look/look` | `wildshard:look/look@1` | root `look`, `presentation` | `shardfileLook` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
@@ -390,7 +387,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | nine-dragon-stack |
 | `^models\/fixed-geometry(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | driftwood-isle |
 | `^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | — |
-| `^models\/held-cards\.json$` | `@wildshard/format/heldArms#HeldGraphCardsSchema` | nine-dragon-stack |
 | `^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | — |
 | `^world\/baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | — |
 | `^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | driftwood-isle |
@@ -433,12 +429,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^world\/building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | — |
 | `^world\/population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | — |
 | `^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | — |
-| `^weapons\/bow-page\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | nalati-grasslands |
-| `^weapons\/rifle-page\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` | nalati-grasslands |
-| `^weapons\/sabre\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` | nalati-grasslands |
-| `^weapons\/spear\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` | nalati-grasslands |
-| `^held\/slots\.json$` | `@wildshard/format/heldWeaponDocuments#HeldSlotsDocumentSchema` | nalati-grasslands |
-| `^weapons\/jian-row\.json$` | `@wildshard/format/heldJianDocument#HeldJianDocumentSchema` | nine-dragon-stack |
 | `^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | — |
 | `^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldClassDocuments#HeldFirearmDocumentSchema` | — |
 | `^items\/held\/launcher\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldClassDocuments#HeldLauncherDocumentSchema` | — |
