@@ -112,6 +112,7 @@ const PAGE_DEPRECATIONS: readonly PageDeprecation[] = [
   pageWord('pages.grass-page', {
     kinds: ['world.meadow'],
     files: ['world/meadow.json'],
+    folders: ['world/population-fields/'],
     replacement:
       'world/pages scatter rows on a ground page (and world/water for its water)',
   }),
