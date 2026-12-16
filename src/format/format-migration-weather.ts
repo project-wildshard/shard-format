@@ -450,6 +450,13 @@ const WEATHER_FILES = new Set([
   'world/weather-fx.json',
 ])
 
+/** HOST-AUDIT HA9 (lane gaps-2): the same files under their folder families. */
+const WEATHER_FOLDERS: readonly string[] = [
+  'world/rains/',
+  'world/weather-observations/',
+  'world/weather-effects/',
+]
+
 /** Whether the index names one of the old weather files. */
 function namesWeatherFile(index: unknown): boolean {
   const files = isRecord(index) ? index['files'] : undefined
@@ -459,7 +466,10 @@ function namesWeatherFile(index: unknown): boolean {
       (row: unknown): boolean =>
         isRecord(row) &&
         typeof row['name'] === 'string' &&
-        WEATHER_FILES.has(row['name']),
+        (WEATHER_FILES.has(row['name']) ||
+          WEATHER_FOLDERS.some((folder: string): boolean =>
+            String(row['name']).startsWith(folder),
+          )),
     )
   )
 }

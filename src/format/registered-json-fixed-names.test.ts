@@ -34,13 +34,7 @@ const STILL_SERVED: readonly string[] = [
   'weapons/rifle-page.json',
   'weapons/sabre.json',
   'weapons/spear.json',
-  'world/dressing-desktop.json',
-  'world/dressing-pages/0.json',
-  'world/dressing-pages/1.json',
-  'world/dressing-phone.json',
   'world/meadow.json',
-  'world/water.json',
-  'world/weather-fx.json',
   // Nalati r24 and Pine r37
   'quests/panels.json',
   'quests/persistence.json',
@@ -61,8 +55,6 @@ const STILL_SERVED: readonly string[] = [
   'world/cave-interior.json',
   'world/crag-cave.json',
   'world/forest-page.json',
-  'world/rain.json',
-  'world/weather-observations.json',
   // Pine r37 and Driftwood r26 (models/world-scenes: Nine r21 too)
   'models/world-scenes.json',
   'people/catalogue.json',

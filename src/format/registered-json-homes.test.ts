@@ -153,17 +153,11 @@ test('HOST-AUDIT HA9, HA10, HA13 (lane gaps-2): weather, water and scatter files
   const page = '@wildshard/format/sceneDressing#SceneScatterPageSchema'
   const dressing = '@wildshard/format/sceneDressing#SceneDressingSchema'
   homes([
-    ['world/weather-fx.json', fx],
     ['world/weather-effects/any.json', fx],
-    ['world/rain.json', rain],
     ['world/rains/any.json', rain],
-    ['world/weather-observations.json', seen],
     ['world/weather-observations/any.json', seen],
-    ['world/water.json', water],
     ['world/waters/any.json', water],
-    ['world/dressing-pages/0.json', page],
     ['world/scatter-pages/any-0.json', page],
-    ['world/dressing-phone.json', dressing],
     ['world/dressings/any-phone.json', dressing],
   ])
   for (const name of [
