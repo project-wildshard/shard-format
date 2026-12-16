@@ -68,8 +68,7 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
     effects: v.pipe(v.array(v.picklist(['starter', 'finishes'])), v.maxLength(2)),
     compendiums: v.pipe(v.array(id), v.maxLength(64)),
     encounters: v.pipe(v.array(v.strictObject({ id, displayName: label, showHeadBar: v.boolean() })), v.maxLength(64)) }),
-  v.strictObject({ kind: v.literal('state.adventure'), file: label, id: v.exactOptional(id), progress: v.exactOptional(v.literal(true)) }),
-  // HOST-AUDIT HA21 (0.118): the generic successor of `state.adventure`. The saved-record policy (which `state/state`
+  // HOST-AUDIT HA21 (0.118): the generic successor of `state.adventure` (deleted). The saved-record policy (which `state/state`
   // fields hold the fight records, names, cosmetics, bond and feat counts, and their flag projections) sits in the row,
   // not in a fixed file; the records stay in the same fields, so a save does not move.
   v.strictObject({ kind: v.literal('state.records'), id: v.exactOptional(id), progress: v.exactOptional(v.literal(true)), records: AdventurePersistenceSchema }),
@@ -152,8 +151,7 @@ export interface ClientPlan { version: 1; features: ClientFeatureRow[] }
 export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'content.catalogue'; quests: boolean;
   finishes: boolean; economy?: v.InferInput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
-  displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.adventure'; file: string; id?: string;
-  progress?: true; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
+  displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
   flocks: ({ id: string; owner: string; })[]; } | { kind: 'world.updates'; rows: v.InferInput<typeof
   WorldUpdatesSchema>; } | v.InferInput<typeof DeclaredCombatTargetsSchema> | { kind: 'world.assembly'; native?:
   { groups: string; }; library?: string; catalogue?: string; farStandIn?: true; entered?: { root: string; blocks: (string)[]; };
@@ -201,8 +199,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
 export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.catalogue'; quests: boolean;
   finishes: boolean; economy?: v.InferOutput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
   (string)[]; effects: ('starter' | 'finishes')[]; compendiums: (string)[]; encounters: ({ id: string;
-  displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.adventure'; file: string; id?: string;
-  progress?: true; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
+  displayName: string; showHeadBar: boolean; })[]; } | { kind: 'state.records'; id?: string; progress?: true; records: AdventurePersistenceRows; } | { kind: 'world.grass-field'; file: string; } | { kind: 'world.ambient-life'; file: string;
   flocks: ({ id: string; owner: string; })[]; } | { kind: 'world.updates'; rows: v.InferOutput<typeof
   WorldUpdatesSchema>; } | v.InferOutput<typeof DeclaredCombatTargetsSchema> | { kind: 'world.assembly';
   native?: { groups: string; }; library?: string; catalogue?: string; farStandIn?: true; entered?: { root: string; blocks:

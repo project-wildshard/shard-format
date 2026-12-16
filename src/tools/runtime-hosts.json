@@ -404,10 +404,6 @@
       "page": ["installClientRiding"],
       "reads": []
     },
-    "state.adventure": {
-      "page": ["installClientAdventurePersistence"],
-      "reads": []
-    },
     "state.records": {
       "page": ["installClientAdventurePersistence"],
       "reads": []

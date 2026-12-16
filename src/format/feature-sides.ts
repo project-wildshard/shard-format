@@ -65,7 +65,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'quest.views': VIEW,
     'quest.world': both('places'),
     'riding.session': VIEW,
-    'state.adventure': both('saves'),
     'state.records': both('saves'),
     'strings.register': VIEW,
     'taming.entry': VIEW,

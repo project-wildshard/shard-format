@@ -244,7 +244,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `quest.views` | view | — | `installEntryQuestViews` | `world/scenes` | — |
 | `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | driftwood-isle |
 | `riding.session` | view | — | `installClientRiding` | — | nalati-grasslands |
-| `state.adventure` | both | `saves` | `installClientAdventurePersistence` | — | nalati-grasslands |
 | `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `taming.entry` | view | — | `installTamingEntry` | — | nalati-grasslands |
@@ -415,7 +414,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^directors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/directorDocument#DirectorDocumentSchema` | driftwood-isle, pine-hollow |
 | `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` | nalati-grasslands, pine-hollow |
 | `^world\/forest-weather\.json$` | `@wildshard/format/forestWeather#ForestWeatherSchema` | nalati-grasslands, pine-hollow |
-| `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` | nalati-grasslands, pine-hollow |
 | `^world\/weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` | — |
 | `^world\/rains\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` | — |
 | `^world\/weather-observations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` | — |

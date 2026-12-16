@@ -44,7 +44,7 @@ import { WorldSceneModelsSchema } from './worldSceneModels.ts';
 import { AchievementCounterDataSchema } from './achievementCounters.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { QuestPageCompositionSchema } from './questPageComposition.ts';
-import { AdventurePersistenceSchema, PosedLibrarySchema, QuestTraderSchema } from './namedJsonContracts.ts';
+import { PosedLibrarySchema, QuestTraderSchema } from './namedJsonContracts.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { QuestStorySchema, AdventureContentSchema } from './questStory.ts';
 import { ChapterDirectorSchema } from './chapterDirector.ts';
@@ -190,8 +190,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/panelTemplate#QuestPanelCatalogueSchema', reader: 'src/game/ui/dataPanels.ts' },
   { pattern: /^world\/forest-weather\.json$/u, schema: ForestWeatherSchema,
     source: '@wildshard/format/forestWeather#ForestWeatherSchema', reader: 'src/game/weather/forest.ts' },
-  { pattern: /^quests\/persistence\.json$/u, schema: AdventurePersistenceSchema,
-    source: '@wildshard/format/namedJsonContracts#AdventurePersistenceSchema', reader: 'src/game/quest/persistence.ts' },
   // G1004: Jake approved these exact complete one-user documents; not a prefix waiver.
   { pattern: /^world\/weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: WeatherEffectsSchema,
     source: '@wildshard/format/weatherEffects#WeatherEffectsSchema', reader: 'src/game/weather/forest.ts' },

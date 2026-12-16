@@ -22,7 +22,6 @@ const STILL_SERVED: readonly string[] = [
   'sim/taming-poses.json',
   // Nalati r24 and Pine r37
   'quests/panels.json',
-  'quests/persistence.json',
   'world/forest-weather.json',
   'world/weather.json',
   // Pine r37

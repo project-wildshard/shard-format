@@ -632,7 +632,7 @@
    "typescript(explicit-function-return-type)": 24,
    "typescript(prefer-readonly-parameter-types)": 22,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 112,
+   "unicorn(max-nested-calls)": 111,
    "unicorn(no-nested-ternary)": 1
   },
   "src/format/clientScripts.ts": {
@@ -3280,7 +3280,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(switch-case-braces)": 40
+   "unicorn(switch-case-braces)": 39
   },
   "src/format/returnProgramDocument.ts": {
    "eslint(id-length)": 1,

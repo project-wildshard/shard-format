@@ -1275,7 +1275,6 @@
     "quest.spawns": ["pine-hollow"],
     "quest.world": ["driftwood-isle"],
     "riding.session": ["nalati-grasslands"],
-    "state.adventure": ["nalati-grasslands"],
     "strings.register": [
       "driftwood-isle",
       "far-reach",

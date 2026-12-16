@@ -2276,6 +2276,14 @@
     {
       "path": "./stealth#StealthSourcesSchema",
       "deprecation": "senses.stealth"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=state_adventure",
+      "deprecation": "saves.zone-lists"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=state_adventure",
+      "deprecation": "saves.zone-lists"
     }
   ]
 }

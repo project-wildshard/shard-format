@@ -41,7 +41,6 @@ const TABLE: readonly Primitive[] = [
       'audio.scene',
       'player.enter',
       'bag.finds',
-      'state.adventure',
       'state.records',
     ],
   },

@@ -207,7 +207,7 @@ shard starts to use also leaves the count.
   `quests/hints`, `quests/interaction-source`, `quests/carried`,
   `quests/chapters`, `quests/content`, `quests/finds`.
 - **HA20** (S33): kind `stealth.entry` (deleted, lane ha20: `play.entry`); section `player/stealth` (deleted, lane ha20-2: `actors/senses`).
-- **HA21** or **HA29** (S45): kind `state.adventure`.
+- **HA21** or **HA29** (S45): kind `state.adventure` (deleted, lane ha21: `state.records`).
 - **HA30** (S30): kind `held.cosmetics`.
 - **KEEP candidates**, generic in shape with one user today (SILLY-LIST
   "Checked and found generic"): kinds `portal.ride` (S47) and

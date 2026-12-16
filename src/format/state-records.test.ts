@@ -48,8 +48,15 @@ test('a records row refuses a file, an unknown record and a bad policy', (): voi
   }
 })
 
-test('a records row is the saves host on both sides, as state.adventure was', (): void => {
-  expect(clientFeatureSide('state.records')).toEqual(
-    clientFeatureSide('state.adventure'),
-  )
+test('a records row is the saves host on both sides; state.adventure is deleted', (): void => {
+  expect(clientFeatureSide('state.records')).toEqual({
+    server: 'saves',
+    side: 'both',
+  })
+  expect((): unknown =>
+    parseClientPlan({
+      version: 1,
+      features: [{ kind: 'state.adventure', file: 'quests/persistence.json' }],
+    }),
+  ).toThrow()
 })
