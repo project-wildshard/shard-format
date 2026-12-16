@@ -1342,7 +1342,6 @@
     "quest.kill-steps": ["driftwood-isle"],
     "riding.elites": ["nalati-grasslands"],
     "riding.elites-ready": ["nalati-grasslands"],
-    "riding.hunt": ["nalati-grasslands"],
     "riding.roster": ["nalati-grasslands"]
   },
   "families": {

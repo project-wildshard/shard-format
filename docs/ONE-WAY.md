@@ -189,7 +189,8 @@ shard starts to use also leaves the count.
 - **HA17** (S1, S63): hosts `riding.roster` (`riding.trample` and
   `riding.environment` deleted: the plan's `environment` brain;
   `riding.groups` deleted: the plan's `groups` runner), `riding.elites`,
-  `riding.hunt`, `riding.elites-ready`; section `server/riding`
+  `riding.elites-ready` (`riding.hunt` deleted: the plan's `hunt`);
+  section `server/riding`
   (kinds `riding.session`, `taming.entry` and families
   `riding/session`, `riding/mounted-figure`, `sim/taming-poses`
   deleted: the species `mount` session carries them).

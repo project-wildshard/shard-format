@@ -67,7 +67,11 @@ test("HOST-AUDIT HA17 (lane ha17-5): riding.environment is no host; the environm
       features: [
         {
           host: 'riding.environment',
-          wind: { strength: 0.5 },
+          wind: Object.fromEntries([
+            ['x', -0.8],
+            ['z', 0.6],
+            ['strength', 0.5],
+          ]),
           flatten: 0.85,
         },
       ],

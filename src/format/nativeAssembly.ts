@@ -31,7 +31,6 @@ export type NativeAssemblyFeature =
   | { host: 'population.spawn-script'; id: string }
   | { host: 'riding.roster' }
   | { host: 'riding.elites'; rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
-  | { host: 'riding.hunt'; config: NativeAssemblyRead }
   | { host: 'riding.taming'; rows: NativeAssemblyRead; poses: NativeAssemblyRead; pose: NativeAssemblyRead }
   | { host: 'grapple'; mode: string; profile: NativeAssemblyRead; hooks: NativeAssemblyRead; guard: string; rise?: boolean }
   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
@@ -149,7 +148,6 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
   v.strictObject({ host: v.literal('riding.roster') }),
   v.strictObject({ host: v.literal('riding.elites'), rows: read, strikes: read, conditions, projected: number }),
-  v.strictObject({ host: v.literal('riding.hunt'), config: read }),
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),
   v.strictObject({ host: v.literal('grapple'), mode: key, profile: read, hooks: read, guard: key, rise: v.exactOptional(flag) }),
   v.strictObject({ host: v.literal('portal.ride'), step: key, rows: read }),

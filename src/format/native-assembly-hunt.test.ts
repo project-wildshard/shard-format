@@ -4,7 +4,7 @@
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { NativeAssemblySchema } from './nativeAssembly.ts'
+import { NativeAssemblySchema, parseNativeAssembly } from './nativeAssembly.ts'
 import { ServerWorldSchema } from './server-world.ts'
 
 const plan = (extra: object): object => ({
@@ -57,4 +57,13 @@ test('server/world carries the hunt', (): void => {
   expect(
     safeParse(ServerWorldSchema, { ...world, hunt: 'pasture' }).success,
   ).toBe(false)
+})
+
+test("HOST-AUDIT HA17 (lane ha17-8): riding.hunt is no host; the hunt is the plan's", (): void => {
+  expect((): unknown =>
+    parseNativeAssembly({
+      ...plan({}),
+      features: [{ host: 'riding.hunt', config: hunt.config }],
+    }),
+  ).toThrow(/riding\.hunt/u)
 })
