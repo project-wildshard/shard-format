@@ -396,12 +396,12 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
 | `^(?:actors\/wildlife\|actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
-| `^combat\/roaming\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | pine-hollow |
+| `^combat\/(?:roaming\|roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |
 | `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | pine-hollow |
-| `^combat\/room-entry\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | nalati-grasslands |
-| `^combat\/timed-encounters\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | nalati-grasslands |
-| `^combat\/titan-fight\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | nalati-grasslands |
-| `^combat\/titan-geometry\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | nalati-grasslands |
+| `^combat\/(?:room-entry\|rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | — |
+| `^combat\/(?:timed-encounters\|schedules\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | — |
+| `^combat\/(?:titan-fight\|fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | — |
+| `^combat\/(?:titan-geometry\|fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | — |
 | `^models\/(?:cloud-specimen\|cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | nalati-grasslands |
 | `^riding\/mounted-figure\.json$` | `@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema` | nalati-grasslands |
 | `^riding\/session\.json$` | `@wildshard/format/riding#ClientRidingSessionSchema` | nalati-grasslands |

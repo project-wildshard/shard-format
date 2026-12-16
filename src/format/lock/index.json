@@ -204,6 +204,7 @@
   "./encounterBrain#brainFrame": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounterBrain#brainProgramErrors": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounterBrain#brainStrikeErrors": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./encounterStand#encounterStandsApart": "function: behaviour, not a shape (its schema inputs are locked)",
   "./encounters#encounterRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./engine-floor#engineFloorRefusal": "function: behaviour, not a shape (its schema inputs are locked)",
   "./engineMusic#engineMusicSlots": "function: behaviour, not a shape (its schema inputs are locked)",
