@@ -4,6 +4,7 @@ import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { NativeAssemblySchema } from './nativeAssembly.ts'
+import { ServerWorldSchema } from './server-world.ts'
 
 const plan = (extra: object): object => ({
   kind: 'native-assembly',
@@ -43,4 +44,16 @@ test('an environment that is no read is refused', (): void => {
       plan({ environment: 'pasture' }),
     ).success,
   ).toBe(false)
+})
+
+test('the server/world section carries the environment brain', (): void => {
+  const world = {
+    version: 1,
+    level: { speed: 1 },
+    terrain: { kind: 'flat' },
+    navigation: 'shard',
+    entries: {},
+  }
+  expect(safeParse(ServerWorldSchema, { ...world, environment: { value: { id: 'pasture' } } }).success).toBe(true)
+  expect(safeParse(ServerWorldSchema, { ...world, environment: 'pasture' }).success).toBe(false)
 })

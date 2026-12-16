@@ -32,6 +32,8 @@ interface ServerWorld {
   readonly entries: Settings
   readonly boot?: Settings
   readonly field?: Settings
+  /** HOST-AUDIT HA17 (0.118): the environment brain's program row (nativeAssembly.ts `environment`). */
+  readonly environment?: Settings
 }
 
 const SettingsSchema = looseObject({})
@@ -51,6 +53,7 @@ const ServerWorldSchema: GenericSchema<unknown, ServerWorld> = strictObject({
   entries: SettingsSchema,
   boot: exactOptional(SettingsSchema),
   field: exactOptional(SettingsSchema),
+  environment: exactOptional(SettingsSchema),
 })
 
 export { type ServerWorld, ServerWorldSchema }
