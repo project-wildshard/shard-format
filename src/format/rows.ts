@@ -19,6 +19,8 @@ import { creatureSizeRules } from './creature-sizes.ts';
 import { SKIN_CLIPS_RECIPE, SkinClipMapSchema } from './skins.ts';
 import type { SkinClipMap } from './skins.ts';
 import { WeatherClimateSchema } from './weather-climate.ts';
+import { SpeciesSchema } from './speciesPrograms.ts';
+import type { SpeciesData, SpeciesDataInput } from './speciesPrograms.ts';
 import type { WeatherClimate } from './weather-climate.ts';
 
 const id = v.pipe(v.string(), v.regex(/^[a-z][a-zA-Z0-9.:-]*$/u), v.maxLength(128));
@@ -134,7 +136,10 @@ const species = v.strictObject({ ...SPECIES_PARTS, id, kind: id, label: text, ca
   abilities: v.exactOptional(abilities), presentation: v.exactOptional(CreaturePresentationSchema), mount: v.exactOptional(CreatureMountSchema),
   attackable: v.exactOptional(CreatureAttackableSchema),
   // ONE-FORMAT OF30: a declared species may carry its view projection (Nalati's balbal guest), so no species programme holds it
-  projection: v.exactOptional(ActorProjectionV2Schema) });
+  projection: v.exactOptional(ActorProjectionV2Schema),
+  // HOST-AUDIT HA15 (0.119): the kind's sim record (the species program's row), so a world raises a body its population
+  // never boots (an encounter's riders, an arena guest) from the row, where a shard shipped its own species book
+  sim: v.exactOptional(SpeciesSchema) });
 const parameter = v.union([finite, v.boolean(), text, v.pipe(v.array(finite), v.maxLength(16))]);
 const animationParameters = v.record(id, parameter);
 const lookAnimation = v.strictObject({
@@ -172,6 +177,8 @@ function rowRules(rows: ShardRows): string[] {
   const speciesIds = new Set(rows.species.map((s) => s.id));
   errors.push(...strikeDebrisCatalogueRules(rows), ...creatureSizeRules(rows.species), ...creatureMountRules(rows.species));
   for (const s of rows.species) if (new Set(s.variants.map((r) => r.id)).size !== s.variants.length || s.variants.some((r) => r.scale[1] > 10)) errors.push('species variants');
+  // HA15: a row's sim record is its own kind's, and every variant it raises is one the row declares
+  for (const s of rows.species) if (s.sim !== undefined && (s.sim.kind !== s.kind || [...s.sim.variants, ...s.sim.spawnOnly ?? []].some((r) => !s.variants.some((own) => own.id === r.id)))) errors.push(`species sim: ${s.id}`);
   const strikeIds = new Set<string>();
   for (const strikeRow of rows.strikes) { strikeIds.add(strikeRow.id); }
   const lookIds = new Set<string>();
@@ -217,10 +224,10 @@ interface ShardRowsInput { strikes: (StrikeRowsInput)[]; weather: (({ id: string
 // oxlint-disable-next-line typescript/consistent-type-definitions -- Object.values needs the original implicit dictionary contract for row validation.
 type ShardRows = { strikes: (StrikeRows)[]; weather: (({ id: string; states: ({ id: string; next: string; length: [number, number]; first?: [number, number]; numbers: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; })[]; initial: { overcast: number; rain: number; wet: number; wind: number; fog: number; }; soak: number; dry: number; seed?: number; modes: ({ id: string; hold: (string) | null; at: number; dry: boolean; })[]; climate?: WeatherClimate; }) | ({ id: string; program: string; }))[]; days: ({ id: string; units: 'hour' | 'phase'; start: number; dayFraction?: number; pauseOnPin?: boolean; times?: Record<string, number>; mode?: DayMode; rate?: number; ease?: number; night?: DayPhase[]; path?: DayPath; sky?: DaySky; schedule: ({ phase: 'dawn' | 'day' | 'golden' | 'dusk' | 'night'; from: number; to: number; minutes: number; })[]; sun: { maxElevation: number; azimuthOffset: number; }; fixed: { midday: number; golden: number; sunset: number; night: number; }; presets: { dawn: number; noon: number; dusk: number; night: number; }; })[]; species: SpeciesRow[]; looks: ({ id: string; species: string; recipe: string; material: (string) | null; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; animation: { recipe: string; parameters: Record<string, (number) | (boolean) | (string) | ((number)[])>; clipMap?: SkinClipMap; }; })[]; compendiums: (({ id: string; className: string; title: string; tabs: ({ id: string; label: string; })[]; stamp: string; stats: ({ label: string; value: string; })[]; entries: ({ id: string; kind: 'species'; tab: string; name: string; notes: string; sketch: string; species: string; })[]; }) | (v.InferOutput<typeof JournalRowSchema>))[]; loot: (({ id: string; gear: 'purse.coins'; finds: null; marks: null; charted: boolean; chime: string; economy?: v.InferOutput<typeof LootEconomySchema>; }) | ({ id: string; economy: v.InferOutput<typeof BarterEconomySchema>; }))[]; };
 
-type SpeciesRowInput = Omit<SpeciesRow, "abilities" | "mount"> & { abilities?: CreatureAbilityInput[]; mount?: CreatureMountInput };
+type SpeciesRowInput = Omit<SpeciesRow, "abilities" | "mount" | "sim"> & { abilities?: CreatureAbilityInput[]; mount?: CreatureMountInput; sim?: SpeciesDataInput };
 
 /** A species keeps its old fields, with optional explicit creature layers. */
-interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
+interface SpeciesRow extends CreatureLayers, SpeciesParts { capExempt?: boolean; projection?: ActorProjectionV2Rows; sim?: SpeciesData; harvest?: HarvestDrop[]; harvestTime?: HarvestTime; id: string; kind: string; label: string; aggressive: boolean; lockable: boolean; dims: { bodyY: number; bodyHalfLen: number; bodyRadius: number; headRadius: number; legLen: number; feet: ([number, number])[]; halfWidth: number; capsuleAxis?: 'y' | 'z'; }; flight?: { altitude: number; above?: 'ground' | 'world'; climbRate: number; diveRate: number; lockRange?: number; bank?: number; }; variants: ({ id: string; label: string; rarity: 'common' | 'uncommon' | 'rare' | 'legendary'; weight: number; scale: [number, number]; hp: number; mods: { speed: number; chargeDist: number; damageTaken: number; chargeDamage: number; relentless: boolean; }; })[]; }
 
 export { rowRules, RowsSchema, parseRows };
 export type { StrikeRowsInput, StrikeRows, ShardRowsInput, ShardRows, SpeciesRow };
