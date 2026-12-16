@@ -59,13 +59,16 @@ describe('runtime contract lists', (): void => {
   it('reads every list it publishes', (): void => {
     // HOST-AUDIT HA11 (lane dw-books, 0.117): models/baked-blocks and models/displays
     // HOST-AUDIT deletes (f114-deletes), sections gone: look/colour-functions, look/toon, models/island-library, collections/displays, server/quest, held/equipment, held/gear, held/loadout, player/stealth, server/riding
-    assert.equal(sectionNames().length, 78)
+    // D32 (lane enc-home): server/boss and server/patrol (an encounter row's stand holds each fight's host)
+    assert.equal(sectionNames().length, 76)
     // HOST-AUDIT HA13, HA20, HA21 (0.118): world.grass-field, play.entry, state.records
     // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow, world.dressing, world.bind-sets, world.baked, look.painterly, stealth.entry, state.adventure, riding.session, taming.entry, elite.construct, elite.entry, timed.encounters, population.wildlife
+    // D32: arena-room.entry keeps its feature side (the engine derives it from the arena stand's page, as D20 did)
     assert.equal(clientPlanKinds().length, 45)
     // HOST-AUDIT deletes (f114-deletes), hosts gone: riding.trample, riding.environment, riding.groups, riding.hunt, riding.elites, riding.elites-ready, riding.roster
     // D29: quest.chapter and quest.kill-steps go
-    assert.equal(nativeAssemblyHosts().length, 30)
+    // D32: boss.arena, boss.open-arena, boss.ground and encounter.patrol go
+    assert.equal(nativeAssemblyHosts().length, 26)
     assert.deepEqual(runtimePlanKinds(), ['held-melee'])
     assert.equal(assemblyStages().length, 18)
     assert.ok(fileFamilies().length > 0)
