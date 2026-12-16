@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.119.0 (2026-12-16)
+
+- A species row can carry its sim program and name its look book, and a look book can hold its bones.
+- The camps can declare their page herd, with its crowd body in a look/crowd-bodies folder.
+- Elites are named at the plan's top and in encounters, and their last rows have a home.
+- Population tables and habitats live in actors/populations and world/habitats folders.
+- A patrol row's actors may be left out.
+
 ## v0.118.0 (2026-12-16)
 
 - Quest pages, chapter views and the server's quest row read their files as table rows.
