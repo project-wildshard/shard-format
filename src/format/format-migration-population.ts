@@ -80,7 +80,7 @@ const POPULATION_DEPRECATIONS: readonly PopulationDeprecation[] = [
     path: 'the one-zone population named files: rosters, elites, shelters, wildlife and herds, placement, returns, habitat and population config (HOST-AUDIT HA15, G8)',
     since: CURRENT,
     replacement:
-      'actors/creatures camps (an area, a species, a count, conditions, respawn and leash) and population (seed, slots, the attack budget, a minimum wind-up)',
+      'actors/creatures camps (an area, a species, a count, conditions, respawn and leash), population (seed, slots, the attack budget, a minimum wind-up) and schedule (the body scheduler: the hunt bands of a roster file)',
     migration: undefined,
     uses: (shard: Readonly<{ index: unknown }>): boolean => {
       const { index } = shard
