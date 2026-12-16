@@ -5352,7 +5352,6 @@
   "src/format/scaledPost.ts",
   "src/format/scaledPostContract.ts",
   "src/format/scene-dressing-declarations.test.ts",
-  "src/format/scene-pages.test.ts",
   "src/format/scene-population-declarations.test.ts",
   "src/format/scene-scatter-pose.test.ts",
   "src/format/sceneBuffers.ts",

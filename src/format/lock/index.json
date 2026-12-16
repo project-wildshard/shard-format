@@ -1,5 +1,5 @@
 {
- "chainId": "0c087434d898607c4aa81543c5e10eb72f67cf35f5c6f0a56949e13e73fd7450",
+ "chainId": "3bfcb81649cd7f9fff84110365c13442d72dcadbce926e1873f70ae9b038d316",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -109,6 +109,7 @@
   "./colliders#poseOf": "function: behaviour, not a shape (its schema inputs are locked)",
   "./colliders#readColliderRows": "function: behaviour, not a shape (its schema inputs are locked)",
   "./colourFunction#parseColourFunction": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./colourLowering#loweredColourFunction": "function: behaviour, not a shape (its schema inputs are locked)",
   "./commonsCosts#assertCommonsCosts": "function: behaviour, not a shape (its schema inputs are locked)",
   "./compendiumRows#journalImageRefs": "function: behaviour, not a shape (its schema inputs are locked)",
   "./compendiumRows#journalRowRules": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -527,6 +528,9 @@
   "./portalLinkAssets#portalLinkRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./postGraphDocument#parsePostGraphDocument": "function: behaviour, not a shape (its schema inputs are locked)",
   "./postGraphLook#postGraphIdentityTransforms": "not plain data: a class instance or a record holding functions",
+  "./postLowering#postLookOf": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./postLowering#postLookRows": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./postLowering#postLoweringRules": "function: behaviour, not a shape (its schema inputs are locked)",
   "./postStack#postPairRefusal": "function: behaviour, not a shape (its schema inputs are locked)",
   "./postStack#postStackCost": "function: behaviour, not a shape (its schema inputs are locked)",
   "./postStack#postStackRules": "function: behaviour, not a shape (its schema inputs are locked)",

@@ -272,6 +272,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | driftwood-isle |
 | `world.paths` | both | `collision` | `installClientPathRamps` | — | driftwood-isle, nalati-grasslands |
 | `world.runtime-hooks` | both | `fallFloor` | `installClientRuntimeHooks` | — | driftwood-isle, nine-dragon-stack |
+| `world.scene-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | — |
 | `world.scenes` | both | `collision` | `StreamingCamera`, `cameraCone`, `followResidentTiles`, `installWorldScenes`, `noteTileBytes`, `productTileRing`, `residentTiles` | `world/scenes` | 4 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `world.sets` | view | — | `installClientPlaceSets` | — | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
 | `world.updates` | view | — | `installWorldUpdates` | `look/toon` | 19 of 27 (driftwood-isle, nalati-grasslands, open-plot-alien-plain …) |
