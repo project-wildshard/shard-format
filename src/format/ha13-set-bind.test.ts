@@ -33,16 +33,21 @@ test('world.sets takes an optional bind with the binding fields', (): void => {
       bind: questless,
     }),
   ).toEqual({ kind: 'world.sets', rows: [set], bind: questless })
-  expect(parse(ClientFeatureSchema, { kind: 'world.sets', rows: [set] })).toEqual(
-    { kind: 'world.sets', rows: [set] },
-  )
+  expect(
+    parse(ClientFeatureSchema, { kind: 'world.sets', rows: [set] }),
+  ).toEqual({ kind: 'world.sets', rows: [set] })
 })
 
 test('a bind keeps the binding row bounds', (): void => {
   const refused = (value: unknown): boolean =>
-    !safeParse(ClientFeatureSchema, { kind: 'world.sets', rows: [set], bind: value })
-      .success
-  expect(refused({ ...bind, groups: [...bind.groups, ...bind.groups] })).toBe(true)
+    !safeParse(ClientFeatureSchema, {
+      kind: 'world.sets',
+      rows: [set],
+      bind: value,
+    }).success
+  expect(refused({ ...bind, groups: [...bind.groups, ...bind.groups] })).toBe(
+    true,
+  )
   expect(refused({ ...bind, placed: ['Bad name'] })).toBe(true)
   expect(refused({ ...bind, extra: true })).toBe(true)
   expect(refused({ groups: [] })).toBe(true)

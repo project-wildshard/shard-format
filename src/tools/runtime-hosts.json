@@ -385,6 +385,10 @@
       "page": ["installClientPageLife"],
       "reads": []
     },
+    "play.entry": {
+      "page": ["installClientPlayEntry"],
+      "reads": []
+    },
     "player.enter": {
       "page": ["enterClientPlayer", "installClientPlayerEnter"],
       "reads": []
@@ -438,6 +442,10 @@
       "reads": []
     },
     "state.adventure": {
+      "page": ["installClientAdventurePersistence"],
+      "reads": []
+    },
+    "state.records": {
       "page": ["installClientAdventurePersistence"],
       "reads": []
     },

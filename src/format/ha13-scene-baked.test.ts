@@ -18,7 +18,10 @@ const row = {
   lightmaps: [
     {
       param: 'bounce',
-      source: { phone: { file: 'world/lm-phone.ktx2' }, desktop: { file: 'world/lm-desktop.ktx2' } },
+      source: {
+        phone: { file: 'world/lm-phone.ktx2' },
+        desktop: { file: 'world/lm-desktop.ktx2' },
+      },
       channel: 1,
       anisotropy: 4,
     },
@@ -26,10 +29,18 @@ const row = {
   sun: null,
   instances: null,
 }
-const scenes = (extra: object): unknown => ({ version: 1, libraries: [], materials: [], steps: [], ...extra })
+const scenes = (extra: object): unknown => ({
+  version: 1,
+  libraries: [],
+  materials: [],
+  steps: [],
+  ...extra,
+})
 
 test('world/scenes takes baked tile rows, unique and at most four', (): void => {
-  expect(parseWorldScenes(scenes({ bakedTiles: [row] })).bakedTiles).toEqual([row])
+  expect(parseWorldScenes(scenes({ bakedTiles: [row] })).bakedTiles).toEqual([
+    row,
+  ])
   expect(parseWorldScenes(scenes({})).bakedTiles).toBeUndefined()
   const refused = (bakedTiles: unknown): boolean => {
     try {
@@ -45,20 +56,31 @@ test('world/scenes takes baked tile rows, unique and at most four', (): void => 
 })
 
 function inactive(tier: 'phone' | 'desktop'): ReadonlySet<string> {
-  const files = ['world/isle.glb', 'world/lm-phone.ktx2', 'world/lm-desktop.ktx2'].map((path, i) => ({
+  const files = [
+    'world/isle.glb',
+    'world/lm-phone.ktx2',
+    'world/lm-desktop.ktx2',
+  ].map((path, i) => ({
     hash: `h${i}`,
     path: `blobs/${i}`,
     name: path,
   }))
   const source = {
     identity: { slug: 'one' },
-    files: files.map(file => ({ hash: file.hash, kind: 'binary', decoded: 1, dependencies: [] })),
+    files: files.map(file => ({
+      hash: file.hash,
+      kind: 'binary',
+      decoded: 1,
+      dependencies: [],
+    })),
     critical: [],
     rows: {},
   }
   const descriptor = {
     index: { files },
-    sections: new Map<string, unknown>([['world/scenes', scenes({ bakedTiles: [row] })]]),
+    sections: new Map<string, unknown>([
+      ['world/scenes', scenes({ bakedTiles: [row] })],
+    ]),
   }
   const steps = tierLibrarySteps(source as never, tier, descriptor as never)
   for (;;) {

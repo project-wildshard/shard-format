@@ -70,7 +70,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `actors/moves` | `wildshard:actors/moves@1` | plain value | `ActorMoveRunner` (server), `parseActorMoves` (shard-format) | 6 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `actors/npcs` | `wildshard:actors/npcs@1` | root `questNpcs` | `installDeclaredQuestHost` (server) | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
 | `actors/return-scripts` | `wildshard:actors/return-scripts@1` | plain value | `ReturnProgram` (both), `parseDecisionScripts` (shard-format) | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
-| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down. | — |
+| `actors/senses` | `wildshard:actors/senses@1` | plain value | none: HOST-AUDIT HA20 (G14): read by the engine's senses host (species hearing, close range, alert and lose timers, cover the player hides in, stance, noise, ambush, safe volumes that bar or push foes) and the page's crouch answer and touch crouch disc (`crouchDisc`). On a product with `actors/senses` the old `player/stealth` host stands down. | nalati-grasslands |
 | `actors/spawn-scripts` | `wildshard:actors/spawn-scripts@1` | plain value | `SpawnScript` (server), `parseSpawnScript` (shard-format) | nalati-grasslands, pine-hollow |
 | `actors/spawns` | `wildshard:actors/spawns@1` | root `runtime.spawns` | `installDeclaredBrains` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
 | `actors/species` | `wildshard:actors/species@1` | root `rows.species` | `speciesResolver` (server), `clientSpeciesLooks` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
@@ -91,7 +91,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `held/loadout` | `wildshard:held/loadout@1` | plain value | `installHeldLoadout` (page) | pine-hollow |
 | `held/melee` | `wildshard:held/melee@1` | plain value | none: Read by a native world whose plan names no item.swept host (engine, meta ONE-FORMAT OF22d2); until then each shard's item.swept host reads its server policy file. | — |
 | `look/colour-functions` | `wildshard:look/colour-functions@1` | plain value | `materialColourGraph` (page) | nalati-grasslands |
-| `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) | pine-hollow |
+| `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) | — |
 | `look/look` | `wildshard:look/look@1` | root `look`, `presentation` | `shardfileLook` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `look/map` | `wildshard:look/map@1` | root `map` | `reserveMapImage` (page) | 23 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `look/materials` | `wildshard:look/materials@1` | root `rows.looks` | `clientMaterials` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
@@ -136,14 +136,14 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/days` | `wildshard:world/days@1` | root `rows.days` | `declaredDay` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/edge` | `wildshard:world/edge@1` | root `edge`, `entryways`, `edgeObservations` | `createPortalTraversal` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/movers` | `wildshard:world/movers@1` | root `movers` | `createComposedMoverHost` (server), `installClientMoverOwners` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
-| `world/native-collision` | `wildshard:world/native-collision@1` | plain value | none: HOST-AUDIT HA11: a native world's collision bake (floor and solids), read by its server world's bake (bake.rows names it). | — |
+| `world/native-collision` | `wildshard:world/native-collision@1` | plain value | none: HOST-AUDIT HA11: a native world's collision bake (floor and solids), read by its server world's bake (bake.rows names it). | pine-hollow |
 | `world/navigation` | `wildshard:world/navigation@1` | root `navigation` | `installProductNavigation` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/pages` | `wildshard:world/pages@1` | plain value | none: HOST-AUDIT HA12 and HA13 (G1): read by the engine's page path (layers in one column, interiors with their own light and muted weather, roof cover, backdrop pages never collided, shadow flags by tag, scatter and lamp maps designed) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
-| `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. | pine-hollow |
+| `world/physics` | `wildshard:world/physics@1` | plain value | none: Handed to the runtime's explicitly imported native host. | — |
 | `world/props` | `wildshard:world/props@1` | root `props` | `propColliderDescriptors` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/scenes` | `wildshard:world/scenes@1` | plain value | `installWorldScenes` (page) | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `world/spawn` | `wildshard:world/spawn@1` | root `spawn` | none: Level admission metadata. | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
-| `world/tags` | `wildshard:world/tags@1` | plain value | none: HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them. | pine-hollow |
+| `world/tags` | `wildshard:world/tags@1` | plain value | none: HOST-AUDIT HA8 (G12): read by the engine's tag query once its reader lands (the E step); until then admission checks the tags and nothing else reads them. | nalati-grasslands, pine-hollow |
 | `world/targets` | `wildshard:world/targets@1` | plain value | `WorldTargetHost` (both) | 5 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/terrain` | `wildshard:world/terrain@1` | root `terrain`, `nativeGround` | `clientGround` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/tiles` | `wildshard:world/tiles@1` | root `tiles`, `far`, `near`, `ring` | `clientTileViews` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
@@ -151,7 +151,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `world/trees` | `wildshard:world/trees@1` | plain value | `productTreeSet` (page), `placeForestPageModels` (page) | nalati-grasslands, pine-hollow |
 | `world/vehicles` | `wildshard:world/vehicles@1` | plain value | none: Read by the vehicle runtime (meta MIRROR-SALT-ZONE MSZ6 to MSZ9); until then the engine runs each dock as its steer carry (`vehicleCarryMovers`). | mirror-salt |
 | `world/water` | `wildshard:world/water@1` | root `water`, `falls` | `installClientWater` (page), `shardfileWater` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
-| `world/waypoints` | `wildshard:world/waypoints@1` | plain value | none: HOST-AUDIT HA29 (G26, G21): read by the engine's one placement path (respawn, checkpoints, travel, the saved place) once its reader lands (the E step); until then admission checks the posts and nothing else reads them. | 25 of 27 (driftwood-isle, far-reach, glowfen …) |
+| `world/waypoints` | `wildshard:world/waypoints@1` | plain value | none: HOST-AUDIT HA29 (G26, G21): read by the engine's one placement path (respawn, checkpoints, travel, the saved place) once its reader lands (the E step); until then admission checks the posts and nothing else reads them. | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `world/weather` | `wildshard:world/weather@1` | root `rows.weather` | `declaredWeather` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 <!-- /generated:sections -->
 
@@ -223,7 +223,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `arena-room.entry` | view | — | `installArenaRoomEntry` | — | nalati-grasslands |
 | `audio.cues` | view | — | `installClientCues` | `world/scenes` | far-reach, nalati-grasslands, pine-hollow |
 | `audio.scene` | view | — | `enterClientAudioScene`, `installClientAudioScene` | — | 19 of 27 (nalati-grasslands, nine-dragon-stack, open-plot-alien-plain …) |
-| `bag.finds` | view | — | `installClientFinds` | — | nalati-grasslands |
+| `bag.finds` | view | — | `installClientFinds` | — | — |
 | `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` | far-reach, sunscar-dunes |
 | `combat.targets` | both | `heldArms` | `installCombatTargets` | — | — |
 | `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` | driftwood-isle, nalati-grasslands, pine-hollow |
@@ -233,14 +233,15 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `fx.trail` | view | — | `installClientTrails` | `world/scenes` | far-reach |
 | `held.claims.install` | both | `heldArms` | `installHeldClaimsEntry` | — | driftwood-isle, nalati-grasslands |
 | `held.claims.prepare` | both | `heldArms` | `prepareHeldClaimsEntry` | `held/arms` | driftwood-isle, nalati-grasslands |
-| `held.cosmetics` | view | — | `installClientCosmeticFinishes` | `held/finishes` | nalati-grasslands |
+| `held.cosmetics` | view | — | `installClientCosmeticFinishes` | `held/finishes` | — |
 | `held.melee` | both | `melee` | `enterClientHeldMelee`, `installClientHeldMelee` | `look/painted` | far-reach, sunscar-dunes |
-| `held.ranged-feel` | view | — | `installHeldRangedFeel` | — | nalati-grasslands |
+| `held.ranged-feel` | view | — | `installHeldRangedFeel` | — | — |
 | `held.ranged-page` | both | `heldRanged` | `installEntryRangedPage`, `prepareRangedPage` | `held/finishes` | pine-hollow |
 | `light.emitters` | view | — | `installLightEmitters` | `world/scenes` | glowfen, sunscar-dunes |
 | `look.painterly` | view | — | `setPainterlyLook` | — | nalati-grasslands |
 | `motion.channels` | view | — | `installSceneMotion` | `world/scenes` | far-reach, sunscar-dunes |
 | `page.life` | view | — | `installClientPageLife` | — | — |
+| `play.entry` | view | — | `installClientPlayEntry` | — | — |
 | `player.enter` | both | `fallFloor` | `enterClientPlayer`, `installClientPlayerEnter` | — | far-reach, sunscar-dunes |
 | `population.wildlife` | view | — | `clientWildlife`, `installClientWildlife` | — | nalati-grasslands |
 | `portal.ride` | both | `portalRide` | `installDeclaredPortalRide` | — | nine-dragon-stack |
@@ -255,6 +256,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | driftwood-isle |
 | `riding.session` | view | — | `installClientRiding` | — | nalati-grasslands |
 | `state.adventure` | both | `saves` | `installClientAdventurePersistence` | — | nalati-grasslands |
+| `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
 | `stealth.entry` | both | `stealth` | `installClientStealthEntry`, `prepareClientStealthEntry` | — | nalati-grasslands |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
 | `taming.entry` | view | — | `installTamingEntry` | — | nalati-grasslands |
@@ -270,7 +272,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `world.forest-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | pine-hollow |
 | `world.grass-field` | view | — | `installClientMeadow` | — | — |
 | `world.meadow` | view | — | `installClientMeadow` | — | nalati-grasslands |
-| `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | driftwood-isle |
+| `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | — |
 | `world.paths` | both | `collision` | `installClientPathRamps` | — | driftwood-isle, nalati-grasslands |
 | `world.runtime-hooks` | both | `fallFloor` | `installClientRuntimeHooks` | — | driftwood-isle, nine-dragon-stack |
 | `world.scene-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | — |
@@ -399,38 +401,38 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^combat\/timed-encounters\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | nalati-grasslands |
 | `^combat\/titan-fight\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | nalati-grasslands |
 | `^combat\/titan-geometry\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | nalati-grasslands |
-| `^models\/(?:cloud-specimen\|cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | — |
+| `^models\/(?:cloud-specimen\|cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | nalati-grasslands |
 | `^riding\/mounted-figure\.json$` | `@wildshard/format/mountedSpecimenRows#MountedSpecimenSeatSchema` | nalati-grasslands |
 | `^riding\/session\.json$` | `@wildshard/format/riding#ClientRidingSessionSchema` | nalati-grasslands |
-| `^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | — |
-| `^models\/fixed-geometry(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | — |
-| `^models\/(?:cover-phone\|specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | — |
+| `^geometry\/fixed-kits(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | nine-dragon-stack |
+| `^models\/fixed-geometry(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | driftwood-isle |
+| `^models\/(?:cover-phone\|specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
 | `^models\/cover-desktop\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
 | `^models\/gear-book\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | nalati-grasslands |
 | `^models\/held-cards\.json$` | `@wildshard/format/heldArms#HeldGraphCardsSchema` | nine-dragon-stack |
-| `^look\/(?:cover-appearance\|appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | — |
-| `^world\/(?:island\/plan-(?:phone\|desktop)\|baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | — |
-| `^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | — |
-| `^world\/(?:building-life\|building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | — |
-| `^world\/(?:cover-composition\|compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | — |
-| `^models\/(?:shape-book\|fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | — |
+| `^look\/(?:cover-appearance\|appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | pine-hollow |
+| `^world\/(?:island\/plan-(?:phone\|desktop)\|baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | driftwood-isle |
+| `^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | driftwood-isle |
+| `^world\/(?:building-life\|building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | driftwood-isle |
+| `^world\/(?:cover-composition\|compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | driftwood-isle |
+| `^models\/(?:shape-book\|fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | nalati-grasslands |
 | `^quests\/chapters\.json$` | `@wildshard/format/questStory#ChapterStoryPresentationSchema` | nalati-grasslands |
 | `^world\/weather\.json$` | `@wildshard/format/weatherBundle#WeatherDocumentSchema` | nalati-grasslands, pine-hollow |
-| `^audio\/(?:scene\|scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` | — |
+| `^audio\/(?:scene\|scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` | nalati-grasslands |
 | `^look\/post\.json$` | `@wildshard/format/postGraphLook#PostGraphLookSchema` | nalati-grasslands |
 | `^world\/scene-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePages#WorldScenePageSchema` | driftwood-isle, pine-hollow |
-| `^world\/(?:sources\/bakes\|bake-sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneSources#SceneBakeSourceSchema` | — |
-| `^world\/sources\/(?!bakes\.json$)[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneSources#SceneModelSourceSchema` | — |
-| `^world\/(?:casts\|fabric\|welds\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/worldSceneWeld#WorldSceneWeldSchema` | — |
+| `^world\/(?:sources\/bakes\|bake-sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneSources#SceneBakeSourceSchema` | far-reach, sunscar-dunes |
+| `^world\/sources\/(?!bakes\.json$)[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneSources#SceneModelSourceSchema` | far-reach, sunscar-dunes |
+| `^world\/(?:casts\|fabric\|welds\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/worldSceneWeld#WorldSceneWeldSchema` | nine-dragon-stack |
 | `^world\/placement-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePlacement#WorldScenePlacementPageSchema` | driftwood-isle, nine-dragon-stack, pine-hollow |
 | `^(?:scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|world\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|world\/portals\/scene)\.json$` | `@wildshard/format/clientChannels#WorldSceneSchema` | 5 of 27 (driftwood-isle, far-reach, nine-dragon-stack …) |
 | `^world\/(?:fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|cards\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\|portals\/sparks)\.json$` | `@wildshard/format/sceneBuffers#SceneBuffersSchema` | far-reach, nine-dragon-stack, sunscar-dunes |
-| `^models\/world-scenes(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/worldSceneModels#WorldSceneModelsSchema` | — |
+| `^models\/world-scenes(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/worldSceneModels#WorldSceneModelsSchema` | driftwood-isle, nine-dragon-stack, pine-hollow |
 | `^quests\/achievements\.json$` | `@wildshard/format/achievementCounters#AchievementCounterDataSchema` | driftwood-isle, pine-hollow |
-| `^people\/catalogue(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/figures#FigureCatalogueSchema` | — |
+| `^people\/catalogue(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/figures#FigureCatalogueSchema` | driftwood-isle, pine-hollow |
 | `^quests\/page-composition\.json$` | `@wildshard/format/questPageComposition#QuestPageCompositionSchema` | driftwood-isle, pine-hollow |
 | `^quests\/stall\.json$` | `@wildshard/format/namedJsonContracts#QuestTraderSchema` | driftwood-isle, pine-hollow |
-| `^actors\/species-looks\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | — |
+| `^actors\/species-looks\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | nalati-grasslands |
 | `^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$` | `@wildshard/format/namedJsonContracts#PosedLibrarySchema` | driftwood-isle, pine-hollow |
 | `^quests\/story\.json$` | `@wildshard/format/questStory#QuestStorySchema` | driftwood-isle, pine-hollow |
 | `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` | driftwood-isle, pine-hollow |
@@ -440,19 +442,19 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` | nalati-grasslands, pine-hollow |
 | `^world\/forest-weather\.json$` | `@wildshard/format/forestWeather#ForestWeatherSchema` | nalati-grasslands, pine-hollow |
 | `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` | nalati-grasslands, pine-hollow |
-| `^world\/(?:weather-fx\|weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` | — |
-| `^world\/(?:rain\|rains\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` | — |
-| `^world\/(?:weather-observations\|weather-observations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` | — |
-| `^world\/(?:dressing-pages\/0\|scatter-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | — |
+| `^world\/(?:weather-fx\|weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` | nalati-grasslands |
+| `^world\/(?:rain\|rains\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` | pine-hollow |
+| `^world\/(?:weather-observations\|weather-observations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` | pine-hollow |
+| `^world\/(?:dressing-pages\/0\|scatter-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | nalati-grasslands |
 | `^world\/dressing-pages\/1\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | nalati-grasslands |
-| `^world\/(?:dressing-phone\|dressings\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | — |
+| `^world\/(?:dressing-phone\|dressings\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | nalati-grasslands |
 | `^world\/dressing-desktop\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | nalati-grasslands |
-| `^world\/(?:crag-cave\|interior-shells\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` | — |
-| `^world\/(?:cave-interior\|interiors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | — |
-| `^world\/(?:forest-page\|biome-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | — |
-| `^world\/(?:building-sites\|building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | — |
-| `^world\/(?:meadow\|population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | — |
-| `^world\/(?:water\|waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | — |
+| `^world\/(?:crag-cave\|interior-shells\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` | pine-hollow |
+| `^world\/(?:cave-interior\|interiors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | pine-hollow |
+| `^world\/(?:forest-page\|biome-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | pine-hollow |
+| `^world\/(?:building-sites\|building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | pine-hollow |
+| `^world\/(?:meadow\|population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | nalati-grasslands |
+| `^world\/(?:water\|waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | nalati-grasslands |
 | `^weapons\/bow-page\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | nalati-grasslands |
 | `^weapons\/rifle-page\.json$` | `@wildshard/format/weaponProfiles#HeldFirearmPageSchema` | nalati-grasslands |
 | `^weapons\/sabre\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` | nalati-grasslands |
