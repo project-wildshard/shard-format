@@ -46,7 +46,7 @@ const mods = {
 }
 
 /** One species row (the rider), with `sim` when given. */
-function ha15SimRows(sim: unknown): Record<string, unknown> {
+function ha15SimRows(sim?: unknown): Record<string, unknown> {
   return {
     strikes: [],
     weather: [],
@@ -96,18 +96,18 @@ function ha15SimRows(sim: unknown): Record<string, unknown> {
   }
 }
 
-test('HA15: a species row carries its sim record', () => {
+test('HA15: a species row carries its sim record', (): void => {
   const rows = parseRows(ha15SimRows(HA15_SIM_RIDER))
   expect(rows.species[0]?.sim).toEqual(HA15_SIM_RIDER)
 })
 
-test('HA15: a row without a sim record parses as before', () => {
-  const rows = parseRows(ha15SimRows(undefined))
+test('HA15: a row without a sim record parses as before', (): void => {
+  const rows = parseRows(ha15SimRows())
   expect(rows.species[0]).not.toHaveProperty('sim')
 })
 
-test("HA15: the sim record is the row's own kind, raising only the row's variants", () => {
-  expect(() =>
+test("HA15: the sim record is the row's own kind, raising only the row's variants", (): void => {
+  expect((): unknown =>
     parseRows(ha15SimRows({ ...HA15_SIM_RIDER, kind: 'wolf' })),
   ).toThrow('species sim: fixture.rider')
   const ghost = {
@@ -117,10 +117,10 @@ test("HA15: the sim record is the row's own kind, raising only the row's variant
     rarity: 'rare',
     scale: [1, 1],
   }
-  expect(() =>
+  expect((): unknown =>
     parseRows(ha15SimRows({ ...HA15_SIM_RIDER, spawnOnly: [ghost] })),
   ).toThrow('species sim: fixture.rider')
-  expect(() =>
+  expect((): unknown =>
     parseRows(ha15SimRows({ ...HA15_SIM_RIDER, walkSpeed: 'fast' })),
   ).toThrow()
 })

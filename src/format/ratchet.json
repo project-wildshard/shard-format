@@ -3385,14 +3385,14 @@
   },
   "src/format/rows.ts": {
    "eslint(complexity)": 1,
-   "eslint(curly)": 14,
-   "eslint(id-length)": 25,
+   "eslint(curly)": 12,
+   "eslint(id-length)": 23,
    "eslint(max-statements)": 1,
    "eslint(no-continue)": 1,
    "eslint(no-magic-numbers)": 55,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 19,
-   "typescript(prefer-readonly-parameter-types)": 17,
+   "typescript(explicit-function-return-type)": 17,
+   "typescript(prefer-readonly-parameter-types)": 15,
    "unicorn(max-nested-calls)": 24,
    "unicorn(no-null)": 1,
    "unicorn(numeric-separators-style)": 3
@@ -4202,10 +4202,6 @@
    "unicorn(import-style)": 1,
    "unicorn(no-useless-undefined)": 1,
    "unused-disable-directive": 2
-  },
-  "src/format/species-sim.test.ts": {
-   "typescript(explicit-function-return-type)": 6,
-   "unicorn(no-useless-undefined)": 1
   },
   "src/format/speciesActorsFile.ts": {
    "eslint(curly)": 2,

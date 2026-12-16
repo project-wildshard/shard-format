@@ -24,3 +24,13 @@ flags and oxfmt unquotes, so the test builds them with
 `Object.fromEntries`; and `v.check(unique, …)` needs its generics
 named (`v.check<BakedTilesRow[], string>`), since `unique` takes a
 readonly array and valibot's pipe wants the mutable one.
+
+## ha15-3 (int-0119)
+
+`rows.ts`' sim rule was one line of a `for` and an `if` with no
+braces, short names and untyped callbacks (4 rules). It is
+`speciesSimRules`, a small function over a readonly view of the row
+(`SimSpecies`), as `harvestSpeciesRules` reads its rows; inlined
+braced it pushed `rowRules` over max-lines-per-function. The test
+names its callbacks' return types and calls `ha15SimRows()` with no
+`undefined`. Its baseline rows are back at pine-elites-5's.

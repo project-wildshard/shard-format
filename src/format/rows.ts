@@ -159,6 +159,25 @@ const raw: v.StrictObjectSchema<{ readonly strikes: v.SchemaWithPipe<readonly [v
 /** Pure author rows: numeric weights, state output tables, clocks and registered view/presentation recipes. */
 
 /** Reference, uniqueness and complete clock/weather transition rules for data rows. */
+/** HOST-AUDIT HA15 (0.119): the fields the sim rule reads of a species row. */
+interface SimSpecies { readonly id: string; readonly kind: string; readonly variants: readonly { readonly id: string }[];
+  readonly sim?: { readonly kind: string; readonly variants: readonly { readonly id: string }[]; readonly spawnOnly?: readonly { readonly id: string }[] } }
+
+// HA15: a row's sim record is its own kind's, and every variant it raises is one the row declares
+function speciesSimRules(speciesRows: readonly SimSpecies[]): string[] {
+  const errors: string[] = [];
+  for (const row of speciesRows) {
+    if (row.sim !== undefined) {
+      const declared = new Set(row.variants.map((owned: Readonly<{ id: string }>): string => owned.id));
+      const raised = [...row.sim.variants, ...row.sim.spawnOnly ?? []];
+      if (row.sim.kind !== row.kind || raised.some((raisedRow: Readonly<{ id: string }>): boolean => !declared.has(raisedRow.id))) {
+        errors.push(`species sim: ${row.id}`);
+      }
+    }
+  }
+  return errors;
+}
+
 function rowRules(rows: ShardRows): string[] {
   const errors: string[] = harvestSpeciesRules(rows.species);
   for (const list of Object.values(rows)) if (new Set(list.map((r) => r.id)).size !== list.length) errors.push('unique row ids');
@@ -177,8 +196,7 @@ function rowRules(rows: ShardRows): string[] {
   const speciesIds = new Set(rows.species.map((s) => s.id));
   errors.push(...strikeDebrisCatalogueRules(rows), ...creatureSizeRules(rows.species), ...creatureMountRules(rows.species));
   for (const s of rows.species) if (new Set(s.variants.map((r) => r.id)).size !== s.variants.length || s.variants.some((r) => r.scale[1] > 10)) errors.push('species variants');
-  // HA15: a row's sim record is its own kind's, and every variant it raises is one the row declares
-  for (const s of rows.species) if (s.sim !== undefined && (s.sim.kind !== s.kind || [...s.sim.variants, ...s.sim.spawnOnly ?? []].some((r) => !s.variants.some((own) => own.id === r.id)))) errors.push(`species sim: ${s.id}`);
+  errors.push(...speciesSimRules(rows.species));
   const strikeIds = new Set<string>();
   for (const strikeRow of rows.strikes) { strikeIds.add(strikeRow.id); }
   const lookIds = new Set<string>();
