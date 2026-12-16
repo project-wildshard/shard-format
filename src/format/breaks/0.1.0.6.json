@@ -2224,6 +2224,14 @@
     {
       "path": "./shardSchema#ShardfileSchema>2.quests.pages[].entry",
       "noFileChange": "HA19 (lane dw-quest-rows): the entry's one new check reads only the new optional referenceOwner (it needs the entry's reference); an entry without it passes exactly as before, so no kept file reads differently"
+    },
+    {
+      "path": "./rangedPage#RangedPageSchema>2.elites",
+      "noFileChange": "HA18, HA15 (lane pine-elites-5, held delete): a page's elites file goes with actors/elites; the shard's elites row and its encounters' elite pieces (0.119) are the elites' home, and the one served head that names it (pine-hollow) moves home with its elites switch on before this lands"
+    },
+    {
+      "path": "./roamingCombat#RoamingCombatSchema>2.elites",
+      "noFileChange": "HA18, HA15 (lane pine-elites-5, held delete): a page's elites file goes with actors/elites; the shard's elites row and its encounters' elite pieces (0.119) are the elites' home, and the one served head that names it (pine-hollow) moves home with its elites switch on before this lands"
     }
   ]
 }

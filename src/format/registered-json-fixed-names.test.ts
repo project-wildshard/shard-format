@@ -36,7 +36,6 @@ const STILL_SERVED: readonly string[] = [
   'world/forest-weather.json',
   'world/weather.json',
   // Pine r37
-  'actors/elites.json',
   'client/ranged-page.json',
   'combat/roaming.json',
   'quests/contracts.json',

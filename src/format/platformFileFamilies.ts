@@ -15,7 +15,6 @@ import { PopulationHabitatSchema, PopulationFieldSchema } from './populationEnvi
 import { ContractCatalogueSchema } from './contracts.ts';
 import { NativeQuestServiceSpotsSchema } from './nativeQuestComposition.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
-import { EliteFeatureSchema } from './eliteFeature.ts';
 import { TamingPoseFileSchema } from './populationRoster.ts';
 import { ClientRidingSessionSchema } from './riding.ts';
 import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts';
@@ -102,8 +101,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questSteps#QuestHintRowsSchema', reader: 'src/game/quest/hints.ts' },
   { pattern: /^quests\/carried\.json$/u, schema: CarriedQuestSchema,
     source: '@wildshard/format/questSteps#CarriedQuestSchema', reader: 'src/game/quest/carriedProp.ts' },
-  { pattern: /^actors\/elites\.json$/u, schema: EliteFeatureSchema,
-    source: '@wildshard/format/eliteFeature#EliteFeatureSchema', reader: 'src/game/quest/eliteFeature.ts' },
   { pattern: /^actors\/sheep\.json$/u, schema: SpeciesActorsFileSchema,
     source: '@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema', reader: 'src/game/population/wildlife.ts' },
   { pattern: /^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u, schema: CrowdBodySchema,

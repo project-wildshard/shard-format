@@ -40,7 +40,6 @@ import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
 import * as v from 'valibot';
 import { TamingPoseFileSchema } from './populationRoster.ts';
-import { EliteFeatureSchema, parseEliteFeature } from './eliteFeature.ts';
 import { DirectorDocumentSchema } from './directorDocument.ts';
 import { AudioSceneSchema } from './audioScene.ts';
 import { KitFigureCardsSchema } from './questFigures.ts';
@@ -289,7 +288,6 @@ export interface RegisteredJsonContracts {
   readonly 'quests/contracts.json':{readonly schema:typeof ContractCatalogueSchema;readonly source:'@wildshard/format/contracts#ContractCatalogueSchema'};
   readonly 'quests/carried.json':{readonly schema:typeof CarriedQuestSchema;readonly source:'@wildshard/format/questSteps#CarriedQuestSchema'};
   readonly 'quests/panels.json':{readonly schema:typeof QuestPanelCatalogueSchema;readonly source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'};
-  readonly 'actors/elites.json':{readonly schema:typeof EliteFeatureSchema;readonly source:'@wildshard/format/eliteFeature#EliteFeatureSchema'};
   readonly 'quests/hints.json':{readonly schema:typeof QuestHintRowsSchema;readonly source:'@wildshard/format/questSteps#QuestHintRowsSchema'};
   readonly 'world/meadow.json':{readonly schema:typeof PopulationFieldSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
@@ -347,7 +345,6 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'quests/contracts.json':{schema:ContractCatalogueSchema,source:'@wildshard/format/contracts#ContractCatalogueSchema'},
   'quests/carried.json':{schema:CarriedQuestSchema,source:'@wildshard/format/questSteps#CarriedQuestSchema'},
   'quests/panels.json':{schema:QuestPanelCatalogueSchema,source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'},
-  'actors/elites.json':{schema:EliteFeatureSchema,source:'@wildshard/format/eliteFeature#EliteFeatureSchema'},
   'quests/hints.json':{schema:QuestHintRowsSchema,source:'@wildshard/format/questSteps#QuestHintRowsSchema'},
   'world/meadow.json':{schema:PopulationFieldSchema,source:'@wildshard/format/populationEnvironment#PopulationFieldSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
@@ -528,7 +525,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/weather.json':parseWeatherDocument(value);break;
     case 'look/post.json':parsePostGraphDocument(value);break;
     case 'people/cards.json':v.parse(KitFigureCardsSchema,value);break;
-    case 'actors/elites.json':parseEliteFeature(value);break;
     case 'quests/persistence.json':v.parse(AdventurePersistenceSchema,value);break;
     case 'world/meadow.json':v.parse(PopulationFieldSchema,value);break;
     case 'world/forest-weather.json':v.parse(ForestWeatherSchema,value);break;

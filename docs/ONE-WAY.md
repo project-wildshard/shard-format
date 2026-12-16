@@ -177,7 +177,8 @@ shard starts to use also leaves the count.
   `weapons/sabre`, `weapons/spear`, `held/slots`, `weapons/jian-row`,
   `models/held-cards`, `client/ranged-page`.
 - **HA15** (S8, S26, S27): kind `population.wildlife`; families
-  `actors/elites`,
+  `actors/elites` (deleted, HA15: a fight's
+  rows ride its encounter's `elite` piece),
   `actors/shelter`, `actors/sheep`, `actors/wildlife`,
   `sim/population-metadata`, `look/creature-looks`
   (`sim/enemy-placement` deleted at Driftwood r22; `actors/roster`,

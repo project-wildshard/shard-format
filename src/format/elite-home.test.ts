@@ -14,8 +14,6 @@ import {
 import { OUTPUT_SECTIONS } from './outputFields.ts'
 
 import type { EncounterElite } from './eliteFeature.ts'
-import type { RangedPageRows } from './rangedPage.ts'
-import type { RoamingCombatRows } from './roamingCombat.ts'
 
 const def = {
   id: 'alpha',
@@ -220,13 +218,6 @@ test("HA18 (0.119, lane pine-elites-5): the encounters and the shared row make t
       encounters: [{ elite: piece({ ...own, program: stranger, legacy }) }],
     }),
   ).toThrow(/main/u)
-})
-
-test('HA18 (0.119, lane pine-elites-5): a page with the shared row names no elites file', (): void => {
-  // A type check: each page's `elites` may be left out
-  const ranged: Pick<RangedPageRows, 'elites'> = {},
-    roaming: Pick<RoamingCombatRows, 'elites'> = {}
-  expect([ranged, roaming]).toEqual([{}, {}])
 })
 
 test("HA18 (0.119, lane pine-elites-5): the elites row rides the encounters' section", (): void => {
