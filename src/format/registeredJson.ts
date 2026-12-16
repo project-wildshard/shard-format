@@ -75,9 +75,13 @@ type FigureCatalogueContract=RegisteredFolderContract<typeof FigureCatalogueSche
 type FigureCardsContract=RegisteredFolderContract<typeof KitFigureCardsSchema,'@wildshard/format/questFigures#KitFigureCardsSchema'>;
 type FixedKitsContract=RegisteredFolderContract<typeof FixedPracticeFileSchema,'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'>;
 type FixedGeometryContract=RegisteredFolderContract<typeof FixedGeometryGroupsSchema,'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'>;
-type RegisteredFolderContracts=SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
+type AudioSceneContract=RegisteredFolderContract<typeof AudioSceneSchema,'@wildshard/format/audioScene#AudioSceneSchema'>;
+type RegisteredFolderContracts=AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
 interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
 const folderFamilies:readonly FolderFamily[]=[
+  // HOST-AUDIT HA4 (lane gaps): an audio scene under any id; the audio row's `sceneFile` names it
+  {pattern:/^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(AudioSceneSchema,value);},
+    contract:{schema:AudioSceneSchema,source:'@wildshard/format/audioScene#AudioSceneSchema'}},
   {pattern:/^world\/sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneModelSourceSchema,value);},
     contract:{schema:SceneModelSourceSchema,source:'@wildshard/format/sceneSources#SceneModelSourceSchema'}},
   {pattern:/^world\/bake-sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneBakeSourceSchema,value);},
@@ -298,7 +302,7 @@ export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/$
 type RegisteredDirectorJsonName=`directors/${string}.json`;
 type RegisteredDrawJsonName=`look/${string}-draw.json`;
 /** HOST-AUDIT HA22 (lane ha22-2): the folder families, each `<folder>/<id>.json` with the old fixed name's contract. */
-export type RegisteredSchemaJsonName=RegisteredJsonName|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
+export type RegisteredSchemaJsonName=RegisteredJsonName|`audio/scenes/${string}.json`|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';

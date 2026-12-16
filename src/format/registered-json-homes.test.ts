@@ -133,3 +133,15 @@ test('HOST-AUDIT HA22 (HA11, HA13): a quest composition row names its figure cat
     safeParse(ClientPlanSchema, { version: 1, features: [row] }).success,
   ).toBe(true)
 })
+
+test('HOST-AUDIT HA4: an audio scene takes audio/scenes/<id>', (): void => {
+  const scene = '@wildshard/format/audioScene#AudioSceneSchema'
+  homes([
+    ['audio/scene.json', scene],
+    ['audio/scenes/grasslands.json', scene],
+    ['audio/scenes/any.json', scene],
+  ])
+  expect((): void => {
+    validateRegisteredJson('audio/scenes/any.json', {})
+  }).toThrow()
+})
