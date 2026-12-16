@@ -27,7 +27,7 @@ export type NativeAssemblyFeature =
   | { host: 'quest.kill-steps'; rows: NativeAssemblyRead; counters: NativeAssemblyRead }
   | { host: 'weather.program'; program: NativeAssemblyRead } | { host: 'weather.native'; program: NativeAssemblyRead; shelters: NativeAssemblyRead; rows: NativeAssemblyRead }
   | { host: 'population.environment' | 'population.roster' | 'riding.groups'; rows: NativeAssemblyRead }
-  | { host: 'population.elites'; file: string }
+  | { host: 'population.elites'; file?: string }
   | { host: 'population.spawn-script'; id: string }
   | { host: 'riding.roster' } | { host: 'riding.trample'; id: string; radius: number; strength: number; speedLimit: number }
   | { host: 'riding.environment'; wind: { x: number; z: number; strength: number }; flatten: number }
@@ -135,7 +135,8 @@ const feature = v.variant('host', [
   ...QUEST_HOST_ROWS,
   v.strictObject({ host: v.literal('weather.program'), program: read }), v.strictObject({ host: v.literal('weather.native'), program: read, shelters: read, rows: read }),
   v.strictObject({ host: v.picklist(['population.environment', 'population.roster', 'riding.groups']), rows: read }),
-  v.strictObject({ host: v.literal('population.elites'), file: key }),
+  // HA15 (0.119, lane pine-elites-5): with the shard's elites row the elites name no file (their file's delete)
+  v.strictObject({ host: v.literal('population.elites'), file: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
   v.strictObject({ host: v.literal('riding.roster') }), v.strictObject({ host: v.literal('riding.trample'), id: key, radius: number, strength: number, speedLimit: number }),
   v.strictObject({ host: v.literal('riding.environment'), wind: v.strictObject({ x: number, z: number, strength: number }), flatten: number }),
