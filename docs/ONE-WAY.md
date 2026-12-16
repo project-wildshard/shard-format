@@ -177,10 +177,12 @@ shard starts to use also leaves the count.
   `weapons/sabre`, `weapons/spear`, `held/slots`, `weapons/jian-row`,
   `models/held-cards`, `client/ranged-page`.
 - **HA15** (S8, S26, S27): kind `population.wildlife`; families
-  `actors/roster`, `actors/elites`,
+  `actors/elites`,
   `actors/shelter`, `actors/sheep`, `actors/wildlife`,
-  `sim/population-metadata`, `look/creature-looks`, `poses/monkey`,
-  `sim/returns` (`sim/enemy-placement` deleted at Driftwood r22).
+  `sim/population-metadata`, `look/creature-looks`
+  (`sim/enemy-placement` deleted at Driftwood r22; `actors/roster`,
+  `poses/monkey` and `sim/returns` deleted after the `creatures`
+  uploads of Pine and Driftwood, lane ha15).
 - **HA16** (S19, S20, S38): kinds `page.life`, `quest.views`,
   `world.ambient-life`.
 - **HA17** (S1, S63): hosts `riding.roster`, `riding.trample`,

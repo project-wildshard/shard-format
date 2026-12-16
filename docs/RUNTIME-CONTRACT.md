@@ -381,7 +381,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^server\/[a-z0-9][a-z0-9.-]*\.json$` | `@wildshard/format/nativeAssembly#NativeAssemblyDataSchema` | driftwood-isle, nalati-grasslands, pine-hollow |
 | `^quests\/runtime\.json$` | `@wildshard/format/questRuntime#QuestRuntimeDocumentSchema` | pine-hollow |
 | `^quests\/content\.json$` | `@wildshard/format/questPageComposition#ChapterViewSchema` | nalati-grasslands |
-| `^poses\/monkey\.json$` | `@wildshard/format/mixedPopulation#PerchBodyFileSchema` | driftwood-isle |
 | `^quests\/interaction-source\.json$` | `@wildshard/format/questInteractionSource#QuestInteractionSourceSchema` | driftwood-isle |
 | `^(?:sim\/population-metadata\|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
 | `^sim\/taming-poses\.json$` | `@wildshard/format/populationRoster#TamingPoseFileSchema` | nalati-grasslands |
@@ -390,8 +389,6 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^quests\/discovery\.json$` | `@wildshard/format/questStory#AdventureContentSchema` | driftwood-isle |
 | `^quests\/hints\.json$` | `@wildshard/format/questSteps#QuestHintRowsSchema` | driftwood-isle |
 | `^quests\/carried\.json$` | `@wildshard/format/questSteps#CarriedQuestSchema` | nalati-grasslands |
-| `^sim\/returns\.json$` | `@wildshard/format/namedJsonContracts#PageReturnRowsSchema` | driftwood-isle |
-| `^actors\/roster\.json$` | `@wildshard/format/populationRoster#NativePopulationRowsSchema` | pine-hollow |
 | `^actors\/elites\.json$` | `@wildshard/format/eliteFeature#EliteFeatureSchema` | pine-hollow |
 | `^actors\/sheep\.json$` | `@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema` | nalati-grasslands |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |

@@ -37,7 +37,6 @@ const STILL_SERVED: readonly string[] = [
   'world/weather.json',
   // Pine r37
   'actors/elites.json',
-  'actors/roster.json',
   'client/ranged-page.json',
   'combat/roaming.json',
   'quests/contracts.json',
@@ -57,12 +56,10 @@ const STILL_SERVED: readonly string[] = [
   // Driftwood r26
   'models/fixed-geometry.json',
   'people/cards.json',
-  'poses/monkey.json',
   'quests/discovery.json',
   'quests/hints.json',
   'quests/interaction-source.json',
   'quests/trader.json',
-  'sim/returns.json',
   // Nine r21
   'geometry/fixed-kits.json',
   'models/held-cards.json',

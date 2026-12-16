@@ -3281,7 +3281,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(switch-case-braces)": 56
+   "unicorn(switch-case-braces)": 53
   },
   "src/format/returnProgramDocument.ts": {
    "eslint(id-length)": 1,

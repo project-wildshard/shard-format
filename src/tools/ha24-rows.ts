@@ -76,16 +76,13 @@ const ROWS: Readonly<Record<string, readonly string[]>> = {
   ],
   HA15: [
     'kind:population.wildlife',
-    'family:actors/roster',
     'family:actors/elites',
     'family:actors/shelter',
     'family:actors/sheep',
     'family:actors/wildlife',
     'family:sim/population-metadata',
     'family:look/creature-looks',
-    'family:poses/monkey',
     'family:sim/enemy-placement',
-    'family:sim/returns',
   ],
   HA16: ['kind:page.life', 'kind:quest.views', 'kind:world.ambient-life'],
   HA17: [
