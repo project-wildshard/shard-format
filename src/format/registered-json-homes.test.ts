@@ -145,3 +145,38 @@ test('HOST-AUDIT HA4: an audio scene takes audio/scenes/<id>', (): void => {
     validateRegisteredJson('audio/scenes/any.json', {})
   }).toThrow()
 })
+
+test('HOST-AUDIT HA9, HA10, HA13 (lane gaps-2): weather, water and scatter files take folder families', (): void => {
+  const fx = '@wildshard/format/weatherEffects#WeatherEffectsSchema'
+  const rain = '@wildshard/format/rainPresentation#RainPresentationSchema'
+  const seen = '@wildshard/format/rangedPage#ForestWeatherObservationSchema'
+  const water = '@wildshard/format/waterWorld#WaterWorldSchema'
+  const page = '@wildshard/format/sceneDressing#SceneScatterPageSchema'
+  const dressing = '@wildshard/format/sceneDressing#SceneDressingSchema'
+  homes([
+    ['world/weather-fx.json', fx],
+    ['world/weather-effects/any.json', fx],
+    ['world/rain.json', rain],
+    ['world/rains/any.json', rain],
+    ['world/weather-observations.json', seen],
+    ['world/weather-observations/any.json', seen],
+    ['world/water.json', water],
+    ['world/waters/any.json', water],
+    ['world/dressing-pages/0.json', page],
+    ['world/scatter-pages/any-0.json', page],
+    ['world/dressing-phone.json', dressing],
+    ['world/dressings/any-phone.json', dressing],
+  ])
+  for (const name of [
+    'world/weather-effects/any.json',
+    'world/rains/any.json',
+    'world/weather-observations/any.json',
+    'world/waters/any.json',
+    'world/scatter-pages/any.json',
+    'world/dressings/any.json',
+  ]) {
+    expect((): void => {
+      validateRegisteredJson(name, { nope: true })
+    }, name).toThrow()
+  }
+})

@@ -76,9 +76,30 @@ type FigureCardsContract=RegisteredFolderContract<typeof KitFigureCardsSchema,'@
 type FixedKitsContract=RegisteredFolderContract<typeof FixedPracticeFileSchema,'@wildshard/format/practiceCourseRows#FixedPracticeFileSchema'>;
 type FixedGeometryContract=RegisteredFolderContract<typeof FixedGeometryGroupsSchema,'@wildshard/format/islandLibrary#FixedGeometryGroupsSchema'>;
 type AudioSceneContract=RegisteredFolderContract<typeof AudioSceneSchema,'@wildshard/format/audioScene#AudioSceneSchema'>;
-type RegisteredFolderContracts=AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
+// HOST-AUDIT HA9, HA10, HA13 (lane gaps-2): the weather, water and scatter files under any id; a row names each
+type WeatherEffectsContract=RegisteredFolderContract<typeof WeatherEffectsSchema,'@wildshard/format/weatherEffects#WeatherEffectsSchema'>;
+type RainsContract=RegisteredFolderContract<typeof RainPresentationSchema,'@wildshard/format/rainPresentation#RainPresentationSchema'>;
+type WeatherObservationsContract=RegisteredFolderContract<typeof ForestWeatherObservationSchema,'@wildshard/format/rangedPage#ForestWeatherObservationSchema'>;
+type WatersContract=RegisteredFolderContract<typeof WaterWorldSchema,'@wildshard/format/waterWorld#WaterWorldSchema'>;
+type ScatterPagesContract=RegisteredFolderContract<typeof SceneScatterPageSchema,'@wildshard/format/sceneDressing#SceneScatterPageSchema'>;
+type DressingsContract=RegisteredFolderContract<typeof SceneDressingSchema,'@wildshard/format/sceneDressing#SceneDressingSchema'>;
+type RegisteredFolderContracts=WeatherEffectsContract|RainsContract|WeatherObservationsContract|WatersContract|ScatterPagesContract|DressingsContract|AudioSceneContract|SourceModelContract|SourceBakeContract|WeldContract|SceneModelsContract|FigureCatalogueContract|FigureCardsContract|FixedKitsContract|FixedGeometryContract;
 interface FolderFamily {readonly pattern:RegExp;readonly contract:RegisteredFolderContracts;readonly parse:(value:unknown)=>void}
 const folderFamilies:readonly FolderFamily[]=[
+  // HOST-AUDIT HA9, HA10, HA13 (lane gaps-2): each file under any id, named by its row (the weather page's `files`, the
+  // painted recipe and practice card's `file`, `world/scenes`' `dressing` tiers and a scatter row's `file`)
+  {pattern:/^world\/weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{parseWeatherEffects(value);},
+    contract:{schema:WeatherEffectsSchema,source:'@wildshard/format/weatherEffects#WeatherEffectsSchema'}},
+  {pattern:/^world\/rains\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(RainPresentationSchema,value);},
+    contract:{schema:RainPresentationSchema,source:'@wildshard/format/rainPresentation#RainPresentationSchema'}},
+  {pattern:/^world\/weather-observations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(ForestWeatherObservationSchema,value);},
+    contract:{schema:ForestWeatherObservationSchema,source:'@wildshard/format/rangedPage#ForestWeatherObservationSchema'}},
+  {pattern:/^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(WaterWorldSchema,value);},
+    contract:{schema:WaterWorldSchema,source:'@wildshard/format/waterWorld#WaterWorldSchema'}},
+  {pattern:/^world\/scatter-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneScatterPageSchema,value);},
+    contract:{schema:SceneScatterPageSchema,source:'@wildshard/format/sceneDressing#SceneScatterPageSchema'}},
+  {pattern:/^world\/dressings\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(SceneDressingSchema,value);},
+    contract:{schema:SceneDressingSchema,source:'@wildshard/format/sceneDressing#SceneDressingSchema'}},
   // HOST-AUDIT HA4 (lane gaps): an audio scene under any id; the audio row's `sceneFile` names it
   {pattern:/^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(AudioSceneSchema,value);},
     contract:{schema:AudioSceneSchema,source:'@wildshard/format/audioScene#AudioSceneSchema'}},
@@ -302,7 +323,7 @@ export type RegisteredWorldSceneJsonName=`world/scenes/${string}.json`|`scenes/$
 type RegisteredDirectorJsonName=`directors/${string}.json`;
 type RegisteredDrawJsonName=`look/${string}-draw.json`;
 /** HOST-AUDIT HA22 (lane ha22-2): the folder families, each `<folder>/<id>.json` with the old fixed name's contract. */
-export type RegisteredSchemaJsonName=RegisteredJsonName|`audio/scenes/${string}.json`|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
+export type RegisteredSchemaJsonName=RegisteredJsonName|`world/weather-effects/${string}.json`|`world/rains/${string}.json`|`world/weather-observations/${string}.json`|`world/waters/${string}.json`|`world/scatter-pages/${string}.json`|`world/dressings/${string}.json`|`audio/scenes/${string}.json`|`world/sources/${string}.json`|`world/bake-sources/${string}.json`|`world/welds/${string}.json`|`models/world-scenes/${string}.json`|`people/catalogue/${string}.json`|`people/cards/${string}.json`|`geometry/fixed-kits/${string}.json`|`models/fixed-geometry/${string}.json`|RegisteredScenePageJsonName|RegisteredPlacementJsonName|RegisteredPlacementPageJsonName|RegisteredFieldJsonName|RegisteredWorldSceneJsonName|RegisteredDirectorJsonName|RegisteredDrawJsonName;
 export interface RegisteredPlacementContract {
   readonly schema:typeof WorldScenePlacementSchema;
   readonly source:'@wildshard/format/worldScenePlacement#WorldScenePlacementSchema';
