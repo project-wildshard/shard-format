@@ -1618,19 +1618,6 @@
    "unicorn(filename-case)": 1,
    "unicorn(max-nested-calls)": 23
   },
-  "src/format/ha13-scene-baked.test.ts": {
-   "eslint(curly)": 1,
-   "eslint(id-length)": 1,
-   "typescript(explicit-function-return-type)": 2,
-   "typescript(no-unnecessary-type-assertion)": 1,
-   "typescript(no-unsafe-type-assertion)": 2,
-   "typescript(prefer-readonly-parameter-types)": 1,
-   "unicorn(no-null)": 2
-  },
-  "src/format/ha13-set-bind.test.ts": {
-   "eslint(id-length)": 3,
-   "unicorn(consistent-function-scoping)": 1
-  },
   "src/format/held-equipment-declarations.test.ts": {
    "eslint(id-length)": 1,
    "import(consistent-type-specifier-style)": 2,
@@ -4987,17 +4974,17 @@
    "eslint(capitalized-comments)": 9,
    "eslint(curly)": 2,
    "eslint(id-length)": 39,
-   "eslint(no-magic-numbers)": 154,
+   "eslint(no-magic-numbers)": 152,
    "eslint(no-nested-ternary)": 1,
-   "import(consistent-type-specifier-style)": 2,
+   "import(consistent-type-specifier-style)": 1,
    "import(exports-last)": 6,
    "import(group-exports)": 11,
    "import(max-dependencies)": 1,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 47,
-   "typescript(prefer-readonly-parameter-types)": 35,
+   "typescript(explicit-function-return-type)": 45,
+   "typescript(prefer-readonly-parameter-types)": 33,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 186,
+   "unicorn(max-nested-calls)": 181,
    "unicorn(no-nested-ternary)": 1,
    "unicorn(number-literal-case)": 4,
    "unicorn(numeric-separators-style)": 7

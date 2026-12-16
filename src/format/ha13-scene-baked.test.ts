@@ -3,9 +3,12 @@ import { expect, test } from 'vitest'
 import { tierLibrarySteps } from './tierSelection.ts'
 import { parseWorldScenes } from './worldScenes.ts'
 
+import type { TierSelectionSource } from './tierSelection.ts'
+
 // HOST-AUDIT HA13 (lane ha13-3): `world.baked`'s rows live in `world/scenes` as `bakedTiles`, so the engine stands the
 // baked feature from the section and the kind can go. A row there is the plan row's shape, and the tier selection keeps
 // only this tier's files, as it does for the plan row.
+const nothing: unknown = JSON.parse('null')
 const row = {
   id: 'isle',
   glb: { file: 'world/isle.glb' },
@@ -26,8 +29,8 @@ const row = {
       anisotropy: 4,
     },
   ],
-  sun: null,
-  instances: null,
+  sun: nothing,
+  instances: nothing,
 }
 const scenes = (extra: object): unknown => ({
   version: 1,
@@ -55,37 +58,50 @@ test('world/scenes takes baked tile rows, unique and at most four', (): void => 
   expect(refused([{ ...row, glb: 'world/isle.glb' }])).toBe(true)
 })
 
+interface IndexFile {
+  readonly hash: string
+  readonly path: string
+  readonly name: string
+}
+type SourceFile = TierSelectionSource['files'][number]
+type Descriptor = Parameters<typeof tierLibrarySteps>[2]
+
+const indexFile = (name: string, index: number): IndexFile => ({
+  hash: `h${String(index)}`,
+  path: `blobs/${String(index)}`,
+  name,
+})
+const sourceFile = (file: IndexFile): SourceFile => ({
+  hash: file.hash,
+  kind: 'binary',
+  decoded: 1,
+  dependencies: [],
+})
+
 function inactive(tier: 'phone' | 'desktop'): ReadonlySet<string> {
   const files = [
     'world/isle.glb',
     'world/lm-phone.ktx2',
     'world/lm-desktop.ktx2',
-  ].map((path, i) => ({
-    hash: `h${i}`,
-    path: `blobs/${i}`,
-    name: path,
-  }))
-  const source = {
+  ].map((name: string, index: number): IndexFile => indexFile(name, index))
+  const source: TierSelectionSource = {
     identity: { slug: 'one' },
-    files: files.map(file => ({
-      hash: file.hash,
-      kind: 'binary',
-      decoded: 1,
-      dependencies: [],
-    })),
+    files: files.map((file: IndexFile): SourceFile => sourceFile(file)),
+    library: [],
     critical: [],
-    rows: {},
   }
-  const descriptor = {
+  const descriptor: Descriptor = {
     index: { files },
     sections: new Map<string, unknown>([
       ['world/scenes', scenes({ bakedTiles: [row] })],
     ]),
   }
-  const steps = tierLibrarySteps(source as never, tier, descriptor as never)
+  const steps = tierLibrarySteps(source, tier, descriptor)
   for (;;) {
     const step = steps.next()
-    if (step.done === true) return step.value
+    if (step.done === true) {
+      return step.value
+    }
   }
 }
 

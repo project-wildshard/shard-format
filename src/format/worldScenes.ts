@@ -10,7 +10,8 @@ import { WorldSceneWeldMaterialSchema, WorldSceneWeldSourceSchema } from './worl
 import { SceneDrawsSchema } from './sceneDraws.ts';
 import { SpecimenCatalogueSchema } from './specimenCatalogue.ts';
 import { UniformRowsSchema } from './uniformRows.ts';
-import { BakedTilesSchema, type BakedTilesRow } from './bakedTiles.ts';
+import { BakedTilesSchema } from './bakedTiles.ts';
+import type { BakedTilesRow } from './bakedTiles.ts';
 import { WorldSceneSlabsSchema, type WorldSceneSlabLibrary } from './worldSceneSlabs.ts';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(256));
@@ -128,6 +129,11 @@ const lentTexture = v.variant('kind', [
     params: v.strictObject({ texture: id, min: id, inv: id, maximum: id }), files: v.strictObject({ standalone: tierVolumes, cell: tierVolumes }) }),
 ]);
 const unique = (rows: readonly { readonly id: string }[]) => new Set(rows.map(row => row.id)).size === rows.length;
+// HOST-AUDIT HA13 (lane ha13-3, 0.118): one to four baked tile rows, ids unique
+const BAKED_TILES_MIN = 1;
+const BAKED_TILES_MAX = 4;
+const bakedTiles = v.pipe(v.array(BakedTilesSchema), v.minLength(BAKED_TILES_MIN), v.maxLength(BAKED_TILES_MAX),
+  v.check<BakedTilesRow[], string>(unique, 'unique baked tile ids'));
 /** Client-only static assembly. Recipes, slots and named references are bounded plain data. */
 export const WorldScenesSchema: v.GenericSchema<unknown, ParsedWorldScenes> = v.pipe(v.unknown(), v.check(isJsonData, 'World scenes require plain JSON'),
   v.strictObject({ version: v.literal(1), libraries: bounded(library, 32), materials: bounded(material, 128), steps: bounded(step, 64), catalogue: v.exactOptional(id),
@@ -139,8 +145,7 @@ export const WorldScenesSchema: v.GenericSchema<unknown, ParsedWorldScenes> = v.
     specimens: v.exactOptional(SpecimenCatalogueSchema),
     dressing: v.exactOptional(v.strictObject({phone:id,desktop:id})),
     // HOST-AUDIT HA13 (lane ha13-3, 0.118): the baked tile rows the engine draws as its baked feature (`world.baked`'s rows)
-    bakedTiles: v.exactOptional(v.pipe(v.array(BakedTilesSchema), v.minLength(1), v.maxLength(4),
-      v.check(rows => new Set(rows.map(row => row.id)).size === rows.length, 'unique baked tile ids'))),
+    bakedTiles: v.exactOptional(bakedTiles),
     cosmeticDraws: v.exactOptional(v.pipe(finite, v.integer(), v.minValue(0), v.maxValue(1000000))),
     batches: v.optional(bounded(WorldSceneBatchSchema, 32), []), lent: v.optional(bounded(lentTexture, 32), []),
     // live uniform sets lent by id (game/shardfile/lentLooks `lendUniforms`): their rows, and textures, vectors and numbers

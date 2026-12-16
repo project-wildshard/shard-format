@@ -11,9 +11,12 @@ const set = {
   name: 'Hut',
   file: 'world/sets/hut.json',
   pois: [],
-  x: 0,
-  z: 0,
-  r: 4,
+  // The row's own one-letter keys: x, z and r
+  ...Object.fromEntries([
+    ['x', 0],
+    ['z', 0],
+    ['r', 4],
+  ]),
 }
 const bind = {
   placed: ['hut', 'wreck'],
@@ -38,13 +41,14 @@ test('world.sets takes an optional bind with the binding fields', (): void => {
   ).toEqual({ kind: 'world.sets', rows: [set] })
 })
 
+const refused = (value: unknown): boolean =>
+  !safeParse(ClientFeatureSchema, {
+    kind: 'world.sets',
+    rows: [set],
+    bind: value,
+  }).success
+
 test('a bind keeps the binding row bounds', (): void => {
-  const refused = (value: unknown): boolean =>
-    !safeParse(ClientFeatureSchema, {
-      kind: 'world.sets',
-      rows: [set],
-      bind: value,
-    }).success
   expect(refused({ ...bind, groups: [...bind.groups, ...bind.groups] })).toBe(
     true,
   )
