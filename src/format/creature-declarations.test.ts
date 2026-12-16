@@ -23,8 +23,8 @@ test('creature declarations bound metadata while retaining imported brain and gr
     },
   )
   expect(emitted.diagnostics).toEqual([])
-  // HA15: + population and camps
-  expect(emitted.outputText.length).toBeLessThan(18_500)
+  // HA15: + population and camps; ha15-5: + the page herd
+  expect(emitted.outputText.length).toBeLessThan(19_500)
   expect(emitted.outputText).toContain('v.InferInput<typeof GroupBrainSchema>')
   expect(emitted.outputText).toContain('v.InferOutput<typeof GroupBrainSchema>')
   const parsed = v.parse(CreaturesSchema, { brains: [], spawns: [] })
