@@ -2216,6 +2216,14 @@
     {
       "path": "./speciesActorsFile#SpeciesActorsFileSchema>3.draws>0",
       "noFileChange": "HOST-AUDIT HA15 (lane ha15-5): the sheep document's schema is unchanged and still exported; the gate now first reaches its draws inside the crowd body (0.119 CrowdBodySchema), so no file changes"
+    },
+    {
+      "path": "./quests#QuestDataSchema.pages[].entry",
+      "noFileChange": "HA19 (lane dw-quest-rows): the entry's one new check reads only the new optional referenceOwner (it needs the entry's reference); an entry without it passes exactly as before, so no kept file reads differently"
+    },
+    {
+      "path": "./shardSchema#ShardfileSchema>2.quests.pages[].entry",
+      "noFileChange": "HA19 (lane dw-quest-rows): the entry's one new check reads only the new optional referenceOwner (it needs the entry's reference); an entry without it passes exactly as before, so no kept file reads differently"
     }
   ]
 }

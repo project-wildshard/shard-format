@@ -3,6 +3,7 @@ import {
   array,
   check,
   exactOptional,
+  literal,
   maxLength,
   minLength,
   pipe,
@@ -92,6 +93,9 @@ interface QuestTablePageEntry {
   }
   reference?: string
   spawns?: { id: string; spawn: string }[]
+  continuation?: true
+  world?: { ambient?: string }
+  referenceOwner?: true
 }
 const label = pipe(string(), minLength(ONE), maxLength(MAX_TEXT))
 const QuestTablePageEntrySchema: GenericSchema<unknown, QuestTablePageEntry> =
@@ -111,6 +115,11 @@ const QuestTablePageEntrySchema: GenericSchema<unknown, QuestTablePageEntry> =
         }),
       ),
       reference: exactOptional(id),
+      // HA19 (lane dw-quest-rows, 0.120): the page stands its continuation, its quest world (with its ambient flock) and
+      // the places reference it publishes to, as the plan rows of those kinds did
+      continuation: exactOptional(literal(true)),
+      world: exactOptional(strictObject({ ambient: exactOptional(id) })),
+      referenceOwner: exactOptional(literal(true)),
       spawns: exactOptional(
         pipe(
           array(strictObject({ id, spawn: id })),
@@ -128,6 +137,11 @@ const QuestTablePageEntrySchema: GenericSchema<unknown, QuestTablePageEntry> =
       (entry): boolean =>
         entry.spawns === undefined || entry.equipment !== undefined,
       'page spawns draw on its equipment',
+    ),
+    check(
+      (entry): boolean =>
+        entry.referenceOwner === undefined || entry.reference !== undefined,
+      'a page owns the reference it publishes to',
     ),
   )
 /** A quest page's composition rows (the page composition file's rows), which a `quest.composition` plan row names, or

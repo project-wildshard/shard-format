@@ -101,3 +101,23 @@ test('zone-on 0.118: entry figures may name their catalogue and models rows', ()
     admits({ figures: { draws: 'gate.draws', shapes: 'gate.shapes' } }),
   ).toBe(false)
 })
+
+// HOST-AUDIT HA19 (lane dw-quest-rows, 0.120): the entry stands the page's continuation, its quest world and the places
+// reference it publishes to, so no plan row names them either
+test('dw-quest-rows: the entry may stand its continuation, world and reference', (): void => {
+  expect(
+    admits({
+      reference: 'gate.ref',
+      continuation: true,
+      world: { ambient: 'gate.flock' },
+      referenceOwner: true,
+    }),
+  ).toBe(true)
+  expect(admits({ continuation: true, world: {} })).toBe(true)
+  // The reference it owns is the one it publishes to
+  expect(admits({ referenceOwner: true })).toBe(false)
+  expect(admits({ continuation: false })).toBe(false)
+  expect(admits({ continuation: {} })).toBe(false)
+  expect(admits({ world: { file: 'quests/page.json' } })).toBe(false)
+  expect(admits({ world: { ambient: '' } })).toBe(false)
+})
