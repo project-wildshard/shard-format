@@ -161,7 +161,7 @@ shard starts to use also leaves the count.
   `look/cover-appearance`, `geometry/fixed-kits`; zone nouns: module
   `islandLibrary` and its three `ResolvedIslandLibrary*` exports.
 - **HA12** (S3, S37; S36 and S64 have no row yet, Pine's G1 rebuild
-  takes them): kind `world.forest-page`; section `world/physics`;
+  takes them): kind `world.forest-page` (deleted: `world.scene-page`); section `world/physics`;
   families `world/forest-page`, `world/floor`, `world/building-sites`,
   `world/crag-cave`, `world/cave-interior`, `data/physics.generated`.
 - **HA13** (S12, S13, S14, S35, S39): kinds `world.dressing`,

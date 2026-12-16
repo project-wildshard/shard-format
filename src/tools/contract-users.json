@@ -1307,7 +1307,6 @@
     "world.baked": ["driftwood-isle"],
     "world.bind-sets": ["driftwood-isle"],
     "world.dressing": ["nalati-grasslands"],
-    "world.forest-page": ["pine-hollow"],
     "world.meadow": ["nalati-grasslands"],
     "world.paths": ["driftwood-isle", "nalati-grasslands"],
     "world.runtime-hooks": ["driftwood-isle", "nine-dragon-stack"],

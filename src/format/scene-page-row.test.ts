@@ -41,8 +41,15 @@ test('world.scene-page refuses the old zone word for its interior', (): void => 
   ).toBe(false)
 })
 
-test('world.scene-page is on both sides, as world.forest-page is', (): void => {
-  expect(CLIENT_FEATURE_SIDES['world.scene-page']).toEqual(
-    CLIENT_FEATURE_SIDES['world.forest-page'],
-  )
+test('world.scene-page is on both sides, as world.forest-page was', (): void => {
+  expect(CLIENT_FEATURE_SIDES['world.scene-page']).toEqual({
+    server: 'collision',
+    side: 'both',
+  })
+  expect(
+    safeParse(ClientFeatureSchema, {
+      kind: 'world.forest-page',
+      file: 'a.json',
+    }).success,
+  ).toBe(false)
 })

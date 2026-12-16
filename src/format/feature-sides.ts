@@ -81,7 +81,6 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     // SS3b: named sets only list placed models for the sets explorer; a place's gameplay (respawn, discovery) is quest.world's
     'world.bind-sets': VIEW,
     'world.dressing': COLLISION,
-    'world.forest-page': COLLISION,
     'world.scene-page': COLLISION,
     'world.meadow': VIEW,
     'world.grass-field': VIEW,

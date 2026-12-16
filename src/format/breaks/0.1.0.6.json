@@ -2232,6 +2232,14 @@
     {
       "path": "./roamingCombat#RoamingCombatSchema>2.elites",
       "noFileChange": "HA18, HA15 (lane pine-elites-5, held delete): a page's elites file goes with actors/elites; the shard's elites row and its encounters' elite pieces (0.119) are the elites' home, and the one served head that names it (pine-hollow) moves home with its elites switch on before this lands"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=world_forest-page",
+      "noFileChange": "HOST-AUDIT HA12 D (lane ha12-3), G1: the world.forest-page plan kind goes; its successor world.scene-page (0.118) names the same page document, its cave sub-row as `interior`. Pine writes it with switch `scenes`; apply once no served head names world.forest-page (deprecation pages.biome-page)."
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=world_forest-page",
+      "noFileChange": "HOST-AUDIT HA12 D (lane ha12-3), G1: the world.forest-page plan kind goes; its successor world.scene-page (0.118) names the same page document, its cave sub-row as `interior`. Pine writes it with switch `scenes`; apply once no served head names world.forest-page (deprecation pages.biome-page)."
     }
   ]
 }

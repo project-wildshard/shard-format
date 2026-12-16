@@ -493,10 +493,6 @@
       "page": ["SceneDressing"],
       "reads": ["world/scenes"]
     },
-    "world.forest-page": {
-      "page": ["enterClientForestPage", "installClientForestPage"],
-      "reads": []
-    },
     "world.scene-page": {
       "page": ["enterClientForestPage", "installClientForestPage"],
       "reads": []
