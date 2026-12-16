@@ -125,6 +125,10 @@ import {
   GrazerSchema,
 } from './grazers.ts'
 import { GroupBrainSchema } from './groupBrains.ts'
+import {
+  HeldFirearmDocumentSchema,
+  HeldLauncherDocumentSchema,
+} from './held-class-documents.ts'
 import { HeldJianDocumentSchema } from './held-jian-document.ts'
 import {
   ToonArmsLookSchema,
@@ -133,6 +137,7 @@ import {
 } from './heldArms.ts'
 import { HeldEquipmentSchema } from './heldEquipment.ts'
 import { HeldFinishesSchema } from './heldFinishes.ts'
+import { HeldGrappleDocumentSchema } from './heldGrappleDocument.ts'
 import { HeldCueSchema, ArcWeaponItemSchema } from './heldMelee.ts'
 import {
   BladeDocumentSchema,
@@ -886,6 +891,10 @@ const wireRoots: Readonly<Record<string, GenericSchema>> = {
   'heldWeaponDocuments.PolearmDocument': PolearmDocumentSchema,
   'heldWeaponDocuments.HeldSlotsDocument': HeldSlotsDocumentSchema,
   'heldJianDocument.HeldJianDocument': HeldJianDocumentSchema,
+  // HOST-AUDIT HA14 (lane ha14-3): the held class contracts' own roots; the grapple's is the jian-row's object
+  'heldGrappleDocument.HeldGrappleDocument': HeldGrappleDocumentSchema,
+  'heldClassDocuments.HeldLauncherDocument': HeldLauncherDocumentSchema,
+  'heldClassDocuments.HeldFirearmDocument': HeldFirearmDocumentSchema,
   'questInteractionSource.QuestInteractionSource': QuestInteractionSourceSchema,
   'questRuntime.QuestRuntimeDocument': QuestRuntimeDocumentSchema,
   'questStoryBindings.QuestStoryBindings': QuestStoryBindingsSchema,
@@ -1241,20 +1250,20 @@ const namedSchemas = new WeakMap<
  * its source identity. The default preserves every existing schema byte. */
 export function namedJsonSchema(
   schema: GenericSchema,
-  options: { provenance?: boolean } = {},
+  options: { provenance?: boolean; source?: string } = {},
 ): Readonly<Record<string, unknown>> {
   if (options.provenance === true) {
-    const entry = Object.entries(wireRoots).find(([, root]) => root === schema)
-    if (entry === undefined)
+    // One object may root two names (the jian-row borrows the grapple's): the caller's source picks its own
+    const sources = Object.entries(wireRoots)
+      .filter(([, root]) => root === schema)
+      .map(([key]) => wireSource(key))
+    const source =
+      sources.find(candidate => candidate === options.source) ?? sources[0]
+    if (source === undefined)
       throw new Error(
         'Named JSON provenance requires a defining shared format root',
       )
-    const [key] = entry,
-      split = key.indexOf('.')
-    return {
-      ...namedJsonSchema(schema),
-      $comment: `@wildshard/format/${key.slice(0, split)}#${key.slice(split + 1)}Schema`,
-    }
+    return { ...namedJsonSchema(schema), $comment: source }
   }
   const previous = namedSchemas.get(schema)
   if (previous !== undefined) return previous
@@ -1304,14 +1313,21 @@ export function namedFormatJsonSchema(
   return namedJsonSchema(namedFormatSchema(name))
 }
 
+/** A wire root key's defining source (`module.Name` to `@wildshard/format/module#NameSchema`). */
+function wireSource(key: string): string {
+  const split = key.indexOf('.')
+  return `@wildshard/format/${key.slice(0, split)}#${key.slice(split + 1)}Schema`
+}
+
 /** Build-only provenance catalogue from the defining format objects, independently checked by the product freeze. */
 export function namedFormatJsonSchemas(): Readonly<
   Record<string, Readonly<Record<string, unknown>>>
 > {
   return Object.fromEntries(
-    Object.values(wireRoots).map(schema => {
-      const document = namedJsonSchema(schema, { provenance: true })
-      return [String(document['$comment']), document]
+    Object.entries(wireRoots).map(([key, schema]) => {
+      const source = wireSource(key),
+        document = namedJsonSchema(schema, { provenance: true, source })
+      return [source, document]
     }),
   )
 }
@@ -1329,7 +1345,10 @@ export function registeredJsonSchema(
 ): Readonly<Record<string, unknown>> | undefined {
   const contract = registeredJsonContract(name)
   if (contract === undefined) return undefined
-  const document = namedJsonSchema(contract.schema, { provenance: true })
+  const document = namedJsonSchema(contract.schema, {
+    provenance: true,
+    source: contract.source,
+  })
   if (document['$comment'] !== contract.source)
     throw new Error(`Registered JSON defining binding differs: ${name}`)
   return document

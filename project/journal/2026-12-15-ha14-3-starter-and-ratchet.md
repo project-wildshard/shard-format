@@ -13,3 +13,8 @@ module, `item-loadout.ts`. The items lock does not change.
 
 Nine's `models/held-cards.json` (the Explorer's held card book) gets a generic home the way ha14-2 homed Pine's gear
 cards: the catalogue's `held` row may carry its `book` in place of the `cards` file it names; the book wins.
+
+Found building Pine on: ha14-2's held class contracts had no wire roots, so `registeredJsonSchema` refused the
+launcher, firearm and grapple names ("Named JSON provenance requires a defining shared format root"), and the grapple's
+object is the jian-row's, so an identity lookup gave it the jian's source. The three roots are added and provenance
+takes the caller's source when one object roots two names.

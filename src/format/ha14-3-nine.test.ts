@@ -6,6 +6,8 @@ import { expect, test } from 'vitest'
 
 import { ExplorerCatalogueSchema } from './explorerCatalogue.ts'
 import { ItemArmsSchema, itemArmsRules } from './item-arms.ts'
+import { registeredJsonSchema } from './json-schema.ts'
+import { registeredJsonContract } from './registeredJson.ts'
 
 import type { ArmsItem, ItemArms } from './item-arms.ts'
 
@@ -122,4 +124,17 @@ test('a held catalogue row carries its card book in place of a cards file', (): 
   expect(heldRow({ book: BOOK })).toBe(true)
   expect(heldRow({ cards: 'models/held-cards.json' })).toBe(true)
   expect(heldRow({ book: { ...BOOK, kind: 'toon' } })).toBe(false)
+})
+
+test('every held class contract publishes its own defining schema', (): void => {
+  for (const name of [
+    'items/held/launcher/crossbow.json',
+    'items/held/firearm/lever.json',
+    'items/held/grapple/fei-zhua.json',
+    'weapons/jian-row.json',
+  ]) {
+    expect(registeredJsonSchema(name)?.['$comment'], name).toBe(
+      registeredJsonContract(name)?.source,
+    )
+  }
 })
