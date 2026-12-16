@@ -633,7 +633,7 @@
    "typescript(explicit-function-return-type)": 29,
    "typescript(prefer-readonly-parameter-types)": 27,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 153,
+   "unicorn(max-nested-calls)": 147,
    "unicorn(no-nested-ternary)": 1
   },
   "src/format/clientScripts.ts": {

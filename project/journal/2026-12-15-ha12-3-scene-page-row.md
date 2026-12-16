@@ -18,3 +18,5 @@ The format ratchet (`lint:format`) caught three things: the new test used a
 namespace import and `null`, `clientPlan.ts` went past 300 lines, and
 `scene-pages.test.ts` (from ha12-2) was not formatted. All three are fixed;
 the file is back at 300 lines.
+The shared `pageInterior` const also lowers `clientPlan.ts` nested calls
+153 -> 147; the ratchet baseline follows.
