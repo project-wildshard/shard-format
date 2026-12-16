@@ -4,6 +4,10 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.119.1 (2026-12-16)
+
+- A migrated copy's stale cook preparation passes the streamed check when the host reads it as migrated.
+
 ## v0.119.0 (2026-12-16)
 
 - A species row can carry its sim program and name its look book, and a look book can hold its bones.
