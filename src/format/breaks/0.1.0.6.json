@@ -2584,6 +2584,30 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|29",
       "noFileChange": "HOST-AUDIT HA17 D (lane ha17-8), G9: the riding.hunt native host goes; the plan's `hunt` (0.118: the same population config read, and the program row whose module answers the bodies' trample) stands it. The features union loses one option, so the options after it renumber. Nalati r24 is the only contract user; this applies once a `mounts`-on Nalati is pin and production head."
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=elite_construct",
+      "deprecation": "boss.elite-entries"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=elite_entry",
+      "deprecation": "boss.elite-entries"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=timed_encounters",
+      "deprecation": "boss.timed"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=elite_construct",
+      "deprecation": "boss.elite-entries"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=elite_entry",
+      "deprecation": "boss.elite-entries"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=timed_encounters",
+      "deprecation": "boss.timed"
     }
   ]
 }

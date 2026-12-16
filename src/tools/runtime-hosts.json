@@ -300,14 +300,6 @@
       "page": ["installClientCatalogue"],
       "reads": ["held/finishes"]
     },
-    "elite.construct": {
-      "page": ["installClientEliteConstruction"],
-      "reads": []
-    },
-    "elite.entry": {
-      "page": ["installClientEliteEntry"],
-      "reads": []
-    },
     "fx.trail": {
       "page": ["installClientTrails"],
       "reads": ["world/scenes"]
@@ -407,10 +399,6 @@
     "strings.register": {
       "page": ["levelRegistrations.strings"],
       "reads": ["ui/strings"]
-    },
-    "timed.encounters": {
-      "page": ["installClientTimedEncounters"],
-      "reads": []
     },
     "view.program": {
       "page": ["installViewProgram"],

@@ -76,8 +76,6 @@ const TABLE: readonly Primitive[] = [
       'population.elites-ready',
       'riding.elites',
       'riding.elites-ready',
-      'elite.entry',
-      'elite.construct',
     ],
   },
   {
@@ -121,7 +119,7 @@ const TABLE: readonly Primitive[] = [
     name: 'patrol',
     row: 'OF37',
     on: { section: 'actors/creatures', path: ['creatures', 'patrols'] },
-    hosts: ['encounter.patrol', 'timed.encounters'],
+    hosts: ['encounter.patrol'],
   },
   {
     name: 'held.melee',
