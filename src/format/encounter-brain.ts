@@ -955,13 +955,17 @@ function brainProgramErrors(
     : [`${where} brain program is compiled to its brain's frame`]
 }
 
-/** Whether a brain names no more strikes than the file has rows for (cross-section). */
+/**
+ * Whether a brain names no more strikes than the file has rows for (cross-section). HA18 (0.118, lane pine-elites-4):
+ * a `script` brain's strikes are its spawn-script guest's own (the program's `strikes`, each with its inline row), which
+ * the engine resolves from the guest's rows, so the file's strike rows do not hold them.
+ */
 function brainStrikeErrors(
   where: string,
   brain: Readonly<Brain> | undefined,
   strikes: ReadonlySet<string> | undefined,
 ): string[] {
-  if (brain === undefined || strikes === undefined) {
+  if (brain === undefined || strikes === undefined || brain.script !== undefined) {
     return []
   }
   return brain.strikes

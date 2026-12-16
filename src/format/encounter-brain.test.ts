@@ -264,6 +264,15 @@ test('HA18 (0.113): a brain names declared strike rows', (): void => {
   ])
 })
 
+test("HA18 (0.118, lane pine-elites-4): a script brain's strikes are its guest's own, not the file's rows", (): void => {
+  // Pine's elites: `charge`, `roar` are the spawn-script program's strikes (inline rows), which the engine resolves
+  const context: EncounterFightContext = { ...CONTEXT, strikes: new Set(['shock']) }
+  const brain = { ...(FIGHT['brain'] as object), elite: true, script: { bank: 'guest' } }
+  expect(encounterFightRules([{ ...FIGHT, brain } as never], context).filter(error => error.includes('brain strike'))).toEqual([])
+  // named break: without the piece, the same strikes must be rows
+  expect(encounterFightRules([FIGHT as never], context).filter(error => error.includes('brain strike')).length).toBeGreaterThan(0)
+})
+
 test('HA18 (0.113): a brain names a v2 project module compiled to its frame', (): void => {
   const frame = brainFrame(BRAIN as never)
   const { bytes } = returnProjectionV2Layout(
