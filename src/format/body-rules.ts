@@ -255,11 +255,7 @@ const BODY_DEPRECATIONS: readonly ReturnType<typeof pageWord>[] = [
   }),
   pageWord('mounts.riding', {
     kinds: ['riding.session', 'taming.entry'],
-    files: [
-      'riding/session.json',
-      'riding/mounted-figure.json',
-      'sim/taming-poses.json',
-    ],
+    files: ['riding/session.json', 'riding/mounted-figure.json'],
     sections: ['server/riding'],
     row: 'HA17, G9, S1',
     replacement:

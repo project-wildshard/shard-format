@@ -326,7 +326,7 @@ test('HA20 and HA17 deprecations: the stealth and riding words', (): void => {
     used([['client/plan', { features: [{ kind: 'taming.entry' }] }]]),
   ).toContain('mounts.riding')
   expect(used([['server/riding', {}]])).toContain('mounts.riding')
-  expect(used([], ['sim/taming-poses.json'])).toContain('mounts.riding')
+  expect(used([], ['riding/session.json'])).toContain('mounts.riding')
   expect(used([])).not.toContain('mounts.riding')
 })
 

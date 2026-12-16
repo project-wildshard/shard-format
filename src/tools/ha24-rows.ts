@@ -99,7 +99,6 @@ const ROWS: Readonly<Record<string, readonly string[]>> = {
     'section:server/riding',
     'family:riding/session',
     'family:riding/mounted-figure',
-    'family:sim/taming-poses',
   ],
   HA18: [
     'host:boss.arena',

@@ -1454,7 +1454,6 @@
       "nalati-grasslands"
     ],
     "^sim\\/returns\\.json$": ["driftwood-isle"],
-    "^sim\\/taming-poses\\.json$": ["nalati-grasslands"],
     "^weapons\\/bow-page\\.json$": ["nalati-grasslands"],
     "^weapons\\/jian-row\\.json$": ["nine-dragon-stack"],
     "^weapons\\/rifle-page\\.json$": ["nalati-grasslands"],

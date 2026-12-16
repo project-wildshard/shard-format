@@ -36,7 +36,6 @@ import { FixedDrawRowsSchema } from './fixedDraws.ts';
 import { ForestPageSchema, LivingPageSitesSchema } from './forestPage.ts';
 import { CaveFileSchema, CaveInteriorSchema } from './caveInterior.ts';
 import * as v from 'valibot';
-import { TamingPoseFileSchema } from './populationRoster.ts';
 import { DirectorDocumentSchema } from './directorDocument.ts';
 import { AudioSceneSchema } from './audioScene.ts';
 import { KitFigureCardsSchema } from './questFigures.ts';
@@ -256,7 +255,6 @@ function heldDocumentClass(name:string):HeldClass|undefined{
 export interface RegisteredJsonContracts {
   readonly 'actors/sheep.json':{readonly schema:typeof SpeciesActorsFileSchema;readonly source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'};
   readonly 'sim/population-metadata.json':{readonly schema:typeof PopulationHabitatSchema;readonly source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'};
-  readonly 'sim/taming-poses.json':{readonly schema:typeof TamingPoseFileSchema;readonly source:'@wildshard/format/populationRoster#TamingPoseFileSchema'};
   readonly 'quests/discovery.json':{readonly schema:typeof AdventureContentSchema;readonly source:'@wildshard/format/questStory#AdventureContentSchema'};
   readonly 'actors/wildlife.json':{readonly schema:typeof WildlifePopulationSchema;readonly source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'};
   readonly 'combat/roaming.json':{readonly schema:typeof RoamingCombatSchema;readonly source:'@wildshard/format/roamingCombat#RoamingCombatSchema'};
@@ -299,7 +297,6 @@ export interface RegisteredJsonContracts {
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
   'sim/population-metadata.json':{schema:PopulationHabitatSchema,source:'@wildshard/format/populationEnvironment#PopulationHabitatSchema'},
-  'sim/taming-poses.json':{schema:TamingPoseFileSchema,source:'@wildshard/format/populationRoster#TamingPoseFileSchema'},
   'quests/discovery.json':{schema:AdventureContentSchema,source:'@wildshard/format/questStory#AdventureContentSchema'},
   'actors/sheep.json':{schema:SpeciesActorsFileSchema,source:'@wildshard/format/speciesActorsFile#SpeciesActorsFileSchema'},
   'actors/wildlife.json':{schema:WildlifePopulationSchema,source:'@wildshard/format/wildlifePopulation#WildlifePopulationSchema'},
@@ -461,7 +458,6 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(heldClass!==undefined){v.parse(HELD_CLASS_SCHEMAS[heldClass].schema,value);return;}
   switch(name){
     case 'sim/population-metadata.json':v.parse(PopulationHabitatSchema,value);break;
-    case 'sim/taming-poses.json':v.parse(TamingPoseFileSchema,value);break;
     case 'quests/discovery.json':v.parse(AdventureContentSchema,value);break;
     case 'actors/sheep.json':v.parse(SpeciesActorsFileSchema,value);break;
     case 'actors/wildlife.json':v.parse(WildlifePopulationSchema,value);break;

@@ -14,7 +14,6 @@ import { PopulationHabitatSchema, PopulationFieldSchema } from './populationEnvi
 import { ContractCatalogueSchema } from './contracts.ts';
 import { NativeQuestServiceSpotsSchema } from './nativeQuestComposition.ts';
 import { WildlifePopulationSchema } from './wildlifePopulation.ts';
-import { TamingPoseFileSchema } from './populationRoster.ts';
 import { ClientRidingSessionSchema } from './riding.ts';
 import { MountedSpecimenSeatSchema } from './mountedSpecimenRows.ts';
 import { ArenaScriptFightFileSchema, ArenaScriptGeometrySchema } from './arenaScriptRows.ts';
@@ -85,8 +84,6 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/questInteractionSource#QuestInteractionSourceSchema', reader: 'src/game/quest/pageComposition.ts' },
   { pattern: /^(?:sim\/population-metadata|world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$/u, schema: PopulationHabitatSchema,
     source: '@wildshard/format/populationEnvironment#PopulationHabitatSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
-  { pattern: /^sim\/taming-poses\.json$/u, schema: TamingPoseFileSchema,
-    source: '@wildshard/format/populationRoster#TamingPoseFileSchema', reader: 'src/game/shardfile/nativeAssemblyHosts.ts' },
   { pattern: /^quests\/native-spots\.json$/u, schema: NativeQuestServiceSpotsSchema,
     source: '@wildshard/format/nativeQuestComposition#NativeQuestServiceSpotsSchema', reader: 'src/game/shardfile/nativeAssembly.ts' },
   { pattern: /^quests\/contracts\.json$/u, schema: ContractCatalogueSchema,

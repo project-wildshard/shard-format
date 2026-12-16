@@ -19,7 +19,6 @@ const STILL_SERVED: readonly string[] = [
   'riding/mounted-figure.json',
   'riding/session.json',
   'sim/population-metadata.json',
-  'sim/taming-poses.json',
   // Nalati r24 and Pine r37
   'quests/panels.json',
   'world/forest-weather.json',
