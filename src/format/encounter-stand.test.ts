@@ -11,7 +11,7 @@ import {
 } from './registeredJson.ts'
 
 // HOST-AUDIT HA18 (lane enc-home, 0.120): an encounter row's `stand` holds what its old fight host row held, and each
-// fight file has a folder home with the old exact name's contract.
+// fight file has a folder home with the old exact name's contract; the exact names went in D32.
 const fight = {
   id: 'golden-king',
   entity: 'king',
@@ -123,10 +123,10 @@ const FOLDERS: readonly (readonly [string, string, string])[] = [
   ],
 ]
 
-test('each fight folder takes the old exact name contract, one id deep', (): void => {
+test('each fight folder takes the old exact name contract, one id deep; the old name went (D32)', (): void => {
   for (const [folder, old, source] of FOLDERS) {
     expect(registeredJsonContract(folder)?.source, folder).toBe(source)
-    expect(registeredJsonContract(old)?.source, old).toBe(source)
+    expect(registeredJsonContract(old), old).toBeUndefined()
     expect(
       PLATFORM_FILE_FAMILIES.find(family => family.pattern.test(folder))
         ?.source,

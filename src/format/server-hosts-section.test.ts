@@ -25,23 +25,12 @@ const planOf = (row: unknown): unknown => ({
   features: [row],
 })
 
-test('each family section holds host rows at version 1', (): void => {
+// HOST-AUDIT HA18 (lane enc-home, D32): the last two family sections went with their hosts; a fight's encounter row
+// holds its host as its `stand` (encounter-stand.ts)
+test('no family section is left: server/boss and server/patrol are unknown', (): void => {
   for (const name of SECTIONS) {
-    const value = { version: 1, hosts: [trample, { host: 'decisions' }] }
-    expect(parsePlatformDataSection(name, value)).toEqual(value)
-    expect(ACCEPTED_SECTION_VERSIONS[name]).toEqual([1])
-  }
-})
-
-test('a family section refuses a row with no host, no rows and a wrong version', (): void => {
-  for (const bad of [
-    { version: 1, hosts: [{ id: 'no host' }] },
-    { version: 1, hosts: [] },
-    { version: 2, hosts: [trample] },
-  ]) {
-    expect((): unknown =>
-      parsePlatformDataSection('server/boss', bad),
-    ).toThrow()
+    expect((ACCEPTED_SECTION_VERSIONS as Readonly<Record<string, unknown>>)[name]).toBeUndefined()
+    expect((): void => { parsePlatformDataSection(name as never, { version: 1, hosts: [trample] }) }).toThrow()
   }
 })
 

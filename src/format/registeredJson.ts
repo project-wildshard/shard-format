@@ -247,12 +247,7 @@ function heldDocumentClass(name:string):HeldClass|undefined{
 /** Shared logical documents keep their existing names and defining parsers.
  * The private named-JSON bridge is separate until its remaining exit rows land. */
 export interface RegisteredJsonContracts {
-  readonly 'combat/roaming.json':{readonly schema:typeof RoamingCombatSchema;readonly source:'@wildshard/format/roamingCombat#RoamingCombatSchema'};
   readonly 'client/ranged-page.json':{readonly schema:typeof RangedPageSchema;readonly source:'@wildshard/format/rangedPage#RangedPageSchema'};
-  readonly 'combat/room-entry.json':{readonly schema:typeof ArenaRoomDocumentSchema;readonly source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'};
-  readonly 'combat/timed-encounters.json':{readonly schema:typeof TimedEncountersSchema;readonly source:'@wildshard/format/encounterRows#TimedEncountersSchema'};
-  readonly 'combat/titan-fight.json':{readonly schema:typeof ArenaScriptFightFileSchema;readonly source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'};
-  readonly 'combat/titan-geometry.json':{readonly schema:typeof ArenaScriptGeometrySchema;readonly source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'};
 
   readonly 'quests/panels.json':{readonly schema:typeof QuestPanelCatalogueSchema;readonly source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'};
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
@@ -273,12 +268,7 @@ export interface RegisteredJsonContracts {
   readonly 'world/sources/bakes.json': { readonly schema: typeof SceneBakeSourceSchema; readonly source: '@wildshard/format/sceneSources#SceneBakeSourceSchema' };
 }
 export const REGISTERED_JSON:RegisteredJsonContracts = {
-  'combat/roaming.json':{schema:RoamingCombatSchema,source:'@wildshard/format/roamingCombat#RoamingCombatSchema'},
   'client/ranged-page.json':{schema:RangedPageSchema,source:'@wildshard/format/rangedPage#RangedPageSchema'},
-  'combat/room-entry.json':{schema:ArenaRoomDocumentSchema,source:'@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema'},
-  'combat/timed-encounters.json':{schema:TimedEncountersSchema,source:'@wildshard/format/encounterRows#TimedEncountersSchema'},
-  'combat/titan-fight.json':{schema:ArenaScriptFightFileSchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema'},
-  'combat/titan-geometry.json':{schema:ArenaScriptGeometrySchema,source:'@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema'},
 
   'quests/panels.json':{schema:QuestPanelCatalogueSchema,source:'@wildshard/format/panelTemplate#QuestPanelCatalogueSchema'},
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
@@ -417,12 +407,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
   if(heldClass==='grapple'){parsePostGraphDocument(v.parse(HeldGrappleDocumentSchema,value).look.post);return;}
   if(heldClass!==undefined){v.parse(HELD_CLASS_SCHEMAS[heldClass].schema,value);return;}
   switch(name){
-    case 'combat/roaming.json':v.parse(RoamingCombatSchema,value);break;
     case 'client/ranged-page.json':v.parse(RangedPageSchema,value);break;
-    case 'combat/room-entry.json':v.parse(ArenaRoomDocumentSchema,value);break;
-    case 'combat/timed-encounters.json':v.parse(TimedEncountersSchema,value);break;
-    case 'combat/titan-fight.json':v.parse(ArenaScriptFightFileSchema,value);break;
-    case 'combat/titan-geometry.json':v.parse(ArenaScriptGeometrySchema,value);break;
 
     case 'world/sources/bakes.json':v.parse(SceneBakeSourceSchema,value);break;
     case 'quests/panels.json':parseQuestPanelCatalogue(value);break;

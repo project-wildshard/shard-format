@@ -6,7 +6,6 @@ import type { KeyedSkyStyle } from './keyedSky.ts';
 import type { SpawnScriptRows } from './spawnScripts.ts';
 import type { ClientPlan } from './clientPlan.ts';
 import type { ServerPlan } from './server-plan.ts';
-import type { ServerHosts } from './server-hosts.ts';
 import type { ServerWorld } from './server-world.ts';
 import type { NativeSweptPolicyRows } from './items.ts';
 import type { OwnedSimModuleRows, ReturnModuleRow, ViewModuleRow } from './scriptContract.ts';
@@ -67,8 +66,6 @@ export interface PlatformSections {
   'server/plan': ServerPlan;
   /** FORMAT-PRUNE FP16: the quest family's server hosts, read by a native world whose plan names none. */
   /** FORMAT-PRUNE FP16d: the riding, boss and patrol families' server hosts, read by a native world whose plan names none. */
-  'server/boss': ServerHosts;
-  'server/patrol': ServerHosts;
   /** FORMAT-PRUNE FP21: a native world's own settings, beside its family sections; it ships no plan file. */
   'server/world': ServerWorld;
   'held/arms': HeldArmsRows;

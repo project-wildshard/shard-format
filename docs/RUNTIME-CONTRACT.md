@@ -98,8 +98,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) | far-reach, nine-dragon-stack, sunscar-dunes |
 | `quests/host` | `wildshard:quests/host@1` | root `questHost` | `installDeclaredQuestHost` (server) | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
 | `quests/quests` | `wildshard:quests/quests@1` | root `quests` | `DeclaredQuests` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
-| `server/boss` | `wildshard:server/boss@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands, pine-hollow |
-| `server/patrol` | `wildshard:server/patrol@1` | plain value | `prepareNativeAssembly` (server) | nalati-grasslands |
 | `server/plan` | `wildshard:server/plan@1` | plain value | `serverPlan` (server) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
 | `server/world` | `wildshard:server/world@1` | plain value | `prepareNativeAssembly` (server) | driftwood-isle, nalati-grasslands, pine-hollow |
 | `sim/bodies` | `wildshard:sim/bodies@1` | plain value | `DeclaredBodyOps` (server), `DeclaredBodyOpsSchema` (shard-format) | driftwood-isle |
@@ -292,14 +290,11 @@ reads (J90). They ship only in `shard.json` `admission.server`: never in `files`
 fetch one (J91). The plan's `features[]` each name a server host:
 
 <!-- generated:server -->
-`server/native-assembly.json` `features[].host`, 30 hosts:
+`server/native-assembly.json` `features[].host`, 26 hosts:
 
 | Host | Users |
 | --- | --- |
 | `ammunition` | — |
-| `boss.arena` | nalati-grasslands |
-| `boss.ground` | pine-hollow |
-| `boss.open-arena` | nalati-grasslands |
 | `collision` | — |
 | `collision.pieces` | — |
 | `combat.motion` | — |
@@ -308,7 +303,6 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `day.keyed-sky` | — |
 | `day.toon` | — |
 | `decisions` | — |
-| `encounter.patrol` | nalati-grasslands |
 | `grapple` | — |
 | `held.arms` | — |
 | `item.ranged` | — |
@@ -348,12 +342,12 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | nalati-grasslands |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | nalati-grasslands |
 | `^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | nalati-grasslands |
-| `^combat\/(?:roaming\|roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |
+| `^combat\/(?:roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |
 | `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | pine-hollow |
-| `^combat\/(?:room-entry\|rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | — |
-| `^combat\/(?:timed-encounters\|schedules\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | — |
-| `^combat\/(?:titan-fight\|fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | — |
-| `^combat\/(?:titan-geometry\|fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | — |
+| `^combat\/(?:rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | — |
+| `^combat\/(?:schedules\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | — |
+| `^combat\/(?:fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | — |
+| `^combat\/(?:fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | — |
 | `^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | — |
 | `^geometry\/fixed-kits\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | — |
 | `^models\/fixed-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | — |

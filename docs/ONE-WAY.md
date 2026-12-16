@@ -238,11 +238,15 @@ hosts (the quest table's `servers` row stands both in the engine).
 Lane dw-quest-rows adds Driftwood's page kinds (`quest.continuation`,
 `quest.world`, `quest.reference`): a page row's `entry` stands them
 (`continuation`, `world`, `referenceOwner`), and Driftwood's
-`entries` build writes none. HA18's hosts and families (`boss.arena`,
-`boss.open-arena`, `boss.ground`, `encounter.patrol`, `server/patrol`,
-`arena-room.entry`, the five `combat/*` files) stay: the Nalati and
-Pine on builds still write them, so each needs a zone change before
-its delete.
+`entries` build writes none. Lane enc-home adds HA18's last fight
+names: hosts `boss.arena`, `boss.open-arena`, `boss.ground` and
+`encounter.patrol`, sections `server/boss` and `server/patrol`, kind
+`arena-room.entry` and the exact files `combat/room-entry`,
+`titan-fight`, `titan-geometry`, `timed-encounters` and `roaming`. A
+fight's `combat/encounters` row holds its host as its `stand` (and a
+room fight's entry as its `page`), and its files sit under the
+`combat/rooms`, `fights`, `fight-geometry`, `schedules` and `roaming`
+folders; Nalati's and Pine's `encounters` builds write them so.
 
 HA2's dead names (S49–S51) have no user, so no counter here holds them
 and no ceiling moves as they go. The format has deleted the `world/field`

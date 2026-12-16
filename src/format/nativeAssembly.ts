@@ -18,7 +18,7 @@ export type NativeAssemblyFeature =
   | { host: 'day.keyed-sky' } | { host: 'day.toon'; start: number; cycle: number; phases: Record<string, string> } | { host: 'day.declared'; clock: NativeAssemblyRead }
   | { host: 'water.sea'; id: string } | { host: 'combat.motion'; speed: number }
   | { host: 'item.ranged'; kind: 'bolt' | 'cycle' | 'bow'; weapon: string } | { host: 'item.swept'; policy: NativeAssemblyRead }
-  | { host: 'ammunition'; step: string; refill: string } | { host: 'boss.ground'; encounter: NativeAssemblyRead; binding: unknown }
+  | { host: 'ammunition'; step: string; refill: string }
   | { host: 'quest.composition'; rows: NativeAssemblyRead; spots: NativeAssemblyRead; counters: NativeAssemblyRead; document?: NativeAssemblyRead; table?: NativeAssemblyRead;
     /** HOST-AUDIT HA19 (0.117): the runtime document's parts, each its quest table row (`stepRules`, `deaths`, `readings`, `leads`) */
     steps?: NativeAssemblyRead; deaths?: NativeAssemblyRead; readings?: NativeAssemblyRead; lead?: NativeAssemblyRead;
@@ -30,10 +30,7 @@ export type NativeAssemblyFeature =
   | { host: 'riding.taming'; rows: NativeAssemblyRead; poses: NativeAssemblyRead; pose: NativeAssemblyRead }
   | { host: 'grapple'; mode: string; profile: NativeAssemblyRead; hooks: NativeAssemblyRead; guard: string; rise?: boolean }
   | { host: 'portal.ride'; step: string; rows: NativeAssemblyRead }
-  | { host: 'boss.arena'; id: string; file: string; body: { kind: string; variant: string }; reward: string; entrance: [number, number, number, number] }
   | { host: 'held.arms'; step: string; slots: string; speed: number; weather: NativeAssemblyRead; input: { attack: string; swap: string; aim: string; pitch: string } }
-  | { host: 'encounter.patrol'; step: string; rows: string; looks: string; herds: string; external: NativeAssemblyRead }
-  | { host: 'boss.open-arena'; id: string; fight: string; geometry: string; view: string; groups: string; input: { use: string; skip: string }; target: string; grants: { item: string; count: number }[] };
 /** HOST-AUDIT HA17 (0.119): the plan's elite roster, the `riding.elites` row's reads and settings. */
 // oxlint-disable-next-line import/exports-last, import/group-exports -- the 0.119 elites read sits beside the plan's other reads, as this file's exports do
 export interface NativeAssemblyElites { rows: NativeAssemblyRead; strikes: NativeAssemblyRead; conditions: NativeEliteConditions; projected: number }
@@ -110,11 +107,7 @@ const read: v.GenericSchema<unknown, NativeAssemblyRead> = v.union([v.strictObje
 const flag = v.exactOptional(v.boolean());
 const directorChoice = v.exactOptional(DirectorChoiceSchema);
 const conditions = v.strictObject({ rules: v.record(key, v.strictObject({ rule: number, phase: v.boolean(), storm: v.boolean() })), phases: v.record(key, number), storm: v.strictObject({ calm: number, storm: number }) });
-const MAX_GRANTS = 16;
 const heldInput = v.strictObject({ attack: key, swap: key, aim: key, pitch: key });
-const arenaInput = v.strictObject({ use: key, skip: key });
-const grant = v.strictObject({ item: key, count: number });
-const grants = v.pipe(v.array(grant), v.maxLength(MAX_GRANTS));
 /** The quest family's host (FORMAT-PRUNE FP16, ONE-FORMAT OF17b3). HOST-AUDIT HA19 (lane deletes-22, 0.120): the
  *  `quest.chapter` and `quest.kill-steps` hosts are deleted; the quest table's `servers` row stands both in the engine. */
 const QUEST_HOST_ROWS = [
@@ -131,7 +124,7 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('day.keyed-sky') }), v.strictObject({ host: v.literal('day.toon'), start: number, cycle: number, phases: v.record(key, key) }), v.strictObject({ host: v.literal('day.declared'), clock: read }),
   v.strictObject({ host: v.literal('water.sea'), id: key }), v.strictObject({ host: v.literal('combat.motion'), speed: number }),
   v.strictObject({ host: v.literal('item.ranged'), kind: v.picklist(['bolt', 'cycle', 'bow']), weapon: key }), v.strictObject({ host: v.literal('item.swept'), policy: read }),
-  v.strictObject({ host: v.literal('ammunition'), step: key, refill: key }), v.strictObject({ host: v.literal('boss.ground'), encounter: read, binding: v.unknown() }),
+  v.strictObject({ host: v.literal('ammunition'), step: key, refill: key }),
   ...QUEST_HOST_ROWS,
   v.strictObject({ host: v.literal('weather.program'), program: read }), v.strictObject({ host: v.literal('weather.native'), program: read, shelters: read, rows: read }),
   v.strictObject({ host: v.picklist(['population.environment', 'population.roster']), rows: read }),
@@ -141,11 +134,7 @@ const feature = v.variant('host', [
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),
   v.strictObject({ host: v.literal('grapple'), mode: key, profile: read, hooks: read, guard: key, rise: v.exactOptional(flag) }),
   v.strictObject({ host: v.literal('portal.ride'), step: key, rows: read }),
-  v.strictObject({ host: v.literal('boss.arena'), id: key, file: key, body: v.strictObject({ kind: key, variant: key }), reward: key,
-    entrance: v.tuple([number, number, number, number]) }),
   v.strictObject({ host: v.literal('held.arms'), step: key, slots: key, speed: number, weather: read, input: heldInput }),
-  v.strictObject({ host: v.literal('encounter.patrol'), step: key, rows: key, looks: key, herds: key, external: read }),
-  v.strictObject({ host: v.literal('boss.open-arena'), id: key, fight: key, geometry: key, view: key, groups: key, input: arenaInput, target: key, grants }),
 ]);
 const names = v.pipe(v.array(key), v.maxLength(16));
 const levelGround = v.strictObject({ size: number, height: number });

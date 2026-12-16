@@ -90,12 +90,9 @@ const patrol = (extra: object): object => ({
   ],
 })
 
-test('HA15: a patrol host row names no species book; the delete refuses one, and the riding.roster row', () => {
-  expect(safeParse(NativeAssemblySchema, patrol({})).success).toBe(true)
-  expect(
-    safeParse(NativeAssemblySchema, patrol({ actors: 'actors/sheep.json' }))
-      .success,
-  ).toBe(false)
+// HOST-AUDIT HA18 (lane enc-home, D32): the patrol host went; its row is its encounter's `stand` (encounter-stand.ts)
+test('HA15, HA18: a patrol host row is refused (D32), and the riding.roster row', () => {
+  expect(safeParse(NativeAssemblySchema, patrol({})).success).toBe(false)
   expect(
     safeParse(NativeAssemblySchema, {
       ...patrol({}),

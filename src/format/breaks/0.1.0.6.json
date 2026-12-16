@@ -3020,6 +3020,142 @@
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_reference",
       "deprecation": "quests.zone-kinds"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=arena-room_entry",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=arena-room_entry",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|11.binding",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|11.encounter",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|11.host",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.barter",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.contracts",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.counters",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.deaths",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.document",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.host",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.lead",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.nativeFeats",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.placed",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.props",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.readSpots",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.readings",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.restoring",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.rows",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.spots",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.steps",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|12.table",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.guard",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.mode",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.profile",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|19.rows",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.input",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.slots",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.speed",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.weather",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24",
+      "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (Nalati, Pine) before the land"
     }
   ]
 }

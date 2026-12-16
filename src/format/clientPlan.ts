@@ -110,7 +110,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('weather.forest'), file: label, owner: v.exactOptional(id), hud: v.exactOptional(v.literal(true)) }),
   v.strictObject({ kind: v.literal('page.life'), file: label, ranged: label, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('held.ranged-page'), file: label, shadowBatch: v.exactOptional(v.strictObject({ shard: v.boolean(), grid: v.boolean() })) }),
-  v.strictObject({ kind: v.literal('arena-room.entry'), owner: id, claims: id, reward: id, publish: id, equipment: v.exactOptional(v.literal('held-finishes')) }),
   questChapterViewRow,
   v.strictObject({ kind: v.literal('quest.views'), file: label }),
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
@@ -129,8 +128,7 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
 ]);
 /** Rows are unordered. Phase, rank and lifetime belong exclusively to the compiled registry. */
 export const ClientPlanSchema: v.GenericSchema<unknown, ClientPlan> = v.pipe(v.unknown(), v.check(isJsonData, 'Client plan requires plain JSON'), v.strictObject({ version: v.literal(1), features: v.pipe(v.array(ClientFeatureSchema), v.maxLength(64)) }),
-  v.check(plan => new Set(plan.features.map(row => row.kind === 'view.program' ? `${row.kind}:${row.id}` : row.kind === 'arena-room.entry' ? `${row.kind}:${row.owner}` : row.kind)).size === plan.features.length, 'Duplicate client feature'),
-  v.check(plan => { const entries=plan.features.filter(row=>row.kind==='arena-room.entry');return new Set(entries.map(row=>row.publish)).size===entries.length; },'Duplicate arena entry publication'));
+  v.check(plan => new Set(plan.features.map(row => row.kind === 'view.program' ? `${row.kind}:${row.id}` : row.kind)).size === plan.features.length, 'Duplicate client feature'));
 export interface ClientPlan { version: 1; features: ClientFeatureRow[] }
 export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'content.catalogue'; quests: boolean;
   finishes: boolean; economy?: v.InferInput<typeof CatalogueEconomySchema>; weapons: (string)[]; ammunition:
@@ -155,9 +153,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   kind: 'audio.scene'; } | { kind: 'world.scene-page'; file: string; interior?: { file: string; cap: { shard: ({ through: number; max: number; }) |
   null; grid: ({ through: number; max: number; }) | null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
-  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
-  'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
-  'held-finishes'; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
+  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'world.water'; rows: ({
@@ -196,9 +192,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   kind: 'audio.scene'; } | { kind: 'world.scene-page'; file: string; interior?: { file: string; cap: { shard: ({ through: number; max: number; }) |
   null; grid: ({ through: number; max: number; }) | null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
-  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
-  'arena-room.entry'; owner: string; claims: string; reward: string; publish: string; equipment?:
-  'held-finishes'; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
+  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'world.water'; rows: ({

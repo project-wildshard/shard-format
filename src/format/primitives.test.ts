@@ -130,7 +130,7 @@ function nativeAssemblyHosts(): string[] {
 
 test('OF17a: every native-assembly server host belongs to one family or is out of scope (HOSTS.md)', (): void => {
   const hosts = nativeAssemblyHosts()
-  expect(hosts).toContain('boss.open-arena')
+  expect(hosts).toContain('held.arms')
   const orphans = hosts.filter(
     (host): boolean =>
       primitiveOfHost(host) === undefined && !OUT_OF_SCOPE_HOSTS.includes(host),
