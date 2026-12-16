@@ -1,16 +1,10 @@
-// ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight, so `quest.chapter` needs no `population` (the retired
-// mixed population). A writer that still sends it is admitted as before.
+// HOST-AUDIT HA19 (lane deletes-22, 0.120): the `quest.chapter` and `quest.kill-steps` hosts are deleted. No zone's
+// plan names either: the quest table's `servers` row stands the reward chapter and the kill steps in the engine.
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { NativeAssemblySchema } from './nativeAssembly.ts'
 
-const chapter = {
-  host: 'quest.chapter',
-  id: 'chapter',
-  rows: { file: 'quests/chapter.json' },
-  reward: 'reward',
-}
 const plan = (feature: object): object => ({
   kind: 'native-assembly',
   level: { speed: 1, ground: { size: 1, height: 0 } },
@@ -20,25 +14,12 @@ const plan = (feature: object): object => ({
   features: [feature],
 })
 
-test('a quest.chapter row needs no population', (): void => {
-  expect(safeParse(NativeAssemblySchema, plan(chapter)).success).toBe(true)
+test('a quest.chapter row is refused', (): void => {
+  const chapter = { host: 'quest.chapter', id: 'chapter', rows: { file: 'quests/chapter.json' }, reward: 'reward' }
+  expect(safeParse(NativeAssemblySchema, plan(chapter)).success).toBe(false)
 })
 
-test('a quest.chapter row that still names its population is admitted', (): void => {
-  expect(
-    safeParse(
-      NativeAssemblySchema,
-      plan({ ...chapter, population: 'driftwood.island' }),
-    ).success,
-  ).toBe(true)
-})
-
-// HOST-AUDIT HA18 (lane w4-deletes): the chapter wake row is deleted; the fight wakes on its own encounter `flags`
-test('a quest.chapter row naming a wake is refused', (): void => {
-  expect(
-    safeParse(
-      NativeAssemblySchema,
-      plan({ ...chapter, wake: { file: 'quests/wake-boss.json' } }),
-    ).success,
-  ).toBe(false)
+test('a quest.kill-steps row is refused', (): void => {
+  const kills = { host: 'quest.kill-steps', rows: { file: 'server/kill-steps.json' }, counters: { file: 'quests/achievements.json' } }
+  expect(safeParse(NativeAssemblySchema, plan(kills)).success).toBe(false)
 })

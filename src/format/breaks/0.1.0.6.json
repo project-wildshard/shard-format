@@ -2860,6 +2860,158 @@
     {
       "path": "./deprecations#pages.page-movers",
       "noFileChange": "HOST-AUDIT HA13/HA12 D (lanes ha13, ha13-3, f114-deletes D8 and D10): the deprecation word no longer watches the kinds and files the deletes drop (world.meadow and world/meadow.json, world.dressing and world.baked, world.bind-sets); its id, row and replacement stay"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|13.host",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|13.id",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|13.population",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|13.reward",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|13.rows",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|14.counters",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|14.host",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|15.program",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|16.program",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|16.rows",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|16.shelters",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|17.rows",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|18.file",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|19.id",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|19.mode",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|19.profile",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.rows",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|20.step",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.body",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.entrance",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.file",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.reward",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.input",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.slots",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.weather",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.herds",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.looks",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.rows|0",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.rows|1",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|23.rows|2",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.fight",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.geometry",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.grants",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.groups",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.target",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24.view",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|25",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
+    },
+    {
+      "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|26",
+      "noFileChange": "HOST-AUDIT HA19 D (lane deletes-22): the quest.chapter and quest.kill-steps native hosts go; the quest table's `servers` row stands the reward chapter and the kill steps as the engine's own rows, and no zone's on build names either host (Driftwood's quests on ships no server/quest section). The features union loses two options, so its later options renumber; apply once no served head names them"
     }
   ]
 }

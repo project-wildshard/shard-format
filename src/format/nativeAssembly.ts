@@ -23,8 +23,6 @@ export type NativeAssemblyFeature =
     /** HOST-AUDIT HA19 (0.117): the runtime document's parts, each its quest table row (`stepRules`, `deaths`, `readings`, `leads`) */
     steps?: NativeAssemblyRead; deaths?: NativeAssemblyRead; readings?: NativeAssemblyRead; lead?: NativeAssemblyRead;
     contracts?: NativeAssemblyRead; props?: NativeAssemblyRead; readSpots?: boolean; placed?: boolean; nativeFeats?: boolean; barter?: boolean; director?: boolean | string; restoring?: boolean }
-  | { host: 'quest.chapter'; id: string; rows: NativeAssemblyRead; reward: unknown; population?: string }
-  | { host: 'quest.kill-steps'; rows: NativeAssemblyRead; counters: NativeAssemblyRead }
   | { host: 'weather.program'; program: NativeAssemblyRead } | { host: 'weather.native'; program: NativeAssemblyRead; shelters: NativeAssemblyRead; rows: NativeAssemblyRead }
   | { host: 'population.environment' | 'population.roster'; rows: NativeAssemblyRead }
   | { host: 'population.elites'; file?: string }
@@ -117,8 +115,8 @@ const heldInput = v.strictObject({ attack: key, swap: key, aim: key, pitch: key 
 const arenaInput = v.strictObject({ use: key, skip: key });
 const grant = v.strictObject({ item: key, count: number });
 const grants = v.pipe(v.array(grant), v.maxLength(MAX_GRANTS));
-/** The quest family's four hosts (FORMAT-PRUNE FP16, ONE-FORMAT OF17b3); `quest-server.ts` admits the same rows for the
- *  `server/quest` section (`quest-server-section.test.ts` holds the two together), and outlives this plan (FP21). */
+/** The quest family's host (FORMAT-PRUNE FP16, ONE-FORMAT OF17b3). HOST-AUDIT HA19 (lane deletes-22, 0.120): the
+ *  `quest.chapter` and `quest.kill-steps` hosts are deleted; the quest table's `servers` row stands both in the engine. */
 const QUEST_HOST_ROWS = [
   v.strictObject({ host: v.literal('quest.composition'), rows: read, spots: read, counters: read, document: v.exactOptional(read), table: v.exactOptional(read), steps: v.exactOptional(read), deaths: v.exactOptional(read), readings: v.exactOptional(read), lead: v.exactOptional(read), contracts: v.exactOptional(read), props: v.exactOptional(read),
     readSpots: flag, nativeFeats: flag, barter: flag, restoring: flag,
@@ -126,10 +124,6 @@ const QUEST_HOST_ROWS = [
     placed: flag,
     // HOST-AUDIT HA22: `true` reads `directors/main.json`; a file name reads that director
     director: directorChoice }),
-  // ONE-FORMAT OF22c3: a chapter's wake names a declared boss fight; `population` named the retired mixed population and
-  // stays optional only for writers that still send it
-  v.strictObject({ host: v.literal('quest.chapter'), id: key, rows: read, reward: v.unknown(), population: v.exactOptional(key) }),
-  v.strictObject({ host: v.literal('quest.kill-steps'), rows: read, counters: read }),
 ] as const;
 const feature = v.variant('host', [
   v.strictObject({ host: v.picklist(['decisions', 'commands', 'loadout', 'population.elites-ready', 'water.field']) }),

@@ -292,7 +292,7 @@ reads (J90). They ship only in `shard.json` `admission.server`: never in `files`
 fetch one (J91). The plan's `features[]` each name a server host:
 
 <!-- generated:server -->
-`server/native-assembly.json` `features[].host`, 32 hosts:
+`server/native-assembly.json` `features[].host`, 30 hosts:
 
 | Host | Users |
 | --- | --- |
@@ -320,9 +320,7 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `population.roster` | — |
 | `population.spawn-script` | — |
 | `portal.ride` | — |
-| `quest.chapter` | driftwood-isle |
 | `quest.composition` | driftwood-isle, pine-hollow |
-| `quest.kill-steps` | driftwood-isle |
 | `riding.taming` | — |
 | `water.field` | — |
 | `water.sea` | — |

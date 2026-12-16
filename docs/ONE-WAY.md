@@ -230,10 +230,17 @@ families and `population.wildlife`, every HA17 host with
 `elite.entry`, HA19's `quest.spawns`, `quest.composition`,
 `server/quest` and the chapter view's files, HA20's two, HA21's
 `state.adventure`, `audio/scene`, `debug.expose` and
-`world/(casts|fabric)` (folder `world/welds`). HA18's hosts and
-families and HA19's other quest kinds and files stay: their lanes'
-deletes are engine code (the old fights, the server quest), and a brain
-or the quest table still reads the names.
+`world/(casts|fabric)` (folder `world/welds`). Lane deletes-22 adds
+HA19's six one-zone quest files (Pine's `quests/contracts`,
+`native-spots`, `runtime`; Driftwood's `quests/discovery`, `hints`,
+`interaction-source`) and the `quest.chapter` and `quest.kill-steps`
+hosts (the quest table's `servers` row stands both in the engine).
+HA18's hosts and families (`boss.arena`, `boss.open-arena`,
+`boss.ground`, `encounter.patrol`, `server/patrol`, `arena-room.entry`,
+the five `combat/*` files) and Driftwood's page kinds
+(`quest.continuation`, `quest.world`, `quest.reference`) stay: the
+Nalati, Pine and Driftwood on builds still write them, so each needs a
+zone change before its delete.
 
 HA2's dead names (S49–S51) have no user, so no counter here holds them
 and no ceiling moves as they go. The format has deleted the `world/field`
