@@ -60,9 +60,6 @@
       "hosts": ["server prepareNativeAssembly"],
       "note": "FORMAT-PRUNE FP16: the quest family's server hosts (`quest.chapter`, `quest.kill-steps`, `quest.composition`); engine's native world stands them where its plan names no quest host."
     },
-    "collections/displays": {
-      "hosts": ["page CollectionCatalogue"]
-    },
     "combat/encounters": {
       "hosts": ["server createShardfileSim"]
     },
@@ -138,9 +135,6 @@
     "models/displays": {
       "hosts": ["page CollectionCatalogue"],
       "note": "HOST-AUDIT HA11 (G6, lane dw-books): `collections/displays`'s rows under a generic name; a quest continuation names the section it reads."
-    },
-    "models/island-library": {
-      "hosts": ["page IslandLibrary"]
     },
     "player/stealth": {
       "hosts": ["page StealthController", "shard-format StealthRowsSchema"],

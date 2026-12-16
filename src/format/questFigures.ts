@@ -45,8 +45,7 @@ export const QuestFiguresSchema: v.GenericSchema<QuestFiguresRowsInput, QuestFig
 /** Cold Explorer kit cards reuse the live figure rows; their model has no
  * ignored params or variants and their source selects one fixed field only. */
 export const KitFigureCardsSchema: v.GenericSchema<KitFigureCardsRowsInput, KitFigureCardsRows> = v.pipe(v.unknown(), v.check(isJsonData, 'Kit figure cards require plain JSON'), v.strictObject({
-  // HOST-AUDIT HA11 (lane dw-books): the book's section, its one-zone name or the generic `models/baked-blocks`
-  catalogue: id, draws: v.picklist(['models/island-library', 'models/baked-blocks']),
+  catalogue: id, draws: v.literal('models/baked-blocks'),
   cards: v.pipe(v.record(id, v.strictObject({
     model: v.strictObject({ ...v.pick(SpecimenModelMetadataSchema, ['id', 'name', 'file', 'category', 'pipeline', 'surface']).entries, defaults: v.strictObject({}) }),
     figure: QuestFigureSchema,
@@ -217,7 +216,7 @@ export type QuestFiguresRows = { [Key in keyof QuestFiguresRowsFields]: QuestFig
 export type KitFigureCardsRowsInput = unknown;
 interface KitFigureCardsRowsFields {
     catalogue: string;
-    draws: 'models/island-library' | 'models/baked-blocks';
+    draws: 'models/baked-blocks';
     cards: Record<string, {
         model: {
             defaults: Record<never, never>;

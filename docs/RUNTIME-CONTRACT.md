@@ -77,7 +77,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `actors/strikes` | `wildshard:actors/strikes@1` | plain value | none: Consumed by the runtime's explicitly imported creature host. | 4 of 27 (driftwood-isle, far-reach, pine-hollow …) |
 | `audio/audio` | `wildshard:audio/audio@1` | root `audio` | `installDeclaredAudio` (page) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `client/plan` | `wildshard:client/plan@1` | plain value | `installClientPhase` (page) | 24 of 27 (driftwood-isle, far-reach, glowfen …) |
-| `collections/displays` | `wildshard:collections/displays@1` | plain value | `CollectionCatalogue` (page) | driftwood-isle |
 | `combat/encounters` | `wildshard:combat/encounters@1` | root `encounters`, `elites` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `combat/items` | `wildshard:combat/items@1` | root `items` | `installDeclaredItems` (both) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
 | `combat/strikes` | `wildshard:combat/strikes@1` | root `rows.strikes` | `createShardfileSim` (server) | 27 of 27 (brasscap-mesa, driftwood-isle, far-reach …) |
@@ -97,7 +96,6 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) | far-reach, sunscar-dunes |
 | `models/baked-blocks` | `wildshard:models/baked-blocks@1` | plain value | `IslandLibrary` (page) | — |
 | `models/displays` | `wildshard:models/displays@1` | plain value | `CollectionCatalogue` (page) | — |
-| `models/island-library` | `wildshard:models/island-library@1` | plain value | `IslandLibrary` (page) | driftwood-isle |
 | `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
 | `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. | — |
 | `player/stealth` | `wildshard:player/stealth@1` | plain value | `StealthController` (page), `StealthRowsSchema` (shard-format) | nalati-grasslands |

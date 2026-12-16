@@ -49,8 +49,6 @@ export const OUTPUT_SECTIONS:readonly SectionMapping[]=OUTPUT_SECTION_FIELDS;
 export type OutputHostSectionName = (typeof OUTPUT_SECTION_FIELDS)[number]['name'];
 
 const DATA_SECTION_NAMES: Readonly<Record<keyof PlatformDataSections, true>> = {
-  'collections/displays': true,
-  'models/island-library': true,
   'models/baked-blocks': true,
   'models/displays': true,
   "player/stealth": true,

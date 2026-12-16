@@ -53,10 +53,6 @@ type Spawns = NonNullable<NonNullable<Shardfile['runtime']>['spawns']>;
  * trusts it. Adding a platform section = one entry here, its schema in this package and its row in the writer's table.
  */
 export interface PlatformSections {
-  /** Complete client display catalogue and native keepsake rows. */
-  'collections/displays': CollectionDisplaysRows;
-  /** Synchronous product-owned fixed draws, figures and collection slots. */
-  'models/island-library': ResolvedIslandLibraryRows;
   /** HOST-AUDIT HA11 (G6): the same baked geometry book under a generic name (`models/island-library`'s rows). */
   'models/baked-blocks': ResolvedIslandLibraryRows;
   /** HOST-AUDIT HA11 (G6): display models and their flag-placed keepsakes under a generic name (`collections/displays`'s rows). */

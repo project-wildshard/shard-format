@@ -58,8 +58,8 @@ describe('docs/RUNTIME-CONTRACT.md', (): void => {
 describe('runtime contract lists', (): void => {
   it('reads every list it publishes', (): void => {
     // HOST-AUDIT HA11 (lane dw-books, 0.117): models/baked-blocks and models/displays
-    // HOST-AUDIT deletes (f114-deletes), sections gone: look/colour-functions, look/toon
-    assert.equal(sectionNames().length, 86)
+    // HOST-AUDIT deletes (f114-deletes), sections gone: look/colour-functions, look/toon, models/island-library, collections/displays
+    assert.equal(sectionNames().length, 84)
     // HOST-AUDIT HA13, HA20, HA21 (0.118): world.grass-field, play.entry, state.records
     // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow, world.dressing, world.bind-sets, world.baked, look.painterly
     assert.equal(clientPlanKinds().length, 53)

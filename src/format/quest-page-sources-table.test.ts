@@ -37,7 +37,7 @@ const entries = (schema: unknown): Json => (schema as { entries: Json }).entries
 const CONTINUATION: Json = {
   quest: 'q',
   collection: 'c',
-  collections: 'collections/displays',
+  collections: 'models/displays',
   cosmetics: { file: 'models/world-scenes.json', models: {} },
   loot: { id: 'bag', minimap: true, before: [] },
 }

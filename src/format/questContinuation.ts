@@ -12,8 +12,7 @@ const loot = v.pipe(lootRow, v.check<v.InferOutput<typeof lootRow>, string>(shop
  * model, economy and scheduling choice is an admitted data identity. */
 export const QuestContinuationSchema: v.GenericSchema<QuestContinuationRowsInput, QuestContinuationRows> = v.pipe(v.unknown(), v.check(isJsonData, 'Quest continuation requires JSON rows'), v.strictObject({
   quest: id, collection: id,
-  // HOST-AUDIT HA11 (lane dw-books): the displays' section, its one-zone name or the generic `models/displays`
-  collections: v.picklist(['collections/displays', 'models/displays']),
+  collections: v.literal('models/displays'),
   cosmetics: v.strictObject({ file: id, models: v.pipe(v.record(id, id), v.maxEntries(32)) }),
   loot,
 }));
@@ -32,7 +31,7 @@ export type QuestContinuationRowsInput = unknown;
 interface QuestContinuationRowsFields {
     quest: string;
     collection: string;
-    collections: 'collections/displays' | 'models/displays';
+    collections: 'models/displays';
     cosmetics: {
         file: string;
         models: Record<string, string>;

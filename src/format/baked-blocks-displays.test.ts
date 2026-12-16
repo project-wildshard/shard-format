@@ -34,6 +34,10 @@ const displays = {
   },
 }
 
+function hostsOf(): Record<string, unknown> {
+  return (runtimeHosts as { sections: Record<string, unknown> }).sections
+}
+
 function drawsAdmitted(draws: string): boolean {
   const result = safeParse(KitFigureCardsSchema, {
     catalogue: 'people/catalogue.json',
@@ -64,6 +68,9 @@ test('HOST-AUDIT HA11 (lane dw-books): the baked book and its displays take gene
   ).sections
   expect(hosts['models/baked-blocks']?.hosts).toEqual(['page IslandLibrary'])
   expect(hosts['models/displays']?.hosts).toEqual(['page CollectionCatalogue'])
+  // HOST-AUDIT HA11 delete (lane dw-books): the one-zone names are gone
+  expect(Object.hasOwn(hostsOf(), 'models/island-library')).toBe(false)
+  expect(Object.hasOwn(hostsOf(), 'collections/displays')).toBe(false)
 })
 
 test('HOST-AUDIT HA11 (lane dw-books): continuation and kit cards may name the generic sections', (): void => {
@@ -77,12 +84,12 @@ test('HOST-AUDIT HA11 (lane dw-books): continuation and kit cards may name the g
   expect(parseQuestContinuationDocument(continuation).collections).toBe(
     'models/displays',
   )
-  expect(
+  expect((): unknown =>
     parseQuestContinuationDocument({
       ...continuation,
       collections: 'collections/displays',
-    }).collections,
-  ).toBe('collections/displays')
+    }),
+  ).toThrow()
   expect((): unknown =>
     parseQuestContinuationDocument({
       ...continuation,
@@ -90,6 +97,6 @@ test('HOST-AUDIT HA11 (lane dw-books): continuation and kit cards may name the g
     }),
   ).toThrow()
   expect(drawsAdmitted('models/baked-blocks')).toBe(true)
-  expect(drawsAdmitted('models/island-library')).toBe(true)
+  expect(drawsAdmitted('models/island-library')).toBe(false)
   expect(drawsAdmitted('models/library')).toBe(false)
 })
