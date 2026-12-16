@@ -4,6 +4,12 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.120.0 (2026-12-16)
+
+- Quest tables gain page entry rows: a page entry stands its continuation, reference and world rows from the table.
+- Encounters gain stand rows: an encounter row can stand its fight in place of a native fight host row.
+- Fight files may live in combat folders (rooms, schedules, fights, fight geometry) beside the fixed names.
+
 ## v0.119.1 (2026-12-16)
 
 - A migrated copy's stale cook preparation passes the streamed check when the host reads it as migrated.
