@@ -2123,11 +2123,11 @@
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_continuation",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_world",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_chapter-view",
@@ -2135,11 +2135,11 @@
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_continuation",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_world",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./questContinuation#QuestContinuationSchema>2.loot",
@@ -2271,19 +2271,19 @@
     },
     {
       "path": "./stealth#StealthRowsSchema",
-      "deprecation": "senses.stealth"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation senses.stealth named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./stealth#StealthSourcesSchema",
-      "deprecation": "senses.stealth"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation senses.stealth named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=state_adventure",
-      "deprecation": "saves.zone-lists"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation saves.zone-lists named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=state_adventure",
-      "deprecation": "saves.zone-lists"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation saves.zone-lists named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|21.id",
@@ -2587,27 +2587,27 @@
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=elite_construct",
-      "deprecation": "boss.elite-entries"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation boss.elite-entries named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=elite_entry",
-      "deprecation": "boss.elite-entries"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation boss.elite-entries named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=timed_encounters",
-      "deprecation": "boss.timed"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation boss.timed named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=elite_construct",
-      "deprecation": "boss.elite-entries"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation boss.elite-entries named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=elite_entry",
-      "deprecation": "boss.elite-entries"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation boss.elite-entries named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=timed_encounters",
-      "deprecation": "boss.timed"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation boss.timed named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|22.mode",
@@ -2803,11 +2803,11 @@
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_composition",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_spawns",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=debug_expose",
@@ -2839,11 +2839,11 @@
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_composition",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_spawns",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema",
@@ -3015,11 +3015,11 @@
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=quest_reference",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientPlanSchema>2.features[]|=quest_reference",
-      "deprecation": "quests.zone-kinds"
+      "noFileChange": "HOST-AUDIT (lane f114-del121, 0.121): the delete of what deprecation quests.zone-kinds named; no kept original names it (the cut waits on corpus:usage over every live original, which blocks on any head this format refuses), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did (r145: 0.1.0.7 would make the zone guard's Brasscap export an old snapshot)"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=arena-room_entry",
