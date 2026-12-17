@@ -15,11 +15,20 @@ const plan = (feature: object): object => ({
 })
 
 test('a quest.chapter row is refused', (): void => {
-  const chapter = { host: 'quest.chapter', id: 'chapter', rows: { file: 'quests/chapter.json' }, reward: 'reward' }
+  const chapter = {
+    host: 'quest.chapter',
+    id: 'chapter',
+    rows: { file: 'quests/chapter.json' },
+    reward: 'reward',
+  }
   expect(safeParse(NativeAssemblySchema, plan(chapter)).success).toBe(false)
 })
 
 test('a quest.kill-steps row is refused', (): void => {
-  const kills = { host: 'quest.kill-steps', rows: { file: 'server/kill-steps.json' }, counters: { file: 'quests/achievements.json' } }
+  const kills = {
+    host: 'quest.kill-steps',
+    rows: { file: 'server/kill-steps.json' },
+    counters: { file: 'quests/achievements.json' },
+  }
   expect(safeParse(NativeAssemblySchema, plan(kills)).success).toBe(false)
 })

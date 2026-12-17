@@ -1,20 +1,15 @@
 import { expect, test } from 'vitest'
 
 import { parseNativeAssembly } from './nativeAssembly.ts'
-import { parsePlatformDataSection } from './platformDataSections.ts'
+import {
+  PLATFORM_DATA_SECTIONS,
+  parsePlatformDataSection,
+} from './platformDataSections.ts'
 import { ACCEPTED_SECTION_VERSIONS } from './section-versions.ts'
 
 // FORMAT-PRUNE FP16d (meta): `server/riding`, `server/boss` and `server/patrol` hold a family's native host rows, so a
 // plan names none. Each row names its host; the engine admits it with the plan's own row schema, and a plan may now be
 // empty of hosts.
-// HOST-AUDIT HA17 (lane ha17): `riding.trample` is deleted; the taming row stands for any host row (ha17-6: and
-// `riding.groups`; ha17-8: and `riding.hunt`; ha17-9: and `riding.elites`, `riding.elites-ready`)
-const trample = {
-  host: 'riding.taming',
-  rows: { file: 'server/taming.json' },
-  poses: { file: 'sim/taming-poses.json' },
-  pose: { file: 'actors/species-looks.json' },
-}
 const SECTIONS = ['server/boss', 'server/patrol'] as const
 const planOf = (row: unknown): unknown => ({
   kind: 'native-assembly',
@@ -29,8 +24,8 @@ const planOf = (row: unknown): unknown => ({
 // holds its host as its `stand` (encounter-stand.ts)
 test('no family section is left: server/boss and server/patrol are unknown', (): void => {
   for (const name of SECTIONS) {
-    expect((ACCEPTED_SECTION_VERSIONS as Readonly<Record<string, unknown>>)[name]).toBeUndefined()
-    expect((): void => { parsePlatformDataSection(name as never, { version: 1, hosts: [trample] }) }).toThrow()
+    expect(Object.hasOwn(ACCEPTED_SECTION_VERSIONS, name)).toBe(false)
+    expect(Object.hasOwn(PLATFORM_DATA_SECTIONS, name)).toBe(false)
   }
 })
 

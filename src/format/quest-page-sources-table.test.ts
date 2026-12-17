@@ -102,7 +102,7 @@ test('dw-quests 0.118: the generic page parts name no zone word', (): void => {
 const plan = (row: Json): boolean => safeParse(ClientFeatureSchema, row).success
 
 test('dw-quests 0.118: the entry rows that read a page are gone (D30)', (): void => {
-  // lane dw-quest-rows: the page row's entry stands them (continuation, world, referenceOwner)
+  // Lane dw-quest-rows: the page row's entry stands them (continuation, world, referenceOwner)
   for (const kind of ['quest.continuation', 'quest.world']) {
     expect(plan({ kind, table: 'isle.page' }), kind).toBe(false)
     expect(plan({ kind, file: 'quests/page-composition.json' }), kind).toBe(

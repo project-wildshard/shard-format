@@ -624,16 +624,14 @@
    "eslint(curly)": 3,
    "eslint(id-length)": 20,
    "eslint(no-magic-numbers)": 45,
-   "eslint(no-nested-ternary)": 1,
    "import(exports-last)": 7,
    "import(group-exports)": 10,
    "import(max-dependencies)": 1,
    "import(no-namespace)": 1,
-   "typescript(explicit-function-return-type)": 24,
-   "typescript(prefer-readonly-parameter-types)": 22,
+   "typescript(explicit-function-return-type)": 21,
+   "typescript(prefer-readonly-parameter-types)": 19,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 104,
-   "unicorn(no-nested-ternary)": 1
+   "unicorn(max-nested-calls)": 103
   },
   "src/format/clientScripts.ts": {
    "eslint(complexity)": 1,
@@ -3279,7 +3277,7 @@
    "import(no-namespace)": 1,
    "typescript(explicit-function-return-type)": 1,
    "unicorn(filename-case)": 1,
-   "unicorn(switch-case-braces)": 22
+   "unicorn(switch-case-braces)": 17
   },
   "src/format/returnProgramDocument.ts": {
    "eslint(id-length)": 1,
