@@ -43,7 +43,7 @@ import {QuestServiceActionsSchema,parseQuestServiceActions} from './questSteps.t
 import { QuestStorySchema,parseQuestStory } from './questStory.ts';
 import { ChapterDirectorSchema,parseChapterDirector } from './chapterDirector.ts';
 import { FigureCatalogueSchema } from './figures.ts';
-import { PosedLibrarySchema,QuestTraderSchema } from './namedJsonContracts.ts';
+import { AdventurePersistenceSchema,PosedLibrarySchema,QuestTraderSchema } from './namedJsonContracts.ts';
 import { WorldScenePlacementSchema,parseWorldScenePlacement,WorldScenePlacementPageSchema,parseWorldScenePlacementPage } from './worldScenePlacement.ts';
 import { QuestPageInteractionsSchema,parseQuestPageInteractions } from './questInteractions.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
@@ -253,6 +253,7 @@ export interface RegisteredJsonContracts {
   readonly 'world/portals/scene.json':{readonly schema:typeof WorldSceneSchema;readonly source:'@wildshard/format/clientChannels#WorldSceneSchema'};
   readonly 'world/portals/sparks.json':{readonly schema:typeof SceneBuffersSchema;readonly source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'};
   readonly 'world/weather.json':{readonly schema:typeof WeatherDocumentSchema;readonly source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'};
+  readonly 'quests/persistence.json':{readonly schema:typeof AdventurePersistenceSchema;readonly source:'@wildshard/format/namedJsonContracts#AdventurePersistenceSchema'};
   readonly 'world/forest-weather.json':{readonly schema:typeof ForestWeatherSchema;readonly source:'@wildshard/format/forestWeather#ForestWeatherSchema'};
   readonly 'models/world-scenes.json':{readonly schema:typeof WorldSceneModelsSchema;readonly source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'};
   readonly 'people/catalogue.json':{readonly schema:typeof FigureCatalogueSchema;readonly source:'@wildshard/format/figures#FigureCatalogueSchema'};
@@ -274,6 +275,7 @@ export const REGISTERED_JSON:RegisteredJsonContracts = {
   'world/portals/scene.json':{schema:WorldSceneSchema,source:'@wildshard/format/clientChannels#WorldSceneSchema'},
   'world/portals/sparks.json':{schema:SceneBuffersSchema,source:'@wildshard/format/sceneBuffers#SceneBuffersSchema'},
   'world/weather.json':{schema:WeatherDocumentSchema,source:'@wildshard/format/weatherBundle#WeatherDocumentSchema'},
+  'quests/persistence.json':{schema:AdventurePersistenceSchema,source:'@wildshard/format/namedJsonContracts#AdventurePersistenceSchema'},
   'world/forest-weather.json':{schema:ForestWeatherSchema,source:'@wildshard/format/forestWeather#ForestWeatherSchema'},
   'models/world-scenes.json':{schema:WorldSceneModelsSchema,source:'@wildshard/format/worldSceneModels#WorldSceneModelsSchema'},
   'people/catalogue.json': {schema:FigureCatalogueSchema,source:'@wildshard/format/figures#FigureCatalogueSchema'},
@@ -414,6 +416,7 @@ export function validateRegisteredJson(name:string,value:unknown):void {
     case 'world/portals/scene.json':parseWorldScene(value);break;
     case 'world/portals/sparks.json':parseSceneBuffers(value);break;
     case 'world/weather.json':parseWeatherDocument(value);break;
+    case 'quests/persistence.json':{v.parse(AdventurePersistenceSchema,value);break;}
     case 'world/forest-weather.json':v.parse(ForestWeatherSchema,value);break;
     case 'models/world-scenes.json':parseWorldSceneModels(value);break;
     case 'people/catalogue.json':v.parse(FigureCatalogueSchema,value);break;

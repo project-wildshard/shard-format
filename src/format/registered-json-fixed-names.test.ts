@@ -11,6 +11,8 @@ const STILL_SERVED: readonly string[] = [
   // Nalati r24
   // Nalati r24 and Pine r37
   'quests/panels.json',
+  // Pine r41's roaming combat: state.adventure left, this file stays until Pine's roaming moves to state.records
+  'quests/persistence.json',
   'world/forest-weather.json',
   'world/weather.json',
   // Pine r37

@@ -37,7 +37,7 @@ import { WorldSceneModelsSchema } from './worldSceneModels.ts';
 import { AchievementCounterDataSchema } from './achievementCounters.ts';
 import { FigureCatalogueSchema } from './figures.ts';
 import { QuestPageCompositionSchema } from './questPageComposition.ts';
-import { PosedLibrarySchema, QuestTraderSchema } from './namedJsonContracts.ts';
+import { AdventurePersistenceSchema, PosedLibrarySchema, QuestTraderSchema } from './namedJsonContracts.ts';
 import { PackedCreatureLooksSchema } from './speciesLooks.ts';
 import { QuestStorySchema } from './questStory.ts';
 import { ChapterDirectorSchema } from './chapterDirector.ts';
@@ -160,6 +160,9 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/directorDocument#DirectorDocumentSchema', reader: 'src/game/plugin/director.ts' },
   { pattern: /^quests\/panels\.json$/u, schema: QuestPanelCatalogueSchema,
     source: '@wildshard/format/panelTemplate#QuestPanelCatalogueSchema', reader: 'src/game/ui/dataPanels.ts' },
+  // Pine's roaming combat still reads its saved record here (engine roamingSession); state.adventure, the kind, is gone
+  { pattern: /^quests\/persistence\.json$/u, schema: AdventurePersistenceSchema,
+    source: '@wildshard/format/namedJsonContracts#AdventurePersistenceSchema', reader: 'src/game/quest/persistence.ts' },
   { pattern: /^world\/forest-weather\.json$/u, schema: ForestWeatherSchema,
     source: '@wildshard/format/forestWeather#ForestWeatherSchema', reader: 'src/game/weather/forest.ts' },
   // G1004: Jake approved these exact complete one-user documents; not a prefix waiver.
