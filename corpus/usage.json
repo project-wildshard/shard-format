@@ -1,148 +1,89 @@
 {
- "measuredAt": "2026-12-13T06:18:10.109Z",
- "validator": "0.112.0",
+ "measuredAt": "2026-12-17T17:57:02.424Z",
+ "validator": "0.121.0",
  "originals": 27,
  "deprecations": {
   "items.touch-mode": [
-   "nine-dragon-stack r21 (engine pin)",
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "items.weapon-files": [
-   "nine-dragon-stack r21 (engine pin)",
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
+   "nine-dragon-stack r24 (engine pin)",
+   "driftwood-isle r30 (engine pin)",
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
   ],
   "bag.tabs": [
-   "nine-dragon-stack r21 (engine pin)",
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "models.book-files": [
-   "nine-dragon-stack r21 (engine pin)",
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "items.ammo-magazine": [
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "items.owner-slot": [
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)"
-  ],
-  "held.one-shard-sections": [
-   "pine-hollow r31 (engine pin)"
-  ],
-  "held.ranged-page": [
-   "pine-hollow r31 (engine pin)"
-  ],
-  "ui.quest-panels": [
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "items.hunters-eye": [
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
+   "nine-dragon-stack r24 (engine pin)",
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
   ],
   "items.icon-names": [
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
+   "nine-dragon-stack r24 (engine pin)",
+   "driftwood-isle r30 (engine pin)",
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
   ],
-  "weather.forest-family": [
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "weather.program-row": [
-   "pine-hollow r31 (engine pin)"
-  ],
-  "population.files": [
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "pages.biome-page": [
-   "pine-hollow r31 (engine pin)"
-  ],
-  "pages.cave-interior": [
-   "pine-hollow r31 (engine pin)"
-  ],
-  "boss.ground": [
-   "pine-hollow r31 (engine pin)"
-  ],
-  "quests.zone-kinds": [
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "quests.zone-files": [
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "saves.zone-lists": [
-   "pine-hollow r31 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
+  "items.owner-slot": [
+   "driftwood-isle r30 (engine pin)",
+   "pine-hollow r41 (engine pin)"
   ],
   "admission.server": [
-   "pine-hollow r31 (engine pin)",
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
+   "driftwood-isle r30 (engine pin)",
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
   ],
-  "look.toon-day": [
-   "driftwood-isle r24 (engine pin)"
+  "items.ammo-magazine": [
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
   ],
-  "models.island-library": [
-   "driftwood-isle r24 (engine pin)"
+  "items.weapon-files": [
+   "pine-hollow r41 (engine pin)"
   ],
-  "models.collection-displays": [
-   "driftwood-isle r24 (engine pin)"
+  "held.ranged-page": [
+   "pine-hollow r41 (engine pin)"
   ],
-  "pages.dressing": [
-   "driftwood-isle r24 (engine pin)",
-   "nalati-grasslands r19 (engine pin)"
+  "items.hunters-eye": [
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
   ],
-  "pages.page-movers": [
-   "driftwood-isle r24 (engine pin)"
+  "models.book-files": [
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
+  ],
+  "weather.forest-family": [
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
+  ],
+  "weather.program-row": [
+   "pine-hollow r41 (engine pin)"
+  ],
+  "population.files": [
+   "pine-hollow r41 (engine pin)",
+   "nalati-grasslands r31 (engine pin)"
+  ],
+  "pages.biome-page": [
+   "pine-hollow r41 (engine pin)"
+  ],
+  "pages.cave-interior": [
+   "pine-hollow r41 (engine pin)"
+  ],
+  "saves.zone-lists": [
+   "pine-hollow r41 (engine pin)"
   ],
   "hud.day-badge": [
-   "nalati-grasslands r19 (engine pin)"
+   "nalati-grasslands r31 (engine pin)"
   ],
-  "look.painterly-page": [
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "look.post-graph-file": [
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "look.colour-functions": [
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "population.wildlife": [
-   "nalati-grasslands r19 (engine pin)"
+  "ui.quest-panels": [
+   "nalati-grasslands r31 (engine pin)"
   ],
   "pages.grass-page": [
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "senses.stealth": [
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "mounts.riding": [
-   "nalati-grasslands r19 (engine pin)"
-  ],
-  "boss.arena-hosts": [
-   "nalati-grasslands r19 (engine pin)"
+   "nalati-grasslands r31 (engine pin)"
   ],
   "boss.timed": [
-   "nalati-grasslands r19 (engine pin)"
+   "nalati-grasslands r31 (engine pin)"
   ],
   "boss.elite-entries": [
-   "nalati-grasslands r19 (engine pin)"
+   "nalati-grasslands r31 (engine pin)"
   ],
-  "debug.handle": [
-   "nalati-grasslands r19 (engine pin)"
+  "quests.zone-files": [
+   "nalati-grasslands r31 (engine pin)"
   ]
  },
  "migrations": {},
@@ -171,7 +112,6 @@
   "look.toon-day",
   "look.painted-clock",
   "water.sea-waves",
-  "combat.encounter-respawn",
   "items.ammo-magazine",
   "items.touch-mode",
   "items.owner-slot",
@@ -187,9 +127,6 @@
   "items.icon-names",
   "look.toon-lighting",
   "look.painted-light",
-  "look.painterly-page",
-  "look.post-graph-file",
-  "look.colour-functions",
   "models.island-library",
   "models.collection-displays",
   "models.book-files",
@@ -197,7 +134,6 @@
   "weather.forest-family",
   "weather.program-row",
   "population.files",
-  "population.wildlife",
   "pages.biome-page",
   "pages.grass-page",
   "pages.cave-interior",
@@ -205,7 +141,6 @@
   "pages.page-movers",
   "progress.cosmetics-kind",
   "senses.stealth",
-  "mounts.riding",
   "boss.arena-hosts",
   "boss.ground",
   "boss.timed",
@@ -213,11 +148,17 @@
   "quests.zone-kinds",
   "quests.zone-files",
   "saves.zone-lists",
-  "debug.handle",
   "views.ambient-life",
   "views.quest-views",
   "runtime.trust",
-  "admission.server"
+  "admission.server",
+  "debug.handle",
+  "look.colour-functions",
+  "look.painterly-page",
+  "look.post-graph-file",
+  "look.toon-section",
+  "mounts.riding",
+  "population.wildlife"
  ],
  "pins": 27
 }
