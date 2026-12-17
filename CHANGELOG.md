@@ -4,6 +4,14 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.121.0 (2026-12-17)
+
+- Moved names go: fixed files whose rows moved to folders, one-zone book and look files, and look/post.json.
+- World, quest, held and stealth plan kinds go; the engine stands those rows from the plan and the quest table.
+- Creature and riding files and hosts go; the roster, elites and species looks are named at the plan top.
+- Fight hosts go: encounter rows carry their stands; the combat folders stay.
+- Kept for now: quests/persistence.json and the elite.entry, elite.construct and timed.encounters kinds.
+
 ## v0.120.0 (2026-12-16)
 
 - Quest tables gain page entry rows: a page entry stands its continuation, reference and world rows from the table.
