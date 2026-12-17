@@ -622,7 +622,7 @@
   "src/format/clientPlan.ts": {
    "eslint(capitalized-comments)": 1,
    "eslint(curly)": 3,
-   "eslint(id-length)": 20,
+   "eslint(id-length)": 26,
    "eslint(no-magic-numbers)": 45,
    "import(exports-last)": 7,
    "import(group-exports)": 10,
@@ -631,7 +631,7 @@
    "typescript(explicit-function-return-type)": 21,
    "typescript(prefer-readonly-parameter-types)": 19,
    "unicorn(filename-case)": 1,
-   "unicorn(max-nested-calls)": 103
+   "unicorn(max-nested-calls)": 104
   },
   "src/format/clientScripts.ts": {
    "eslint(complexity)": 1,

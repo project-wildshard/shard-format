@@ -26,7 +26,7 @@ function both(server: string): SideEntry {
 /**
  * The side of each `client/plan` feature kind. Typed as a total record, so a kind added to `ClientFeatureSchema`
  * without a side fails typecheck here. A `both` kind the server reads straight from `client/plan` today
- * (`combat.targets` and `view.program`, whose pose views the
+ * (`combat.targets`, `elite.construct`, `elite.entry`, `timed.encounters`, and `view.program`, whose pose views the
  * slots and open-arena bosses run) names the engine host that reads it; HS6 moves those reads into native-assembly rows.
  * `page.life` is `view` (SS7 refuses a `sim` script bound only by it).
  */
@@ -39,6 +39,8 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'boss.telegraph': VIEW,
     'combat.targets': both('heldArms'),
     'content.catalogue': both('loadout'),
+    'elite.construct': both('windElite'),
+    'elite.entry': both('windElite'),
     'fx.trail': VIEW,
     'held.claims.install': both('heldArms'),
     'held.claims.prepare': both('heldArms'),
@@ -63,6 +65,7 @@ const CLIENT_FEATURE_SIDES: Readonly<Record<ClientFeatureKind, SideEntry>> =
     'quest.world': both('places'),
     'state.records': both('saves'),
     'strings.register': VIEW,
+    'timed.encounters': both('slots'),
     'view.program': both('poseViews'),
     'weather.fields': VIEW,
     'weather.forest': VIEW,

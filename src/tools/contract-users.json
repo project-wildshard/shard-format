@@ -1253,6 +1253,8 @@
     ],
     "boss.telegraph": ["far-reach", "sunscar-dunes"],
     "content.catalogue": ["driftwood-isle", "nalati-grasslands", "pine-hollow"],
+    "elite.construct": ["nalati-grasslands"],
+    "elite.entry": ["nalati-grasslands"],
     "fx.trail": ["far-reach"],
     "held.claims.install": ["driftwood-isle", "nalati-grasslands"],
     "held.claims.prepare": ["driftwood-isle", "nalati-grasslands"],
@@ -1278,6 +1280,7 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
+    "timed.encounters": ["nalati-grasslands"],
     "view.program": [
       "driftwood-isle",
       "nalati-grasslands",

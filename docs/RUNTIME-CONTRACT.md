@@ -215,6 +215,8 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` | far-reach, sunscar-dunes |
 | `combat.targets` | both | `heldArms` | `installCombatTargets` | — | — |
 | `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` | driftwood-isle, nalati-grasslands, pine-hollow |
+| `elite.construct` | both | `windElite` | `installClientEliteConstruction` | — | nalati-grasslands |
+| `elite.entry` | both | `windElite` | `installClientEliteEntry` | — | nalati-grasslands |
 | `fx.trail` | view | — | `installClientTrails` | `world/scenes` | far-reach |
 | `held.claims.install` | both | `heldArms` | `installHeldClaimsEntry` | — | driftwood-isle, nalati-grasslands |
 | `held.claims.prepare` | both | `heldArms` | `prepareHeldClaimsEntry` | `held/arms` | driftwood-isle, nalati-grasslands |
@@ -239,6 +241,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | driftwood-isle |
 | `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 (driftwood-isle, far-reach, nalati-grasslands …) |
+| `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — | nalati-grasslands |
 | `view.program` | both | `poseViews` | `installViewProgram` | `view/modules` | 4 of 27 (driftwood-isle, nalati-grasslands, nine-dragon-stack …) |
 | `weather.fields` | view | — | `installWeatherFields` | — | — |
 | `weather.forest` | view | — | `installClientForestWeather` | — | nalati-grasslands, pine-hollow |
