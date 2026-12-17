@@ -128,9 +128,9 @@ Scratch goes in `tmp/<task>/` and is deleted when done.
 - `src/hook/`: `@wildshard/shard-format/formatHook`, the strip-types hook
   every Node consumer installs before it imports format. Plain JS on
   purpose: as .ts, nothing could load it from `node_modules`.
-- `corpus/exports/`: built shard products the tests hold (Brasscap Mesa
-  since meta TEMPLATE-E2E TR-10 retired the handwritten Template 2). They
-  ship in `files`, so consumers can run them.
+- `corpus/exports/`: built shard products the tests hold (the `mesa`
+  export since meta TEMPLATE-E2E TR-10 retired the handwritten
+  Template 2). They ship in `files`, so consumers can run them.
 - `src/cli/`: the `shard-format` CLI (`validate <dir|tar>`, `pack <dir>`,
   `--version`, `--help`); `shardfile` stays as a second bin name. `bin.mjs` is the installed entry: Node won't
   strip types under `node_modules`, so it installs the format hook
@@ -161,7 +161,7 @@ The source is the spec; the site only explains it, and says so.
   use `{{formatVersion}}`-style tokens, link site paths (`/tour/`) and
   `repo:<path>`; a bad link fails the build. The format version is read
   from `src/format/version.ts`, the tour's numbers from
-  `corpus/exports/brasscap-mesa`.
+  `corpus/exports/mesa`.
 - **Two front doors.** `/` for people, `/agents/` for agents. Every page
   has a Markdown twin (`/tour.md`, `/docs/shardfile.md`,
   `/agents/index.md`, `/agents/skill.md`), and `/llms.txt` and
@@ -234,13 +234,13 @@ uncommitted encode tee in an owned scratch clone. From this repo:
 node src/scripts/wire/install-capture-tee.mjs "$BASE"
 python3 ~/projects/games/wildshard/engine/src/scripts/cpu-admission.py run --slots 2 -- \
   node --experimental-transform-types --import "$BASE/scripts/sim-node-loader.mjs" \
-  src/scripts/wire/capture-walking.mjs "$BASE" "$NEW_OUTPUT"
-node --test src/scripts/wire/recordings-proof.mjs
+  src/scripts/wire/capture-walking.mjs "$BASE" "$NEW_OUTPUT" <slug>
+node --test src/scripts/wire/recordings.proof.mjs
 node src/scripts/wire/installer-proof.mjs "$BASE"
 ```
 
 `BASE` is an owned full scratch clone at that exact commit, with its
-frozen install and actual `out/sunscar-dunes` product already built.
+frozen install and its actual desert product in `out/` already built.
 `NEW_OUTPUT` must not exist. The installer refuses other commits,
 foreign frame/helper edits, staged source edits, redirected destinations
 and untracked source. It permits only the exact tee plus three generated
@@ -264,13 +264,13 @@ explicitly in CI, outside hooks, with timeout and elapsed caps of 9.5
 seconds.
 
 A second runner, `src/scripts/wire/capture-fight.mjs`, uses the same
-arguments/preflight and captures a real two-client Driftwood melee and
+arguments/preflight and captures a real two-client island-shard melee and
 chat stream with command loss/recovery. The fixture begins beside an
 actual living creature; it claims no journey from spawn. Its five parts
 and manifest are 3,364,687 bytes. Both clients and all native resources
 are disposed in finally.
 
-`src/scripts/wire/capture-ride.mjs` records the actual Nalati camp
+`src/scripts/wire/capture-ride.mjs` records the actual grassland camp
 horse, real mount/dismount acts and command-driven steering. Its
 complete parts and manifest total 2,057,162 bytes. The mounted law
 reports actual stand/walk/trot; no horse flag or pose is forced after

@@ -48,7 +48,7 @@ interface PropHull extends GlbVertex {
   groups?: number | undefined;
 }
 const MIN_HULL_COORDS = 12;
-/** OF22a3: up to 256 points, the largest hull a bake keeps (Driftwood's is 168). */
+/** OF22a3: up to 256 points, the largest hull a bake keeps (an island's is 168). */
 const MAX_HULL_COORDS = 768;
 const AXES_PER_VERTEX = 3;
 const COLLIDER_UNIT = 1;
@@ -102,7 +102,7 @@ function bodiesAdmitted(section: { readonly bodies?: readonly { readonly id: str
   return ids.size === rows.length && owned.size === rows.length && rows.every((row): boolean => declared.has(row.panel) && !claimed.has(row.panel));
 }
 type CostedShape = Readonly<{ kind: 'treads'; count: number }> | Readonly<{ kind: 'hull'; points: readonly number[] }> | Readonly<{ kind: 'box' | 'capsule' }>;
-/** OF22a3: a baked island's solids (Driftwood: about 13,500 units, which its native bake admits today) fit; a hull point costs one unit. */
+/** OF22a3: a baked island's solids (an island: about 13,500 units, which its native bake admits today) fit; a hull point costs one unit. */
 const COLLIDER_BUDGET = 16_384;
 function withinColliderBudget(rows: readonly Readonly<{ shapes: readonly CostedShape[] }>[]): boolean {
   let total = 0;

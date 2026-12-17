@@ -17,10 +17,10 @@ import type { SourceFile } from './one-way-source.ts'
 // HOST-AUDIT HA24 (meta plan, Wave 4): its done-when, measured. (1) The HA1 one-user counters read 0, or each name
 // left is a KEEP row Jake approved: every one-user section, client plan kind, server host and file family of the
 // engine-pinned products, with the HOST-AUDIT row that removes it. (2) A fresh `wildshard new` shard uses no new
-// section: `new` copies the template (Mossgate), so the template's pinned product may use no name that no other
-// pinned shard uses, and a fresh product built from today's sdk (`--fresh <dir>`, a built shard folder) may use no
-// name that no pinned shard uses.
-//   node src/tools/ha24-report.ts [<engine checkout>] [--fresh <product dir>] [--json]
+// section: `new` copies the template (its pinned slug, `--template <slug>`), so the template's pinned product may use
+// no name that no other pinned shard uses, and a fresh product built from today's sdk (`--fresh <dir>`, a built shard
+// folder) may use no name that no pinned shard uses.
+//   node src/tools/ha24-report.ts [<engine checkout>] --template <slug> [--fresh <product dir>] [--json]
 // Exit 0 when both hold, 1 when a name is left (the report lists each), 2 on a usage error.
 
 interface Left {
@@ -39,7 +39,6 @@ interface Ha24Report {
   readonly fresh?: Readonly<{ slug: string; added: readonly Left[] }>
 }
 
-const TEMPLATE = 'mossgate'
 const ONE = 1
 const NONE = 0
 const ABSENT = -1
@@ -103,7 +102,10 @@ function addedNames(
 function ha24Report(
   engine: string,
   products: readonly ProductFacts[],
-  fresh?: Readonly<ProductFacts>,
+  {
+    template,
+    fresh,
+  }: Readonly<{ template: string; fresh?: Readonly<ProductFacts> | undefined }>,
 ): Ha24Report {
   const users = contractUsers(engine, products)
   const one = oneUserNames(users)
@@ -113,9 +115,9 @@ function ha24Report(
     left: one.filter((row: Readonly<Left>): boolean => row.row !== KEEP),
     keep: one.filter((row: Readonly<Left>): boolean => row.row === KEEP),
     template: {
-      slug: TEMPLATE,
+      slug: template,
       alone: one.filter(
-        (row: Readonly<Left>): boolean => row.user === TEMPLATE,
+        (row: Readonly<Left>): boolean => row.user === template,
       ),
     },
     ...(fresh === undefined
@@ -199,14 +201,20 @@ if (import.meta.main) {
   const args = process.argv.slice(FIRST_ARG)
   const freshAt = args.indexOf('--fresh')
   const freshDir = freshAt === ABSENT ? undefined : args[freshAt + ONE]
+  const templateAt = args.indexOf('--template')
+  const template = templateAt === ABSENT ? undefined : args[templateAt + ONE]
+  const values = new Set([freshAt + ONE, templateAt + ONE])
   const engineDir =
     args.find(
       (arg: string, at: number): boolean =>
-        !arg.startsWith('--') && (freshAt === ABSENT || at !== freshAt + ONE),
+        !arg.startsWith('--') && !values.has(at),
     ) ?? path.resolve(import.meta.dirname, '../../../engine')
-  if (freshAt !== ABSENT && freshDir === undefined) {
+  if (
+    (freshAt !== ABSENT && freshDir === undefined) ||
+    template === undefined
+  ) {
     process.stderr.write(
-      'usage: node src/tools/ha24-report.ts [<engine checkout>] [--fresh <product dir>] [--json]\n',
+      'usage: node src/tools/ha24-report.ts [<engine checkout>] --template <slug> [--fresh <product dir>] [--json]\n',
     )
     process.exitCode = EXIT_USAGE
   } else {
@@ -219,7 +227,7 @@ if (import.meta.main) {
             `fresh:${path.basename(freshDir)}`,
             await folderFiles(freshDir),
           )
-    const report = ha24Report(sha, products, fresh)
+    const report = ha24Report(sha, products, { template, fresh })
     process.stdout.write(
       args.includes('--json')
         ? `${JSON.stringify(report, undefined, ONE)}\n`

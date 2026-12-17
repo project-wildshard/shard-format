@@ -94,11 +94,11 @@ const rect = v.pipe(v.tuple([finite, finite, finite, finite]), v.check((r) => r[
 const span = v.pipe(v.tuple([nonNegative, nonNegative]), v.check((e) => e[0] < e[1], 'span low < high'));
 
 /**
- * The PBR family's ground layer (SF10a part 2, Signal Dunes' sand): wind ripples in two octaves, grain, broad albedo
+ * The PBR family's ground layer (SF10a part 2, a desert's sand): wind ripples in two octaves, grain, broad albedo
  * drifts and streaks, an optional trail mask, and the terrain light shaping a stylised ground wants (a baked key shadow,
  * a crisp terminator, a grazing crest band, a sheen, a coloured shade fill and a light-saturation split). Every number is
- * a uniform; a runtime adapter (Signal Dunes' dusk) may move them with `updateGround`. The key is the scene's first
- * directional light. The defaults are Signal Dunes' sand at the first dusk step.
+ * a uniform; a runtime adapter (a desert dusk) may move them with `updateGround`. The key is the scene's first
+ * directional light. The defaults are that desert's sand at the first dusk step.
  */
 export const GroundLayerSchema: v.GenericSchema<GroundLayerParamsInput, GroundLayerParams> = v.strictObject({
   /** the wind's direction over the ground (x, z; normalised when compiled): ripples run across it */
@@ -273,7 +273,7 @@ export const PbrMaterialSchema: v.StrictObjectSchema<{ readonly family: v.Generi
 /**
  * The display grade a painterly look applies per pixel, in the material (no full-screen pass): a gentle filmic shoulder
  * `x(1 + x/shoulder)/(1 + x)` on gain × exposure, saturation, a cool-shadow / warm-light split by luminance and a mild
- * S-curve, then the hour's saturation on top. The defaults are Nalati Grasslands' grade.
+ * S-curve, then the hour's saturation on top. The defaults are a grassland zone's grade.
  */
 export const GradeSchema: v.GenericSchema<GradeParamsInput, GradeParams> = v.strictObject({
   exposure: v.optional(v.pipe(nonNegative, v.maxValue(16)), 1),
@@ -297,7 +297,7 @@ export const GradeSchema: v.GenericSchema<GradeParamsInput, GradeParams> = v.str
 const DEFAULT_GRADE: GradeParams = { exposure: 1, gain: 1.12, shoulder: 9, saturation: 1.05, shadowTint: [0.92, 0.96, 1.05], lightTint: [1.07, 0.99, 0.84], split: [0.05, 0.6], contrast: 0.35, lookSaturation: 1 };
 
 /**
- * The painterly family's look (Nalati Grasslands, style B): soft cel bands, shade painted with a sky tint, a warm
+ * The painterly family's look (a grassland zone, style B): soft cel bands, shade painted with a sky tint, a warm
  * terminator, a painted floor that keeps dark paint off black, wetness, wind for swaying foliage, and the per-pixel grade.
  */
 export const PainterlyLookSchema: v.GenericSchema<PainterlyLookParamsInput, PainterlyLookParams> = v.strictObject({
@@ -420,7 +420,7 @@ export const PainterlyMaterialSchema: v.StrictObjectSchema<{ readonly family: v.
 export const EmissiveLookSchema: v.GenericSchema<EmissiveLookParamsInput, EmissiveLookParams> = v.strictObject({
   /** multiplies every emitter under this look */
   gain: v.optional(v.pipe(nonNegative, v.maxValue(64)), 1),
-  /** 0 … 1: a sky's blend from its first map to its second (a runtime adapter feeds it: Signal Dunes' dusk) */
+  /** 0 … 1: a sky's blend from its first map to its second (a runtime adapter feeds it: a desert dusk) */
   blend: v.optional(unit, 0),
 });
 /** An emissive look with every default filled. */

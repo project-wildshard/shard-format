@@ -46,7 +46,7 @@ const HourClockSchema = v.strictObject({ units: v.literal('hour'), start: n, sun
  * the `tint` lane (the panorama's re-grade and the `tint` looks' params). The look is the parts lane's `look` owner.
  */
 const PaintedSkySchema: v.GenericSchema<PaintedSkyRowsInput, PaintedSkyRows> = v.strictObject({
-  // HA6 (lane w2-nalati): the clock may leave the page; the engine then runs the sky on the shard's first `world/days` row
+  // HA6: the clock may leave the page; the engine then runs the sky on the shard's first `world/days` row
   file: id, clock: v.exactOptional(HourClockSchema), dome: v.strictObject({ shape: id, look: id, order: n }), flash: n,
   lanes: v.strictObject({ key: id, sample: id, dome: id, weather: id, tint: id }), tint: v.pipe(v.array(id), v.maxLength(8)),
   from: v.strictObject({ fog: id, shade: id, rim: id, light: id }),

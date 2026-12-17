@@ -5,9 +5,9 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {archiveSession} from '../../../packages/wire/lib/bench/capture/session-archive.js';
-const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? '');
+const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? ''), slug=process.argv[4] ?? '';
 assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5');
-if (!process.argv[2] || !process.argv[3]) throw new Error('Usage: capture-ride.mjs <exact-cfd-engine> <new-output-directory>');
+if (!process.argv[2] || !process.argv[3] || !process.argv[4]) throw new Error('Usage: capture-ride.mjs <exact-cfd-engine> <new-output-directory> <pinned product slug>');
 execFileSync(process.execPath,[fileURLToPath(new URL('./install-capture-tee.mjs',import.meta.url)),root,'--check']);
 const fromEngine=async file=>import(pathToFileURL(join(root,file)).href);
 
@@ -41,7 +41,7 @@ function tee(inner,direction){return {
  onMessage:inner.onMessage.bind(inner),onClose:inner.onClose.bind(inner),close:inner.close.bind(inner)
 };}
 process.chdir(root);
-const directory=join(root,'out/nalati-grasslands');
+const directory=join(root,'out',slug);
 const product=await loadHeadlessProduct(directory);
 const rapier=await loadRapier(readFileSync(root+'/public/assets/physics/rapier.wasm'));
 const live=await createNativeHeadlessResident({product,shard:product.shardfile,assets:runtimeAssets(product,directory),rapier},undefined,{room:true});
@@ -49,8 +49,8 @@ let room,client;
 try{
 const body=leadPlayer(live.host),world=new SimNetWorld(live.host),link=directLoopback();
 const {mountedPlayerOf}=await fromEngine('src/server/game/riding/native.ts');
-const seat=mountedPlayerOf(live.host);assert.ok(seat,'Actual Nalati has no mounted law');
-const horse=seat.mountables.find(actor=>seat.canRide(actor.entityId));assert.ok(horse,'Actual Nalati has no available camp horse');
+const seat=mountedPlayerOf(live.host);assert.ok(seat,'the product has no mounted law');
+const horse=seat.mountables.find(actor=>seat.canRide(actor.entityId));assert.ok(horse,'the product has no available camp horse');
 body.resetPose({x:horse.position.x,y:live.host.groundHeightAt(horse.position.x,horse.position.z+1),z:horse.position.z+1},horse.yaw);
 const start=body.position.clone(),gaits=new Set();let rode=false;
 room=new NetRoom({world,step:inputs=>stepResident(live,body.id,inputs)});
@@ -66,7 +66,7 @@ assert.ok(rode);assert.equal(seat.mounted,false);assert.equal(client.dropped,0);
 const mounted=records.filter(record=>(record.rideWords??0)>0).length;assert.ok(mounted>0);assert.ok(records.some(record=>(record.rideWords??0)===0));
 const lost=packets.filter(packet=>!packet.delivered).length,fullAfterLost=records.filter(record=>record.frame.tick>140&&record.baseline===undefined).length;assert.ok(lost>0);assert.ok(fullAfterLost>0);
 const {packFrameWords}=await import('../../../packages/wire/lib/bench/capture/frame-words.js');
-const archive=await archiveSession({version:1,engine:'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5',product:'nalati-grasslands',ticks:240,frames:packFrameWords(records),packets});
+const archive=await archiveSession({version:1,engine:'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5',product,ticks:240,frames:packFrameWords(records),packets});
 mkdirSync(output,{recursive:false});
 for(const [file,bytes]of archive.files)writeFileSync(join(output,file),bytes,{flag:'wx'});
 writeFileSync(join(output,'manifest.json'),JSON.stringify(archive.manifest)+'\n',{flag:'wx'});

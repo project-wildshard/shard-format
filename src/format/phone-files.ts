@@ -49,7 +49,7 @@ function phoneInactiveFiles(
 
 /** MG6 epoch 3: what a boot downloads and decodes. Each client file's downloaded bytes, its CPU-decoded form (decoded
  *  audio is left out: a boot decodes only its sample set, and Nine and Open Plots decode none), the commons the same way,
- *  and the engine images the cook mounts (Far Reach's sky and terrain textures: 107 MB of decoded bitmaps measured
+ *  and the engine images the cook mounts (one zone's sky and terrain textures: 107 MB of decoded bitmaps measured
  *  against 105 MB charged). */
 function contentBytes(
   // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- format's shard row, only read

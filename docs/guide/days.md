@@ -94,7 +94,7 @@ export default defineShard({ slug: 'vale', name: 'Vale' }, (world) => {
 
 ## Live user
 
-Every pinned shard declares `world/days` (engine pins); Brasscap's
+Every pinned shard declares `world/days` (engine pins); the `mesa`
 corpus export carries it with no rows. No shard source calls
 `world.days` yet, so the HA6 fields (`mode`, `times`, `sky`) have no
 live user yet.

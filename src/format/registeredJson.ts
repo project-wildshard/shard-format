@@ -82,11 +82,11 @@ type BiomePagesContract=RegisteredFolderContract<typeof ForestPageSchema,'@wilds
 type BuildingSitesContract=RegisteredFolderContract<typeof LivingPageSitesSchema,'@wildshard/format/forestPage#LivingPageSitesSchema'>;
 type InteriorShellsContract=RegisteredFolderContract<typeof CaveFileSchema,'@wildshard/format/caveInterior#CaveFileSchema'>;
 type InteriorsContract=RegisteredFolderContract<typeof CaveInteriorSchema,'@wildshard/format/caveInterior#CaveInteriorSchema'>;
-// HOST-AUDIT HA11 (lane ha11-pine): the cover appearance book (textures, cover kinds) under any id; rows name it
+// HOST-AUDIT HA11: the cover appearance book (textures, cover kinds) under any id; rows name it
 type AppearancesContract=RegisteredFolderContract<typeof CoverAppearanceSchema,'@wildshard/format/coverAppearance#CoverAppearanceSchema'>;
 // HOST-AUDIT HA13 (lane ha13): a population field under any id; the `world.grass-field` row names it
 type PopulationFieldsContract=RegisteredFolderContract<typeof PopulationFieldSchema,'@wildshard/format/populationEnvironment#PopulationFieldSchema'>;
-// HOST-AUDIT HA13 (lane ha13-2): Driftwood's baked placement plans, building life and streamed cover under any id
+// HOST-AUDIT HA13 (lane ha13-2): an island's baked placement plans, building life and streamed cover under any id
 type BakedPlansContract=RegisteredFolderContract<typeof BakedPlacementPlanSchema,'@wildshard/format/bakedTiles#BakedPlacementPlanSchema'>;
 type BuildingLivesContract=RegisteredFolderContract<typeof BuildingLifeDocumentSchema,'@wildshard/format/buildings#BuildingLifeDocumentSchema'>;
 type CompositionsContract=RegisteredFolderContract<typeof CoverCompositionSchema,'@wildshard/format/streamedCover#CoverCompositionSchema'>;
@@ -131,7 +131,7 @@ const folderFamilies:readonly FolderFamily[]=[
   // HOST-AUDIT HA15 (lane ha15-4, 0.119): a creature look book (its rows and `skeletons`), named by its species rows' `book`
   {pattern:/^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(PackedCreatureLooksSchema,value);},
     contract:{schema:PackedCreatureLooksSchema,source:'@wildshard/format/speciesLooks#PackedCreatureLooksSchema'}},
-  // HOST-AUDIT HA11 (lane ha11-pine): the appearance book under any id, named by each row that samples it (a surface
+  // HOST-AUDIT HA11: the appearance book under any id, named by each row that samples it (a surface
   // `map.appearance`, the biome page's `ground.appearance` and `lanterns.appearance`)
   {pattern:/^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$/u,parse:(value:unknown):void=>{v.parse(CoverAppearanceSchema,value);},
     contract:{schema:CoverAppearanceSchema,source:'@wildshard/format/coverAppearance#CoverAppearanceSchema'}},

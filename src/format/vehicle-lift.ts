@@ -1,6 +1,6 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types, id-length, no-magic-numbers, max-statements, max-lines, max-lines-per-function -- valibot's output rows have mutable types and nothing here writes them; points are x, y, z tuples read by index 0 to 2, and one lift reads as one function
 /**
- * MIRROR-SALT-ZONE MSZ2 (meta J459 call 1 A): a steer carry becomes a vehicle, and back.
+ * MSZ2 (meta J459 call 1 A): a steer carry becomes a vehicle, and back.
  *
  * `liftSteerVehicles` is the migration: each native carry `channel` mover with a `steer` driver (SS-MS2a1) becomes one
  * `world/vehicles` kind (one driver seat at the carry's seat, the carry's prompts as its labels, its panel's

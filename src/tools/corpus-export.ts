@@ -1,20 +1,23 @@
 /* oxlint-disable node/no-sync, eslint/no-magic-numbers, eslint/curly, eslint/max-lines-per-function, eslint/max-statements, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- Author-side export driver run by hand, like the old rebake.ts: synchronous and one pass; the format never imports it (only the export test reads its tree hash). */
-// SS4 (meta SHARD-SOURCE-PLAN, J342): the Brasscap export, run by hand. Brasscap Mesa's source lives in the
-// `shard-brasscap` repo; shard-format keeps only the shard file folder that one pinned commit of it builds, in
-// corpus/exports/brasscap-mesa/, for its smoke tests and engine's. This script:
-//   1. resolves the commit in a local shard-brasscap checkout (3475153 or later, the first commit with the source);
-//   2. extracts that commit with `git archive` into tmp/brasscap-export/ (never the checkout's working tree);
+// SS4 (meta SHARD-SOURCE-PLAN, J342): the corpus export, run by hand. A pinned zone's source lives in its own shard
+// repo; shard-format keeps only the shard file folder that one pinned commit of it builds, in corpus/exports/<name>/,
+// for its smoke tests and engine's. The folder's name is neutral (meta HOST-AUDIT HA5: no path names a zone); its pin,
+// corpus/exports/<name>.pin.json, holds the repo, the shard's slug, the first commit with the source (`floor`) and
+// the commit built. This script:
+//   1. resolves the commit in a local checkout of the pin's repo (`floor` or later);
+//   2. extracts that commit with `git archive` into tmp/corpus-export/ (never the checkout's working tree);
 //   3. installs its own lockfile there (`pnpm install --frozen-lockfile --ignore-scripts`);
-//   4. runs `wildshard build . <work>/out/brasscap-mesa` there, from the sdk that commit pins;
-//   5. replaces corpus/exports/brasscap-mesa/ with the built folder, less every file over the repo's 1 MB blob cap
+//   4. runs `wildshard build . <work>/out/<slug>` there, from the sdk that commit pins;
+//   5. replaces corpus/exports/<name>/ with the built folder, less every file over the repo's 1 MB blob cap
 //      (.githooks/lib.mjs MAX_BYTES), and writes the pin file beside it.
 // J506: the pin keeps the whole build's file count and tree hash (engine's test/fixtures/corpus copy names the same
 // ones), lists what it left out, and hashes what is kept; tests that need a whole folder read the made-up src/test/fixtures/cli-fixture (ZS5, J507).
 // No three.js lands in shard-format: three is installed in the scratch folder only, and goes with it. Nothing
 // runs in CI; the export test checks the committed folder against the pin's tree hash.
-//   node src/tools/brasscap-export.ts [--commit <rev>] [--repo <shard-brasscap checkout>] [--check] [--keep]
-// --commit defaults to the pin's commit (a rebuild of what is committed); --check builds and compares, writing
-// nothing, and exits 1 on a difference. Two runs on one commit write identical bytes.
+//   node src/tools/corpus-export.ts [--as <name>] [--commit <rev>] [--repo <checkout>] [--check] [--keep]
+// --as defaults to the one pin under corpus/exports/; --commit to the pin's commit (a rebuild of what is committed);
+// --repo to a sibling checkout named as the pin's repo. --check builds and compares, writing nothing, and exits 1 on
+// a difference. Two runs on one commit write identical bytes.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -30,18 +33,17 @@ import {
 import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
-const SLUG = 'brasscap-mesa'
-const EXPORT = path.join(ROOT, 'corpus/exports', SLUG)
-const PIN = path.join(ROOT, 'corpus/exports', `${SLUG}.pin.json`)
-const REPO_URL = 'https://github.com/project-wildshard/shard-brasscap'
-/** The first shard-brasscap commit that holds Brasscap's source (SS3); an export bakes it or a later one. */
-const FLOOR = '34751535e1c70f107b2352d911ac900cc08feb55'
+const EXPORTS = path.join(ROOT, 'corpus/exports')
 /** The repo's blob cap (.githooks/lib.mjs MAX_BYTES): a larger built file stays out of the copy. */
 const MAX_BYTES = 1024 * 1024
 
 interface Pin {
   readonly about: string
   readonly repo: string
+  /** The built shard's own slug (its `identity.slug`). */
+  readonly slug: string
+  /** The repo's first commit that holds the shard's source; an export bakes it or a later one. */
+  readonly floor: string
   readonly commit: string
   readonly folder: string
   readonly files: number
@@ -97,24 +99,36 @@ function split(built: string): {
 }
 
 /** --check: is the committed copy what this commit builds? */
-function checkExport(pin: Pin, pinned: Pin | undefined): boolean {
+function checkExport(exported: string, pin: Pin, pinned: Pin): boolean {
   const short = pin.commit.slice(0, 7)
   const same =
-    existsSync(EXPORT) &&
-    treeHash(EXPORT) === pin.kept.tree &&
-    pinned?.tree === pin.tree &&
+    existsSync(exported) &&
+    treeHash(exported) === pin.kept.tree &&
+    pinned.tree === pin.tree &&
     pinned.commit === pin.commit
   process.stdout.write(
     same
-      ? `ok: corpus/exports/${SLUG} is shard-brasscap ${short} (${pin.files} files, tree ${pin.tree})\n`
-      : `stale: shard-brasscap ${short} builds tree ${pin.tree}; committed is ${pinned?.tree ?? 'none'} at ${pinned?.commit.slice(0, 7) ?? 'none'}\n`,
+      ? `ok: ${pin.folder} is ${pin.slug} ${short} (${pin.files} files, tree ${pin.tree})\n`
+      : `stale: ${pin.slug} ${short} builds tree ${pin.tree}; committed is ${pinned.tree} at ${pinned.commit.slice(0, 7)}\n`,
   )
   return same
 }
 
-function readPin(): Pin | undefined {
-  if (!existsSync(PIN)) return undefined
-  return JSON.parse(readFileSync(PIN, 'utf8')) as Pin
+function readPin(file: string): Pin {
+  return JSON.parse(readFileSync(file, 'utf8')) as Pin
+}
+
+/** The export's name: `--as`, else the one pin under corpus/exports/. */
+function exportName(as: string | undefined): string {
+  if (as !== undefined) return as
+  const pins = readdirSync(EXPORTS).filter((name: string): boolean =>
+    name.endsWith('.pin.json'),
+  )
+  if (pins.length !== 1)
+    throw new Error(
+      `${pins.length} pins under corpus/exports: pass --as <name>`,
+    )
+  return (pins[0] ?? '').slice(0, -'.pin.json'.length)
 }
 
 function run(command: string, args: readonly string[], cwd: string): string {
@@ -133,14 +147,22 @@ function main(): void {
   }
   const check = args.includes('--check')
   const keep = args.includes('--keep')
-  const repo = path.resolve(ROOT, flag('--repo') ?? '../shard-brasscap')
-  const pinned = readPin()
-  const rev = flag('--commit') ?? pinned?.commit
-  if (rev === undefined)
-    throw new Error('no pin yet: pass --commit <shard-brasscap commit>')
+  const name = exportName(flag('--as'))
+  const exported = path.join(EXPORTS, name)
+  const pinFile = path.join(EXPORTS, `${name}.pin.json`)
+  if (!existsSync(pinFile))
+    throw new Error(
+      `no ${name}.pin.json: write one with its repo, slug and floor first`,
+    )
+  const pinned = readPin(pinFile)
+  const repo = path.resolve(
+    ROOT,
+    flag('--repo') ?? `../${path.basename(pinned.repo)}`,
+  )
+  const rev = flag('--commit') ?? pinned.commit
   if (!existsSync(path.join(repo, '.git')))
     throw new Error(
-      `no shard-brasscap checkout at ${repo} (pass --repo <path>)`,
+      `no ${pinned.repo} checkout at ${repo} (pass --repo <path>)`,
     )
   const commit = run(
     'git',
@@ -148,14 +170,14 @@ function main(): void {
     repo,
   ).trim()
   try {
-    run('git', ['merge-base', '--is-ancestor', FLOOR, commit], repo)
+    run('git', ['merge-base', '--is-ancestor', pinned.floor, commit], repo)
   } catch {
     throw new Error(
-      `${commit} does not contain ${FLOOR.slice(0, 7)} (SS3): pin that commit or a later one`,
+      `${commit} does not contain ${pinned.floor.slice(0, 7)} (SS3): pin that commit or a later one`,
     )
   }
 
-  const work = path.join(ROOT, 'tmp/brasscap-export')
+  const work = path.join(ROOT, 'tmp/corpus-export')
   rmSync(work, { recursive: true, force: true })
   mkdirSync(work, { recursive: true })
   try {
@@ -170,20 +192,21 @@ function main(): void {
       source,
     )
     // The folder is named, not left to the sdk's default (public/shardfiles/<slug> before 0.5.0, out/<slug> after).
-    const built = path.join(source, 'out', SLUG)
+    const built = path.join(source, 'out', pinned.slug)
     run('pnpm', ['exec', 'wildshard', 'build', '.', built], source)
     const index = JSON.parse(
       readFileSync(path.join(built, 'shard.json'), 'utf8'),
     ) as { identity?: { slug?: string } }
-    if (index.identity?.slug !== SLUG)
-      throw new Error(`the build at ${commit} is not ${SLUG}`)
+    if (index.identity?.slug !== pinned.slug)
+      throw new Error(`the build at ${commit} is not ${pinned.slug}`)
     const { all, big, kept } = split(built)
     const pin: Pin = {
-      about:
-        'SS4 (J342, J506): corpus/exports/brasscap-mesa/ is `wildshard build` of this shard-brasscap commit less the files over the 1 MB blob cap (omitted; files and tree are the whole build, kept is the copy), written by node src/tools/brasscap-export.ts. Do not edit it by hand: change shard-brasscap, then re-export.',
-      repo: REPO_URL,
+      about: `SS4 (J342, J506): corpus/exports/${name}/ is \`wildshard build\` of this commit of the repo less the files over the 1 MB blob cap (omitted; files and tree are the whole build, kept is the copy), written by node src/tools/corpus-export.ts. Do not edit it by hand: change the shard repo, then re-export.`,
+      repo: pinned.repo,
+      slug: pinned.slug,
+      floor: pinned.floor,
       commit,
-      folder: `corpus/exports/${SLUG}`,
+      folder: `corpus/exports/${name}`,
       files: all.length,
       tree: treeHash(built, all),
       omitted: { maxBytes: MAX_BYTES, files: big },
@@ -191,18 +214,18 @@ function main(): void {
     }
     const short = commit.slice(0, 7)
     if (check) {
-      if (!checkExport(pin, pinned)) process.exitCode = 1
+      if (!checkExport(exported, pin, pinned)) process.exitCode = 1
       return
     }
-    rmSync(EXPORT, { recursive: true, force: true })
-    mkdirSync(path.dirname(EXPORT), { recursive: true })
+    rmSync(exported, { recursive: true, force: true })
+    mkdirSync(path.dirname(exported), { recursive: true })
     for (const file of kept) {
-      mkdirSync(path.dirname(path.join(EXPORT, file)), { recursive: true })
-      cpSync(path.join(built, file), path.join(EXPORT, file))
+      mkdirSync(path.dirname(path.join(exported, file)), { recursive: true })
+      cpSync(path.join(built, file), path.join(exported, file))
     }
-    writeFileSync(PIN, `${JSON.stringify(pin, undefined, 2)}\n`)
+    writeFileSync(pinFile, `${JSON.stringify(pin, undefined, 2)}\n`)
     process.stdout.write(
-      `exported shard-brasscap ${short} to corpus/exports/${SLUG}: ${pin.kept.files} of ${pin.files} files (less ${big.length} over ${MAX_BYTES} bytes), tree ${pin.tree}\n`,
+      `exported ${pin.slug} ${short} to ${pin.folder}: ${pin.kept.files} of ${pin.files} files (less ${big.length} over ${MAX_BYTES} bytes), tree ${pin.tree}\n`,
     )
   } finally {
     if (!keep) rmSync(work, { recursive: true, force: true })

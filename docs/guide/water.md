@@ -91,7 +91,7 @@ world.falls('spout', lip, foot, { width: 2, speed: 3, feeds: 'pond' });
 ## Live user
 
 Every pinned shard declares `world/water` (engine pins). The sharddev
-starter, Mossgate, draws two bodies with `Water` (the garden pond and
+starter draws two bodies with `Water` (the garden pond and
 the bog pool, `generators/garden.ts` and `bog.ts`), with no swell or
 driver. A sea that still says `waves: true` gets its `swell` from
 migration `ha10-sea-swell`. No shard has a fall or a driver yet.

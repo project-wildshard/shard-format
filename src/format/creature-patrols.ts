@@ -35,7 +35,7 @@ const NONE = 0
  * ONE-FORMAT OF37a (Q-S10: a separate patrol primitive). A patrol walks its members round `route` at `speed`, in step;
  * a player within `engage` metres of any member draws the patrol into the fight, and once every member is more than
  * `leash` metres from the route it gives up and walks back to where it left the route. Its members are creature spawns
- * that belong to no other group. Nalati's `encounter.patrol` and timed encounters move onto it (OF37b).
+ * that belong to no other group. The old `encounter.patrol` and timed encounters move onto it (OF37b).
  */
 interface CreaturePatrol {
   id: string

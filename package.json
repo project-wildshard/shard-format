@@ -503,7 +503,7 @@
     "build": "npm pack --dry-run --ignore-scripts",
     "pnpm:devPreinstall": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "typecheck": "node src/scripts/.kit/typecheck.mjs && npr tsc -p src/format/tsconfig.json && npr tsc -p src/format/tsconfig.lib.json && npr tsc -p tsconfig.browser-tools.json",
-    "lint": "GOMAXPROCS=${GOMAXPROCS:-4} node src/scripts/.kit/bin-tools.mjs --threads=4 -c .oxlintrc.author.json --type-aware --deny-warnings --no-error-on-unmatched-pattern src packages",
+    "lint": "GOMAXPROCS=${GOMAXPROCS:-4} node src/scripts/.kit/bin-tools.mjs --threads=4 -c .oxlintrc.author.json --type-aware --deny-warnings --no-error-on-unmatched-pattern src packages && node src/scripts/zone-words-guard.mjs",
     "format:check": "npr oxfmt --check src '!src/format/**'",
     "fix": "GOMAXPROCS=${GOMAXPROCS:-4} node src/scripts/.kit/bin-tools.mjs --threads=4 -c .oxlintrc.author.json --type-aware --no-error-on-unmatched-pattern src packages --fix && npr oxfmt --no-error-on-unmatched-pattern src '!src/format/**'",
     "format": "npr oxfmt --no-error-on-unmatched-pattern src '!src/format/**'",
@@ -525,7 +525,7 @@
     "md:wrap": "node src/scripts/.kit/md-wrap.mjs",
     "check": "pnpm check:bin-pins && pnpm typecheck && pnpm lint && pnpm lint:format && pnpm format:check --no-error-on-unmatched-pattern && pnpm test && pnpm check:lock && pnpm check:format-gate && pnpm check:zone-snapshots && node --test --test-concurrency=${TEST_CONCURRENCY:-4} src/ci/exports-unique.test.ts && pnpm test:format && pnpm check:asks && pnpm check:agents && pnpm check:agent-sync && pnpm check:parity && node --check src/scripts/.kit/chromium-keychain-check.mjs && pnpm check:wire && node src/scripts/engine-typecheck.mjs",
     "check:wire": "pnpm --dir packages/wire check && pnpm --dir packages/wire test && pnpm check:wire-proofs",
-    "check:wire-proofs": "node --test --test-concurrency=${TEST_CONCURRENCY:-4} src/scripts/wire/recordings-proof.mjs src/scripts/wire/graph-proof.mjs src/scripts/wire/prepared-frame-proof.mjs",
+    "check:wire-proofs": "node --test --test-concurrency=${TEST_CONCURRENCY:-4} src/scripts/wire/recordings.proof.mjs src/scripts/wire/graph.proof.mjs src/scripts/wire/prepared-frame.proof.mjs",
     "bench": "pnpm --dir packages/wire bench",
     "check:bin-pins": "node src/scripts/.kit/bin-pins.mjs",
     "reupload": "node src/tools/reupload.ts"

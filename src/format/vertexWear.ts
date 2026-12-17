@@ -5,8 +5,8 @@ const natural = v.pipe(v.number(), v.finite(), v.integer(), v.minValue(0));
 const finite = v.pipe(v.number(), v.finite());
 
 /**
- * G571: per-vertex attributes baked into one product file and worn by geometries the world already built (Driftwood's
- * island cover over its faceted ground and baked island tiles). The file holds an optional RGBA half-float texture at its
+ * G571: per-vertex attributes baked into one product file and worn by geometries the world already built (an island's
+ * cover over its faceted ground and baked island tiles). The file holds an optional RGBA half-float texture at its
  * start (`texture`, sampled through `rect`), then, for each part in order at its byte offset, each attribute's
  * `count * size` normalized bytes in turn.
  */

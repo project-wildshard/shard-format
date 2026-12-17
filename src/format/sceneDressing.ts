@@ -30,7 +30,7 @@ const finiteField = (row: object, key: string): number | undefined => {
 };
 /** One scatter pose by SceneScatterPoseSchema's rules in one pass: the same required finite fields, optional tilts and
  *  solid flag, no other key, and the same output (G782: the schema's per-row strict object was ~130 ms of a phone-4x
- *  Nalati dressing). */
+ *  steppe dressing). */
 export function readSceneScatterPose(input: unknown): SceneScatterPoseRows {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) throw new Error('Invalid scene scatter pose');
   let known = 0;

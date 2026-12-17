@@ -16,7 +16,7 @@ import type { Shardfile } from './shardSchema.ts'
 // The figures a build receipt (`validation.json`) carries about an admitted
 // product: what it costs to hold and to draw. `shardfile pack` stamps them
 // again here when it re-seals a product, so an edited section can't leave a
-// stale figure behind (Brasscap rev 3 kept 2,930,740 bytes over 4,670,827
+// stale figure behind (one product rev 3 kept 2,930,740 bytes over 4,670,827
 // bytes of wire). sharddev's writer calls the same four functions
 // (outputProduct.ts); a repacked unchanged product gets its receipt back
 // byte for byte. Moving sharddev onto `receiptCost` makes it one call.

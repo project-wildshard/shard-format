@@ -178,7 +178,7 @@ async function validateShardfile(target: string): Promise<ValidationSummary> {
   await prepareAssetDecoders()
   const files = targetFiles(path.resolve(target))
   const valid = validateShardfileFolder(files, { hash: sha256 })
-  // A memory figure below the product's own files (Brasscap rev 3: 2,930,740
+  // A memory figure below the product's own files (one shard's rev 3: 2,930,740
   // over 4,670,827) warns rather than refuses while a pinned product still
   // carries one; `pack` restamps it.
   const receipt = receiptWarnings(

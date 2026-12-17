@@ -3,7 +3,7 @@
  * `platform.rig` names the `world/scenes` models library (`parameters.library`) whose rigs carry the body, and optionally
  * the rig body (`parameters.body`, else the species' kind). The rig brings its own skeleton, surfaces and clips, so the row
  * names no material and its animation is the rig's own (`platform.rig`, no parameters). This replaces a page's
- * deleted species program for drawing declared bodies (Sunscar Dunes' ray, strider and Matriarch).
+ * deleted species program for drawing declared bodies (a desert zone's ray, strider and Matriarch).
  */
 import {
   exactOptional,

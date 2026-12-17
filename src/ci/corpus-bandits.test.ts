@@ -20,8 +20,8 @@ import { ROOT } from '../test/helpers/corpus.ts'
 // untracked quest: clearing all three camps completes it, its hook scene
 // sets the gate's shared field, and the gate panel's collider drops on it.
 
-// ZONE-SNAPSHOTS ZS5 (J507): these BM rows test the current export, corpus/exports/brasscap-mesa.
-const BRASSCAP = path.join(ROOT, 'corpus/exports/brasscap-mesa')
+// ZONE-SNAPSHOTS ZS5 (J507): these BM rows test the current export, corpus/exports/mesa.
+const BRASSCAP = path.join(ROOT, 'corpus/exports/mesa')
 /** The canyon GLB's camp empties at the pinned commit (shard-brasscap tools/canyon.ts). */
 const CAMPS: readonly (readonly [string, readonly [number, number, number]])[] =
   [

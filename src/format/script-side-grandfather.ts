@@ -19,8 +19,8 @@ interface GrandfatheredScript extends ScriptSideShardfile {
 /**
  * GRANDFATHERED (SERVER-PARITY SS7, 2026-11-12): live products that still broke a script side rule, admitted with a
  * warning so engine could take this format. Each entry is one exact product (slug and source hash) and one script id; any
- * other product, a new upload of the same shard included, is still refused. Empty since SS11 (2026-11-13): Pine Hollow
- * revision 4 (`1b6dcfb1`, live on every channel) runs `page.life` on the view row `pine.ambient`, so no live product
+ * other product, a new upload of the same shard included, is still refused. Empty since SS11 (2026-11-13): its one
+ * shard, at revision 4 (`1b6dcfb1`, live on every channel), runs `page.life` on its `ambient` view row, so no live product
  * needs a line. A new entry needs a meta SERVER-PARITY row that removes it.
  */
 // prettier-ignore

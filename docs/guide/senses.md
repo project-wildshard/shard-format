@@ -91,6 +91,6 @@ world.senses({
 
 ## Live user
 
-Nalati, whose sneaking moved here from the old `player/stealth`
+A grassland shard, whose sneaking moved here from the old `player/stealth`
 section. That section and its `stealth.entry` kind are deleted: the
 night, riding and the shot's reactions are `play.entry`'s (HA20).

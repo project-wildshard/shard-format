@@ -5,9 +5,9 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {archiveSession} from '../../../packages/wire/lib/bench/capture/session-archive.js';
-const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? '');
+const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? ''), slug=process.argv[4] ?? '';
 assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5');
-if (!process.argv[2] || !process.argv[3]) throw new Error('Usage: capture-walking.mjs <exact-cfd-engine> <new-output-directory>');
+if (!process.argv[2] || !process.argv[3] || !process.argv[4]) throw new Error('Usage: capture-walking.mjs <exact-cfd-engine> <new-output-directory> <pinned product slug>');
 execFileSync(process.execPath,[fileURLToPath(new URL('./install-capture-tee.mjs',import.meta.url)),root,'--check']);
 const fromEngine=async file=>import(pathToFileURL(join(root,file)).href);
 
@@ -41,7 +41,7 @@ function tee(inner,direction){return {
  onMessage:inner.onMessage.bind(inner),onClose:inner.onClose.bind(inner),close:inner.close.bind(inner)
 };}
 process.chdir(root);
-const directory=join(root,'out/sunscar-dunes');
+const directory=join(root,'out',slug);
 const product=await loadHeadlessProduct(directory);
 const rapier=await loadRapier(readFileSync(root+'/public/assets/physics/rapier.wasm'));
 const live=await createNativeHeadlessResident({product,shard:product.shardfile,assets:runtimeAssets(product,directory),rapier},undefined,{room:true});
@@ -55,7 +55,7 @@ client.act({kind:'chat',seq:0,channel:'room',text:'WS3 isolated recording'});lin
 for(tick=0;tick<1800;tick+=1){client.command({viewTick:0,steer:{keyX:0,keyY:1,stickX:0,stickY:0},yaw:0.4,pitch:0,buttons:8});client.flush();link.pump();room.tick();link.pump();}
 assert.ok(records.length>=900);assert.ok(records.some(r=>r.rowFromCalls.length>0));assert.ok(records.some(r=>r.dueCalls.length>0));
 assert.equal(client.dropped,0);assert.ok(body.position.distanceTo(start)>1);
-const report={engine:'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5',product:'sunscar-dunes',ticks:1800,frames:records.length,rowFromCalls:records.reduce((n,r)=>n+r.rowFromCalls.length,0),dueCalls:records.reduce((n,r)=>n+r.dueCalls.length,0),byteIdentical:records.length,displacement:body.position.distanceTo(start),dropped:client.dropped,liveSockets:0};
+const report={engine:'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5',product,ticks:1800,frames:records.length,rowFromCalls:records.reduce((n,r)=>n+r.rowFromCalls.length,0),dueCalls:records.reduce((n,r)=>n+r.dueCalls.length,0),byteIdentical:records.length,displacement:body.position.distanceTo(start),dropped:client.dropped,liveSockets:0};
 const lost=packets.filter(p=>!p.delivered).length,fullAfterLost=records.filter(r=>r.frame.tick>660&&r.baseline===undefined).length;
 assert.ok(lost>0);assert.ok(fullAfterLost>0);
 const recording={version:1,engine:report.engine,product:report.product,ticks:1800,frames:records,packets};

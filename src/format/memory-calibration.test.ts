@@ -4,8 +4,8 @@
 // model changes, which bumps MEMORY_EPOCH.
 import { expect, test } from 'vitest'
 
+import em11 from '../../corpus/memory-calibration.em11.json' with { type: 'json' }
 import { bootPhoneBytes } from './boot-memory-cost.ts'
-import em11 from './memory-calibration.em11.json' with { type: 'json' }
 import golden from './memory-calibration.golden.json' with { type: 'json' }
 import { MEMORY_EPOCH } from './memory-epoch.ts'
 import { MEMORY_HARD_BYTES } from './memory-line.ts'

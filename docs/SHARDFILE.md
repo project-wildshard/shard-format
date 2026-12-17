@@ -1113,7 +1113,7 @@ without importing a renderer; the client samples the same exported clips as the 
 
 A skin's binding may also map GLB material names to `look.materials` IDs in
 `materials` (TE-ENG10), the way `props.materials` does for props:
-`binding: { skin, material, materials: { Gullet: 'brasscap.gullet' }, loops }`. (Not on
+`binding: { skin, material, materials: { Gullet: 'demo.gullet' }, loops }`. (Not on
 the look row: its `parameters` take only numbers, flags, text and number lists.) The
 GLB's one skinned mesh may then carry up to eight primitives with the same channels,
 one per GLB material. A primitive in a mapped material draws with that look material
@@ -1303,7 +1303,7 @@ A boss with stances, adds and arena tricks is an `arena` or `roaming` boss profi
 entering each does), attack rows (a charged burst, a cut combo), weak points, adds in waves and hazards (expanding rings,
 timed pours, a sweeping beam) are one data row; every dressing change is a named view call (`arena.lid.open`,
 `hazard.sweep`, …) the shard binds to its own meshes, so the fight's logic is the platform's and only the view stays in
-the shard (Nalati's Golden King: `combat/goldenKingRow.ts`, `combat/goldenKingViews.ts`).
+the shard (a grassland shard's Golden King: `combat/goldenKingRow.ts`, `combat/goldenKingViews.ts`).
 
 Custom policies and numeric state share one module union and one host: memory,
 fuel, queries, effects, events and quarantine are charged once per fixed tick,
@@ -1354,35 +1354,36 @@ Container and codec channel declarations must agree. The incremental title
 playback reader remains stereo-only; mono recordings use the existing whole
 file decoder. No recording is resampled or re-encoded by admission.
 
-Sky Reach and Signal Dunes bind their native cue recipes and silent score to
+A sky shard and a dunes shard bind their native cue recipes and silent score to
 `runtimeAudio(ctx, legacyAudio)` from the defining game audio module in an
 admitted runtime entry. Routing comes from the
 emitted shardfile; voices, optional arguments, clocks and scoped randomness
 stay with the original native owner. Legacy-only entries use the unchanged
 source declaration. A routing alias allocates no sampled bank or sound bytes.
-Driftwood likewise binds its emitted native cue routes and music profile to its
+One island likewise binds its emitted native cue routes and music profile to its
 existing score owner: selection, lead, fade and boot slots come from the admitted
 rows; style-bank decoding, stings, playback clocks and scoped disposal stay with
 the original owner. Its native bed mixer also consumes emitted zone geometry,
 levels, wet sends, smoothing and cadence without starting an audio device during
 construction. Legacy-only entries retain the source profile.
-Nalati binds its emitted music source, ordered scene selection, fade, synth lead
-and native weapon routing to its existing entered sound owner. On-demand decoding,
-bar-grid scheduling, thrust microtasks and two-entry callback restoration remain
-unchanged. Emitted zone bounds, mix cadence, sampled-bed levels, smoothing,
-zone hold and silent retirement feed the same native steppe owner and RNG stream.
-Nine Dragon binds its emitted cue aliases, score source/selection and enclosed
+One steppe binds its emitted music source, ordered scene selection, fade, synth
+lead and native weapon routing to its existing entered sound owner. On-demand
+decoding, bar-grid scheduling, thrust microtasks and two-entry callback
+restoration remain unchanged. Emitted zone bounds, mix cadence, sampled-bed
+levels, smoothing, zone hold and silent retirement feed the same native steppe
+owner and RNG stream.
+A stack shard binds its emitted cue aliases, score source/selection and enclosed
 bed profile to the existing native owner. Zone bounds are prepared once per
 installation; footfall cycling, chime RNG, sample playback and scoped retirement
 remain native. Catalogue-byte adoption is a separate charged closure.
-Pine binds emitted cue routes, lever echo delay/gain and baked ambience positions
-to its original entered owners. Live mill-wheel gain and echo timer cancellation
-remain native. Its bed mixer also reads emitted levels, room sends, smoothing,
-tick rate and silent retirement from the existing profile. The retained score
-consumes emitted selection, slot sets, synth lead and fade data while preserving
-its scene and boss phase across re-entry. Replacing an entered recipe refuses
-before mutation; retired-recipe decodes cannot publish into a later entry.
-Recording-byte closure stays separate.
+One forest binds emitted cue routes, lever echo delay/gain and baked ambience
+positions to its original entered owners. Live mill-wheel gain and echo timer
+cancellation remain native. Its bed mixer also reads emitted levels, room sends,
+smoothing, tick rate and silent retirement from the existing profile. The
+retained score consumes emitted selection, slot sets, synth lead and fade data
+while preserving its scene and boss phase across re-entry. Replacing an entered
+recipe refuses before mutation; retired-recipe decodes cannot publish into a
+later entry. Recording-byte closure stays separate.
 
 Optional `audio.recordings` maps at most 1024 existing catalogue paths such as
 `/assets/music/folk/pickup.m4a` to local SHA-256 or `commons:<SHA-256>`
@@ -1445,9 +1446,9 @@ explicit triangle indices (including its diagonal and holes) and bounded named
 vertex channels. It clips those triangles into all 64 L0 or 16 L1 squares without
 resampling heights, normalising attributes or simplifying geometry. Original
 samples remain exact; cut vertices interpolate the original triangle attributes.
-Supported channels include normal, UV, colour, splat and Nalati's `surf` vec4,
-`rdir` vec2 and `zone` vec3. Collision retains its original native bake; this is
-render geometry only. `simplifyNativeLatticeTile` from
+Supported channels include normal, UV, colour, splat and a grassland
+shard's `surf` vec4, `rdir` vec2 and `zone` vec3. Collision retains its
+original native bake; this is render geometry only. `simplifyNativeLatticeTile` from
 `@wildshard/sdk/bake/worldLod` then simplifies L1 with locked tile and hole
 borders, retaining exact surviving channel values. Report its actual count and
 appearance-error estimate (not an independent Hausdorff bound), and charge the
@@ -1579,7 +1580,7 @@ a restore re-poses it from its body at the next tick. While the body
 is gone, or the pose it gives falls outside the ±250 m mover bounds,
 the platform holds where it last stood. A huge mount's deck is one.
 
-### Vehicles (`world/vehicles`, MIRROR-SALT-ZONE MSZ1)
+### Vehicles (`world/vehicles`, meta MSZ1)
 
 A steer carry is the old way to declare a vehicle; `world/vehicles` is the
 one way from format 0.53.0 (meta J459 call 1 A). The section holds `kinds`
@@ -1809,7 +1810,7 @@ beside the legacy other half) and the photo dome's `radius`. On a
 phase clock the curve points stand in 0 to 1. With it the row and the defaults hold everything the look
 sections did, so HA6's D step can delete them.
 
-A clock kept in a named world file (Nalati's
+A clock kept in a named world file (a grassland shard's
 `world/forest-weather.json` `sky.clock`) is out of the chain's reach:
 that shard writes its `world/days` row when it rebuilds.
 
@@ -1873,7 +1874,7 @@ the D step, deprecated as `water.sea-waves`. A drawn surface's
 levels mixed with look params) is left for the shard's rebuild on
 `driver: states` (levels and timing move to the driver, film, bank
 and reveal stay in the look); no kept shard section carries one, and
-Pine's page blob has no declared pool to drive, so it is a rebuild
+a forest shard's page blob has no declared pool to drive, so it is a rebuild
 case. `waves: false` is the calm default and goes with the field.
 
 ### Respawn, checkpoints, travel and the saved place (`world/waypoints`, HOST-AUDIT HA29, G26 and G21)
@@ -3160,7 +3161,7 @@ private world binaries prevent that candidate from reading as a completed port.
 Headless/replay/ledger results remain visible. `witnessCompatible` preserves a
 passing native witness, while conversion's `compatible` is false and
 `transitional` is true as long as native runtime simulation remains. This includes
-Nine Dragon's current native headless worker even if its recorded witness says
+a stack shard's current native headless worker even if its recorded witness says
 `compatible: true`; passing continuations do not imply a data-owned simulation.
 
 
@@ -3295,9 +3296,9 @@ DS1.1: local checkpoint, lift rider, runtime measurements/declarations, skin row
 
 DS1.1: `@wildshard/shard-format/shardSections` defines root identity, requirements, budgets, simulation, author/server limits, file/tile inventories, library/critical roots, far proxy and spawn. Root composition retains every original default and native reference check. Material-dependent props/splats and look/post graphs remain in game for DS1.4. Native tile sizes and fixed wire cell bounds are equality-tested.
 
-Pine's retained `generators/coatRecipes.ts`, `coatPixels.ts`, `coatFlap.ts` and `coatProducer.ts` author coat pages from data rows and committed rig assets in Node. The Pine program (`generators/coatPages.ts`, GR8 G35) paints each tier's lossless PNGs through `ctx.cached` and names them as product files (`models/creatures/<hull>[.phone].<kind>.<id>.coat.png`), the names the hull book's coats carry; a variant has a coat when the KTX2 table holds its `procedural:` key. No species registry, native runtime, game page or DOM is an authoring input. The SDK rig reader preserves rest channels and joint order, and the SDK raster reader/writer preserves RGBA.
+A forest shard's retained `generators/coatRecipes.ts`, `coatPixels.ts`, `coatFlap.ts` and `coatProducer.ts` author coat pages from data rows and committed rig assets in Node. Its program (`generators/coatPages.ts`, GR8 G35) paints each tier's lossless PNGs through `ctx.cached` and names them as product files (`models/creatures/<hull>[.phone].<kind>.<id>.coat.png`), the names the hull book's coats carry; a variant has a coat when the KTX2 table holds its `procedural:` key. No species registry, native runtime, game page or DOM is an authoring input. The SDK rig reader preserves rest channels and joint order, and the SDK raster reader/writer preserves RGBA.
 
-Pine's 14 non-King rigs are committed at their public URLs (`public/assets/pine-hollow/creatures/`, beside the King's), which the coat pages, the rig blobs, the trophy and thrall-extras bakes and the KTX2 bake read. `scripts/bake-coats.mjs --shard=pine-hollow` encodes the same pages (`scripts/bake/pineCoats.mjs`) to KTX2. The runtime loads the product's PNGs in image mode and adopts the unchanged KTX2 stand-ins in compressed mode; no live atlas painting remains.
+That shard's 14 non-King rigs are committed at their public URLs (`public/assets/<shard>/creatures/`, beside the King's), which the coat pages, the rig blobs, the trophy and thrall-extras bakes and the KTX2 bake read. `scripts/bake-coats.mjs --shard=<shard>` encodes the same pages (the shard's `scripts/bake/` coats module) to KTX2. The runtime loads the product's PNGs in image mode and adopts the unchanged KTX2 stand-ins in compressed mode; no live atlas painting remains.
 
 
 DS1.3 scene intermediates retain skin joint order, inverse binds and mesh bind frames plus standard named animation tracks. `restoreSceneGraph` reconstructs the ordinary three.js graph and defining SDK declarations after JSON transport. Node-local recipes retain collider dimensions/encoding, entry subclasses, spawn kinds, audio profiles, mover bodies/clips and mode parameters; world transforms apply once when emitting compiler rows again. `Director.attachTo(scene)` retains the data-only stage declaration on a named node, restored as `node.userData.director`. Restoration installs no runtime hosts. Template 1 and Pastel Plain still rebuild to identical prop/GLB/tile/far bytes. The additional animated-rig fixtures prove exact skin GLB and clip bytes without changing the shipped pilots. No texture, physical-material or TSL path is silently accepted.
@@ -3329,7 +3330,7 @@ colons, starting with a letter. Colons preserve native variant labels such as
 All existing sampler, target, key-count, duration and finite-value admission checks apply.
 
 
-Pine watch/dawn rows demonstrate an AS-backed stage lane with identical native observation/payload order. Each admitted output has an authored ordered stage target and fixed emit action; the renderer/headless adapter supplies the native owners. The AS module bytes and seed are unchanged. Snapshot v3 adds the immutable stage contract and cursor around the original AS save, and refuses older unversioned continuations. Pine night population, elite preludes and Nalati raid/volley are separate DIR-4 slices; this watch/dawn migration does not close those requirements.
+A forest shard's watch/dawn rows demonstrate an AS-backed stage lane with identical native observation/payload order. Each admitted output has an authored ordered stage target and fixed emit action; the renderer/headless adapter supplies the native owners. The AS module bytes and seed are unchanged. Snapshot v3 adds the immutable stage contract and cursor around the original AS save, and refuses older unversioned continuations. Its night population, elite preludes and a grassland shard's raid/volley are separate DIR-4 slices; this watch/dawn migration does not close those requirements.
 
 ### Clip-authored fixed mover rows
 
@@ -3347,7 +3348,7 @@ fuel, guest memory, native body ownership and saved continuation stay unchanged.
 build/admission inputs and are absent from the executable continuation contract.
 
 
-SF81 Pine night: `data/nightStages.json` selects the fixed lifecycle events from the typed author `behaviour/night.as`, bound by `data/nightDirector.json`. The retained author-only producer `generators/bake-pine-night-director.mjs` emits the immutable module and DO-NOT-EDIT embedded representation through the shared content-hash build cache. No generated module is committed. The native population stores the complete AS/stage continuation with its exact actor identities; pre-row population continuations refuse explicitly.
+SF81 forest night: `data/nightStages.json` selects the fixed lifecycle events from the typed author `behaviour/night.as`, bound by `data/nightDirector.json`. The retained author-only producer `generators/bake-<shard>-night-director.mjs` emits the immutable module and DO-NOT-EDIT embedded representation through the shared content-hash build cache. No generated module is committed. The native population stores the complete AS/stage continuation with its exact actor identities; pre-row population continuations refuse explicitly.
 
 `@wildshard/sdk/compileMovers` compiles the readable fixed ride, hinge and wave kernels with the
 portable metered compiler. Their hashes are part of the continuation ABI; accidental changes refuse.
@@ -3355,10 +3356,10 @@ Sky's generator authors its exact f64 stops in real three.js clips, including th
 clip and the local-pitch winch clip. Its former per-shard lift and bridge guests are unnecessary.
 
 
-Pine elitePreludeStages.json uses the fixed emit actions for native clock/clear/home/fight/idle owners. The when expressions put absence first, then leashing, then engagement. No AS escape handler is needed for these boolean guards. Each actor keeps a separate complete stage contract and cursor; existing admitted AS fights and their verbs are unchanged.
+The forest shard's elitePreludeStages.json uses the fixed emit actions for native clock/clear/home/fight/idle owners. The when expressions put absence first, then leashing, then engagement. No AS escape handler is needed for these boolean guards. Each actor keeps a separate complete stage contract and cursor; existing admitted AS fights and their verbs are unchanged.
 
 
-Nalati ghostVolleyStages.json binds bounded ghost.clock, ghost.shoot and ghost.retry outputs to literal fixed emit actions. Retained behaviour/ghostVolley.as/build.json and the author-only Node producer generate immutable bytes in the portable build cache. No page or runtime is a producer. The native headless night-roster/Qara gap stays open until actual bodies, projectiles and keeper admission are hosted by the whole witness.
+The grassland shard's ghostVolleyStages.json binds bounded ghost.clock, ghost.shoot and ghost.retry outputs to literal fixed emit actions. Retained behaviour/ghostVolley.as/build.json and the author-only Node producer generate immutable bytes in the portable build cache. No page or runtime is a producer. The native headless night-roster/Qara gap stays open until actual bodies, projectiles and keeper admission are hosted by the whole witness.
 
 The general fixed mover driver reads up to ten increasing keys across position and quaternion channels
 from the body's real `AnimationClip`; it supports `once`, `repeat` and `pingpong` at a bounded speed.
@@ -3429,7 +3430,7 @@ const profile = { family: 'cone', slash: { reachAllowance: 1 },
 The cone profile admits no target callback, rig or input owner. Registration
 through `@wildshard/game/plugin/weaponFamily` must explicitly accept `cone`
 profiles before the item installer calls its native factory. Sky's registered
-`far-reach.fan` family declares `profiles: ['cone']` and adopts these numbers into
+fan family declares `profiles: ['cone']` and adopts these numbers into
 the already-built fan. The registered Signal lash and Sky fan lend their actual
 targets, damage pipeline and body reactions to one renderer-free contact host.
 Contact clocks and hold/release are shared; profile values stay admitted numeric
@@ -3441,27 +3442,27 @@ their damage contact, as in the existing page law.
 
 SF84 traversal rows are declared as optional `modes.traverse` data. Zipline and updraft rows require
 `runtime.binds: ['modes']`; pure-data or unbound native traversal rows refuse admission. Ladder is the installed data-host exception. The native owner reads the admitted
-row at its existing player phase and the data client removes it, preventing a second owner. Sky Reach consumes its
+row at its existing player phase and the data client removes it, preventing a second owner. The sky shard consumes its
 updraft geometry/force this way in both browser and native headless hosts. `@wildshard/sdk/modes` exposes the data types
 `ModeRows`, `ZiplineRow`, `UpdraftRow` alongside the ordinary three.js author objects.
 
 
-SF85 WP2 bow slice: Pine and Nalati use family bow with a numeric profile and their unchanged local view recipe. Spread includes the aiming multiplier and motion width; draw clocks and projectile subdivision/lifetime are data. Both page and Pine native clocks consume the row. Nalati’s native weapon coverage remains open: declaring its page bow does not fabricate a renderer-free weapon owner or close the gap. The existing mounted and Golden Bow modifiers stay native.
+SF85 WP2 bow slice: the forest and grassland shards use family bow with a numeric profile and their unchanged local view recipe. Spread includes the aiming multiplier and motion width; draw clocks and projectile subdivision/lifetime are data. Both page and forest native clocks consume the row. The grassland shard’s native weapon coverage remains open: declaring its page bow does not fabricate a renderer-free weapon owner or close the gap. The existing mounted and Golden Bow modifiers stay native.
 
-SF84 Driftwood declares its real Node-authored quest launch/landing floors and shipping physical constants as an
+SF84 an island shard declares its real Node-authored quest launch/landing floors and shipping physical constants as an
 admitted SDK mode row. The existing retained Node spots producer remains the endpoint authority; there is no new
 generated output or unresolved build-cache dependency in the simulation closure. Native page and headless quest
 owners consume the row through `plugin/mover` without a second player owner. The page retains its original mesh,
 trolley sway/park, prompts, sounds and update position. `ZiplineDriver.distance` is a read-only scalar for that
 presentation; restore retains the same native continuation and never draws or publishes.
 
-A lever `FirearmWeaponProfile` may provide `lever` (cycle delay/time, reload pose in/out, eject/cock fractions, auto-reload close). Pine's supported per-round hitscan owner requires these clocks and refuses a contract it does not host; its actual item row uses family `firearm` and keeps its local view recipe. Crossbows, Nalati weapons and WP-3/WP-5 remain separate unfinished work.
+A lever `FirearmWeaponProfile` may provide `lever` (cycle delay/time, reload pose in/out, eject/cock fractions, auto-reload close). The forest shard's supported per-round hitscan owner requires these clocks and refuses a contract it does not host; its actual item row uses family `firearm` and keeps its local view recipe. Crossbows, the grassland shard's weapons and WP-3/WP-5 remain separate unfinished work.
 
-SF85 WP-2 single-bolt rows: Pine declares crossbow and lever on `firearm`, dispatching admitted identities to their existing native owners. Crossbow launch/spread, pool, gravity/drag, substeps, lifetime, quiver and reload clocks derive from its JSON profile; ammunition/weather and body/cover queries remain actual owner ports. The fixed world domain (`range: 310`) is not a configurable bolt hitscan limit; unsupported bloom/movement/wind/action contracts refuse before allocation. View rigs, slot IDs, cues and native glance behavior stay unchanged.
+SF85 WP-2 single-bolt rows: the forest shard declares crossbow and lever on `firearm`, dispatching admitted identities to their existing native owners. Crossbow launch/spread, pool, gravity/drag, substeps, lifetime, quiver and reload clocks derive from its JSON profile; ammunition/weather and body/cover queries remain actual owner ports. The fixed world domain (`range: 310`) is not a configurable bolt hitscan limit; unsupported bloom/movement/wind/action contracts refuse before allocation. View rigs, slot IDs, cues and native glance behavior stay unchanged.
 
-SF85 WP-2 Nalati rifle declaration: its existing magazine owner reads `data/rifleProfile.ts` through the native AR15 profile. The numeric firearm declaration owns magazine/reserve, reload/interval, hitscan range/damage/spread and bloom; the native class body, rendered rig and saved slot remain unchanged. Declaration adoption does not host a headless rifle: Nalati's native weapon requirement stays open.
+SF85 WP-2 grassland rifle declaration: its existing magazine owner reads `data/rifleProfile.ts` through the native AR15 profile. The numeric firearm declaration owns magazine/reserve, reload/interval, hitscan range/damage/spread and bloom; the native class body, rendered rig and saved slot remain unchanged. Declaration adoption does not host a headless rifle: the grassland shard's native weapon requirement stays open.
 
-SF85 WP-2 Nalati javelins: the numeric `thrown` declaration in `data/javelinProfile.ts` feeds the existing native spear-slot `Thrown` profile (weapon.javelin), its gravity helper, ammunition, launch/recovery, pickup and pool. Thrust and mounted lance remain independent native laws; the rendered rig, class body and saved spear slot do not change. This declaration does not close Nalati's unhosted headless spear/weapon requirement.
+SF85 WP-2 grassland javelins: the numeric `thrown` declaration in `data/javelinProfile.ts` feeds the existing native spear-slot `Thrown` profile (weapon.javelin), its gravity helper, ammunition, launch/recovery, pickup and pool. Thrust and mounted lance remain independent native laws; the rendered rig, class body and saved spear slot do not change. This declaration does not close the grassland shard's unhosted headless spear/weapon requirement.
 
 ### Boss policy declarations (SF82 BR-2)
 
@@ -3494,11 +3495,11 @@ replaces the defining Valibot admission verdict.
 
 SF84 mounted mode rows carry a bounded, strictly increasing walk/trot/canter/gallop profile. SDK `Mount` emits this
 profile without creating a creature or granting a saddle. The defining `plugin/mover` owns `MountedReins`,
-`MountedBody`, `mountedMotorOptions`, road following and the rhythm spur. Nalati's page and native host pass the same
+`MountedBody`, `mountedMotorOptions`, road following and the rhythm spur. The grassland shard's page and native host pass the same
 authored profile into that one law; its real roster, taming, contacts, mounted weapons and presentation remain owned
 by the existing native installers. Restore retains every reins edge, physical motor and gait clock.
 
-SF85 melee weapon profiles retain the four-family contract. Each combo/heavy timing row may additionally declare bounded `stagger`, signed `sweep`, and positive `reach`; absent fields retain the native recipe values. Driftwood and Nine declare `family: "melee"` with numeric profiles, while keeping their original view recipes and prebuilt/native controller adoption. Nine's placeholder contact damage remains zero; its native Jian owns the swing clock.
+SF85 melee weapon profiles retain the four-family contract. Each combo/heavy timing row may additionally declare bounded `stagger`, signed `sweep`, and positive `reach`; absent fields retain the native recipe values. The island and stack shards declare `family: "melee"` with numeric profiles, while keeping their original view recipes and prebuilt/native controller adoption. The stack shard's placeholder contact damage remains zero; its native Jian owns the swing clock.
 
 SF84 grapple profiles bound reach, selection windows and claw/reel/pull timings. SDK `Grapple` emits data; the
 defining `plugin/mover` owns the existing `GrappleSim`, landing probes and strict nearest-hook selection. Native

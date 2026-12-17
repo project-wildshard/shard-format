@@ -1,5 +1,5 @@
-/** SHARD-COMPAT FE3b: a candidate format that removes the `weather.forest` client plan kind with no migration. Pine and
- * Nalati declare it, so the corpus names them and the path. */
+/** SHARD-COMPAT FE3b: a candidate format that removes the `weather.forest` client plan kind with no migration. Two
+ * pinned zones declare it, so the corpus names them and the path. */
 import type {
   Candidate,
   CandidateFailure,

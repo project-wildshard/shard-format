@@ -160,7 +160,7 @@ const BOOK_FILES = new Set([
   'people/cards.json',
 ])
 
-/** HOST-AUDIT HA11 (lanes ha11-books, ha11-pine): the same books under their folder families. */
+/** HOST-AUDIT HA11 (lane ha11-books and its sibling): the same books under their folder families. */
 const BOOK_FOLDERS: readonly string[] = [
   'models/specimen-books/',
   'models/cloud-specimens/',

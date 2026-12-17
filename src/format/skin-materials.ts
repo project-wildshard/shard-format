@@ -3,7 +3,7 @@
  * `platform.skin` look names) may map a material name in its GLB to a `look.materials` ID, the way `props.materials`
  * does for props:
  *
- *   binding: { skin, material: { family: 'pbr', ... }, materials: { Gullet: 'brasscap.gullet' }, loops }
+ *   binding: { skin, material: { family: 'pbr', ... }, materials: { Gullet: 'shard.gullet' }, loops }
  *
  * The GLB's one skinned mesh may then carry up to eight primitives (one per GLB material, the same channels). A
  * primitive drawn in a mapped material draws with that look material (an emissive eye or gullet), each mapped name one

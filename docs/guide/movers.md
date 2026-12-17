@@ -2,7 +2,7 @@
 
 > Written by: Claude
 > **State:** living, 2026-12-09 (HOST-AUDIT HA23). Fields:
-> [SHARDFILE.md vehicles](../SHARDFILE.md#vehicles-worldvehicles-mirror-salt-zone-msz1),
+> [SHARDFILE.md vehicles](../SHARDFILE.md#vehicles-worldvehicles-meta-msz1),
 > [mover rows](../SHARDFILE.md#clip-authored-fixed-mover-rows),
 > [`portal.ride`](../SHARDFILE.md#platform-services-not-zone-content-host-audit-ha21).
 
@@ -80,13 +80,13 @@ A vehicle kind and its dock (`world/vehicles`):
 }
 ```
 
-Brasscap's side door, a native mover (`world/movers`):
+A mesa shard's side door, a native mover (`world/movers`):
 
 ```json
 {
   "movers": [
     {
-      "id": "brasscap.side-door",
+      "id": "demo.side-door",
       "entity": 9201,
       "module": "871aef47d9b0dd009d46ad41e5cb3c793625bc20325bdaca00134a8677b0c6f1",
       "execution": "native",
@@ -112,7 +112,7 @@ Brasscap's side door, a native mover (`world/movers`):
 
 ## Live user
 
-Every pinned shard declares `world/movers` (engine pins); Brasscap's
-side door is the row above. Mirror Salt is the one pin that declares
-`world/vehicles`; sharddev's `src/shards/vehicles/` is the worked SDK
-example.
+Every pinned shard declares `world/movers` (engine pins); the mesa
+shard's side door is the row above. A salt-flat shard is the one pin
+that declares `world/vehicles`; sharddev's `src/shards/vehicles/` is
+the worked SDK example.

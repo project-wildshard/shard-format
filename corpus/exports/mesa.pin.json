@@ -1,8 +1,10 @@
 {
-  "about": "SS4 (J342, J506): corpus/exports/brasscap-mesa/ is `wildshard build` of this shard-brasscap commit less the files over the 1 MB blob cap (omitted; files and tree are the whole build, kept is the copy), written by node src/tools/brasscap-export.ts. Do not edit it by hand: change shard-brasscap, then re-export.",
+  "about": "SS4 (J342, J506): corpus/exports/mesa/ is `wildshard build` of this commit of the repo less the files over the 1 MB blob cap (omitted; files and tree are the whole build, kept is the copy), written by node src/tools/corpus-export.ts. Do not edit it by hand: change the shard repo, then re-export.",
   "repo": "https://github.com/project-wildshard/shard-brasscap",
+  "slug": "brasscap-mesa",
+  "floor": "34751535e1c70f107b2352d911ac900cc08feb55",
   "commit": "a17ad3007a0406493b1986d150c55bf80ec6ff9a",
-  "folder": "corpus/exports/brasscap-mesa",
+  "folder": "corpus/exports/mesa",
   "files": 225,
   "tree": "dabb8b832a7e0196e425a61e48084c741e25c9b8194a95364ebd1266cf374d70",
   "omitted": {

@@ -1,12 +1,16 @@
-// ZONE-SNAPSHOTS ZS1 (J507): the zone-snapshot rules, pure. Tests read the live pins by slug, Brasscap's one
-// script-written export at the current format and made-up chain fixtures; no other checked-in copy of a zone may
-// come back. zone-snapshot-guard.ts runs it in `pnpm check` against a shrink-only baseline.
+// ZONE-SNAPSHOTS ZS1 (J507): the zone-snapshot rules, pure. Tests read the live pins by slug, the one script-written
+// corpus export at the current format and made-up chain fixtures; no other checked-in copy of a zone may come back.
+// The names it looks for come in: the live slugs, and the retired slugs and short aliases of zone-snapshot-names.json. zone-snapshot-guard.ts runs it in `pnpm check` against a shrink-only baseline.
 
 interface GuardInput {
   readonly paths: readonly string[]
   readonly read: (file: string) => string
   readonly current: string
   readonly zones: readonly string[]
+  /** Zones that left the grid but whose names still mark a snapshot. */
+  readonly retired: readonly string[]
+  /** Short names the tree uses for zones beside their slugs. */
+  readonly aliases: readonly string[]
 }
 interface Verdict {
   readonly added: readonly string[]
@@ -26,22 +30,9 @@ const SELF = new Set([
   'src/tools/zone-snapshot-guard.ts',
   'src/tools/zone-snapshot-guard.test.ts',
   'src/tools/zone-snapshot-baseline.json',
+  'src/tools/zone-snapshot-names.json',
 ])
 const TEXT = /\.(?:json|ts|mts|mjs|js|cjs)$/u
-/** Zones that left the grid but whose names still mark a snapshot. */
-const RETIRED = ['ink-cel-valley', 'pastel-plain', 'far-reach']
-/** Short names the tree uses for zones beside their slugs. */
-const ALIASES = [
-  'dunes',
-  'nine',
-  'pine',
-  'nalati',
-  'sunscar',
-  'brasscap',
-  'driftwood',
-  'mossgate',
-  'glowfen',
-]
 const SLUG_HASH =
   /["']?slug["']?\s*:\s*["'][a-z0-9-]+["'][^{}]{0,400}?["']?(?:hash|sha256|sourceHash)["']?\s*:\s*["'][0-9a-f]{64}["']|["']?(?:hash|sha256|sourceHash)["']?\s*:\s*["'][0-9a-f]{64}["'][^{}]{0,400}?["']?slug["']?\s*:\s*["'][a-z0-9-]+["']/u
 const PIN_TAR = /pins\/[0-9a-f]{64}\.tar/u
@@ -70,8 +61,10 @@ function compareVersions(left: string, right: string): number {
   return steps.find((step: number): boolean => step !== NONE) ?? NONE
 }
 
-function zoneNames(zones: readonly string[]): readonly string[] {
-  return [...new Set([...zones, ...RETIRED, ...ALIASES])].toSorted(
+function zoneNames(input: Readonly<GuardInput>): readonly string[] {
+  return [
+    ...new Set([...input.zones, ...input.retired, ...input.aliases]),
+  ].toSorted(
     (left: string, right: string): number => right.length - left.length,
   )
 }
@@ -175,12 +168,12 @@ function inScope(file: string): boolean {
 /** Every offender in a tree, sorted: `<rule> <path>`. */
 function zoneSnapshotOffenders(input: Readonly<GuardInput>): readonly string[] {
   const revision = new RegExp(
-    `(?:^|[/_.-])(?:${zoneNames(input.zones).join('|')})-r[0-9]+(?:[/_.-]|$)`,
+    `(?:^|[/_.-])(?:${zoneNames(input).join('|')})-r[0-9]+(?:[/_.-]|$)`,
     'u',
   )
   const rules: ShardRules = {
     current: input.current,
-    slugs: new Set([...input.zones, ...RETIRED]),
+    slugs: new Set([...input.zones, ...input.retired]),
   }
   const found: string[] = []
   for (const file of input.paths.filter(inScope)) {

@@ -128,7 +128,7 @@ const feature = v.variant('host', [
   ...QUEST_HOST_ROWS,
   v.strictObject({ host: v.literal('weather.program'), program: read }), v.strictObject({ host: v.literal('weather.native'), program: read, shelters: read, rows: read }),
   v.strictObject({ host: v.picklist(['population.environment', 'population.roster']), rows: read }),
-  // HA15 (0.119, lane pine-elites-5): with the shard's elites row the elites name no file (their file's delete)
+  // HA15 (0.119): with the shard's elites row the elites name no file (their file's delete)
   v.strictObject({ host: v.literal('population.elites'), file: v.exactOptional(key) }),
   v.strictObject({ host: v.literal('population.spawn-script'), id: key }),
   v.strictObject({ host: v.literal('riding.taming'), rows: read, poses: read, pose: read }),

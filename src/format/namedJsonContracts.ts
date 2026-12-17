@@ -9,7 +9,7 @@ const posedLaneSchema = v.union([number, text, v.strictObject({ any: v.pipe(v.ar
 const posedChannelSchema = v.tuple([posedLaneSchema, posedLaneSchema, posedLaneSchema, posedLaneSchema]);
 const tierFiles = v.strictObject({ geometry: text, atlas: v.exactOptional(text) });
 
-/** A library's look samples its lent `atlas` param, or (a vertex-coloured model, Driftwood's gull) has none; one or two posed channels. */
+/** A library's look samples its lent `atlas` param, or (a vertex-coloured model, a seabird) has none; one or two posed channels. */
 export const PosedLibrarySchema: v.GenericSchema<PosedLibraryRowsInput, PosedLibraryRows> = v.strictObject({ name: text, glow: v.optional(text), atlas: v.exactOptional(text), yaw: v.exactOptional(number), attributes: v.union([v.tuple([text, text]), v.tuple([text])]),
       channels: v.union([v.tuple([posedChannelSchema, posedChannelSchema]), v.tuple([posedChannelSchema])]),
       assets: v.strictObject({ name: text, channels: v.pipe(v.array(v.strictObject({ name: text, source: text, width: v.picklist([1, 2, 3, 4]) })), v.minLength(1), v.maxLength(16)),

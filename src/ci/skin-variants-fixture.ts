@@ -1,16 +1,14 @@
 // This offline test helper hashes and reads the committed corpus synchronously.
 /* oxlint-disable import/no-nodejs-modules, node/no-sync */
-import { createHash } from 'node:crypto'
 // These fixtures deliberately mutate decoded rows to exercise hostile admission inputs.
 /* oxlint-disable typescript/prefer-readonly-parameter-types */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import {
   parse,
   object,
   array,
   string,
-  number,
   optional,
   unknown,
   record,
@@ -21,6 +19,7 @@ import { parseGlbData } from '../format/glbCost.ts'
 import { MaterialsSchema } from '../format/materials.ts'
 import { parseRows } from '../format/rows.ts'
 import { parseSkinFile, skinFileDependencies } from '../format/skinAssets.ts'
+import { FLOAT_COMPONENT, hash, positionAccessor } from './skin-glb.ts'
 
 import type { ShardRows } from '../format/rows.ts'
 import type { Shardfile } from '../format/shardSchema.ts'
@@ -42,14 +41,12 @@ const speciesArraySchema = array(unknown())
 const speciesRowsSchema = object({ species: speciesArraySchema })
 const speciesSectionSchema = object({ rows: speciesRowsSchema })
 
-// ZONE-SNAPSHOTS ZS5 (J507): the skin rows and GLBs here are the current export's, corpus/exports/brasscap-mesa.
-const root = new URL('../../corpus/exports/brasscap-mesa/', import.meta.url)
+// ZONE-SNAPSHOTS ZS5 (J507): the skin rows and GLBs here are the current export's (corpus/exports/, by its pin).
+const root = new URL('../../corpus/exports/mesa/', import.meta.url)
 const bytes = (path: string): Uint8Array =>
   new Uint8Array(readFileSync(new URL(path, root)))
 const json = (value: unknown): Uint8Array =>
   new TextEncoder().encode(JSON.stringify(value))
-const hash = (value: Uint8Array): string =>
-  createHash('sha256').update(value).digest('hex')
 
 interface Fixture {
   source: Pick<Shardfile, 'rows' | 'files' | 'library'> & {
@@ -61,24 +58,8 @@ interface Fixture {
   secondHash: string
   tableHash: string
 }
-const offsetSchema = object({ byteOffset: optional(number()) })
-const accessorSchema = object({
-  componentType: number(),
-  bufferView: number(),
-  byteOffset: optional(number()),
-})
-const primitiveSchema = object({ attributes: object({ POSITION: number() }) })
-const meshSchema = object({ primitives: array(primitiveSchema) })
-const glbFixtureSchema = object({
-  meshes: array(meshSchema),
-  accessors: array(accessorSchema),
-  bufferViews: array(offsetSchema),
-})
 
-const GLB_JSON_LENGTH = 12
-const GLB_JSON_START = 20
 const GLB_BIN_START = 28
-const FLOAT_COMPONENT = 5126
 const ALTERED_POSITION = 0.9
 const ZERO = 0
 const ATTACK_SPAN = 1.5
@@ -87,12 +68,27 @@ const DECODED_MULTIPLIER = 2
 const VECTOR_WIDTH = 3
 const FLOAT_BYTES = 4
 
-// ZS5 (J507): the current export's wyrmling, whose GLB keeps plain floats (the bandit's is meshopt-packed).
-const SPECIES = 'brasscap.wyrmling'
 const recordSchema = record(string(), unknown())
 
-function isWyrmling(row: unknown): boolean {
-  return parse(recordSchema, row)['id'] === SPECIES
+interface LookRow {
+  readonly species: string
+  readonly parameters: { readonly skin?: string | undefined }
+}
+
+/** ZS5 (J507): the export's first species look whose skin GLB keeps plain float positions (a meshopt-packed one
+ *  can't be altered in place), so the fixture can make a second skin from it. */
+function plainFloatLook(looks: readonly LookRow[]): LookRow | undefined {
+  return looks.find((look): boolean => {
+    const { skin } = look.parameters
+    if (skin === undefined) {
+      return false
+    }
+    const { file } = parseSkinFile(bytes(`blobs/json/${skin}.json`)).row
+    if (!existsSync(new URL(`blobs/glb/${file}.glb`, root))) {
+      return false
+    }
+    return positionAccessor(bytes(`blobs/glb/${file}.glb`)).plain
+  })
 }
 
 // Keep one real binary fixture construction visible for the admission proof.
@@ -118,11 +114,9 @@ function fixture(
     lookSectionSchema,
     decode(bytes('sections/look/look.json')),
   )
-  const original = materialSection.rows.looks.find(
-    (look): boolean => look.species === SPECIES,
-  )
+  const original = plainFloatLook(materialSection.rows.looks)
   if (original?.parameters.skin === undefined) {
-    throw new Error('Missing actual wyrmling look')
+    throw new Error('Missing a species look whose skin GLB keeps plain floats')
   }
   const corpusBytes = bytes(`blobs/json/${original.parameters.skin}.json`)
   const first = parseSkinFile(corpusBytes)
@@ -130,13 +124,7 @@ function fixture(
   const firstBytes = options.first === undefined ? corpusBytes : json(first)
   const glb = bytes(`blobs/glb/${first.row.file}.glb`)
   const alternate = new Uint8Array(glb)
-  const length = new DataView(alternate.buffer).getUint32(GLB_JSON_LENGTH, true)
-  const doc = parse(
-    glbFixtureSchema,
-    decode(alternate.subarray(GLB_JSON_START, GLB_JSON_START + length)),
-  )
-  const index = doc.meshes[ZERO]?.primitives[ZERO]?.attributes.POSITION
-  const accessor = index === undefined ? undefined : doc.accessors[index]
+  const { length, doc, accessor } = positionAccessor(alternate)
   if (accessor?.componentType !== FLOAT_COMPONENT) {
     throw new Error('Expected original float position channel')
   }
@@ -189,14 +177,17 @@ function fixture(
     looks: [],
     compendiums: [],
     loot: [],
-    species: speciesSection.rows.species.filter(isWyrmling),
+    species: speciesSection.rows.species.filter(
+      (row: unknown): boolean =>
+        parse(recordSchema, row)['id'] === original.species,
+    ),
   })
   const species = originalRows.species.find(
-    (row): boolean => row.id === SPECIES,
+    (row): boolean => row.id === original.species,
   )
   const variant = species?.variants[ZERO]
   if (species === undefined || variant === undefined) {
-    throw new Error('Missing actual wyrmling species')
+    throw new Error(`Missing the species ${original.species}`)
   }
   const rows = parseRows({
     strikes: [],

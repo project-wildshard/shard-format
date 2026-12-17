@@ -166,7 +166,7 @@ interface PlaceDeprecation {
   ) => boolean
 }
 
-/** HA29 D: the encounter `respawn` is deleted (no engine-pinned head names one since Brasscap r22), so no place word is
+/** HA29 D: the encounter `respawn` is deleted (no engine-pinned head names one any more), so no place word is
  *  deprecated now. `world/spawn` is not deprecated yet: every product carries it (the format defaults it), so it goes when
  *  the SDK writes the start post instead. */
 const PLACE_DEPRECATIONS: readonly PlaceDeprecation[] = []

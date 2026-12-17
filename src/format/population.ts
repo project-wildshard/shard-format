@@ -196,8 +196,8 @@ type Camp = {
   points?: CampPoint[]
   keepAway?: CampKeepAway
   /** HOST-AUDIT Wave 2: the spawn row this camp's bodies are created right after. Absent, they come before every
-   *  row (the order since 0.100). A port keeps its old creation order: Driftwood's camps stood after its Captain,
-   *  Pine's before its rows. */
+   *  row (the order since 0.100). A port keeps its old creation order: one shard's camps stood after its Captain,
+   *  another's before its rows. */
   standsAfter?: string
   /** HOST-AUDIT Wave 2: the random stream the camp's bodies' brains draw from. Absent or `shared`, the world's one ai
    *  stream, as before. `own`, a stream of the camp's own, seeded from the world's seed and the camp's id, so its brains'

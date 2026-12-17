@@ -182,10 +182,11 @@ HOST-AUDIT HA27 follow-up). A view row keeps the view rules and takes no
 - a page-only feature's program (`page.life`'s `program.script`) that is
   not, value for value, its `actors/return-scripts` row;
 - a `sim` row that a page-only feature runs, since no server host runs it.
-  Pine's live product is the one exception: `SCRIPT_SIDE_GRANDFATHER`
-  (`script-side-grandfather.ts`) names it by slug, source hash and script
-  id (`pine.life`), and both validators admit it with a warning. SERVER-PARITY
-  SS11 moves Pine's page half to a `view` row and deletes the entry;
+  One forest shard's live product is the one exception:
+  `SCRIPT_SIDE_GRANDFATHER` (`script-side-grandfather.ts`) names it by
+  slug, source hash and script id (its `life` script), and both
+  validators admit it with a warning. SERVER-PARITY SS11 moves that
+  shard's page half to a `view` row and deletes the entry;
 - a `view` row in `sim/scripts`;
 - a program that runs a `view` return row's module anywhere but a
   page-only host's program path (`PAGE_ONLY_PROGRAM_HOSTS`, SS12). The
@@ -454,7 +455,7 @@ a *row* is an entity row of the animal, script, state or flag class.
 | channel 13 | `decision.channel:<id>` view, standing | script-outputs-page |
 | impulse 14, weather 16 | refused at install: no owner | none |
 | encounter 15 | encounter row: phase, bars, moments | encounter-room |
-| body.* 17 to 22 | the prop's own `script:<id>` row | driftwood-barrel-grid |
+| body.* 17 to 22 | the prop's own `script:<id>` row | barrel-grid |
 | lockable 23, actorChannel 28 | animal row fields 25 to 29 | actor-channels |
 | heal 24 | animal row (hp), as strike 2 | script-outputs-page |
 | pull 25, root 26 | player motion; `effect.root` status | net-status-effects |
@@ -476,8 +477,8 @@ A signal moves only what the sim owns; a mover it moves is its own
 `script:<id>` row. A cue view's args are where its actor stood, or none
 for actor 0; a channel names its `clientChannels` id and value and
 stands, so a page that joins later hears the last value. No pin script
-emits `cue` today, and the one `channel` user is Driftwood's returns
-program, so no pin page presents either yet.
+emits `cue` today, and the one `channel` user is an island shard's
+returns program, so no pin page presents either yet.
 
 No pin declares a world action or an op25 page output yet, and a cell
 lends no owner for them: `nativeAssemblyHosts.ts` installs spawn scripts
@@ -550,7 +551,7 @@ and needs the same `stateVersion`.
 A seat's book part saved under an older script contract throws
 `ScriptStateMismatchError`: the part restarts from its declared start and
 the seat sits with the rest of its doc (WASM-HOST H7, W17). A v2 lane's
-part holds its declared state slots: the Driftwood director's fell from
+part holds its declared state slots: one island director's fell from
 136,976 characters to 5,797. Loading never replays `start`, rewards or
 presentation edges.
 
@@ -640,10 +641,11 @@ the call ([returnProjectionV2.ts](../src/format/returnProjectionV2.ts)).
   `d77fbca`: page-only v2 return projections). A `view` return row runs
   only on a page-only host's program path (SS12).
 
-Driftwood uses return projections for scheduling, return eligibility and
-terrain retry; Pine's `behaviour/life.as` for its forest rules on the page
-(`arrival`, `carcass`, `guide`, at most 10 Hz); Driftwood's `perchScore`
-and `perchHeight` and Pine's `shelterScore` and `shelterPlace` score sites
+An island shard uses return projections for scheduling, return
+eligibility and terrain retry; a forest shard's `behaviour/life.as` for
+its forest rules on the page (`arrival`, `carcass`, `guide`, at most
+10 Hz); the island's `perchScore` and `perchHeight` and the forest's
+`shelterScore` and `shelterPlace` score sites
 in batches of eight candidates. A candidate record is not an actor handle:
 `field(0, id)` reads the request, `field(n, id)` candidate `n − 1`.
 Native and page factories share one admitted module in one owner scope;
@@ -742,7 +744,7 @@ The server runs each read on its stagger ordinal; a refusal is the
 module's strike, and after three the sim keeps its last values. The page
 keeps its own view modules for what it draws. Sources:
 [sim-reads-v2.ts](../src/format/sim-reads-v2.ts), engine
-`server/game/shardfile/simReads.ts`, `test/sim-reads-nalati.test.ts`.
+`server/game/shardfile/simReads.ts` and its sim-reads test.
 The engine still reads the section with its own schema
 (`simReads.ts`), not yet `SimReadsV2Schema`.
 
@@ -777,8 +779,9 @@ and drops its backlog after 3 late steps.
   per 60 Hz tick with 32 seats in it, modules staggered. Each awake cell's
   reading and `/metrics` carry its script time
   (`wildshard_cell_script_seconds`: mean, p99, max and steady p99). Read on
-  engine `f2373e9ad` with 32 bots per pin, Nalati's steady p99 is 0.41 to
-  0.61 ms and Pine's 0.20 to 0.35 ms, and every other pin is under it
+  engine `f2373e9ad` with 32 bots per pin, the grassland shard's steady
+  p99 is 0.41 to 0.61 ms and the forest shard's 0.20 to 0.35 ms, and
+  every other pin is under it
   (meta `support/wasm-host/H21-PROFILE-2026-12-06.md`). The page's bar is
   W12's: p99 ≤ 1 ms a frame for 20 bindings, read at 0.92 ms on the iOS
   Simulator (H14).
@@ -1403,8 +1406,8 @@ mounting and bond publication retain their original order in the same call.
 prepared channels, world actions and acceptance function. An optional RNG
 loan is its original stream. The caller validates its complete continuation
 and native bank before acceptance. Pure projection calls supply no action
-rights. Nalati replaces its mounted executable with one ABI2 projection,
-witness-free since sdk 0.9.19.
+rights. One grassland shard replaces its mounted executable with one
+ABI2 projection, witness-free since sdk 0.9.19.
 
 ### Ordered group projection transport (H4, G621 R10a)
 

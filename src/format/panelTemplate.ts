@@ -83,7 +83,7 @@ export function parsePanelDefinition(input: unknown): PanelDefinition {
   return parsed;
 }
 
-/** Whole catalogue used by the existing Pine and Nalati quest-panel readers.
+/** Whole catalogue used by the existing shards' quest-panel readers.
  * The native parser retains the original 16-panel and per-panel bounds. */
 export const QuestPanelCatalogueSchema: v.GenericSchema<Record<string, PanelDefinitionInput>, Readonly<Record<string, PanelDefinition>>> = v.pipe(v.record(v.string(), PanelDefinitionSchema), v.maxEntries(16));
 /** Preserve the original outer refusal before bounded per-panel admission. */

@@ -3,8 +3,8 @@ import type { Shardfile } from './shardSchema.ts'
 /** STANDALONE-SHARDFILES SF5g (J525): a shardfile carries images only, and the cook encodes each texture image to the
  *  KTX2 a page reads in its place (blobKtx2), so the memory estimate charges an image as that KTX2. An image row holds no
  *  width or height, only `gpu`, its RGBA texels (`stillImage` envelope); textures are square or 2:1, so the size is read
- *  back from it, and any other count is charged as the square that holds it. Pine Hollow 0.0.18 was refused at a 1.67 GB
- *  phone peak counted as source RGBA, where its hand-made KTX2 sets (0.0.17) had been 1.31 GB. */
+ *  back from it, and any other count is charged as the square that holds it. A forest zone's 0.0.18 was refused at a
+ *  1.67 GB phone peak counted as source RGBA, where its hand-made KTX2 sets (0.0.17) had been 1.31 GB. */
 
 const RGBA_BYTES = 4
 const WIDE = 2

@@ -1,7 +1,7 @@
 /* oxlint-disable curly, id-length, import/no-nodejs-modules, no-continue, no-magic-numbers, node/no-sync, typescript/no-unsafe-argument, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-member-access, typescript/no-unsafe-return, typescript/prefer-readonly-parameter-types, typescript/require-array-sort-compare, typescript/strict-boolean-expressions, unicorn/import-style, unicorn/no-array-sort, unicorn/no-null -- calibration tool over engine run files */
 // MEMORY-GATES MG6 (mini-sweep, 2026-11-18): turn an every-zone EM11 sweep into memory-calibration.em11.json, the
 // readings memory-fit.mjs and memory-calibration.golden-gen.mjs fit and pair the estimate to.
-//   node src/format/memory-em11.mjs <engine checkout> <runs folder> src/format/memory-calibration.em11.json
+//   node src/format/memory-em11.mjs <engine checkout> <runs folder> corpus/memory-calibration.em11.json
 // The runs folder holds engine `scripts/memory/measure.mjs --runs=1 --out=<zone>-<n>.json` files: cold native WebKit
 // boots of every pinned zone on one engine build, rounds alternating the zone order. Each zone's figures go through the
 // engine's own EM11 chain (`scripts/memory/phoneModel.mjs` and its `phone-model.json`): the central figure is the median

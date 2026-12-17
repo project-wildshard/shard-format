@@ -15,7 +15,7 @@ const worldAt = v.strictObject({ poi: v.literal('world'), x: finite, z: finite, 
 const marker = v.strictObject({ id, label: text, short: v.exactOptional(v.pipe(text, v.maxLength(18))), at: worldAt, hideWhen: v.exactOptional(condition) });
 const markers = v.pipe(v.array(marker), v.maxLength(32));
 const done = v.pipe(condition, v.check(conditionReads, 'nonempty done condition'));
-/** Meta MOSSGATE-ZONE MZ31 (QA 11-19 row 35, "nothing happens"): where a quest beat lands, and how. The engine flares the
+/** Meta MZ31 (QA 11-19 row 35, "nothing happens"): where a quest beat lands, and how. The engine flares the
  *  spot in `colour`, spreads its light over the ground for `radius` metres, pops a small reward there and sounds one of its own
  *  synth voices (`InteractSfx`, no recorded audio). */
 const SPREAD_MIN = 1;
@@ -74,7 +74,7 @@ const raceCap = v.pipe(finite, v.safeInteger(), v.minValue(RACE_CAP_MIN_S), v.ma
 const RACE_RESETS_MAX = 64;
 const RACE_RESETS_MIN = 1;
 const raceResets = v.pipe(v.array(id), v.minLength(RACE_RESETS_MIN), v.maxLength(RACE_RESETS_MAX));
-/** Meta MIRROR-SALT-ZONE MSZ31: a race of `laps` laps (1 to 20, default 1); each lap crosses `checkpoints` in order before
+/** Meta MSZ31: a race of `laps` laps (1 to 20, default 1); each lap crosses `checkpoints` in order before
  *  `stop` counts it (a lap that misses one is void); `ride` says how it is run (`vehicle`, `foot`, `any`, default `any`): a run
  *  begun the wrong way is refused at `start`. */
 const RACE_LAPS_MIN = 1;
@@ -84,7 +84,7 @@ const RACE_CHECKPOINTS_MAX = 32;
 const raceLaps = v.pipe(finite, v.safeInteger(), v.minValue(RACE_LAPS_MIN), v.maxValue(RACE_LAPS_MAX));
 const raceCheckpoints = v.pipe(v.array(id), v.minLength(RACE_CHECKPOINTS_MIN), v.maxLength(RACE_CHECKPOINTS_MAX));
 const raceRide = v.picklist(['vehicle', 'foot', 'any']);
-/** Meta MIRROR-SALT-ZONE MSZ33: a rival who races each run, an AI driver in the vehicle `dock` hands out (its kind and hull), along
+/** Meta MSZ33: a rival who races each run, an AI driver in the vehicle `dock` hands out (its kind and hull), along
  *  `line` (start to stop, x y z; a lap race's line is one lap, closing on its first point), at up to `speed` m/s on a straight
  *  and slower into a bend, eased within `band` m of the player (default 40) so he stays close; a player who finishes ahead
  *  of him raises `beat`. */

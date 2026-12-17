@@ -1,0 +1,15 @@
+{
+  "about": "ZONE-SNAPSHOTS ZS1: names the zone-snapshot guard reads beside the live slugs (corpus/shard-repos.json). retired: zones that left the grid but whose names still mark a snapshot; aliases: short names the tree uses for zones beside their slugs. Data, so the guard's source names no zone (meta HOST-AUDIT HA3).",
+  "retired": ["ink-cel-valley", "pastel-plain", "far-reach"],
+  "aliases": [
+    "dunes",
+    "nine",
+    "pine",
+    "nalati",
+    "sunscar",
+    "brasscap",
+    "driftwood",
+    "mossgate",
+    "glowfen"
+  ]
+}

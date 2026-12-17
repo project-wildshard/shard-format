@@ -140,10 +140,10 @@ Its decision row, as the build writes it into `sim/scripts`:
 ## Live user
 
 Every pinned shard declares `combat/encounters` (engine pins).
-Brasscap's Dust Wyrm (`brasscap.wyrm`) is a live boss on a decision
-row (`brasscap.wyrm.decision`, `behaviour/wyrm.as`) that burrows,
+The mesa shard's Dust Wyrm (`<shard>.wyrm`) is a live boss on a
+decision row (`<shard>.wyrm.decision`, `behaviour/wyrm.as`) that burrows,
 leaps and surfaces through `actors/moves` rows and `world/targets`
-spots; it uses none of HA18's fields yet. The sharddev starter
-Mossgate's Barrow Warden (`generators/fights.ts`,
+spots; it uses none of HA18's fields yet. The sharddev starter's
+Barrow Warden (`generators/fights.ts`,
 `behaviour/warden.as`) is the worked SDK example. No shard has a
 `scripted` fight yet.

@@ -19,7 +19,7 @@ export function outputFixture(kind: 'cli' | 'corpus' = 'cli'): Shardfile {
   const relative =
     kind === 'cli'
       ? '../fixtures/cli-fixture/'
-      : '../../../corpus/exports/brasscap-mesa/'
+      : '../../../corpus/exports/mesa/'
   const root = fileURLToPath(new URL(relative, import.meta.url))
   const indexFile = path.join(root, 'shard.json')
   const index = parseOutputIndex(readJson(indexFile))

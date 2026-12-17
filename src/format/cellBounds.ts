@@ -10,7 +10,7 @@ const coordinates = (value: unknown): value is [number, number, number] => Array
 export function assertCellBounds(input: unknown, section = 'shardfile'): void {
   if (!isJsonData(input)) throw new Error('Cell bounds require plain JSON data');
   // T10: builtin iteration (Object.entries) and eager path strings stay: a hand-rolled walk was slower in cold page code
-  // (dc806989b0, Chromium phone 4x Pine drive)
+  // (dc806989b0, Chromium phone 4x forest-zone drive)
   const visit = (value: unknown, path: string): void => {
     if (Array.isArray(value)) { for (let i = 0; i < value.length; i++) { const child: unknown = value[i]; if (typeof child === 'object' && child !== null) visit(child, `${path}[${i}]`); } return; }
     if (!record(value)) return;

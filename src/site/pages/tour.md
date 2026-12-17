@@ -3,9 +3,9 @@
 This is a real built shard, **{{tour.name}}** (`{{tour.slug}}`): a
 canyon with bandit camps, a sheriff's quest and a boss that burrows.
 The repo keeps a copy of its build in
-[`corpus/exports/brasscap-mesa`](repo:corpus/exports/brasscap-mesa)
+[`corpus/exports/mesa`](repo:corpus/exports/mesa)
 for its tests; its source is in
-[shard-brasscap]({{tour.repo}}) at `{{tour.commit}}`. The numbers on
+[the shard's own repo]({{tour.repo}}) at `{{tour.commit}}`. The numbers on
 this page are read from that copy whenever the site is built.
 
 It is format {{tour.formatVersion}}, requires engine
@@ -114,6 +114,6 @@ node src/cli/main.ts validate src/test/fixtures/cli-fixture
 ```
 
 prints `ok cli-fixture r1: …` and the deprecations it carries. The
-Brasscap copy in the repo does not validate as it stands: its
+shard's copy in the repo does not validate as it stands: its
 {{tour.omitted}} largest models are left out. To check a shard of your own, see
 [the agent skill](/agents/skill/); it works for people too.

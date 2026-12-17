@@ -19,11 +19,11 @@
     },
     {
       "path": "./memory-armed#ARMED_ZONES",
-      "noFileChange": "SM4: Nine Dragon leaves the armed list (held, J424); a list of slugs the memory gates read, no shard file field changes"
+      "noFileChange": "SM4: one held zone leaves the armed list (held, J424); a list of slugs the memory gates read, no shard file field changes"
     },
     {
       "path": "./memory-armed.json#json",
-      "noFileChange": "SM4: Nine Dragon leaves the armed list (held, J424); a list of slugs the memory gates read, no shard file field changes"
+      "noFileChange": "SM4: one held zone leaves the armed list (held, J424); a list of slugs the memory gates read, no shard file field changes"
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=fx_trail.rows",
@@ -51,15 +51,15 @@
     },
     {
       "path": "./clientPlan#ClientFeatureSchema|=population_product-creatures",
-      "noFileChange": "ONE-FORMAT OF30 cut B: population.product-creatures leaves the client plan with engine cut B, which already refuses it at runtime. The kept-originals corpus is the contract (FE3/FE5) and carries none of it; no current engine pin does either. 15 unpinned Driftwood r2 builds in the pin cache carry it (J486 prune candidates, not kept originals); one of them, 329f37d67d676ad001e2b39fad443ce84f9708cb14e062e67a5fede2ba34a3fb, validates on 0.71.0 and is refused after this. Coordinator's call 2026-11-23: no version bump"
+      "noFileChange": "ONE-FORMAT OF30 cut B: population.product-creatures leaves the client plan with engine cut B, which already refuses it at runtime. The kept-originals corpus is the contract (FE3/FE5) and carries none of it; no current engine pin does either. 15 unpinned r2 builds of the island zone in the pin cache carry it (J486 prune candidates, not kept originals); one of them, 329f37d67d676ad001e2b39fad443ce84f9708cb14e062e67a5fede2ba34a3fb, validates on 0.71.0 and is refused after this. Coordinator's call 2026-11-23: no version bump"
     },
     {
       "path": "./featureSides#CLIENT_FEATURE_SIDES",
-      "noFileChange": "ONE-FORMAT OF30 cut B: population.product-creatures leaves the client plan with engine cut B, which already refuses it at runtime. The kept-originals corpus is the contract (FE3/FE5) and carries none of it; no current engine pin does either. 15 unpinned Driftwood r2 builds in the pin cache carry it (J486 prune candidates, not kept originals); one of them, 329f37d67d676ad001e2b39fad443ce84f9708cb14e062e67a5fede2ba34a3fb, validates on 0.71.0 and is refused after this. Coordinator's call 2026-11-23: no version bump"
+      "noFileChange": "ONE-FORMAT OF30 cut B: population.product-creatures leaves the client plan with engine cut B, which already refuses it at runtime. The kept-originals corpus is the contract (FE3/FE5) and carries none of it; no current engine pin does either. 15 unpinned r2 builds of the island zone in the pin cache carry it (J486 prune candidates, not kept originals); one of them, 329f37d67d676ad001e2b39fad443ce84f9708cb14e062e67a5fede2ba34a3fb, validates on 0.71.0 and is refused after this. Coordinator's call 2026-11-23: no version bump"
     },
     {
       "path": "./featureSides#SIDE_TABLES",
-      "noFileChange": "ONE-FORMAT OF30 cut B: population.product-creatures leaves the client plan with engine cut B, which already refuses it at runtime. The kept-originals corpus is the contract (FE3/FE5) and carries none of it; no current engine pin does either. 15 unpinned Driftwood r2 builds in the pin cache carry it (J486 prune candidates, not kept originals); one of them, 329f37d67d676ad001e2b39fad443ce84f9708cb14e062e67a5fede2ba34a3fb, validates on 0.71.0 and is refused after this. Coordinator's call 2026-11-23: no version bump"
+      "noFileChange": "ONE-FORMAT OF30 cut B: population.product-creatures leaves the client plan with engine cut B, which already refuses it at runtime. The kept-originals corpus is the contract (FE3/FE5) and carries none of it; no current engine pin does either. 15 unpinned r2 builds of the island zone in the pin cache carry it (J486 prune candidates, not kept originals); one of them, 329f37d67d676ad001e2b39fad443ce84f9708cb14e062e67a5fede2ba34a3fb, validates on 0.71.0 and is refused after this. Coordinator's call 2026-11-23: no version bump"
     },
     {
       "path": "./primitives#OUT_OF_SCOPE_HOSTS",

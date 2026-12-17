@@ -33,7 +33,7 @@ const fightLegacy: v.GenericSchema<RawRowsInput['fights'][number]['legacy'], Raw
  * modes (the brain memory slot `mode` names them, by index).
  */
 type EliteRowKeys = 'def' | 'kind' | 'variant' | 'observations' | 'forces' | 'defaultForce' | 'modes' | 'mode';
-/** HA18 (0.119, lane pine-elites-5): the fight's program (its spawn-script rows, no module) and its save mapping. Its
+/** HA18 (0.119): the fight's program (its spawn-script rows, no module) and its save mapping. Its
  *  `main` and `spawn` are derived: the program's first spawn of the fight's kind and variant, and that spawn's site's slot. */
 type EliteHomeKeys = 'program' | 'legacy';
 /** An encounter row's `elite` piece (HA18 0.118): an `actors/elites` fight's own rows; whole (0.119) with the shard's
@@ -54,7 +54,7 @@ export const EliteEnteredPresentationSchema: v.GenericSchema<EliteEnteredPresent
 
 export const EliteFeatureSchema: v.StrictObjectSchema<{ readonly step: v.GenericSchema<RawRowsInput['step'], RawRows['step']>; readonly version: v.GenericSchema<RawRowsInput['version'], RawRows['version']>; readonly bounds: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['bounds'], undefined>, Exclude<RawRows['bounds'], undefined>>, undefined>; readonly streams: v.GenericSchema<RawRowsInput['streams'], RawRows['streams']>; readonly ordinary: v.GenericSchema<RawRowsInput['ordinary'], RawRows['ordinary']>; readonly legacy: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['legacy'], undefined>, Exclude<RawRows['legacy'], undefined>>, undefined>; readonly view: v.ExactOptionalSchema<v.GenericSchema<Exclude<RawRowsInput['view'], undefined>, Exclude<RawRows['view'], undefined>>, undefined>; readonly fights: v.GenericSchema<RawRowsInput['fights'], RawRows['fights']> & { readonly pipe: readonly [v.ArraySchema<v.GenericSchema<RawRowsInput['fights'][number], RawRows['fights'][number]> & { readonly entries: { readonly def: typeof definition } }, undefined>, ...unknown[]] }; }, undefined> = v.strictObject({
   step: id, version: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
-  // HA18 (0.119, lane pine-elites-5): no reader reads it; the shard's `elites` row has none
+  // HA18 (0.119): no reader reads it; the shard's `elites` row has none
   bounds: v.exactOptional(v.tuple([finite, finite, finite, finite])),
   streams: v.strictObject({ spawn: id, fight: id, pickup: id }),
   ordinary: v.record(id, v.pipe(v.array(id), v.minLength(1), v.maxLength(64))),
@@ -105,7 +105,7 @@ export function parseEliteFeature(input: unknown): EliteFeatureRows {
   return { ...rows, fights };
 }
 
-/** HA18 (0.119, lane pine-elites-5): the rows an `actors/elites` file shares across its fights, as one shard-level row. */
+/** HA18 (0.119): the rows an `actors/elites` file shares across its fights, as one shard-level row. */
 type EliteSharedKeys = 'step' | 'version' | 'streams' | 'ordinary' | 'legacy' | 'view';
 type EliteShared = Pick<RawRows, EliteSharedKeys>;
 const shared = EliteFeatureSchema.entries;
@@ -149,7 +149,7 @@ export const ExternalEliteSchema: v.GenericSchema<ExternalEliteDataInput, Extern
 
 export function parseExternalElite(input: unknown): ExternalEliteData { return v.parse(ExternalEliteSchema, input); }
 /**
- * Nalati zero R9 (G621): what an external elite lends its entry's view program (G600 L7), by its def id. The values
+ * Zero port R9 (G621): what an external elite lends its entry's view program (G600 L7), by its def id. The values
  * (`eliteViewSource`, read once a frame, never written back): its last windup (1) or active (2) strike, else 0, that
  * strike lane's ends and width, and its charge lane's time and ends. The program draws the lane tell it lends
  * (`eliteViewTell`) from them; nothing returns to the encounter.

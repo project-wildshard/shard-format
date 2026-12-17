@@ -14,7 +14,7 @@ function skinned(): readonly string[] {
 }
 
 function readdirGlb(): readonly string[] {
-  const dir = 'corpus/exports/brasscap-mesa/blobs/glb'
+  const dir = 'corpus/exports/mesa/blobs/glb'
   return readdirSync(dir).map(name => `${dir}/${name}`)
 }
 

@@ -43,13 +43,13 @@ export type EncounterStandOpenArena = {
   grants: { item: string; count: number }[]
   page?: EncounterStandPage
 }
-/** A ground fight (Pine's King): its roaming encounter's read and its binding. */
+/** A ground fight (an open-ground boss): its roaming encounter's read and its binding. */
 export type EncounterStandGround = {
   kind: 'ground'
   encounter: EncounterStandRead
   binding: unknown
 }
-/** A scheduled patrol (Nalati's night): its step, its timed rows' file and the books and herds it reads. */
+/** A scheduled patrol (a night patrol): its step, its timed rows' file and the books and herds it reads. */
 export type EncounterStandPatrol = {
   kind: 'patrol'
   step: string

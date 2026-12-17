@@ -71,11 +71,11 @@ export interface ScriptAdmissionV2 {
   initialPages: number; maximumPages: number; globals: readonly string[];
   fuel: number; lane: V2Lane; io: number; ioBytes: number; entries: ReadonlyMap<string,number>;
 }
-/** G782: a page admits one module once per exact bytes and options. Nalati's crossing admitted its titan return module
+/** G782: a page admits one module once per exact bytes and options. one crossing admitted its titan return module
  *  three or four times (220 ms of admission on a phone-4x cold crossing). Same bytes, same verdict; a refusal is never
  *  kept, and every hit compares the whole byte array. The key is the I/O size alone (T10): a runtime module has exactly
  *  one work entry, so a requested lane admits only when it is the admitted one, and the contract (lane 'project'), the
- *  projection and its ScriptModuleV2 (no lane) each inspected the same Nalati module again, ~5 ms an owner at phone 4x. */
+ *  projection and its ScriptModuleV2 (no lane) each inspected the same module again, ~5 ms an owner at phone 4x. */
 const RECENT_ADMISSIONS = 16, recentAdmissions: { readonly key: string; readonly bytes: Uint8Array; readonly admission: ScriptAdmissionV2 }[] = [];
 /** No instantiation, getters or initialization occurs during admission. The
  * runtime must still validate host-owned output regions before publishing. */

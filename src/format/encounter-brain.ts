@@ -155,12 +155,12 @@ type BrainBody = {
   lock: number
 }
 /**
- * HA18 (0.115): a fight with no body of its own (Nalati's night patrol: its riders are all adds, stood by variant): no
+ * HA18 (0.115): a fight with no body of its own (a night patrol: its riders are all adds, stood by variant): no
  * creature is spawned and the body verbs have nothing to move but the adds `who` names.
  */
 type BrainNoBody = { kind: 'none' }
 /**
- * HA18 (0.115): arrows the brain's adds loose (Nalati's ghost riders): the rows file whose arrow, seat, damage and
+ * HA18 (0.115): arrows the brain's adds loose (mounted archers): the rows file whose arrow, seat, damage and
  * contact the host reads. A `loose` verb asks the brain's `shot` entry for the arrow's aim; the host flies it and lands
  * its contact on the target.
  */
@@ -183,7 +183,7 @@ type BrainShares = {
 }
 /** What an encounter row gains. */
 /**
- * HA18 (0.118): a brain in a spawn-script guest's place (Pine's elites): the guest's reads the frame had no names for
+ * HA18 (0.118): a brain in a spawn-script guest's place (a zone's scripted elites): the guest's reads the frame had no names for
  * (`SCRIPT_FIELDS`), and with `bank: 'guest'` its draws are the guest's own stream (the binding's v2 RNG continuation,
  * algorithm 2, lent in the projection's rng bank) rather than the shared creature stream's Mulberry32.
  */
@@ -402,7 +402,7 @@ function clockFields(brain: Readonly<Brain>): string[] {
   return [
     ...(brain.day === true ? ['dayPhase'] : []),
     ...(brain.wind === true ? ['windX', 'windZ'] : []),
-    // HA18 (0.116): a howler's (Nalati's Kokbori): the target's look, its crouch, the grass where it stands, the
+    // HA18 (0.116): a howler's (a stalking wolf): the target's look, its crouch, the grass where it stands, the
     // body's last hit's time (-1: never)
     ...(brain.howler === true
       ? ['lookX', 'lookZ', 'crouched', 'grass', 'struck']
@@ -572,7 +572,7 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     // the frame is tight (the Titan's 165 memory slots leave room for his 3 riders' positions only)
     track: exactOptional(count(ONE, MAX_ADDS)),
     // HA18 (0.115): the add slots the frame carries (`add.h.alive`, `add.h.hidden`), all 16 unsaid: a brain that
-    // shares a module (Pine's Antler King, three thralls at most) keeps its frame to the adds it calls
+    // shares a module (a boss with three thralls at most) keeps its frame to the adds it calls
     slots: exactOptional(count(ONE, MAX_ADDS)),
     // HA18 (0.114): the target's seat (`mounted`) and the `dismount` and `steed` verbs
     mount: exactOptional(literal(true)),
@@ -593,7 +593,7 @@ const BrainSchema: GenericSchema<Brain> = pipe(
       }),
     ),
     // HA18 (0.115): the brain arms and disarms its encounter itself, every fixed step (its `presence` entry): an
-    // open-ground fight that stands when the target comes near, at night (Pine's Antler King)
+    // open-ground fight that stands when the target comes near, at night (a forest boss)
     presence: exactOptional(literal(true)),
     // HA18 (0.115): the body's own decision row is the fight's to drive (its `decide` verb): told it fights, its
     // phase, restarted; its continuation rides the encounter's
@@ -602,12 +602,12 @@ const BrainSchema: GenericSchema<Brain> = pipe(
     day: exactOptional(literal(true)),
     // HA18 (0.115): the wind (`windX`, `windZ`): a wind elite's stoop drifts on it
     wind: exactOptional(literal(true)),
-    // HA18 (0.116): its body is the elite roster's (a lair's pouncer, Nalati's Aqbars), stood at its lair and adopted,
+    // HA18 (0.116): its body is the elite roster's (a lair's pouncer, a snow leopard), stood at its lair and adopted,
     // so its encounter names no declared actor; no field
     elite: exactOptional(literal(true)),
-    // HA18 (0.116): a howler elite (Nalati's Kokbori) reads its target's look, crouch and grass, and its last hit
+    // HA18 (0.116): a howler elite (a stalking wolf) reads its target's look, crouch and grass, and its last hit
     howler: exactOptional(literal(true)),
-    // HA18 (0.118): a brain in a spawn-script guest's place (Pine's elites) reads the guest's reads (`script.*`), and
+    // HA18 (0.118): a brain in a spawn-script guest's place (scripted elites) reads the guest's reads (`script.*`), and
     // with `bank: 'guest'` draws the guest's own stream
     script: exactOptional(
       strictObject({ bank: exactOptional(literal('guest')) }),
@@ -959,7 +959,7 @@ function brainProgramErrors(
 }
 
 /**
- * Whether a brain names no more strikes than the file has rows for (cross-section). HA18 (0.118, lane pine-elites-4):
+ * Whether a brain names no more strikes than the file has rows for (cross-section). HA18 (0.118):
  * a `script` brain's strikes are its spawn-script guest's own (the program's `strikes`, each with its inline row), which
  * the engine resolves from the guest's rows, so the file's strike rows do not hold them.
  */

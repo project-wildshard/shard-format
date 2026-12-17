@@ -60,14 +60,18 @@ test('names the row that removes each one-user name', (): void => {
 
 test('shared names close it; a one-user name keeps it open', (): void => {
   const shared = [shard('mossgate'), shard('two')]
-  assert.ok(done(ha24Report('e', shared)))
-  const open = ha24Report('e', [
-    ...shared,
-    shard('pine-hollow', {
-      kinds: ['world.forest-page'],
-      sections: ['world/physics'],
-    }),
-  ])
+  assert.ok(done(ha24Report('e', shared, { template: 'mossgate' })))
+  const open = ha24Report(
+    'e',
+    [
+      ...shared,
+      shard('pine-hollow', {
+        kinds: ['world.forest-page'],
+        sections: ['world/physics'],
+      }),
+    ],
+    { template: 'mossgate' },
+  )
   assert.ok(!done(open))
   assert.deepEqual(
     open.left.map((row): string => `${row.row} ${row.name} ${row.user}`),
@@ -77,11 +81,15 @@ test('shared names close it; a one-user name keeps it open', (): void => {
 })
 
 test('a KEEP candidate is listed apart and does not hold it open', (): void => {
-  const report = ha24Report('e', [
-    shard('mossgate'),
-    shard('two'),
-    shard('nine', { kinds: ['portal.ride'] }),
-  ])
+  const report = ha24Report(
+    'e',
+    [
+      shard('mossgate'),
+      shard('two'),
+      shard('nine', { kinds: ['portal.ride'] }),
+    ],
+    { template: 'mossgate' },
+  )
   assert.equal(report.left.length, 0)
   assert.deepEqual(
     report.keep.map((row): string => row.name),
@@ -91,10 +99,11 @@ test('a KEEP candidate is listed apart and does not hold it open', (): void => {
 })
 
 test('the template may use no name of its own', (): void => {
-  const report = ha24Report('e', [
-    shard('mossgate', { kinds: ['world.forest-page'] }),
-    shard('two'),
-  ])
+  const report = ha24Report(
+    'e',
+    [shard('mossgate', { kinds: ['world.forest-page'] }), shard('two')],
+    { template: 'mossgate' },
+  )
   assert.deepEqual(
     report.template.alone.map((row): string => row.name),
     ['world.forest-page'],
@@ -104,17 +113,19 @@ test('the template may use no name of its own', (): void => {
 
 test('a fresh product may add no name the pins lack, families included', (): void => {
   const pins = [shard('mossgate'), shard('two')]
-  const clean = ha24Report('e', pins, shard('fresh'))
+  const clean = ha24Report('e', pins, {
+    template: 'mossgate',
+    fresh: shard('fresh'),
+  })
   assert.ok(done(clean))
-  const added = ha24Report(
-    'e',
-    pins,
-    shard('fresh', {
+  const added = ha24Report('e', pins, {
+    template: 'mossgate',
+    fresh: shard('fresh', {
       kinds: ['view.new'],
       sections: ['world/new'],
       files: [WATER],
     }),
-  )
+  })
   assert.deepEqual(
     added.fresh?.added.map((row): string => `${row.field} ${row.name}`),
     [

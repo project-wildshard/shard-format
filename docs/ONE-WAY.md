@@ -112,7 +112,7 @@ on every run (`host-audit <counter>: <count> (ceiling <n>)`).
 | products.single-shard-file-families | 67 | a registered family |
 | format.zone-noun-names | 7 | a format name with a zone noun |
 
-On engine `bc7d86bdc` (the Wave 3 pin: Pine r26 and Driftwood r20
+On engine `bc7d86bdc` (the Wave 3 pin: forest r26 and island r20
 pinned) the page count is 27 (`page.life` and `world.ambient-life`
 left with HA16) and the family count 67 (`actors/shelter` left with
 HA15), so the ceilings dropped to them (HA24, 2026-12-11).
@@ -123,7 +123,7 @@ trains in flight settle the pins.
 `node src/tools/ha24-report.ts [<engine checkout>] [--fresh <dir>]` is
 HA24's done-when, measured: every one-user name left with the row that
 removes it (`ha24-rows.ts`), the KEEP candidates apart, the template
-(`mossgate`, which `wildshard new` copies) using no name of its own,
+(the starter shard `wildshard new` copies) using no name of its own,
 and with `--fresh` a built shard folder adding no name the pins lack.
 It exits 0 only when all hold.
 
@@ -137,8 +137,8 @@ It exits 0 only when all hold.
   name (`shard.json` `identity`), plus `kurgan` and `titan` from
   engine's `lint/engine-words.json` seed. A word that also names a
   generic thing (`far`, `sky`, `stack`, `open`, `plot`, `night` ...)
-  counts only beside another word of its zone (`far reach`, `open
-  plot`). The names searched are each `src/format/<module>.ts` (its
+  counts only beside another word of its zone (`open plot`). The
+  names searched are each `src/format/<module>.ts` (its
   package export), each name it exports and each `pattern:` of a
   named-file family. Words such as forest, cabin and meadow are not a
   slug or a name, so they are not counted here.
@@ -160,7 +160,7 @@ shard starts to use also leaves the count.
   `models/gear-book`, `models/shape-book`, `models/cloud-specimen`,
   `look/cover-appearance`, `geometry/fixed-kits`; zone nouns: module
   `islandLibrary` and its three `ResolvedIslandLibrary*` exports.
-- **HA12** (S3, S37; S36 and S64 have no row yet, Pine's G1 rebuild
+- **HA12** (S3, S37; S36 and S64 have no row yet, the forest's G1 rebuild
   takes them): kind `world.forest-page` (deleted: `world.scene-page`); section `world/physics`;
   families `world/forest-page`, `world/floor`, `world/building-sites`,
   `world/crag-cave`, `world/cave-interior`, `data/physics.generated`.
@@ -181,9 +181,9 @@ shard starts to use also leaves the count.
   rows ride its encounter's `elite` piece),
   `actors/shelter`, `actors/sheep`, `actors/wildlife`,
   `sim/population-metadata`, `look/creature-looks`
-  (`sim/enemy-placement` deleted at Driftwood r22; `actors/roster`,
+  (`sim/enemy-placement` deleted at island r22; `actors/roster`,
   `poses/monkey` and `sim/returns` deleted after the `creatures`
-  uploads of Pine and Driftwood, lane ha15).
+  uploads of the forest and the island, lane ha15).
 - **HA16** (S19, S20, S38): kinds `page.life`, `quest.views`,
   `world.ambient-life`.
 - **HA17** (S1, S63): every host deleted (`riding.roster`: the boot
@@ -202,7 +202,7 @@ shard starts to use also leaves the count.
   `combat/timed-encounters`, `combat/roaming`, `quests/wake-boss`
   (S22 names it too); zone nouns: the two `combat/titan-*` patterns.
   Not in SILLY-LIST, HA4 gives them a verdict: host `encounter.patrol`
-  and section `server/patrol` (Nalati).
+  and section `server/patrol` (the grassland).
 - **HA19** (S21–S24, S44): hosts `quest.chapter`, `quest.kill-steps`;
   kinds `quest.spawns`, `quest.chapter-view`,
   `quest.continuation`, `quest.reference`, `quest.world`, `bag.finds`;
@@ -218,26 +218,26 @@ shard starts to use also leaves the count.
   `fx.trail`; sections `sim/bodies`, `sim/reads`, `world/vehicles`. A
   second user lowers the count; HA24 asks Jake for the rest.
 - **No SILLY-LIST row yet** (HA4 gives each a verdict): families
-  `audio/scene` (Nalati) and `world/(casts|fabric)` (Nine).
+  `audio/scene` (the grassland) and `world/(casts|fabric)` (the stack).
 
 **0.120.0 (lane deletes-final)** takes every built delete at once:
 HA7's four, HA9's and HA10's families, HA11's sections and book
 families (`models/fixed-geometry`, `people/cards`, `geometry/fixed-kits`
 keep only their folders), HA12's four families and `world.forest-page`,
-HA13's kinds and Driftwood's fixed names, HA14's held names, HA15's
+HA13's kinds and the island's fixed names, HA14's held names, HA15's
 families and `population.wildlife`, every HA17 host with
 `server/riding`, HA18's `timed.encounters`, `elite.construct` and
 `elite.entry`, HA19's `quest.spawns`, `quest.composition`,
 `server/quest` and the chapter view's files, HA20's two, HA21's
 `state.adventure`, `audio/scene`, `debug.expose` and
 `world/(casts|fabric)` (folder `world/welds`). Lane deletes-22 adds
-HA19's six one-zone quest files (Pine's `quests/contracts`,
-`native-spots`, `runtime`; Driftwood's `quests/discovery`, `hints`,
+HA19's six one-zone quest files (the forest's `quests/contracts`,
+`native-spots`, `runtime`; the island's `quests/discovery`, `hints`,
 `interaction-source`) and the `quest.chapter` and `quest.kill-steps`
 hosts (the quest table's `servers` row stands both in the engine).
-Lane dw-quest-rows adds Driftwood's page kinds (`quest.continuation`,
+Lane dw-quest-rows adds the island's page kinds (`quest.continuation`,
 `quest.world`, `quest.reference`): a page row's `entry` stands them
-(`continuation`, `world`, `referenceOwner`), and Driftwood's
+(`continuation`, `world`, `referenceOwner`), and the island's
 `entries` build writes none. Lane enc-home adds HA18's last fight
 names: hosts `boss.arena`, `boss.open-arena`, `boss.ground` and
 `encounter.patrol`, sections `server/boss` and `server/patrol`, kind
@@ -246,7 +246,7 @@ names: hosts `boss.arena`, `boss.open-arena`, `boss.ground` and
 fight's `combat/encounters` row holds its host as its `stand` (and a
 room fight's entry as its `page`), and its files sit under the
 `combat/rooms`, `fights`, `fight-geometry`, `schedules` and `roaming`
-folders; Nalati's and Pine's `encounters` builds write them so.
+folders; the grassland's and forest's `encounters` builds write them so.
 
 HA2's dead names (S49–S51) have no user, so no counter here holds them
 and no ceiling moves as they go. The format has deleted the `world/field`

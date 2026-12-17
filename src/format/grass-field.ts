@@ -14,7 +14,7 @@ import { Noise2D, smoothstep, lerp } from './noise.ts'
  * The field is sampled on a 4 m lattice (cached per chunk) and bilinearly interpolated, so it is smooth, cheap
  * to query many times a frame, and identical for the grass and the senses.
  *
- * the authored meadow (`docs/design/nalati/stealth-and-storms.md`, `geography-and-map.md` §3): short trodden grass only in the
+ * the authored meadow (a grassland zone's design docs: stealth-and-storms, geography-and-map §3): short trodden grass only in the
  * camp yard, the corral, the bridge heads, the summer hearth and inside the balbal circle; bare yurt floors and road
  * beds with a lush verge right up to the dirt; a knee-high 0.66–0.72 m meadow everywhere else (look pass: the
  * mockups carry lush grass and flower drifts everywhere); **1.0–1.25 m feather-grass stealth fields** — hand-placed

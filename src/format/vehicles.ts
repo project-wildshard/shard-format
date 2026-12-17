@@ -1,6 +1,6 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types, eslint/max-lines -- valibot's output rows have mutable types and nothing here writes them; the section's types, schema and rules read as one
 /**
- * `world/vehicles` (meta MIRROR-SALT-ZONE MSZ1, J456, J459 call 1 A): the one way a shard declares vehicles a player gets
+ * `world/vehicles` (meta MSZ1, J456, J459 call 1 A): the one way a shard declares vehicles a player gets
  * into, sits in, drives and leaves. A **kind** is the vehicle: the panel every page poses, its seats, hull, handling,
  * health and sounds. A **dock** is where one stands and comes back. Metres, seconds and radians throughout; a kind's
  * points are in its own frame (x right, y up, z back, so forward is -z, as a steer carry's), a dock's in the cell's.

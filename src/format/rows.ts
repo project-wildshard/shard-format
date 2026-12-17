@@ -70,7 +70,7 @@ const weather = v.strictObject({ id, states: v.pipe(v.array(v.strictObject({ id,
   /** HOST-AUDIT HA9 (G3): declared channels, local cells, holds, strikes, wind, lifts and cover (weather-climate.ts) */
   climate: v.exactOptional(WeatherClimateSchema) });
 /** OF23e3: a weather row may name its program instead of a plain chain: a product file the server parses as a
- *  `WeatherProgram` and runs (the rows a native assembly's `weather.program` host read; Pine's `world/weather.json`). */
+ *  `WeatherProgram` and runs (the rows a native assembly's `weather.program` host read; its `world/weather.json`). */
 const programFile = v.pipe(text, v.nonEmpty());
 const programWeather = v.strictObject({ id, program: programFile });
 const weatherRow = v.union([weather, programWeather]);
@@ -137,7 +137,7 @@ const species = v.strictObject({ ...SPECIES_PARTS, id, kind: id, label: text, ca
   temperament: v.exactOptional(CreatureTemperamentSchema), senses: v.exactOptional(CreatureSensesSchema),
   abilities: v.exactOptional(abilities), presentation: v.exactOptional(CreaturePresentationSchema), mount: v.exactOptional(CreatureMountSchema),
   attackable: v.exactOptional(CreatureAttackableSchema),
-  // ONE-FORMAT OF30: a declared species may carry its view projection (Nalati's balbal guest), so no species programme holds it
+  // ONE-FORMAT OF30: a declared species may carry its view projection (a balbal guest), so no species programme holds it
   projection: v.exactOptional(ActorProjectionV2Schema),
   // HOST-AUDIT HA15 (0.119): the kind's sim record (the species program's row), so a world raises a body its population
   // never boots (an encounter's riders, an arena guest) from the row, where a shard shipped its own species book

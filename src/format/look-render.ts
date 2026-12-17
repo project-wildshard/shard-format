@@ -143,7 +143,7 @@ const LookMotesSchema: GenericSchema<LookMotes, LookMotes> = pipe(
 )
 const LookVignetteSchema: GenericSchema<LookVignette, LookVignette> =
   strictObject({ offset: unit, darkness: unit })
-/** Meta MOSSGATE-ZONE MZ34: a lamp may follow a `props.panels` id (a brazier's fire lights with its flames). */
+/** MZ34: a lamp may follow a `props.panels` id (a brazier's fire lights with its flames). */
 interface LampPanel {
   /** The panel it lights with: lit while that panel shows, dark while it is hidden */
   panel?: string

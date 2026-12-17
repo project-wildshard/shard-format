@@ -12,7 +12,7 @@ check holds you to it. Where no check exists yet, it says so and gives you the c
 
 Jake's decision, 2026-11-12 (meta `docs/plans/MULTI-REPO-SAGA/decisions/`): audio is downloaded and
 cached at DOWNLOAD, never streamed and never read during LOAD. So every recording your shard plays is in the phone's
-first download, and every megabyte of it is boot time on bad LTE. Before Jake's 2026-11-12 decision, prod v0.1.13 Driftwood sat 34 s in LOAD
+first download, and every megabyte of it is boot time on bad LTE. Before Jake's 2026-11-12 decision, prod v0.1.13 of an island shard sat 34 s in LOAD
 reading 91 audio files one by one (meta QA-FEEDBACK-2026-11-12 row 36). The targets below keep a shard's audio small
 enough to download up front.
 
@@ -89,8 +89,8 @@ encoded file.
   notices. At 64 kbps stereo, 60 s is about 480 KB.
 - **One-shots run under 3 s.** The engine's shared `sfx/best` averages 2.7 s and 25 KB (meta `AUDIO-PLAN.md`, measured
   at engine `ec5ce64e`).
-- **Ship each one-shot as its own file, never a bank.** Pine Hollow's
-  `public/assets/sfx/pine-hollow/oneshots-362ce515.m4a` (shard-pine-hollow `8b17e93`) is one 160 s mono file of 1.16 MB.
+- **Ship each one-shot as its own file, never a bank.** One forest shard's
+  `public/assets/sfx/<shard>/oneshots-362ce515.m4a` (its repo at `8b17e93`) is one 160 s mono file of 1.16 MB.
   The engine decodes a whole file to PCM before it plays any part of it: 160 s × 48,000 samples × 4 bytes (float32) is
   about 31 MB of memory, and the whole 1.16 MB downloads, even when one sound plays.
 
@@ -114,7 +114,7 @@ the `.m4a` (shard-format `src/format/aacIndex.ts` reads it as `primingFrames`; e
 - if a loop clicks, check that the file has `edts`, then move `loopStart` or `loopEnd` to a zero crossing on a bar line.
 
 **AU5 check:** `formatFinding` reports `audio-strict-index` (AMBER) when a file is AAC that the strict playback index
-refuses, for example with no `edts` (six of Pine Hollow's beds at shard-pine-hollow `8b17e93`). Treat it as a loop that
+refuses, for example with no `edts` (six of that forest shard's beds at its `8b17e93`). Treat it as a loop that
 may click.
 
 ## Cache, never stream (Jake, 2026-11-12)
@@ -170,7 +170,7 @@ bytes cost one download. Use that.
 Every shard plays one music style, piano (Jake, 2026-11-12). A score can play the engine's own piano stems instead
 of shipping its own: a slot whose set is `base` (or unset) plays the engine's stem of that name, and `bootSlots:
 ['title']` plays the engine's title. The engine has exactly these slots: `ENGINE_MUSIC_SLOTS` in
-`src/format/engine-music.ts` (`island`, `pine`), plus `title`; import it from `@wildshard/shard-format/engineMusic`.
+`src/format/engine-music.ts` (none since meta SF23), plus `title`; import it from `@wildshard/shard-format/engineMusic`.
 Validation refuses any other `base` slot (`AudioMusicSchema`; tests in `src/format/audio-engine-music.test.ts`).
 
 Engine music the engine ships costs you no budget in AU5's check, since the bytes are the engine's; a stem your shard

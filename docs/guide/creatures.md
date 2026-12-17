@@ -128,7 +128,7 @@ world.camp({ id: 'ridge-wolves', species: 'wolf', variants: ['grey'],
 ## Live user
 
 Every pinned shard declares `actors/creatures` and `actors/species`
-(engine pins). Brasscap's tin bandits are spawn rows with brains; the
-sharddev starter Mossgate places its creatures with `world.creature`
+(engine pins). The mesa shard's tin bandits are spawn rows with brains; the
+sharddev starter places its creatures with `world.creature`
 and `world.spawnAt` (`generators/creatures.ts`). No shard
 uses `population` or `camps` yet.

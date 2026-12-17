@@ -99,7 +99,7 @@ The body's look row (`horse.look`) lives in `look/materials`
 
 ## Live user
 
-None of the pinned shards rides yet on this row: Nalati still rides
+None of the pinned shards rides yet on this row: a grassland shard still rides
 on its old `server/riding` hosts until HA17's engine step.
 `shard-stranger` (not pinned) has a skeleton horse with a species
 `mount`.

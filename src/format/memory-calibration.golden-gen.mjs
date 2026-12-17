@@ -2,7 +2,7 @@
 // MEMORY-GATES MG6 (mini-em11b, 2026-11-18, memory epoch 5): the paired table. Each pinned product's offline estimate,
 // its terms, and what ENGINE-MEMORY EM11's phone chain predicts for it from native WebKit. Regenerate after any model
 // change or EM11 sweep (the change bumps MEMORY_EPOCH, which memory-calibration.test.ts holds this file to):
-//   node src/format/memory-calibration.golden-gen.mjs <engine>/test/pins/shardfiles.json <pinned tar folder> src/format/memory-calibration.em11.json src/format/memory-calibration.golden.json
+//   node src/format/memory-calibration.golden-gen.mjs <engine>/test/pins/shardfiles.json <pinned tar folder> corpus/memory-calibration.em11.json src/format/memory-calibration.golden.json
 // The tar folder is engine's pin cache (`~/.cache/wildshard/pins`, `<hash>.tar`). It refuses to write a zone whose
 // estimate falls under the upper bound of EM11's prediction.
 import { readFileSync, writeFileSync } from 'node:fs'

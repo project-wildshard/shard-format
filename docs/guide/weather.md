@@ -112,7 +112,7 @@ world.weather({
 ## Live user
 
 Every pinned shard declares `world/weather` (engine pins);
-Brasscap's corpus export carries it with no rows. No shard uses
+The `mesa` corpus export carries it with no rows. No shard uses
 `climate` yet: the `ha9-weather-climate` migration writes one from an
 old `weather.fields` feature when a shard re-migrates (a file with no
 weather row gets one calm row to carry it; a dotted field id becomes a

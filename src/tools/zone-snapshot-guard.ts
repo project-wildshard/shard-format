@@ -19,6 +19,7 @@ const INDENT = 1
 const LIST_BYTES = 67_108_864
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const BASELINE = path.join(ROOT, 'src/tools/zone-snapshot-baseline.json')
+const NAMES = path.join(ROOT, 'src/tools/zone-snapshot-names.json')
 const ABOUT =
   "ZONE-SNAPSHOTS ZS1: today's zone snapshots; shrink only (node src/tools/zone-snapshot-guard.ts --prune)"
 
@@ -36,6 +37,26 @@ async function liveZones(): Promise<readonly string[]> {
     await readFile(path.join(ROOT, 'corpus/shard-repos.json'), 'utf8'),
   )
   return typeof repos === 'object' && repos !== null ? Object.keys(repos) : []
+}
+
+/** The retired slugs and short aliases the guard looks for beside the live slugs. */
+async function names(): Promise<{
+  readonly retired: readonly string[]
+  readonly aliases: readonly string[]
+}> {
+  const json: unknown = JSON.parse(await readFile(NAMES, 'utf8'))
+  const list = (key: string): readonly string[] => {
+    const value: unknown =
+      typeof json === 'object' && json !== null
+        ? new Map(Object.entries(json)).get(key)
+        : undefined
+    return Array.isArray(value)
+      ? value.filter(
+          (name: unknown): name is string => typeof name === 'string',
+        )
+      : []
+  }
+  return { retired: list('retired'), aliases: list('aliases') }
 }
 
 async function baseline(): Promise<readonly string[]> {
@@ -86,6 +107,7 @@ const offenders = zoneSnapshotOffenders({
   read: (file: string): string => texts.get(file) ?? '',
   current: SHARDFILE_VERSION,
   zones: await liveZones(),
+  ...(await names()),
 })
 const listed = await baseline()
 const { added, gone } = judge(offenders, listed)

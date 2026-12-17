@@ -7,7 +7,7 @@ import type { AudioShape } from './audio-mp4.ts'
 // AUDIO AU5: measure one recording from its own bytes, with no decode and no
 // ffmpeg. The strict playback index (`aacIndex.ts`) reads an admitted m4a; a
 // plain box walk (`audio-mp4.ts`) reads an AAC file the index refuses (no
-// `edts`, as six of Pine Hollow's beds); a RIFF walk reads PCM WAV. The bytes
+// `edts`, as six of a forest zone's beds); a RIFF walk reads PCM WAV. The bytes
 // decide the container, never the URL: AU7's build keeps a source's URL, so a
 // `.wav` or `.flac` URL can serve AAC. Any other container (FLAC, AIFF, Ogg,
 // MP3, WebM, CAF, or bytes no sniff knows) still counts, and is unreadable.

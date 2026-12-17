@@ -5,7 +5,7 @@
 // are what one engine build does with those bytes. An engine cut therefore moves the estimate only through a refit:
 // sweep every pinned zone on the new engine (engine `scripts/memory/measure.mjs`, then this repo's
 // `memory-calibration.em11.json`), run this, paste its block into `PHONE`, bump MEMORY_EPOCH and regenerate the golden:
-//   node src/format/memory-fit.mjs src/format/memory-calibration.golden.json src/format/memory-calibration.em11.json [--exempt=loading:pine-hollow]
+//   node src/format/memory-fit.mjs src/format/memory-calibration.golden.json corpus/memory-calibration.em11.json [--exempt=loading:<shard>]
 // Per phase: minimax of estimate / EM11 upper bound over every zone, with every estimate at or over its bound, the
 // content weight held at 0.5 settled and 0.8 loading at least (bytes a boot downloads and decodes always count), and
 // each zone's verdict at the 1.0 GB playing envelope or the 1.5 GB loading line kept as EM11's unless exempted; then,

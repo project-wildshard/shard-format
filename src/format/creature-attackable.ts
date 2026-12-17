@@ -25,7 +25,7 @@ const MAX_SHIELDS = 16
 const MAX_FIELD = 64
 const MIN_ONE = 1
 
-/** A memory state that shields the creature while its field holds this value (Nalati's `hidden` and `owned`). */
+/** A memory state that shields the creature while its field holds this value (e.g. `hidden` and `owned`). */
 interface AttackShield {
   field: string
   equals: number
@@ -35,7 +35,7 @@ interface AttackShield {
  * not"*). A species row says whether its creatures can be attacked, and by what, if a shard needs that: `false` is
  * never; `by` names the weapon classes that may hit it (default both); `unless` names the creature-memory states that
  * shield it. A row without it can be attacked by anything, as before. The held primitives read it; no weapon carries a
- * target list (Nalati's `combat.targets` goes, OF38c).
+ * target list (the old `combat.targets` goes, OF38c).
  */
 type CreatureAttackable =
   | false

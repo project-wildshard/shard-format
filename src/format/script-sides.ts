@@ -62,12 +62,12 @@ function isViewCommand(command: ScriptCommandName): boolean {
 
 /**
  * The `view` feature kinds whose named file (`file`) carries a return program that only the page runs, with the path
- * of the script row inside that file. A `sim` row run here is page-only gameplay: Pine's `pine.life` sets
+ * of the script row inside that file. A `sim` row run here is page-only gameplay: one shard's `life` row set
  * `secret:log` from engine's client `pageLife` alone (SERVER-PARITY inventory row 3). SS5 runs it on the server too,
- * and SS11 (Pine revision 4) moved its page half to the view row `pine.ambient`, so the grandfather list is empty.
+ * and SS11 (its revision 4) moved its page half to its `ambient` view row, so the grandfather list is empty.
  *
  * `practice.course` has the same shape (a `sim` row only the page runs) but is cosmetic; it joins this table once
- * Nalati and Nine Dragon declare their `practice.course` rows `view`.
+ * the shards that use it declare their `practice.course` rows `view`.
  */
 const PAGE_ONLY_PROGRAM_HOSTS: ReadonlyMap<string, readonly string[]> = new Map(
   [['page.life', ['program', 'script']]],

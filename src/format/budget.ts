@@ -21,7 +21,7 @@ export function memoryTargetWarnings(shard: Shardfile): { category: string; byte
 
 /**
  * Each L0 tile's resident bytes beyond what the shard's library already charges: a tile whose files the library holds
- * (Nine Dragon draws its whole L0 city from its library) is charged once there, never again as a resident tile. A
+ * (a city zone draws its whole L0 city from its library) is charged once there, never again as a resident tile. A
  * tile's declared bytes less its library files' bytes, never below zero; other tiles are unchanged.
  */
 function ownTileBytes(shard: Shardfile): (tile: Shardfile['tiles'][number]) => number {
@@ -131,7 +131,7 @@ export function worstContentCost(shard: Shardfile, options: number | BudgetOptio
 }
 
 /** `worstContentCost` in steps, one per own tile and synthetic neighbour tile the grids sum, then one per scanned row:
- *  a live admission paints between them (Pine's activation spent ~90 ms of a frame in this scan at 4x CPU). */
+ *  a live admission paints between them (a forest zone's activation spent ~90 ms of a frame in this scan at 4x CPU). */
 export function* worstContentCostSteps(shard: Shardfile, options: number | BudgetOptions = 0): Generator<void, LocationCost> {
   const bytesOf = ownTileBytes(shard);
   // The cache key is the JSON of every tile's [lod, bytes, x0, z0, x1, z1] and the shard's budgets, written row by row

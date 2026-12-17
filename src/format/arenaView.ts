@@ -1,5 +1,5 @@
 /**
- * Nalati zero R6: what an arena-script fight (game/boss/arenaScript) lends its entered view program (G600 L7) at its
+ * Zero port R6: what an arena-script fight (game/boss/arenaScript) lends its entered view program (G600 L7) at its
  * frame slot, and what that program writes back. Values (read once a frame, never written back): `life` (the fight's
  * retained snapshot fields by name), `clocks` (its clock bank by name), `pose` (the body pose's current bend, raise and
  * castL) and `spear` (the spear's x and z). Cells the fight reads after the frame: the eased pose and the aim's struck

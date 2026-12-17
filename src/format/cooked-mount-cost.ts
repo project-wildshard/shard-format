@@ -7,7 +7,7 @@ import { phoneChainBytes } from './cooked-image-cost.ts'
  *  (`phoneTier`, `tierTextures.ts`) cooks the phone's ASTC 6x6 file from that KTX2 at the phone's size; the phone's table
  *  points a phone copy's URL at its original's file. So the estimate charges an encoded mount as that phone file, a phone
  *  copy of one nothing, and a mount the cook leaves raw as before: decoded and on the GPU as RGBA (`mountedImageBytes`).
- *  Nine Dragon 0.0.12 was refused at a 1.84 GB loading peak with its 205 MB of mounted images charged as RGBA. The cook
+ *  A city zone's 0.0.12 was refused at a 1.84 GB loading peak with its 205 MB of mounted images charged as RGBA. The cook
  *  encodes only for a product whose cook names its discovery document, as engine's `shardHalf` does. */
 
 /** An image's size from its header (engine `imageHead`): a PNG's IHDR, a WebP's VP8, VP8L or VP8X chunk, or a JPEG's

@@ -94,7 +94,7 @@ export interface PlatformSections {
   'world/scenes': WorldScenesSection;
   /** Client-only baked forest tree set (game models/treeSet): a manifest's `trees.treeSet` and a forest page draw it. */
   'world/trees': TreeSetRows;
-  /** MIRROR-SALT-ZONE MSZ1: vehicle kinds (seats, hull, handling, sounds) and the docks they stand at. */
+  /** Meta MSZ1: vehicle kinds (seats, hull, handling, sounds) and the docks they stand at. */
   'world/vehicles': Vehicles;
   /** HOST-AUDIT HA8 (G12): declared tags, tagged points, a way graph and tagged volumes. */
   'world/tags': PlaceTags;
@@ -122,7 +122,7 @@ export interface PlatformSections {
   /** new (P2b): the creature strike table species programs name by id (Sky's Roc rows), `CreatureStrikeSchema` rows */
   'actors/strikes': Readonly<CreatureStrikes>;
   'combat/items': Pick<Shardfile, 'items'>;
-  /** HA18 (0.119, lane pine-elites-5): with the shard's elites row (the rows its elite fights share) */
+  /** HA18 (0.119): with the shard's elites row (the rows its elite fights share) */
   'combat/encounters': Pick<Shardfile, 'encounters' | 'elites'>;
   'combat/strikes': { readonly rows: Pick<Rows, 'strikes'> };
   'quests/quests': Pick<Shardfile, 'quests'>;

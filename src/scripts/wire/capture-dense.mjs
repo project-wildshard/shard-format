@@ -5,9 +5,9 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {archiveGraphSession} from '../../../packages/wire/lib/bench/capture/session-graph.js';
-const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? '');
+const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? ''), slug=process.argv[4] ?? '';
 assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5');
-if (!process.argv[2] || !process.argv[3]) throw new Error('Usage: capture-dense.mjs <exact-cfd-engine> <new-output-directory>');
+if (!process.argv[2] || !process.argv[3] || !process.argv[4]) throw new Error('Usage: capture-dense.mjs <exact-cfd-engine> <new-output-directory> <pinned product slug>');
 execFileSync(process.execPath,[fileURLToPath(new URL('./install-capture-tee.mjs',import.meta.url)),root,'--check']);
 const fromEngine=async file=>import(pathToFileURL(join(root,file)).href);
 
@@ -40,7 +40,7 @@ function tee(inner,direction){return {
  onMessage:inner.onMessage.bind(inner),onClose:inner.onClose.bind(inner),close:inner.close.bind(inner)
 };}
 process.chdir(root);
-const directory=join(root,'out/sunscar-dunes');
+const directory=join(root,'out',slug);
 const product=await loadHeadlessProduct(directory);
 const rapier=await loadRapier(readFileSync(root+'/public/assets/physics/rapier.wasm'));
 const resident=await createNativeHeadlessResident({product,shard:product.shardfile,assets:runtimeAssets(product,directory),rapier},undefined,{room:true});

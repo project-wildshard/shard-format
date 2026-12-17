@@ -16,8 +16,8 @@ const plainVariants: readonly PlantSpec[] = [
   { trunkRadius: 0.7, height: 18 },
 ]
 const speciesVariants: readonly PlantSpec[] = [
-  { trunkRadius: 0.5, height: 14, species: 'pine', collider: 0.8 },
-  { trunkRadius: 0.55, height: 16, species: 'pine' },
+  { trunkRadius: 0.5, height: 14, species: 'fir', collider: 0.8 },
+  { trunkRadius: 0.55, height: 16, species: 'fir' },
   { trunkRadius: 1.4, height: 30, species: 'giant', collider: 1.2 },
   { trunkRadius: 0.15, height: 3, species: 'sapling' },
   { trunkRadius: 0.4, height: 10, species: 'birch', collider: 1 },
@@ -75,7 +75,7 @@ export const FOREST_CASES: readonly {
       ...plain,
       spacing: 9,
       species: (x: number, z: number): Partial<Record<string, number>> => ({
-        pine: 2 + wave(x / 314),
+        fir: 2 + wave(x / 314),
         giant: z > 0 ? 0.6 : 0,
         sapling: 0.8,
         birch: x < -50 ? 1.5 : -1,
@@ -83,7 +83,7 @@ export const FOREST_CASES: readonly {
       }),
       speciesTraits: [
         {
-          id: 'pine',
+          id: 'fir',
           scale: [0.8, 1.2],
           grows: true,
           girth: 0.1,

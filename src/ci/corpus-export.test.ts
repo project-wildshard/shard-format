@@ -16,16 +16,16 @@ import {
 } from 'valibot'
 
 import { ROOT } from '../test/helpers/corpus.ts'
-import { listFiles, treeHash } from '../tools/brasscap-export.ts'
+import { listFiles, treeHash } from '../tools/corpus-export.ts'
 
 // BM-2 (meta TEMPLATE-E2E-PLAN): Brasscap Mesa is Template 2's own product, a
 // sibling of Template 1's folder: BM-1's canyon baked once into tiles,
 // collision and the far mesh, under a sunset. Raw data only, no shared bytes.
 // SS4 (meta SHARD-SOURCE-PLAN, J342): its source lives in shard-brasscap; this
-// folder is the export of one pinned commit (src/tools/brasscap-export.ts).
+// folder is the export of one pinned commit (src/tools/corpus-export.ts).
 
-const BRASSCAP = path.join(ROOT, 'corpus/exports/brasscap-mesa')
-const PIN = path.join(ROOT, 'corpus/exports/brasscap-mesa.pin.json')
+const BRASSCAP = path.join(ROOT, 'corpus/exports/mesa')
+const PIN = path.join(ROOT, 'corpus/exports/mesa.pin.json')
 /** The canyon GLB's named empties at the pinned commit (shard-brasscap tools/canyon.ts). */
 const MARKS: ReadonlyMap<string, readonly number[]> = new Map([
   ['spawn', [-1.6, 0.35, 2.6]],
@@ -195,7 +195,7 @@ test('SS4: the folder is the pinned export, byte for byte', (): void => {
   assert.equal(
     treeHash(BRASSCAP),
     pin.kept.tree,
-    'corpus/exports/brasscap-mesa was edited by hand: re-run node src/tools/brasscap-export.ts',
+    'corpus/exports/mesa was edited by hand: re-run node src/tools/corpus-export.ts',
   )
 })
 

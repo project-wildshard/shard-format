@@ -13,6 +13,8 @@ function scan(files: Readonly<Record<string, string>>): readonly string[] {
     read: (file: string): string => files[file] ?? '',
     current: CURRENT,
     zones: ZONES,
+    retired: ['far-reach'],
+    aliases: ['pine', 'nalati', 'brasscap'],
   })
 }
 
@@ -25,7 +27,7 @@ test('a pin record outside the export pin is refused', (): void => {
   assert.deepEqual(
     scan({
       'corpus/old.json': record,
-      'corpus/exports/brasscap-mesa.pin.json': record,
+      'corpus/exports/mesa.pin.json': record,
     }),
     ['pin-record corpus/old.json'],
   )
@@ -69,11 +71,11 @@ test('a 0.1 shard folder is refused, a made-up one passes at any format', (): vo
   )
   assert.deepEqual(
     scan({
-      'corpus/exports/brasscap-mesa/shard.json': JSON.stringify({
+      'corpus/exports/mesa/shard.json': JSON.stringify({
         formatVersion: '0.1.0.4',
       }),
     }),
-    ['shard-folder corpus/exports/brasscap-mesa/shard.json'],
+    ['shard-folder corpus/exports/mesa/shard.json'],
   )
 })
 

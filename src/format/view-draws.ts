@@ -1,6 +1,6 @@
 import { CONTENT_CAPS } from './contentBounds.ts'
 
-// Meta ZONE-SIZE-LIMITS D5 (Jake, 2026-11-30): Mossgate's worst view count (287) plus 10%
+// Meta ZONE-SIZE-LIMITS D5 (Jake, 2026-11-30): the worst zone's view count (287) plus 10%
 const PHONE_VIEW = 320
 const DESKTOP_VIEW = 400
 const FINE = 0
@@ -46,7 +46,7 @@ interface ViewTile {
 const VIEW_DRAWS: { readonly phone: number; readonly desktop: number } =
   Object.freeze({ desktop: DESKTOP_VIEW, phone: PHONE_VIEW })
 
-/** Desktop's fine-tile triangles: Mossgate's fullest tile (364,625) holds the 60 fps cap on desktop. */
+/** Desktop's fine-tile triangles: the fullest zone tile (364,625) holds the 60 fps cap on desktop. */
 const DESKTOP_TILE_TRIANGLES = 400_000
 
 /**

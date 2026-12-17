@@ -312,7 +312,7 @@ export function* placeForestSteps(
     trees.push(t)
     grid.add(t)
   }
-  // a zone's infill (ChunkForest.infill; Pine Hollow's Hollow grove, PH-L1 round 2): a second candidate grid half a cell
+  // a zone's infill (ChunkForest.infill; a forest zone's hollow grove, PH-L1 round 2): a second candidate grid half a cell
   // off the first, inside a circle, tested after the chunk's own (so every tree the grid placed stays where it was)
   const infill: [number, number][] = []
   const fill = F.infill
@@ -334,7 +334,7 @@ export function* placeForestSteps(
       (smoothstep(F.clearings[0], F.clearings[1], d) * 0.92 + 0.08) *
       (F.density ? F.density(x, z) : 1)
     if (rng.next() > keep) continue
-    if (F.mask && rng.next() > F.mask(x, z)) continue // a shard's own planting field (Nalati's spruce gullies)
+    if (F.mask && rng.next() > F.mask(x, z)) continue // a shard's own planting field (spruce gullies)
     const roadEntry =
       (Math.abs(x) < 16 && Math.abs(z) > CHUNK_HALF - 95) ||
       (Math.abs(z) < 16 && Math.abs(x) > CHUNK_HALF - 95)

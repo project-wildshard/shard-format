@@ -117,8 +117,8 @@ export default defineShard({ slug: 'forge', name: 'Forge' }, (world) => {
 
 ## Live user
 
-Every pinned shard declares `combat/items` (engine pins). Brasscap's
-lever-action rifle (`weapon.brasscap-lever`) is a live row, but uses
+Every pinned shard declares `combat/items` (engine pins). The mesa shard's
+lever-action rifle (`weapon.<shard>-lever`) is a live row, but uses
 none of the HA14 fields yet: migration `ha14-item-templates` fills
 `slots`, `equip`, ammo `kind` and `verbs` when a shard re-migrates.
 The G31 `rules` have no user yet.

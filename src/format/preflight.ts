@@ -38,7 +38,7 @@ export function preflightShardfile(input: unknown, accounting?: { heapBytes: num
   };
   // T10: keep encoding on builtins (JSON.stringify, Object.entries per object). Admission runs this walk a few times a
   // crossing, mostly before it is optimised, and per-value JS helpers in their place made it ~3x slower in a Chromium phone
-  // 4x Pine drive (dc806989b0; preflight 334 -> 960 ms over the drive) although warm Node timings were faster.
+  // 4x forest drive (dc806989b0; preflight 334 -> 960 ms over the drive) although warm Node timings were faster.
   const visit = (value: unknown): void => {
     if (typeof value === 'string') { string(value, limits.textCharacters); return; }
     if (Array.isArray(value)) {

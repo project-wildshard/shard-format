@@ -237,7 +237,7 @@ export const FixedForestQueriesSchema: v.GenericSchema<FixedForestQueriesRowsInp
 const bindings = v.strictObject({
   accent: text, budgets: dataBinding, runtimeCost: v.exactOptional(binding), navigation: v.exactOptional(dataBinding),
   // Finite sample declarations hydrate through defineShard in its original decode order (GR6: a source program may supply
-  // them as discovery values, as Nalati's boot program does).
+  // them as discovery values, as a shard's boot program may).
   groundRows: v.exactOptional(dataBinding), groundColourSamples: v.exactOptional(dataBinding), surfaceSamples: v.exactOptional(dataBinding),
   forestMaskSamples: v.exactOptional(dataBinding), mapGroundSamples: v.exactOptional(dataBinding), navmesh: v.exactOptional(dataBinding),
   mapPalette: v.exactOptional(dataBinding), poses: v.exactOptional(dataBinding), audioCues: v.exactOptional(dataBinding),

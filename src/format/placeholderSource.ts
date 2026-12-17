@@ -55,9 +55,9 @@ export const PlaceholderSourceSchema: v.GenericSchema<PlaceholderSourceInput, Pl
    *  `--report` lists it) is simplified to, on top of the cell's content budget (a palm whose trunk the common ratio
    *  removes keeps its silhouette); `world: 'tiles'`, its world is its shardfile's coarse tiles (a world built from its
    *  product, with no authored host to visit); `owns`, its near view owns its cell over its own tiles (G630: tiles whose
-   *  looks are lit only inside their world, Nine Dragon's night city, never refine over it); `floor`, the flat floor such a
+   *  looks are lit only inside their world, a night city, never refine over it); `floor`, the flat floor such a
    *  world stands on (its height in metres and its linear colour) when its streets are not in its tiles; `base`, a stack
-   *  under such a world raised off that floor (Nine Dragon's city at +125 m floated over it from a neighbour's road): a
+   *  under such a world raised off that floor (a city at +125 m floated over it from a neighbour's road): a
    *  column under every `cell`-metre square of its footprint from the floor up into its lowest content, its linear colour
    *  going from `lip` at the top to `foot` at the floor */
   near: v.optional(v.strictObject({

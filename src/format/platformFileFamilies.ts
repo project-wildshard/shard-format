@@ -160,7 +160,7 @@ export const PLATFORM_FILE_FAMILIES: readonly PlatformFileFamily[] = [
     source: '@wildshard/format/directorDocument#DirectorDocumentSchema', reader: 'src/game/plugin/director.ts' },
   { pattern: /^quests\/panels\.json$/u, schema: QuestPanelCatalogueSchema,
     source: '@wildshard/format/panelTemplate#QuestPanelCatalogueSchema', reader: 'src/game/ui/dataPanels.ts' },
-  // Pine's roaming combat still reads its saved record here (engine roamingSession); state.adventure, the kind, is gone
+  // A zone's roaming combat still reads its saved record here (engine roamingSession); state.adventure, the kind, is gone
   { pattern: /^quests\/persistence\.json$/u, schema: AdventurePersistenceSchema,
     source: '@wildshard/format/namedJsonContracts#AdventurePersistenceSchema', reader: 'src/game/quest/persistence.ts' },
   { pattern: /^world\/forest-weather\.json$/u, schema: ForestWeatherSchema,

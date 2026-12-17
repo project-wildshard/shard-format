@@ -1,8 +1,8 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /** FORMAT-PRUNE FP43's chain step (J486, CP16): `population.homes` left the client plan (engine `8848e8930` refuses it at
- * runtime), but kept originals still carry it (Far Reach r1 and r3 to r6, Sunscar Dunes r1, r2 and r5), so the format
+ * runtime), but kept originals still carry it (one zone's r1 and r3 to r6, a desert zone's r1, r2 and r5), so the format
  * refused them as stored with no step to mend them. The copy drops the row, and a trail row that followed one of its
- * groups names that group's members instead, the spawn ids the homes row listed, as FP38 did by hand in Sky Reach. */
+ * groups names that group's members instead, the spawn ids the homes row listed, as FP38 did by hand in one zone. */
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
 
 type JsonRecord = Record<string, unknown>

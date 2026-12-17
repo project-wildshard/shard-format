@@ -215,7 +215,7 @@ interface LootEconomyFields {
 export type LootEconomy = { [Key in keyof LootEconomyFields]: LootEconomyFields[Key] };
 interface BarterEconomyInputFields {
     kind: 'barter';
-    /** FORMAT-PRUNE FP31: a barter shard names its coin too (Pine). */
+    /** FORMAT-PRUNE FP31: a barter shard names its coin too. */
     currency?: CurrencyRowsInput;
     goods: ({
         id: string;

@@ -30,7 +30,7 @@ interface PhoneTerms {
    *  for a shard with no runtime, the decoded engine images the cook mounts: what a boot downloads and decodes. */
   readonly content: number
   /** GPU texture bytes: image and KTX2 files, commons GPU and mounted images; zero for a runtime home, whose `gl` stands
-   *  in (its files carry every tier's variants: Pine ships 704 MB of texture bytes and holds 65 MB on a phone at Low). */
+   *  in (its files carry every tier's variants: a forest zone ships 704 MB of texture bytes and holds 65 MB on a phone at Low). */
   readonly textures: number
   /** A runtime home's paired GL reading [L]; zero for a shard with no runtime. */
   readonly gl: number
@@ -65,7 +65,7 @@ const ENGINE_LOADING_BYTES = 880_443_000
  *  weight is phone bytes per product byte, fitted so that every pinned product's estimate is at or over the upper bound
  *  of EM11's error bar over its cold runs (engine `upperOverRuns`, the 90% prediction bound on one more cold boot;
  *  epoch 6 used the highest run's), with each verdict kept at the 1.0 GB playing envelope and the 1.5 GB loading
- *  line (epoch 8 exempts Nalati's loading verdict: EM11 now reads it under 1.5 GB, and keeping that verdict forced
+ *  line (epoch 8 exempts a grassland zone's loading verdict: EM11 now reads it under 1.5 GB, and keeping that verdict forced
  *  a 4.6x geometry weight that raised Nine's loading estimate by 260 MB; its estimate still falls 1,727 -> 1,582 MB). The fit is minimax, then least total overshoot; the content weight is held at 0.5 settled and 0.8 loading at
  *  least, so bytes a boot downloads and decodes always count. The terms count only the files a phone fetches
  *  (`phoneInactiveFiles`). Refit at every engine release, and after a memory cut that should reach the gates. */
@@ -160,7 +160,7 @@ function paintArrayBytes(
 }
 
 /** MG6 epoch 5: a product's terms without the `inactive` files. A runtime home's mounted images are left to its reading:
- *  a phone Low boot of Pine fetched none of its 99.6 MB of them (meta MEMORY-GATES, mini-pinemem2 `95a75759`). */
+ *  a phone Low boot of a forest zone fetched none of its 99.6 MB of them (meta MEMORY-GATES, `95a75759`). */
 function phoneTerms(
   // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- format's shard row, only read
   shard: Shardfile,

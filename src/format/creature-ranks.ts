@@ -1,6 +1,6 @@
 /** A spawn row's rank (ONE-FORMAT OF28, Q-CC33 (a)): a stronger version of the
  * same creature, scaled by fixed multipliers. The engine applies them; a shard
- * only names the rank. Pine's and Nalati's elites move onto these (OF33). */
+ * only names the rank. Zones' authored elites move onto these (OF33). */
 type CreatureRank = 'veteran' | 'elite' | 'champion' | 'legendary'
 
 interface CreatureRankPolicy {

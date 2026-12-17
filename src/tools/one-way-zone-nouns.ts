@@ -4,7 +4,7 @@ import type { SourceFile } from './one-way-source.ts'
  * HOST-AUDIT HA1: format names that carry a zone noun. A zone noun is a word of a pinned shard's slug or display name
  * (`shard.json` `identity`), so a new pinned zone brings its own words and the format keeps no slug list (FP13). A word
  * that also names a generic thing (far tiles, the sky, a post stack) counts only beside another of its zone's words
- * (`far reach`, `open plot`); two adjacent words of one zone always count. Engine's `lint/engine-words.json` seeded the
+ * (`open plot`); two adjacent words of one zone always count. Engine's `lint/engine-words.json` seeded the
  * two place nouns below that are neither slug nor name.
  */
 const GENERIC_WORDS = new Set([

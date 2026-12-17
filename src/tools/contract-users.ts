@@ -17,7 +17,9 @@ import type { ProductFacts } from './one-way-products.ts'
 // client plan kind, server host and named-file family in contract-users.json. The page is generated from that file, so
 // a clean copy regenerates the page; the file is re-measured by hand, as runtime-hosts.json is copied by hand.
 
-const USERS_URL = new URL('contract-users.json', import.meta.url)
+/** Data on real uploads (which pinned shard uses what), so it sits with the corpus: meta HOST-AUDIT HA3 keeps zone
+ *  slugs out of src/ and docs/, and the page prints counts only. */
+const USERS_URL = new URL('../../corpus/contract-users.json', import.meta.url)
 const COMMAND_ARG = 2
 const ENGINE_ARG = 3
 const EXIT_USAGE = 2
@@ -48,9 +50,6 @@ type ContractUsers = Readonly<{
 }>
 const NONE = '—'
 const EMPTY = 0
-const FIRST = 0
-/** A Users cell names this many shards, then counts the rest. */
-const NAMED_USERS = 3
 // eslint-disable-next-line typescript/strict-void-return -- Node execFile returns a child while its callback supplies the result.
 const run = promisify(execFile)
 
@@ -132,15 +131,14 @@ async function enginePinsAt(
   return { sha, text: await git(['show', `${sha}:${PINS_PATH}`]) }
 }
 
-/** HA23: the pinned shards that use a name, as a page cell: up to three by slug, then a count of all. */
+/** HA23: the pinned shards that use a name, as a page cell: how many of all (the page names no zone, HA3; which ones
+ *  is in corpus/contract-users.json). */
 function usersCell(users: UsersTable, name: string, of: number): string {
   const slugs = users[name] ?? []
   if (slugs.length === EMPTY) {
     return NONE
   }
-  return slugs.length <= NAMED_USERS
-    ? slugs.join(', ')
-    : `${String(slugs.length)} of ${String(of)} (${slugs.slice(FIRST, NAMED_USERS).join(', ')} …)`
+  return `${String(slugs.length)} of ${String(of)}`
 }
 
 if (import.meta.main) {

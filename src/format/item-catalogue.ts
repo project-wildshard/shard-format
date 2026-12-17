@@ -42,7 +42,7 @@ export interface ItemAmmoRow {
 }
 
 /** One admitted item catalogue for equipment, ammunition and native inventory.
- * Pine, Driftwood, Nalati and Nine share this metadata reader; no state, clock or callback is installed. */
+ * The shipped zones share this metadata reader; no state, clock or callback is installed. */
 export class ItemCatalogue {
   private readonly items: ReturnType<typeof parseItems>
   constructor(input: unknown) {

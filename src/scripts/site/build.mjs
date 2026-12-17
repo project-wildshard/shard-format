@@ -21,7 +21,7 @@ const ROOT = resolve(import.meta.dirname, '..', '..', '..');
 const SITE = join(ROOT, 'src', 'site');
 export const ORIGIN = process.env.SITE_ORIGIN ?? 'https://format.wildshard.io';
 export const GITHUB = 'https://github.com/project-wildshard/shard-format';
-const TOUR_SHARD = 'corpus/exports/brasscap-mesa';
+const TOUR_SHARD = 'corpus/exports/mesa';
 
 /** The reference pages: docs/ files published as they are, in reading order. */
 export const DOCS = [

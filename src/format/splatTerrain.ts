@@ -43,7 +43,7 @@ export const SplatTerrainSchema: v.GenericSchema<SplatTerrainInput, SplatTerrain
   merge: v.exactOptional(v.picklist(['quadrant', 'cell'])),
   /** per role, layer i's KTX2 file (the unflipped `#layer` twin); layer i is splat channel i */
   layers: v.strictObject({ colour: four(ref), normal: four(ref), arm: four(ref) }),
-  /** the phone tier's own layer files, as `layers` (a shard's phone transcodes, Pine's ASTC 6x6); absent: the phone draws `layers` */
+  /** the phone tier's own layer files, as `layers` (a shard's phone transcodes, e.g. ASTC 6x6); absent: the phone draws `layers` */
   phone: v.exactOptional(v.strictObject({ colour: four(ref), normal: four(ref), arm: four(ref) })),
   /** the layer tints (linear RGB multipliers on the colour layer), the ground set's `groundTints` */
   tints: four(v.tuple([factor, factor, factor])),

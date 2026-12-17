@@ -147,7 +147,7 @@ const rawSchema: v.GenericSchema<ShardfileRowsInput, ShardfileRows> & { readonly
   creatures: v.optional(CreaturesSchema, { brains: [], groups: [], spawns: [] }),
   crowds: v.optional(v.pipe(v.array(FlockSchema), v.maxLength(64)), []),
   encounters: v.optional(EncountersSchema, []),
-  /** HA18, HA15 (0.119, lane pine-elites-5): the rows a shard's elite fights share; with it, each elite encounter's whole
+  /** HA18, HA15 (0.119): the rows a shard's elite fights share; with it, each elite encounter's whole
    *  `elite` piece is its fight and no `actors/elites` file stands. */
   elites: v.exactOptional(EliteSharedSchema),
   directors: v.exactOptional(DirectorsSchema),
@@ -376,7 +376,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   }
   // HOST-AUDIT HA7 (G5): a toon look, held arms or streamed cover naming no lighting has a light to follow.
   errors.push(...toonLightingRules(sections, s.look.style?.lighting));
-  // MIRROR-SALT-ZONE MSZ1: a vehicle kind's panel and sounds resolve, and no dock takes a mover's id.
+  // Meta MSZ1: a vehicle kind's panel and sounds resolve, and no dock takes a mover's id.
   const vehicles = sections?.get('world/vehicles');
   if (vehicles !== undefined) {
     const parsed = v.safeParse(VehiclesSchema, vehicles);
@@ -453,7 +453,7 @@ export function shardfileRules(s: Shardfile, sections?: ReadonlyMap<string, unkn
   for (const { hold } of s.creatures.spawns) { if (hold !== undefined && !s.quests.flags.includes(hold.until)) { errors.push('declared spawn hold flag'); } }
   for (const spawn of s.creatures.spawns) if (!species.get(spawn.species)?.variants.some((row) => row.id === spawn.variant) || (spawn.strike !== null && !strikes.has(spawn.strike))) errors.push(`declared spawn species/variant/strike: ${spawn.id}`);
   errors.push(...encounterRules(s.encounters, [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])].map((spawn) => spawn.id), { panels: s.ui.filter((row) => row.kind === 'bossPanel'), bossSpawns: (s.runtime?.spawns?.bosses ?? []).map((boss: Readonly<{ readonly id: string }>): string => boss.id) }));
-  // HA18 (0.119, lane pine-elites-5): the elites row and the encounters' pieces make one whole elite feature
+  // HA18 (0.119): the elites row and the encounters' pieces make one whole elite feature
   if (s.elites !== undefined) { try { parseEliteFeature(eliteFeatureOf(s)); } catch (error) { errors.push(`elites: ${error instanceof Error ? error.message : String(error)}`); } }
   const controlled = new Set(s.encounters.map((row) => row.entity));
   errors.push(...groupBrainRules(s.creatures.groups, [...s.creatures.spawns, ...campBodyRows(s.creatures.camps ?? [])], s.creatures.brains.map((row) => row.id), [...controlled]));

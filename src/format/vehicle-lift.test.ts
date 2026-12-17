@@ -16,7 +16,7 @@ import type { LiftSource } from './vehicle-lift.ts'
 // MIRROR-SALT-ZONE MSZ2 (meta): Mirror Salt's teal land-sail, a steer carry since SS-MS2a4, migrates to world/vehicles.
 const REV4: LiftSource & { source: string } = JSON.parse(
   readFileSync(
-    new URL('../test/fixtures/mirror-salt-rev4-sail.json', import.meta.url),
+    new URL('../test/fixtures/sail-rev4.json', import.meta.url),
     'utf8',
   ),
 )

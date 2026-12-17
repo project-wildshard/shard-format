@@ -2,8 +2,8 @@
 // SHARD-COMPAT PR6c (J487): a shard's play area (its x/z box and the fall floor at each spot) from the manifest's bounds
 // under the `client/plan` rows that override them, so the page, the room and the MMO server read one rule without engine
 // code. Moved from engine `src/shared/game/shardfile/playArea.ts` (SERVER-PARITY SS6): `player.enter` replaces the
-// authored bounds (Sky Reach: floor -8, 250 m each way), `world.runtime-hooks` keeps the authored floor near the middle
-// and drops it past a radius (Nine Dragon: -20 past 200 m), and the hooks win when a shard has both.
+// authored bounds (a sky zone: floor -8, 250 m each way), `world.runtime-hooks` keeps the authored floor near the middle
+// and drops it past a radius (a city zone: -20 past 200 m), and the hooks win when a shard has both.
 
 /** A rectangle and its fall floor, as a manifest or `player.enter` declares it. */
 export interface PlayBounds {

@@ -5,9 +5,9 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {archiveSession} from '../../../packages/wire/lib/bench/capture/session-archive.js';
-const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? '');
+const root=resolve(process.argv[2] ?? ''), output=resolve(process.argv[3] ?? ''), slug=process.argv[4] ?? '';
 assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5');
-if (!process.argv[2] || !process.argv[3]) throw new Error('Usage: capture-fight.mjs <exact-cfd-engine> <new-output-directory>');
+if (!process.argv[2] || !process.argv[3] || !process.argv[4]) throw new Error('Usage: capture-fight.mjs <exact-cfd-engine> <new-output-directory> <pinned product slug>');
 execFileSync(process.execPath,[fileURLToPath(new URL('./install-capture-tee.mjs',import.meta.url)),root,'--check']);
 const fromEngine=async file=>import(pathToFileURL(join(root,file)).href);
 
@@ -41,7 +41,7 @@ function tee(inner,direction){return {
  onMessage:inner.onMessage.bind(inner),onClose:inner.onClose.bind(inner),close:inner.close.bind(inner)
 };}
 process.chdir(root);
-const directory=join(root,'out/driftwood-isle');
+const directory=join(root,'out',slug);
 const product=await loadHeadlessProduct(directory);
 const rapier=await loadRapier(readFileSync(root+'/public/assets/physics/rapier.wasm'));
 const live=await createNativeHeadlessResident({product,shard:product.shardfile,assets:runtimeAssets(product,directory),rapier},undefined,{room:true});
@@ -49,7 +49,7 @@ let room;let clients=[];
 try{
 const body=leadPlayer(live.host), world=new SimNetWorld(live.host);
 const target=[...live.host.entities.values()].find(actor=>actor.kind==='crab'&&actor.alive);
-assert.ok(target,'Actual Driftwood has no crab');
+assert.ok(target,'the product has no crab');
 const at=target.position.clone(),y=live.host.groundHeightAt(at.x,at.z+1.4);
 body.resetPose({x:at.x,y,z:at.z+1.4},0);
 const bot=live.host.addPlayer('bot:wire-fight',{x:at.x,y,z:at.z-1.4},Math.PI);
@@ -71,7 +71,7 @@ const {packFrameWords}=await import('../../../packages/wire/lib/bench/capture/fr
 assert.equal(bots.length,2);assert.ok(hits>0);assert.ok(deaths>0);assert.ok(target.hp<before);assert.ok(clients.every(client=>client.dropped===0));
 const lost=packets.filter(packet=>!packet.delivered).length,fullAfterLost=records.filter(record=>record.frame.tick>240&&record.baseline===undefined).length;
 assert.ok(lost>0);assert.ok(fullAfterLost>0);
-const archive=await archiveSession({version:1,engine:'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5',product:'driftwood-isle',ticks:300,frames:packFrameWords(records),packets});
+const archive=await archiveSession({version:1,engine:'cfd668102efcb7c10a6fb57d3021c1f3d23c37a5',product,ticks:300,frames:packFrameWords(records),packets});
 mkdirSync(output,{recursive:false});
 for(const [file,bytes]of archive.files)writeFileSync(join(output,file),bytes,{flag:'wx'});
 writeFileSync(join(output,'manifest.json'),JSON.stringify(archive.manifest)+'\n',{flag:'wx'});

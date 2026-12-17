@@ -1,6 +1,6 @@
 /* oxlint-disable eslint/max-lines-per-function, typescript/no-non-null-assertion, eslint/id-length, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, eslint/max-statements, typescript/explicit-function-return-type, eslint/sort-vars, unicorn/numeric-separators-style, unicorn/number-literal-case -- A byte-level rewrite of a generated GLB JSON chunk, like the generators it reuses. */
 // TE-ENG10 (meta TEMPLATE-E2E-PLAN): a skin look may map a GLB material name to a look material, as props.materials does.
-// SS4 (J342): the bandit and the Wyrm come from Brasscap's export (corpus/exports/brasscap-mesa/), not a generator here.
+// SS4 (J342): the bandit and the Wyrm come from Brasscap's export (corpus/exports/mesa/), not a generator here.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -11,8 +11,8 @@ import { prepareAssetDecoders } from '../format/shardfile-assets.ts'
 import { skinLookRules, validateSkinAssets } from '../format/skinAssets.ts'
 import { ROOT, sha256 } from '../test/helpers/corpus.ts'
 
-// ZONE-SNAPSHOTS ZS5 (J507): these BM rows test the current export, corpus/exports/brasscap-mesa.
-const BRASSCAP = path.join(ROOT, 'corpus/exports/brasscap-mesa')
+// ZONE-SNAPSHOTS ZS5 (J507): these BM rows test the current export, corpus/exports/mesa.
+const BRASSCAP = path.join(ROOT, 'corpus/exports/mesa')
 
 // The current export's GLBs are meshopt-packed: the decoder loads before a cost is read.
 before(async (): Promise<void> => {

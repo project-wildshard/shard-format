@@ -54,7 +54,7 @@ export function entryReadSet(
   // set carries them and they download with the rest, in parallel and counted.
   // DL22: and the files a recorded cold boot read before control (`fence`, the shard's fence-reads.json mapped to this
   // product's hashes): late models and props tiles the setup steps fetch on demand. A recorded read is a fact, so it
-  // passes the tier check: Driftwood's phone reads 46 `models/fixed/` files tagged desktop, and left out they read loose.
+  // passes the tier check: an island zone's phone reads 46 `models/fixed/` files tagged desktop, and left out they read loose.
   const pending = whole
     ? [...source.library.filter(hash => late.has(hash)), ...tileFiles]
     : [...spawnViewSceneFiles(sections), ...fence]

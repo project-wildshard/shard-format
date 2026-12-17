@@ -7,7 +7,7 @@ const finite = v.pipe(v.number(), v.finite());
 const key = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
 const point = v.strictObject({ x: finite, z: finite });
 /** The habitat's canopy (one top height per tree) and at most six ledges. G1004/G872 pinned the canopy at exactly 155
- * rows, Nalati's frozen capture; its page now plants 146 (SERVER-PARITY SS10b), so the count follows the shard's own
+ * rows, one shard's frozen capture; its page now plants 146 (SERVER-PARITY SS10b), so the count follows the shard's own
  * forest: any number up to 4096, one top per tree. */
 const HabitatRows=v.strictObject({
   trees:v.pipe(v.array(v.tuple([finite,finite,v.pipe(finite,v.minValue(0))])),v.maxLength(4096)),

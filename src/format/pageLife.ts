@@ -10,7 +10,7 @@ const nonnegative = v.pipe(number, v.minValue(0), v.maxValue(1000000));
 const count = v.pipe(nonnegative, v.integer(), v.maxValue(256));
 const range = v.pipe(v.tuple([number, number]), v.check(([lo, hi]) => lo <= hi));
 const system = v.strictObject({ id, after: v.array(id), before: v.array(id) });
-/** WASM-HOST H13: a programme may run as its v2 projection (a page-only `view` project row; Pine's ambient rules). */
+/** WASM-HOST H13: a programme may run as its v2 projection (a page-only `view` project row; a zone's ambient rules). */
 const program = v.strictObject({ script: v.unknown(), bytes: v.string(), v2: v.exactOptional(ReturnProjectionV2Schema) });
 /** Client ambient ownership over actual flock, journal, tool and actor services.
  * Rules are stateless ABI-v1 projections; no executable shard ports cross rows. */
@@ -20,7 +20,7 @@ export const PageLifeSchema: v.GenericSchema<PageLifeRowsInput, PageLifeRows> = 
   flocks: v.pipe(v.array(v.strictObject({ id, row: AmbientFlockSchema, perches: AmbientPerchesSchema,
     packed: v.boolean(), borrowed: v.boolean(), audio: v.picklist(['bank', 'cue']),
     /** its own posed library (a named product file) instead of the page draw's, ticked about a fixed `anchor` instead of
-     *  the player, its instances tinted in order (`0xRRGGBB`): Driftwood's reef fish school */
+     *  the player, its instances tinted in order (`0xRRGGBB`): a reef's fish school */
     library: v.exactOptional(id), anchor: v.exactOptional(v.strictObject({ x: number, y: number, z: number })),
     tints: v.exactOptional(v.pipe(v.array(v.pipe(number, v.integer(), v.minValue(0), v.maxValue(0xffffff))), v.maxLength(256))) })), v.maxLength(16)),
   foragers: v.pipe(v.array(v.strictObject({ row: ForagerPopulationSchema, model: number, scale: number,

@@ -6,7 +6,7 @@ import {
   type InteractionRowsData,
 } from './questInteractions.ts'
 /**
- * Interactables kit — the DATA schema (A2, project/archive/2026-09-23-driftwood-remaster.md). Every chest, key, door, lever, pressure
+ * Interactables kit — the DATA schema (A2, an island zone's remaster, archived 2026-09-23). Every chest, key, door, lever, pressure
  * plate, barrel, pickup, beacon, bench and altar on a shard is one plain-JSON row of an `InteractTable`; nothing is code
  * per placement. The rows talk to each other (and to quests) only through FLAGS — plain strings in a `Flags` store:
  *

@@ -277,7 +277,7 @@ export function graphAdmissionErrors(input: unknown, nodeLimit: number = DEFAULT
   const pending: Entry[] = [{ value: input, depth: 0, nodes: false }], active = new Set<object>(), encoder = new TextEncoder();
   let bytes = 0, nodes = 0;
   // printable ASCII with no quote or backslash serializes as itself in quotes: its byte count without encoding a copy
-  // (G639: the encode per string was most of each first-lookup graph validation, ~30 ms a Nalati entry frame)
+  // (G639: the encode per string was most of each first-lookup graph validation, ~30 ms a grassland entry frame)
   // Node keys, ops and references repeat within a graph. Cache only their immutable encoded lengths for this call;
   // every occurrence still spends its complete byte count, and no result or source survives into another admission.
   const stringSizes = new Map<string, number>();

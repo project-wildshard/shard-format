@@ -99,9 +99,9 @@ quest and loot* (Wren's Hives) is the full worked example.
 
 ## Live user
 
-Every pinned shard declares `quests/quests` (engine pins). Brasscap's
-Sheriff Brass chain (`brasscap.sheriff` dialogue, flag-only steps) is
-a live table; the sharddev starter Mossgate's main chain and side
+Every pinned shard declares `quests/quests` (engine pins). The mesa
+shard's Sheriff Brass chain (`<shard>.sheriff` dialogue, flag-only
+steps) is a live table; the sharddev starter's main chain and side
 quests are its worked example (`generators/quests.ts`). No shard uses
 HA19's world conditions, goals, fails or happenings yet: the engine's
 quest reader refuses them until HA19's engine step.

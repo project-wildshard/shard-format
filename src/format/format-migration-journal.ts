@@ -1,6 +1,6 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /** A chain step for a break that shipped without one (SHARD-COMPAT CP1, J486): shard-format 036b383 made a journal
- * compendium's icons image-only, so Pine Hollow r1 to r6 (r5 is production's pointer) stopped validating. The step
+ * compendium's icons image-only, so a forest zone's r1 to r6 (r5 is production's pointer) stopped validating. The step
  * writes each retired glyph name as the inert SVG image the engine drew for it (`journal-glyphs.json`), and raises the
  * declared library budget by those images' rasters, which a glyph never cost. It repairs 0.1.0.1 files too, since the
  * break landed inside 0.1.0.1. */

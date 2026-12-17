@@ -23,7 +23,7 @@ interface DerivedPrimitive {
   readonly version: number
 }
 
-/** Hosts HOSTS.md leaves out of the primitives: none since HA20 deleted Nalati's stealth entry (Q-S4). The quest hosts (Q-S5) joined the `quest`
+/** Hosts HOSTS.md leaves out of the primitives: none since HA20 deleted the last stealth entry (Q-S4). The quest hosts (Q-S5) joined the `quest`
  * family when FORMAT-PRUNE FP16 gave them a home (`server/quest`, ONE-FORMAT OF17b3). */
 const OUT_OF_SCOPE_HOSTS: readonly string[] = Object.freeze([])
 

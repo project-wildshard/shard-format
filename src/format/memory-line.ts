@@ -84,8 +84,9 @@ function memoryLineIssues(
 /**
  * MG6 epoch 3 (mini-estcal, 2026-11-17): the offline gates charge a runtime home from the engine base, never less a
  * matched pre-entry resident set. The phone-tier probe found that set live at the boot peak: the renderer's
- * ArrayBuffers stay at their peak after ready (Nalati 509 of 531 MB, Pine 484, Driftwood 284), so subtracting
- * `residentBaseMB` (Nalati 685, Pine 671 MB against a 299 MB engine) dropped 386 and 372 MB from the estimate.
+ * ArrayBuffers stay at their peak after ready (509 of 531 MB in the largest shard, 484 and 284 in two more), so
+ * subtracting `residentBaseMB` (685 and 671 MB in the two largest, against a 299 MB engine) dropped 386 and 372 MB
+ * from the estimate.
  */
 function runtimeOfflineBytes(input: unknown): number {
   const row = parse(RuntimeCostSchema, input)

@@ -35,12 +35,12 @@ SCRIPT-ABI's admission.
 ## SDK example
 
 The sharddev GUIDE documents no `world.*` call for a view module yet.
-A project shard writes the row from its generators, as Driftwood does
+A project shard writes the row from its generators, as an island shard does
 for its rope bridge (`src/generators/output.ts`):
 
 ```ts
 ['view/modules', [{
-  id: 'driftwood.bridge-sway', side: 'view',
+  id: 'demo.bridge-sway', side: 'view',
   module: `blobs/wasm/${guests.bridge.compiled.hash}.wasm`,
   ...BRIDGE_SWAY_SCRIPT, // abi, lane, pages, ioBytes, revisions
 }]]
@@ -51,7 +51,7 @@ for its rope bridge (`src/generators/output.ts`):
 ```json
 [
   {
-    "id": "driftwood.bridge-sway",
+    "id": "demo.bridge-sway",
     "module": "blobs/wasm/ce34dd74160929df927d27aba1a1c60ba68ef7b7d6365336d488c584e55ce93e.wasm",
     "side": "view",
     "abi": 2,
@@ -66,7 +66,7 @@ for its rope bridge (`src/generators/output.ts`):
 
 ## Live user
 
-Driftwood Isle, Nalati Grasslands and Nine Dragon Stack declare
-`view/modules` (engine pins). Driftwood's bridge sway is the row
-above. HA16 moves the remaining view hosts (Pine, Driftwood) onto
-this lane.
+Three pinned shards (an island, a grassland and a stack) declare
+`view/modules` (engine pins). The island's bridge sway is the row
+above. HA16 moves the remaining view hosts (the forest's and the
+island's) onto this lane.
