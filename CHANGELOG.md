@@ -4,6 +4,13 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.121.1 (2026-12-17)
+
+- No change to the format: shardfiles, contracts and migrations are the same as 0.121.0.
+- Docs, comments and tools name no zone. A lint (`src/scripts/zone-words-guard.mjs`) keeps it that way.
+- The corpus export moved to `corpus/exports/mesa`; its pin now records the slug and floor commit it was built from.
+- `contract-users.json` and the memory sweep data moved to `corpus/`; RUNTIME-CONTRACT's Users column gives a count.
+
 ## v0.121.0 (2026-12-17)
 
 - Moved names go: fixed files whose rows moved to folders, one-zone book and look files, and look/post.json.
