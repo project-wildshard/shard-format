@@ -405,6 +405,7 @@
   "./meshCollisionBytes#meshCollisionCost": "function: behaviour, not a shape (its schema inputs are locked)",
   "./meshEntryways#validateMeshEntryways": "function: behaviour, not a shape (its schema inputs are locked)",
   "./meshEntryways#visitMeshTriangles": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./meshoptStatic": "not loadable in Node: The requested module './meshopt-decoder.wasm' does not provide an export named 'default'",
   "./migrate#migrateShardfile": "function: behaviour, not a shape (its schema inputs are locked)",
   "./migrate#validateMigrated": "function: behaviour, not a shape (its schema inputs are locked)",
   "./migrations#assertMigrationCompatibility": "function: behaviour, not a shape (its schema inputs are locked)",

@@ -277,6 +277,7 @@
     "./shardfileValidation": "./src/format/shardfileValidation.ts",
     "./shardfileStream": "./src/format/shardfile-stream.ts",
     "./shardfileStreamNode": "./src/format/shardfile-stream-node.ts",
+    "./meshoptStatic": "./src/format/meshopt-static.mjs",
     "./propMaterials": "./src/format/propMaterials.ts",
     "./props": "./src/format/props.ts",
     "./questContinuation": "./src/format/questContinuation.ts",
