@@ -4,6 +4,11 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.122.3 (2026-12-18)
+
+- ha29-spawn-posts is back as an in-place repair, so production's proof-stranger r3 cooks again.
+- In-place repairs run where they find the old shape and never move the version; the chain id changes.
+
 ## v0.122.2 (2026-12-17)
 
 - A patrol stand may carry a `page`: what the `timed.encounters` plan row held (owner, draws, guest, weather, sites, figures).
