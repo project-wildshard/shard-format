@@ -22,11 +22,16 @@ after((): void => {
 const TRUNCATED = 4096
 
 describe('the corpus judges a refused original through the chain', (): void => {
-  it('keeps the stored refusal when the empty chain changes nothing', async (): Promise<void> => {
-    // The chain is empty since 0.122.0: no step runs, so the stored refusal stands
+  it('counts the copy valid and names the repair that ran', async (): Promise<void> => {
+    // The chain's one step since 0.122.3 is HA29's in-place repair: the fixture names no start post, so the repair
+    // writes one, leaves the version at 0.1.0.1, and the copy validates.
     const packed = await packFolder(FIXTURE, path.join(scratch, 'fixture.tar'))
-    const refused = new Error('as stored')
-    await assert.rejects(migratedVerdict(packed.file, true, refused), refused)
+    const verdict = await migratedVerdict(
+      packed.file,
+      true,
+      new Error('as stored'),
+    )
+    assert.deepEqual(verdict.applied, ['ha29-spawn-posts'])
   })
 
   it('keeps the stored refusal when the chain cannot run', async (): Promise<void> => {

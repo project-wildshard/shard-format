@@ -1,5 +1,5 @@
 {
- "chainId": "474509bb072a685dc4fefee97381244b9a289cada939d8237a86fddb8c246f14",
+ "chainId": "ec9697222ee9784324bb899a3c7e09b3751de1af4abe622ce47d245026094107",
  "excluded": {
   "./aacIndex#indexRecordingAac": "function: behaviour, not a shape (its schema inputs are locked)",
   "./achievementCounters#parseAchievementCounterData": "function: behaviour, not a shape (its schema inputs are locked)",
@@ -229,6 +229,7 @@
   "./forestPlacement#placeForestSteps": "function: behaviour, not a shape (its schema inputs are locked)",
   "./forestPlacement#treeGridOf": "function: behaviour, not a shape (its schema inputs are locked)",
   "./formatHook#installFormatHook": "function: behaviour, not a shape (its schema inputs are locked)",
+  "./formatMigrations#FORMAT_MIGRATIONS": "not plain data: a class instance or a record holding functions",
   "./formatMigrations#chainIdOf": "function: behaviour, not a shape (its schema inputs are locked)",
   "./formatMigrations#checkMigrations": "function: behaviour, not a shape (its schema inputs are locked)",
   "./formatMigrations#deletedFieldsIn": "function: behaviour, not a shape (its schema inputs are locked)",

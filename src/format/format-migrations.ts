@@ -1,4 +1,5 @@
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
+import { spawnPosts } from './format-migration-places.ts'
 // oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /** The migration chain's registry (SHARD-COMPAT CP1, J486). A migration is one pure, data-only step that rewrites an
  * older shard file's JSON to a newer format version. It is not a save migration (`migrations.ts`) and not a catalogue
@@ -38,15 +39,18 @@ interface FormatMigration {
   readonly repairs?: (shard: Readonly<MigratingShard>) => boolean
   /** A repair that learned to mend more names its revision, so stored copies are queued again (the chain id hashes it). */
   readonly revision?: number
+  /** Format 0.122.3: an in-place repair runs only where `repairs` finds the old shape, on a file at or below `to`, and
+   * never writes the version. The chain's other steps went in 0.122.0, so a file below `to` could not reach it. */
+  readonly inPlace?: true
 }
 
 const ZERO = 0
 const ONE = 1
 
-/** Every migration, oldest first. Empty since format 0.122.0 (HOST-AUDIT nuke-tail): the corpus of 12-17 found no
- * kept upload that any step changed, so every step went (J486's delete at zero users). A change that needs one adds
- * it here in its own release. */
-const FORMAT_MIGRATIONS: readonly FormatMigration[] = []
+/** Every migration, oldest first. Format 0.122.0 emptied it (HOST-AUDIT nuke-tail): the corpus of 12-17 found no
+ * live upload that any step changed. 0.122.3 put HA29's repair back, because a production head the corpus did not
+ * judge (proof-stranger r3) still needs it. A change that needs another adds it here in its own release. */
+const FORMAT_MIGRATIONS: readonly FormatMigration[] = [spawnPosts]
 
 /** Whether a file at `version` still needs a step that writes `to`. */
 function versionBelow(version: string, to: string): boolean {
@@ -109,6 +113,7 @@ function chainIdOf(
       touches: step.touches,
       affects: [...step.affects],
       ...(step.revision === undefined ? {} : { revision: step.revision }),
+      ...(step.inPlace === true ? { inPlace: true } : {}),
     }),
   )
   return hash(

@@ -49,7 +49,8 @@ function formatOf(index: Readonly<Record<string, unknown>>): string {
   return String(declaredShardfileFormat(index))
 }
 
-/** Whether a step runs: the file is below it, or sits at it with the shape a repair step mends; never above the reader. */
+/** Whether a step runs: the file is below it, or sits at it with the shape a repair step mends (an in-place repair: at
+ * or below it); never above the reader. */
 function runs(
   step: Readonly<FormatMigration>,
   shard: Readonly<MigratingShard>,
@@ -57,6 +58,12 @@ function runs(
 ): boolean {
   if (compareShardfileVersions(step.to, window.to) > NONE) {
     return false
+  }
+  if (step.inPlace === true) {
+    return (
+      compareShardfileVersions(window.from, step.to) <= NONE &&
+      step.repairs?.(shard) === true
+    )
   }
   if (versionBelow(window.from, step.to)) {
     return true
@@ -80,7 +87,9 @@ function sweep(
   for (const step of plan.migrations) {
     if (runs(step, shard, plan.window)) {
       step.apply(shard)
-      writeShardfileFormat(shard.index, step.to)
+      if (step.inPlace !== true) {
+        writeShardfileFormat(shard.index, step.to)
+      }
       plan.onStep?.(step.id, shard)
       ran.push(step)
     }

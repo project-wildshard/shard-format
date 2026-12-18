@@ -6,7 +6,7 @@ import path from 'node:path'
 import { beforeAll, describe, expect, test } from 'vitest'
 
 import { migrateShardfile, validateMigrated } from './format-migrate.ts'
-import { FORMAT_MIGRATIONS, versionBelow } from './format-migrations.ts'
+import { versionBelow } from './format-migrations.ts'
 import { assembleOutputShardfile, parseOutputIndex } from './outputIndex.ts'
 import { preparationSpecOf } from './preparation-spec.ts'
 import { asWrittenIdentity } from './save-revision.ts'
@@ -95,10 +95,13 @@ describe('the migration chain', (): void => {
     )
   })
 
+  // The runner's own behaviour, on no steps: the registry's one repair (HA29, 0.122.3) would write this made-up
+  // product's start post.
   test('twice equals once, and the chain is deterministic', (): void => {
-    const once = migrateShardfile(corpusFiles(), { hash: sha256 })
-    const again = migrateShardfile(corpusFiles(), { hash: sha256 })
-    const twice = migrateShardfile(once.files, { hash: sha256 })
+    const none = { hash: sha256, migrations: [] }
+    const once = migrateShardfile(corpusFiles(), none)
+    const again = migrateShardfile(corpusFiles(), none)
+    const twice = migrateShardfile(once.files, none)
     expect(twice.applied).toEqual([])
     expect(twice.files).toBe(once.files)
     expect(twice.digest).toBe(once.digest)
@@ -150,7 +153,7 @@ describe('the migration chain', (): void => {
     }
     const migrated = migrateShardfile(corpusFiles(LIFTED), {
       hash: sha256,
-      migrations: [...FORMAT_MIGRATIONS, edit],
+      migrations: [edit],
     })
     expect(migrated.applied).toEqual(['test-edit'])
     expect(migrated.to).toBe(SHARDFILE_VERSION)
@@ -217,4 +220,36 @@ describe('requires.engine (FP47b)', (): void => {
       parseOutputIndex({ ...index, formatVersion: '0.1.0.5', requires }),
     ).toThrow('Format 0.1.0.5 carries no requires.engine')
   })
+})
+
+// Format 0.122.3: an in-place repair runs where its `repairs` finds the old shape, on a file at or below its `to`, and
+// leaves the version as it was; where nothing needs it, it does not run.
+test('an in-place repair mends a file below it without moving its version', (): void => {
+  let runs = 0
+  const repair = (needed: boolean): FormatMigration => ({
+    id: needed ? 'test-in-place' : 'test-in-place-idle',
+    to: '0.1.0.6',
+    touches: 'data',
+    affects: [],
+    inPlace: true,
+    repairs: (): boolean => needed,
+    apply: (): void => {
+      runs += 1
+    },
+  })
+  const lifted = corpusFiles(LIFTED)
+  const mended = migrateShardfile(lifted, {
+    hash: sha256,
+    migrations: [repair(true)],
+  })
+  expect([runs, mended.applied, mended.to]).toEqual([
+    1,
+    ['test-in-place'],
+    '0.1.0.5',
+  ])
+  const idle = migrateShardfile(lifted, {
+    hash: sha256,
+    migrations: [repair(false)],
+  })
+  expect([runs, idle.applied, idle.to]).toEqual([1, [], '0.1.0.5'])
 })

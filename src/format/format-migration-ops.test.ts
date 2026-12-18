@@ -27,7 +27,8 @@ type Files = ReadonlyMap<string, Uint8Array>
 type Json = Record<string, unknown>
 
 // ZONE-SNAPSHOTS ZS5 (J507): the made-up CLI product (one terrain tile), as
-// the chain carried it to 0.1.0.5 before 0.122.0 emptied it; no stored zone.
+// the chain carried it to 0.1.0.5 before 0.122.0 emptied it; no stored zone. The tests run their own steps only:
+// the registry's HA29 repair (0.122.3) would also write this product's start post into every copy they compare.
 const CORPUS = new URL('../test/fixtures/cli-fixture-0105/', import.meta.url)
   .pathname
 const CURRENT = '0.1.0.6'
@@ -94,14 +95,14 @@ describe('the chain ops (FE8)', (): void => {
     )
     const half = migrateShardfile(corpusFiles(), {
       hash: sha256,
-      migrations: [...FORMAT_MIGRATIONS, there],
+      migrations: [there],
     })
     expect(
       new TextDecoder().decode(half.files.get('sections/ui/strings.json')),
     ).toContain('"Greetings"')
     const round = migrateShardfile(corpusFiles(), {
       hash: sha256,
-      migrations: [...FORMAT_MIGRATIONS, there, back],
+      migrations: [there, back],
     })
     expect(round.digest).toBe(plain.digest)
     expect(
@@ -154,7 +155,7 @@ describe('the chain ops (FE8)', (): void => {
     ])
     const round = migrateShardfile(corpusFiles(), {
       hash: sha256,
-      migrations: [...FORMAT_MIGRATIONS, step('test-move', ops(away, home))],
+      migrations: [step('test-move', ops(away, home))],
     })
     expect(round.digest).toBe(plain.digest)
   })
@@ -189,10 +190,7 @@ describe('the chain ops (FE8)', (): void => {
   test('a step that touches files leaves the author preparation stale', (): void => {
     const files = migrateShardfile(corpusFiles(), {
       hash: sha256,
-      migrations: [
-        ...FORMAT_MIGRATIONS,
-        step('test-files', noop, { touches: 'files' }),
-      ],
+      migrations: [step('test-files', noop, { touches: 'files' })],
     })
     expect(files.preparation).not.toBe('author')
   })
