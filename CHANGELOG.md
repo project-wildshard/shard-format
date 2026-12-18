@@ -4,6 +4,12 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.122.2 (2026-12-17)
+
+- A patrol stand may carry a `page`: what the `timed.encounters` plan row held (owner, draws, guest, weather, sites, figures).
+- That page may carry `elites`: what the `elite.construct` and `elite.entry` plan rows held.
+- Additive: nothing that admits today is refused. The three plan kinds go in a later minor.
+
 ## v0.122.1 (2026-12-17)
 
 - meshopt-static.mjs and its ./meshoptStatic key are back: the API's Worker bundle aliases to it.
