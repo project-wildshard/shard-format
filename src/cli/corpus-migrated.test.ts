@@ -22,19 +22,11 @@ after((): void => {
 const TRUNCATED = 4096
 
 describe('the corpus judges a refused original through the chain', (): void => {
-  it('counts the copy valid and names the steps that ran', async (): Promise<void> => {
+  it('keeps the stored refusal when the empty chain changes nothing', async (): Promise<void> => {
+    // The chain is empty since 0.122.0: no step runs, so the stored refusal stands
     const packed = await packFolder(FIXTURE, path.join(scratch, 'fixture.tar'))
-    // The fixture is at the floor, 0.1.0.1: the chain moves it to the 0.1.0.2 envelope first, and the copy validates.
-    const verdict = await migratedVerdict(
-      packed.file,
-      true,
-      new Error('as stored'),
-    )
-    assert.equal(verdict.applied[0], 'cp14-format-version')
-    // FP4's repair step drops requires.capabilities and FP33's step requires.sdk, so the copy counts neither.
-    assert.deepEqual(verdict.deprecations, [])
-    assert.ok(verdict.applied.includes('fp4-drop-requires-capabilities'))
-    assert.ok(verdict.applied.includes('fp33-drop-requires-sdk'))
+    const refused = new Error('as stored')
+    await assert.rejects(migratedVerdict(packed.file, true, refused), refused)
   })
 
   it('keeps the stored refusal when the chain cannot run', async (): Promise<void> => {

@@ -4,7 +4,7 @@
  * `ManifestMetadataSchema` at format 0.1.0.6, and its chain step (`fp34-manifest-moved-words`) lifts the start words into
  * their sections and drops the rest: the herd fields became declared rows in the build, which a copy can't redo. */
 
-import { OLD_POINTER } from './format-migration-prune.ts'
+import { OLD_POINTER } from './format-migration-deleted.ts'
 import { compareShardfileVersions } from './version.ts'
 
 /** The registry's row shape (`deprecations.ts`). */
@@ -13,7 +13,7 @@ interface ManifestDeprecation {
   readonly path: string
   readonly since: string
   readonly replacement: string
-  readonly migration: string
+  readonly migration: undefined
   readonly uses: (
     shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
   ) => boolean
@@ -43,7 +43,7 @@ const MANIFEST_MOVED_DEPRECATIONS: readonly ManifestDeprecation[] = MOVED.map(
     path: `sections/ui/level manifest.${word} (ONE-FORMAT OF9b5)`,
     since: '0.1.0.4',
     replacement,
-    migration: 'fp34-manifest-moved-words',
+    migration: undefined,
     uses: (
       shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
     ): boolean => {
@@ -68,7 +68,7 @@ const LEVEL_DEPRECATIONS: readonly ManifestDeprecation[] = [
   path: `sections/ui/level manifest.${word} (and the discovery mount; ONE-FORMAT OF9b2)`,
   since: '0.1.0.4',
   replacement: `look/look's level.${word} (OF9b2)`,
-  migration: 'fp47b-level-look',
+  migration: undefined,
   uses: (
     shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
   ): boolean => {
@@ -136,7 +136,7 @@ const MAP_IMAGE_DEPRECATION: ManifestDeprecation = {
   path: 'sections/ui/level manifest.minimap.image (ONE-FORMAT OF9b3)',
   since: '0.1.0.4',
   replacement: 'look/map (OF9b3)',
-  migration: 'fp34-manifest-moved-words',
+  migration: undefined,
   uses: (
     shard: Readonly<{ sections: ReadonlyMap<string, unknown> }>,
   ): boolean => keptMapImage(manifestOf(shard.sections)).length > NONE,

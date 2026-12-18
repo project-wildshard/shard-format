@@ -191,7 +191,7 @@
   "./shardSchema#ShardfileSchema>2.look.materials": {"type":"optional","expects":"(Object | undefined)","default":{}},
   "./shardSchema#ShardfileSchema>2.look.materials?": {"ref":"./materials#MaterialsSchema"},
   "./shardSchema#ShardfileSchema>2.look.painted": {"type":"exact_optional","expects":"Object"},
-  "./shardSchema#ShardfileSchema>2.look.painted?": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.post.painted?"},
+  "./shardSchema#ShardfileSchema>2.look.painted?": {"ref":"./heldJianDocument#HeldJianDocumentSchema.look.post.painted?"},
   "./shardSchema#ShardfileSchema>2.look.post": {"type":"exact_optional","expects":"Array"},
   "./shardSchema#ShardfileSchema>2.look.post?": {"ref":"./postStack#PostStackSchema"},
   "./shardSchema#ShardfileSchema>2.look.samplers": {"type":"exact_optional","expects":"Object"},

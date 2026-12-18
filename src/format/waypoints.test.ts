@@ -1,11 +1,8 @@
-/* oxlint-disable max-lines-per-function, max-statements, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- HA29 fixtures: made-up posts and saves, compared whole */
-import { readFileSync } from 'node:fs'
+/* oxlint-disable max-lines-per-function, max-statements -- HA29 fixtures: made-up posts and saves, compared whole */
 
 import { parse, safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { deprecationsUsed } from './deprecations.ts'
-import { spawnPosts } from './format-migration-places.ts'
 import { MigrationsSchema } from './migrations.ts'
 import {
   placeRenamesSince,
@@ -14,16 +11,6 @@ import {
   shardWaypointRules,
   WaypointsSchema,
 } from './waypoints.ts'
-
-import type { MigratingShard } from './format-migrations.ts'
-
-const STEP = new URL(
-  '../../corpus/format-steps/ha29-spawn-posts.json',
-  import.meta.url,
-)
-const fixture = JSON.parse(readFileSync(STEP, 'utf8')) as {
-  before: { index: Record<string, unknown>; sections: Record<string, unknown> }
-}
 
 // HOST-AUDIT HA29 (G26, G21): respawn points, checkpoints and travel posts as rows; saves hold them by id.
 const posts = [
@@ -208,53 +195,4 @@ test('HA29: the respawn falls back to the last checkpoint reached, then the star
     },
   ]
   expect(safeParse(MigrationsSchema, twice).success).toBe(false)
-})
-
-test('HA29: the old start and encounter respawns become posts once', (): void => {
-  const shard: MigratingShard = {
-    index: structuredClone(fixture.before.index),
-    sections: new Map(Object.entries(structuredClone(fixture.before.sections))),
-    mounts: new Map(),
-  }
-  const long = {
-    id: 'x'.repeat(121),
-    kind: 'boss',
-    respawn: { at: [0, 0, 0], yaw: 0 },
-  }
-  const spawn = shard.sections.get('world/spawn') as { spawn: { yaw: number } }
-  spawn.spawn.yaw = 361
-  const fights = shard.sections.get('combat/encounters') as {
-    encounters: unknown[]
-  }
-  fights.encounters.push(long)
-  expect(spawnPosts.repairs?.(shard)).toBe(true)
-  spawnPosts.apply(shard)
-  expect(spawnPosts.repairs?.(shard)).toBe(false)
-  expect(
-    safeParse(WaypointsSchema, shard.sections.get('world/waypoints')).success,
-  ).toBe(true)
-  expect(shard.sections.has('world/spawn')).toBe(true)
-  const turned = shard.sections.get('world/waypoints') as {
-    posts: { yaw?: number }[]
-  }
-  // An old yaw of any size keeps its facing, folded into one turn.
-  expect(turned.posts[0]?.yaw).toBeCloseTo(361 - 2 * Math.PI * 57, 12)
-  const written = shard.sections.get('world/waypoints') as {
-    posts: { id: string }[]
-  }
-  // The over-long encounter's post stays behind; the start and the boss move.
-  expect(written.posts.map((post: { id: string }): string => post.id)).toEqual([
-    'start',
-    'sample.boss.respawn',
-  ])
-  // HA29 D: every encounter row loses its `respawn`, the refused one's too, so nothing names the deleted field
-  expect(
-    fights.encounters.some((row: unknown): boolean =>
-      JSON.stringify(row).includes('"respawn"'),
-    ),
-  ).toBe(false)
-  const used = deprecationsUsed({ index: {}, sections: shard.sections })
-  expect(used.map((row: { id: string }): string => row.id)).not.toContain(
-    'combat.encounter-respawn',
-  )
 })

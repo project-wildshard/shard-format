@@ -1,38 +1,17 @@
-/* oxlint-disable unicorn/consistent-function-scoping, max-lines, max-lines-per-function, max-statements, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- HA11 fixtures: made-up JSON, compared whole */
-import { readFileSync } from 'node:fs'
+/* oxlint-disable unicorn/consistent-function-scoping, max-lines, max-lines-per-function, max-statements, typescript/prefer-readonly-parameter-types -- HA11 fixtures: made-up JSON, compared whole */
 
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { deprecationsUsed } from './deprecations.ts'
-import { modelLibrary } from './format-migration-models.ts'
 import {
   ModelLibrarySchema,
   ModelRowSchema,
   modelLibraryRules,
 } from './model-library.ts'
 
-import type { MigratingShard } from './format-migrations.ts'
 import type { ModelRow } from './model-library.ts'
 
 type Json = Record<string, unknown>
-
-const STEP = new URL(
-  '../../corpus/format-steps/ha11-model-library.json',
-  import.meta.url,
-)
-const fixture = JSON.parse(readFileSync(STEP, 'utf8')) as {
-  before: { index: Json; sections: Json }
-  after: { index: Json; sections: Json }
-}
-
-function shardOf(sections: Json, index: Json): MigratingShard {
-  return {
-    index: structuredClone(index),
-    sections: new Map(Object.entries(structuredClone(sections))),
-    mounts: new Map(),
-  }
-}
 
 const TOWER: ModelRow = {
   id: 'watch-tower',
@@ -300,157 +279,6 @@ test('a model names declared materials, and its graph reads only declared channe
     modelLibraryRules(new Map([['models/library', { models: 'x' }]]), {}),
   ).toEqual(['models/library parses'])
   expect(modelLibraryRules(undefined, {})).toEqual([])
-})
-
-test('ha11-model-library fills the library from a book once, with its index row', (): void => {
-  const shard = shardOf(fixture.before.sections, fixture.before.index)
-  expect(modelLibrary.repairs?.(shard)).toBe(true)
-  modelLibrary.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toEqual(fixture.after.sections)
-  expect(shard.index).toEqual(fixture.after.index)
-  expect(modelLibrary.repairs?.(shard)).toBe(false)
-  expect(
-    safeParse(ModelLibrarySchema, shard.sections.get('models/library')).success,
-  ).toBe(true)
-  const used = deprecationsUsed({ index: {}, sections: shard.sections }).map(
-    (row: Readonly<{ id: string }>): string => row.id,
-  )
-  expect(used).toContain('models.island-library')
-})
-
-test('ha11-model-library writes nothing from baked draws, and never over a library', (): void => {
-  const baked = shardOf(
-    {
-      'models/island-library': {
-        id: 'b',
-        draws: [{ slot: 'rock', channels: [], file: 'r.bin', baked: {} }],
-        groups: 'g',
-        figures: 'f',
-        collections: {},
-      },
-    },
-    { sections: [] },
-  )
-  expect(modelLibrary.repairs?.(baked)).toBe(false)
-  modelLibrary.apply(baked)
-  expect(baked.sections.has('models/library')).toBe(false)
-  const authored = shardOf(
-    { ...fixture.before.sections, 'models/library': { models: [] } },
-    fixture.before.index,
-  )
-  expect(modelLibrary.repairs?.(authored)).toBe(false)
-  const odd = shardOf(
-    {
-      'models/island-library': {
-        draws: [
-          { slot: '9lives', file: 'a.glb' },
-          { slot: 7, file: 'b.glb' },
-        ],
-      },
-    },
-    { sections: [] },
-  )
-  expect(modelLibrary.repairs?.(odd)).toBe(false)
-  const used = deprecationsUsed({
-    index: { files: [{ name: 'models/gear-book.json' }] },
-    sections: new Map<string, unknown>([['collections/displays', {}]]),
-  }).map((row: Readonly<{ id: string }>): string => row.id)
-  expect(used).toContain('models.book-files')
-  expect(used).toContain('models.collection-displays')
-})
-
-test('Codex HA11 r1: slots that make one id get their own, an odd draw is left alone, and the bytes cap holds', (): void => {
-  const shard = shardOf(
-    {
-      'models/island-library': {
-        draws: [
-          { slot: 'crate', file: 'a.glb' },
-          { slot: 'Crate', file: 'b.glb' },
-          { slot: 'crate-2', file: 'c.glb' },
-          { slot: 'odd', file: 'has space.glb' },
-          { slot: 'barrel', file: 'd.glb' },
-        ],
-      },
-    },
-    { sections: [] },
-  )
-  modelLibrary.apply(shard)
-  expect(shard.sections.get('models/library')).toEqual({
-    models: [
-      { id: 'crate', file: 'a.glb' },
-      { id: 'crate-2', file: 'b.glb' },
-      { id: 'crate-2-2', file: 'c.glb' },
-      { id: 'barrel', file: 'd.glb' },
-    ],
-  })
-  const huge = shardOf(
-    {
-      'models/island-library': { draws: [{ slot: 'crate', file: 'a.glb' }] },
-      filler: { text: 'x'.repeat(1_999_990) },
-    },
-    { sections: [] },
-  )
-  expect(modelLibrary.repairs?.(huge)).toBe(false)
-})
-
-test('Codex HA11 r2: impostor grids, cards without channels, own surface materials, long ids', (): void => {
-  const far = (extra: Json): boolean =>
-    safeParse(ModelRowSchema, {
-      ...TOWER,
-      far: {
-        kind: 'impostor',
-        from: 500,
-        file: 'a.ktx2',
-        frames: 16,
-        size: [1, 1],
-        ...extra,
-      },
-    }).success
-  expect(far({ views: 'hemisphere', grid: [4, 4] })).toBe(true)
-  expect(far({ views: 'hemisphere', grid: [8, 4] })).toBe(false)
-  expect(far({ views: 'ring', grid: [8, 2] })).toBe(false)
-  expect(far({ views: 'ring' })).toBe(false)
-  const card = {
-    id: 'leaf',
-    card: { material: 'leaf', size: [1, 1], facing: 'camera' },
-  }
-  expect(
-    safeParse(ModelRowSchema, {
-      ...card,
-      channels: [{ name: 'aTint', size: 3 }],
-    }).success,
-  ).toBe(false)
-  const sections = new Map<string, unknown>([
-    [
-      'models/library',
-      { models: [card, { id: 'x', file: 'x.glb', material: 'constructor' }] },
-    ],
-  ])
-  expect(
-    modelLibraryRules(sections, {
-      leaf: { family: 'graph', graph: { kind: 'fog', nodes: {} } },
-    }),
-  ).toEqual([
-    'models/library leaf: material leaf is a fog graph, not a surface material',
-    'models/library x: material constructor is not in look.materials',
-  ])
-  const long = 'a'.repeat(128)
-  const shard = shardOf(
-    {
-      'models/island-library': {
-        draws: [
-          { slot: long, file: 'a.glb' },
-          { slot: long, file: 'b.glb' },
-        ],
-      },
-    },
-    { sections: [] },
-  )
-  modelLibrary.apply(shard)
-  const ids = (
-    shard.sections.get('models/library') as { models: { id: string }[] }
-  ).models.map((row: Readonly<{ id: string }>): string => row.id)
-  expect(ids).toEqual([long, `${'a'.repeat(126)}-2`])
 })
 
 test('Codex HA11 r3: variant maps keep every key, refuse lists, and no slot reads as bounds', (): void => {

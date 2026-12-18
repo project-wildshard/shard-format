@@ -138,7 +138,7 @@ function versionProblems(
   }
   if (!input.fixture) {
     problems.push(
-      `corpus/format-versions/${input.version}/ needs a fixture (CP1's test:chain reads it)`,
+      `corpus/format-versions/${input.version}/ needs a fixture (CP1)`,
     )
   }
   return problems

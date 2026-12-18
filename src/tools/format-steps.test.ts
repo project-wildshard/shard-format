@@ -1,5 +1,6 @@
 // oxlint-disable typescript/prefer-readonly-parameter-types -- a chain step edits the shard it is handed, in place
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -89,7 +90,8 @@ if (process.argv.includes(WRITE_FLAG)) {
   }
 } else {
   test('every chain step has a made-up fixture, and every fixture a step', async (): Promise<void> => {
-    const files = await readdir(STEPS)
+    // The chain is empty since 0.122.0, and with it the folder
+    const files = existsSync(STEPS) ? await readdir(STEPS) : []
     const named = files.map((file: string): string =>
       file.slice(0, -SUFFIX.length),
     )

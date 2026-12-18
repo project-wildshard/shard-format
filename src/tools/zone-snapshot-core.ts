@@ -42,7 +42,7 @@ const HASH = /['"][0-9a-f]{64}['"]/u
 const MADE_UP = 'src/test/fixtures/'
 const EXPORT_PIN = /^corpus\/exports\/[^/]+\.pin\.json$/u
 /** Chain fixtures and goldens may not name a real old file. */
-const CHAIN_FILE = /^corpus\/(?:format-versions\/|format-goldens\.json$)/u
+const CHAIN_FOLDER = 'corpus/format-versions/'
 const CHAIN_SNAPSHOT = /"pin"\s*:|chainOf|corpus\/legacy/u
 const KNOWN_FAILURES = 'corpus/known-failures.json'
 
@@ -107,7 +107,7 @@ function pinned(text: string): boolean {
 function textOffences(file: string, text: string): readonly string[] {
   return [
     ...(pinned(text) && !EXPORT_PIN.test(file) ? [`pin-record ${file}`] : []),
-    ...(CHAIN_FILE.test(file) && CHAIN_SNAPSHOT.test(text)
+    ...(file.startsWith(CHAIN_FOLDER) && CHAIN_SNAPSHOT.test(text)
       ? [`chain-snapshot ${file}`]
       : []),
   ]

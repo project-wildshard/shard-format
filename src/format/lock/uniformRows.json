@@ -1,4 +1,0 @@
-{
-  "./uniformRows#UniformRowSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.vm{v}"},
-  "./uniformRows#UniformRowsSchema": {"ref":"./heldGrappleDocument#HeldGrappleDocumentSchema.look.vm"}
-}

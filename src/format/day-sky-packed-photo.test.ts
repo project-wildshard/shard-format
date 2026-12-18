@@ -4,20 +4,18 @@ import { readFileSync } from 'node:fs'
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { daySky } from './format-migration-day.ts'
+import { dayRows, lookDayRow } from './keyed-sky-day.ts'
 import { RowsSchema } from './rows.ts'
 import { assertStandaloneArt } from './standalone-art.ts'
 
 import type { CookMount } from './cook-data.ts'
+import type { MigratingShard } from './format-migrations.ts'
 
 // HOST-AUDIT HA6 (G2): a packed photo (its texels and horizon given, `file` its packed key) needs no unpacked image. A
 // shard that ships only its packed keys writes its row without `image` and `gain`: admitted, and the art check names
 // nothing for it to mount. The keyed look's repair names the unpacked pair from the look's `keyFiles`, which the art
 // check asks the shard to ship.
-const STEP = new URL(
-  '../../corpus/format-steps/ha6-day-sky.json',
-  import.meta.url,
-)
+const STEP = new URL('fixtures/step-ha6-day-sky.json', import.meta.url)
 const fixture = JSON.parse(readFileSync(STEP, 'utf8')) as {
   before: { sections: Record<string, unknown> }
 }
@@ -35,6 +33,17 @@ interface FixedRow {
   readonly sky: {
     readonly dome: { readonly photos: readonly Readonly<Photo>[] }
   }
+}
+
+/** The keyed sky reading's two halves, as the chain's HA6 steps ran them before 0.122.0. */
+const daySky = {
+  // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- the step edits the shard in place
+  apply: (shard: MigratingShard): void => {
+    const row = lookDayRow(shard)
+    if (row !== undefined) {
+      dayRows(shard)?.push(row)
+    }
+  },
 }
 
 function repairedRow(): Row {

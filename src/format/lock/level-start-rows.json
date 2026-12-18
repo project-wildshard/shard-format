@@ -1,4 +1,0 @@
-{
-  "./level-start-rows#LevelAudioSchema": {"ref":"./audio#AudioDataSchema.level?"},
-  "./level-start-rows#LevelLoadoutSchema": {"ref":"./items#ItemsSchema>2.loadout.level?"}
-}

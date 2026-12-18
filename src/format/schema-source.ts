@@ -34,7 +34,7 @@ interface SchemaSourceDeprecation {
   readonly path: string
   readonly since: string
   readonly replacement: string
-  readonly migration: string
+  readonly migration: undefined
   readonly uses: (shard: Readonly<{ index: unknown }>) => boolean
 }
 
@@ -50,7 +50,7 @@ const SCHEMA_SOURCE_DEPRECATION: SchemaSourceDeprecation = {
   since: '0.1.0.4',
   replacement:
     'the current defining module, e.g. @wildshard/format/directorDocument#DirectorDocumentSchema',
-  migration: 'fp10-schema-source',
+  migration: undefined,
   uses: (shard: Readonly<{ index: unknown }>): boolean => {
     const files = field(shard.index, 'files')
     return (

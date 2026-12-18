@@ -1,11 +1,10 @@
-/* oxlint-disable max-statements, id-length, import/max-dependencies, typescript/no-unsafe-return, unicorn/consistent-function-scoping, max-lines, max-lines-per-function, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, typescript/no-unsafe-member-access, typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-argument, unicorn/no-null -- HA28 fixtures: made-up ui rows edited as plain JSON and compared whole, across every HA28 module; a null row is what a broken file holds */
+/* oxlint-disable max-statements, id-length, typescript/no-unsafe-return, unicorn/consistent-function-scoping, max-lines, max-lines-per-function, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, typescript/no-unsafe-member-access, typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-call -- HA28 fixtures: made-up ui rows edited as plain JSON and compared whole, across every HA28 module; a null row is what a broken file holds */
 import { readFileSync } from 'node:fs'
 
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
 import { deprecationsUsed } from './deprecations.ts'
-import { hudRowsStep } from './format-migration-hud.ts'
 import { InputActionSchema, inputActionOwned } from './inputDeclarations.ts'
 import { CatalogueIconSchema } from './items.ts'
 import { namedFormatJsonSchema } from './json-schema.ts'
@@ -19,29 +18,19 @@ import {
 } from './ui-widgets.ts'
 import { UiSchema, uiRules } from './ui.ts'
 
-import type { MigratingShard } from './format-migrations.ts'
-
 // HOST-AUDIT HA28 (G25): the HUD and UI as ui/ui rows, and the two steps that move today's words to them.
 type Json = any
 interface Fixture {
   before: { index: Record<string, unknown>; sections: Record<string, unknown> }
   after: { index: Record<string, unknown>; sections: Record<string, unknown> }
 }
-function fixtureOf(id: string, folder = 'format-steps'): Fixture {
-  const url = new URL(`../../corpus/${folder}/${id}.json`, import.meta.url)
-  return JSON.parse(readFileSync(url, 'utf8')) as Fixture
-}
-const HUD = fixtureOf('ha28-hud-rows')
+const HUD = JSON.parse(
+  readFileSync(
+    new URL('fixtures/step-ha28-hud-rows.json', import.meta.url),
+    'utf8',
+  ),
+) as Fixture
 // The rename waits outside the chain until engine binds the new names
-
-function migrating(fixture: Readonly<Fixture['before']>): MigratingShard {
-  const copy = structuredClone(fixture)
-  return {
-    index: copy.index,
-    sections: new Map(Object.entries(copy.sections)),
-    mounts: new Map(),
-  }
-}
 
 const STATE = {
   shared: [
@@ -361,118 +350,6 @@ test('the generic actions are core input actions, the old names gone', (): void 
   expect(safeParse(InputActionSchema, 'hover').success).toBe(false)
 })
 
-test('ha28-hud-rows writes the day readout and the tabs, admitted, once', (): void => {
-  const shard = migrating(HUD.before)
-  expect(hudRowsStep.repairs?.(shard)).toBe(true)
-  hudRowsStep.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(HUD.after.sections)
-  expect(hudRowsStep.repairs?.(shard)).toBe(false)
-  const again = structuredClone(Object.fromEntries(shard.sections))
-  hudRowsStep.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(again)
-  // The manifest keeps both words until the delete step.
-  expect((shard.sections.get('ui/level') as Json).manifest.hud).toStrictEqual({
-    dayBadge: true,
-  })
-})
-
-test('ha28-hud-rows adds ui/ui to a file without one, and skips what it cannot say', (): void => {
-  const before = structuredClone(HUD.before) as Json
-  delete before.sections['ui/ui']
-  before.index.sections = before.index.sections.filter(
-    (row: Json): boolean => row.name !== 'ui/ui',
-  )
-  const shard = migrating(before)
-  hudRowsStep.apply(shard)
-  expect(
-    (shard.sections.get('ui/ui') as Json).widgets.map(
-      (row: Json): string => row.id,
-    ),
-  ).toStrictEqual([
-    'hud.day',
-    'tab.map',
-    'tab.gear',
-    'tab.finds',
-    'tab.pack',
-    'tab.feats',
-  ])
-  expect(
-    (shard.index as Json).sections.some(
-      (row: Json): boolean => row.name === 'ui/ui',
-    ),
-  ).toBe(true)
-
-  const odd = structuredClone(HUD.before) as Json
-  odd.sections['ui/level'].manifest.bag.tabs = [
-    'map',
-    'map',
-    'trophies',
-    'inventory',
-    'achievements',
-  ]
-  odd.sections['ui/level'].manifest.hud = { dayBadge: false }
-  odd.sections['ui/ui'].ui[0].id = 'tab.map'
-  const skipped = migrating(odd)
-  hudRowsStep.apply(skipped)
-  expect(
-    (skipped.sections.get('ui/ui') as Json).widgets.map(
-      (row: Json): string => row.id,
-    ),
-  ).toStrictEqual(['tab.gear', 'tab.finds', 'tab.pack', 'tab.feats'])
-  expect(hudRowsStep.repairs?.(skipped)).toBe(false)
-  const broken = migrating({
-    index: {},
-    sections: {
-      'ui/level': { manifest: { hud: 7, bag: { tabs: [null] } } },
-      'ui/ui': null,
-    },
-  })
-  expect((): void => {
-    hudRowsStep.apply(broken)
-  }).not.toThrow()
-})
-
-test('ha28-hud-rows revision 2: every tab the fixed bag draws, whatever bag.tabs names', (): void => {
-  // A grid page boots a shell manifest without `bag`: its fixed bag drew every tab its data filled, `bag.tabs` or not
-  // (a two-tab manifest's bag still drew the pack). Revision 1's rows named only the listed tabs and lost the pack.
-  const two = structuredClone(HUD.before) as Json
-  two.sections['ui/level'].manifest.bag = {
-    tabs: ['map', 'gear'],
-    pack: { slots: 0 },
-  }
-  const fresh = migrating(two)
-  hudRowsStep.apply(fresh)
-  const ids = (shard: MigratingShard): string[] =>
-    (shard.sections.get('ui/ui') as Json).widgets
-      .filter((row: Json): boolean => row.kind === 'tab')
-      .map((row: Json): string => `${row.id}@${String(row.order)}`)
-  expect(ids(fresh)).toStrictEqual([
-    'tab.map@0',
-    'tab.gear@10',
-    'tab.finds@20',
-    'tab.pack@30',
-    'tab.feats@40',
-  ])
-  // A copy revision 1 repaired (the map and gear rows) is queued again and gains the rest, after its own rows.
-  const once = structuredClone(two)
-  once.sections['ui/ui'].widgets = [
-    { kind: 'tab', id: 'tab.map', panel: 'map', order: 0 },
-    { kind: 'tab', id: 'tab.gear', panel: 'gear', order: 10 },
-  ]
-  const old = migrating(once)
-  expect(hudRowsStep.repairs?.(old)).toBe(true)
-  hudRowsStep.apply(old)
-  expect(ids(old)).toStrictEqual([
-    'tab.map@0',
-    'tab.gear@10',
-    'tab.finds@20',
-    'tab.pack@30',
-    'tab.feats@40',
-  ])
-  expect(hudRowsStep.repairs?.(old)).toBe(false)
-  expect(hudRowsStep.revision).toBe(2)
-})
-
 test('the replaced words are counted as deprecated', (): void => {
   const used = (
     sections: Record<string, unknown>,
@@ -662,108 +539,6 @@ test('the fixed icon names are deprecated; inline icon markup is not one of them
     }).map((row: Json): string => row.id)
   expect(used('coconut')).toContain('items.icon-names')
   expect(used('<svg viewBox="0 0 24 24"/>')).not.toContain('items.icon-names')
-})
-
-test('legacy bag tabs become every engine tab in its order; a banner names a strings key; panel text keeps its words', (): void => {
-  const shard = migrating(HUD.before)
-  ;(shard.sections.get('ui/level') as Json).manifest.bag.tabs = [
-    'inventory',
-    'finds',
-    'shop',
-  ]
-  ;(shard.sections.get('ui/level') as Json).manifest.hud = {}
-  hudRowsStep.apply(shard)
-  expect(
-    (shard.sections.get('ui/ui') as Json).widgets.map(
-      (row: Json): [string, number] => [row.panel, row.order],
-    ),
-  ).toStrictEqual([
-    ['map', 0],
-    ['gear', 10],
-    ['finds', 20],
-    ['pack', 30],
-    ['feats', 40],
-  ])
-  expect(
-    admits([
-      { kind: 'banner', id: 'area.banner', moment: 'area', text: 'not a key!' },
-    ]),
-  ).toBe(false)
-  const panel = {
-    kind: 'panel',
-    id: 'p',
-    panel: {
-      frame: {
-        tag: 'div',
-        text: { lookup: { action: 'hover' }, key: 'action', fallback: '' },
-      },
-      lifetime: 'open',
-    },
-  }
-  expect(admits([panel])).toBe(true)
-})
-
-test('the bag fill writes an empty pack too, adds beside an authored tab, and lands the day alone when the tabs burst', (): void => {
-  const empty = migrating(HUD.before)
-  const level = (shard: Json): Json => shard.sections.get('ui/level').manifest
-  level(empty).bag = { tabs: ['pack'], pack: { slots: 0 } }
-  level(empty).hud = {}
-  hudRowsStep.apply(empty)
-  expect(
-    (empty.sections.get('ui/ui') as Json).widgets.map(
-      (row: Json): string => row.panel,
-    ),
-  ).toStrictEqual(['map', 'gear', 'finds', 'pack', 'feats'])
-
-  const authored = migrating(HUD.before)
-  level(authored).bag = { tabs: ['pack'], pack: { slots: 7 } }
-  level(authored).hud = {}
-  ;(authored.sections.get('ui/ui') as Json).widgets = [
-    {
-      kind: 'panel',
-      id: 'board',
-      panel: { frame: { tag: 'div' }, lifetime: 'open' },
-    },
-    { kind: 'tab', id: 'tab.board', panel: 'board', order: 50 },
-  ]
-  hudRowsStep.apply(authored)
-  expect(
-    (authored.sections.get('ui/ui') as Json).widgets.map(
-      (row: Json): string => row.id,
-    ),
-  ).toStrictEqual([
-    'board',
-    'tab.board',
-    'tab.map',
-    'tab.gear',
-    'tab.finds',
-    'tab.pack',
-    'tab.feats',
-  ])
-
-  const full = migrating(HUD.before)
-  level(full).bag = { tabs: [], pack: { slots: 1 } }
-  ;(full.sections.get('ui/ui') as Json).widgets = Array.from(
-    { length: 255 },
-    (_: unknown, n: number): Json => ({
-      kind: 'readout',
-      id: `r.${n}`,
-      slot: 'feed',
-      value: { read: 'clock.hour' },
-      format: 'number',
-    }),
-  )
-  hudRowsStep.apply(full)
-  const { widgets } = full.sections.get('ui/ui') as Json
-  expect(widgets).toHaveLength(256)
-  expect(widgets.at(-1).id).toBe('hud.day')
-
-  expect(
-    admits([{ kind: 'banner', id: 'b', moment: 'area', text: 'constructor' }]),
-  ).toBe(false)
-  expect(
-    admits([{ kind: 'slotbar', id: 'quick', slots: ['a'.repeat(100)] }]),
-  ).toBe(true)
 })
 
 test('a panel may read the quest book and draw icons', (): void => {

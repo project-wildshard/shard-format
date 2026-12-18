@@ -21,14 +21,14 @@ import { prepareAssetDecoders } from './shardfile-assets.ts'
 
 import type { FormatMigration, MigratingShard } from './format-migrations.ts'
 
-// SHARD-COMPAT FE8: the chain's ops and its registry check, on the made-up CLI product (format `0.1`, unprepared).
+// SHARD-COMPAT FE8: the chain's ops and its registry check, on the made-up CLI product (lifted to 0.1.0.5, unprepared).
 
 type Files = ReadonlyMap<string, Uint8Array>
 type Json = Record<string, unknown>
 
-// ZONE-SNAPSHOTS ZS5 (J507): the made-up CLI product (format 0.1, one terrain
-// tile) is the old original this chain carries forward; no stored zone.
-const CORPUS = new URL('../test/fixtures/cli-fixture/', import.meta.url)
+// ZONE-SNAPSHOTS ZS5 (J507): the made-up CLI product (one terrain tile), as
+// the chain carried it to 0.1.0.5 before 0.122.0 emptied it; no stored zone.
+const CORPUS = new URL('../test/fixtures/cli-fixture-0105/', import.meta.url)
   .pathname
 const CURRENT = '0.1.0.6'
 
@@ -75,7 +75,15 @@ beforeAll(async (): Promise<void> => {
 
 describe('the chain ops (FE8)', (): void => {
   test('renameKind round-trips to the same bytes, and the copy validates', (): void => {
-    const plain = migrateShardfile(corpusFiles(), { hash: sha256 })
+    // The chain is empty (0.122.0): one step that edits nothing lifts the 0.1.0.5 fixture to the current format
+    const plain = migrateShardfile(corpusFiles(), {
+      hash: sha256,
+      migrations: [
+        step('test-lift', (): void => {
+          // Edits nothing: the runner writes the version
+        }),
+      ],
+    })
     const there = step(
       'test-hello-greeting',
       renameKind({ from: 'Hello', to: 'Greetings', keys: ['hello'] }),
@@ -103,7 +111,15 @@ describe('the chain ops (FE8)', (): void => {
   })
 
   test('moveSection moves payload, row and path together and back again', (): void => {
-    const plain = migrateShardfile(corpusFiles(), { hash: sha256 })
+    // The chain is empty (0.122.0): one step that edits nothing lifts the 0.1.0.5 fixture to the current format
+    const plain = migrateShardfile(corpusFiles(), {
+      hash: sha256,
+      migrations: [
+        step('test-lift', (): void => {
+          // Edits nothing: the runner writes the version
+        }),
+      ],
+    })
     const away = moveSection({
       from: 'actors/crowds',
       to: 'actors/crowd',

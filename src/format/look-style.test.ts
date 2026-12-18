@@ -9,14 +9,12 @@ import {
   deletedFieldsIn,
   mendDeletedFields,
 } from './format-migration-deleted.ts'
-import { lookStyle } from './format-migration-style.ts'
 import { GRAPH_STYLE_OPS } from './graph-style-ops.ts'
 import {
   LookStyleSchema,
   lookStyleFileRules,
   WorldFieldsSchema,
   lookStyleRules,
-  styleSourceOf,
 } from './look-style.ts'
 import { GRAPH_OPS, validateGraph } from './materialGraph.ts'
 
@@ -25,10 +23,7 @@ import type { LookStyle, WorldField } from './look-style.ts'
 
 type Json = Record<string, unknown>
 
-const STEP = new URL(
-  '../../corpus/format-steps/ha7-look-style.json',
-  import.meta.url,
-)
+const STEP = new URL('fixtures/step-ha7-look-style.json', import.meta.url)
 const fixture = JSON.parse(readFileSync(STEP, 'utf8')) as {
   before: { sections: Json }
   after: { sections: Json }
@@ -357,112 +352,6 @@ test('the style rules check names across the look', (): void => {
   ).toEqual(['look.style.lighting: none names no graph of look.materials'])
 })
 
-test('ha7-look-style fills the style from a toon look and repairs once', (): void => {
-  const shard = shardOf(fixture.before.sections)
-  expect(lookStyle.repairs?.(shard)).toBe(true)
-  lookStyle.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toEqual(fixture.after.sections)
-  expect(lookStyle.repairs?.(shard)).toBe(false)
-  const { look } = shard.sections.get('look/look') as {
-    look: { style: unknown }
-  }
-  const decoded = safeParse(LookStyleSchema, look.style)
-  expect(decoded.success).toBe(true)
-  // Codex HA7 r1: a two-item tuple must not match (and strip) a colour's third value.
-  expect(decoded.output).toEqual(look.style)
-  expect(
-    deprecationsUsed({ index: {}, sections: shard.sections }).map(
-      (row: Readonly<{ id: string }>): string => row.id,
-    ),
-  ).toContain('look.toon-lighting')
-})
-
-test('ha7-look-style reads a painted light and a painterly page, and never overwrites a style', (): void => {
-  const base = fixture.before.sections['look/look']
-  const painted = shardOf({
-    'look/look': base,
-    'look/painted': {
-      look: {
-        light: {
-          bounce: [0.2, 0.1, 0.05],
-          bounceLift: 0.3,
-          rim: [1, 0.9, 0.7],
-          floor: [0.1, 0.1, 0.12],
-          prefix: 'p',
-          optOut: 'o',
-          rimBack: [0.2, 0.9],
-        },
-      },
-    },
-  })
-  lookStyle.apply(painted)
-  expect(
-    (painted.sections.get('look/look') as { look: { style: unknown } }).look
-      .style,
-  ).toEqual({
-    lighting: {
-      preset: 'painted',
-      params: {
-        bounce: [0.2, 0.1, 0.05],
-        bounceLift: 0.3,
-        rim: [1, 0.9, 0.7],
-        floor: [0.1, 0.1, 0.12],
-        rimBack: [0.2, 0.9],
-      },
-    },
-  })
-  const painterly = shardOf({
-    'look/look': base,
-    'client/plan': {
-      version: 1,
-      features: [
-        {
-          kind: 'look.painterly',
-          shadeTint: [0.1, 0.14, 0.3],
-          rimColor: [1.4, 1.2, 0.9],
-          wind: { x: 1, z: 0, strength: 1 },
-        },
-      ],
-    },
-  })
-  lookStyle.apply(painterly)
-  expect(
-    (painterly.sections.get('look/look') as { look: { style: unknown } }).look
-      .style,
-  ).toEqual({
-    lighting: {
-      preset: 'painterly',
-      params: { shade: [0.1, 0.14, 0.3], rim: [1.4, 1.2, 0.9] },
-    },
-  })
-  const authored = shardOf({
-    ...fixture.before.sections,
-    'look/look': {
-      look: {
-        ...((base as Json)['look'] as Json),
-        style: { lighting: { preset: 'pbr' } },
-      },
-    },
-  })
-  expect(lookStyle.repairs?.(authored)).toBe(false)
-  lookStyle.apply(authored)
-  expect(
-    (authored.sections.get('look/look') as { look: { style: unknown } }).look
-      .style,
-  ).toEqual({ lighting: { preset: 'pbr' } })
-  const bare = shardOf({ 'look/look': base })
-  expect(lookStyle.repairs?.(bare)).toBe(false)
-  const noParams = shardOf({
-    'look/look': base,
-    'look/toon': { lighting: { initial: {} } },
-  })
-  lookStyle.apply(noParams)
-  expect(
-    (noParams.sections.get('look/look') as { look: { style: unknown } }).look
-      .style,
-  ).toEqual({ lighting: { preset: 'toon' } })
-})
-
 test('the old post-graph file and the colour functions are deleted fields now (ha7-3, ha7-4)', (): void => {
   const used = deprecationsUsed({
     index: { files: [{ name: 'look/post.json' }] },
@@ -584,101 +473,6 @@ test('Codex HA7 r1: an unreadable packed graph is left to the graph file rules',
       },
     ),
   ).toEqual([])
-})
-
-test('Codex HA7 r2: legacy extras, lighting params, the post cap, the active day and baked files', (): void => {
-  const sections = structuredClone(fixture.before.sections)
-  const toon = sections['look/toon'] as { lighting: { initial: Json } }
-  toon.lighting.initial['uToonLift'] = [0.1, 0.12, 0.2, 9]
-  const shard = shardOf(sections)
-  lookStyle.apply(shard)
-  const { look } = shard.sections.get('look/look') as {
-    look: { style: { lighting: { params: Json } } }
-  }
-  expect(look.style.lighting.params['lift']).toEqual([0.1, 0.12, 0.2])
-
-  const rules = (style: unknown, extra: Json = {}): string[] =>
-    lookStyleRules({
-      look: { style: style as LookStyle, materials: {}, ...extra },
-      namedKeys: ['storm'],
-      stateFields: [],
-      files: ['e'.repeat(64)],
-    })
-  expect(
-    rules({
-      lighting: { preset: 'toon', params: { lift: [0, 0, 0], glow: 1 } },
-      over: [{ key: 'storm', params: { night: 0.2, bounce: 1 } }],
-    }),
-  ).toEqual([
-    'look.style.lighting: glow is not a param the lighting takes',
-    'look.style.over storm: bounce is not a param the lighting takes',
-  ])
-  expect(
-    rules(
-      { lighting: { preset: 'pbr' } },
-      { fields: [{ ...FIELD, source: 'bake', file: 'f'.repeat(64) }] },
-    ),
-  ).toEqual([`look.fields ${FIELD.id}: its baked file is not a files row`])
-
-  const capped = {
-    lighting: { preset: 'pbr' },
-    costs: { postPasses: { phone: 0, desktop: 1 } },
-  }
-  expect(
-    safeParse(LookStyleSchema, {
-      ...capped,
-      chain: [{ pass: 'graph', post: 0 }],
-    }).success,
-  ).toBe(false)
-  expect(
-    safeParse(LookStyleSchema, {
-      ...capped,
-      chain: [{ pass: 'graph', post: 0, tiers: ['desktop'] }],
-    }).success,
-  ).toBe(true)
-
-  const source = styleSourceOf(
-    {
-      look: { materials: {} },
-      rows: {
-        days: [
-          { sky: { named: [{ id: 'storm' }] } },
-          { sky: { named: [{ id: 'other' }] } },
-        ],
-      },
-      files: [{ hash: 'e'.repeat(64) }],
-    },
-    [],
-  )
-  expect(source.namedKeys).toEqual(['storm'])
-  expect(source.files).toEqual(['e'.repeat(64)])
-})
-
-test('Codex HA7 r3: an old pair keeps two items, numbers or not past them', (): void => {
-  const painted = shardOf({
-    'look/look': fixture.before.sections['look/look'],
-    'look/painted': {
-      look: {
-        light: {
-          bounce: [0.2, 0.1, 0.05],
-          bounceLift: 0.3,
-          rim: [1, 0.9, 0.7, 5],
-          floor: [0.1, 0.1, 0.12],
-          prefix: 'p',
-          optOut: 'o',
-          rimBack: [0.2, 0.9, 7],
-          rimSide: [0.1, 0.3, 'x'],
-        },
-      },
-    },
-  })
-  lookStyle.apply(painted)
-  const { look } = painted.sections.get('look/look') as {
-    look: { style: { lighting: { params: Json } } }
-  }
-  expect(look.style.lighting.params['rim']).toEqual([1, 0.9, 0.7])
-  expect(look.style.lighting.params['rimBack']).toEqual([0.2, 0.9])
-  expect(look.style.lighting.params['rimSide']).toEqual([0.1, 0.3])
 })
 
 test('HA7 delete: a copy with the painterly page row gets its style, and the row leaves both plans', (): void => {

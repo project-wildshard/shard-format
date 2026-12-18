@@ -4,6 +4,10 @@
 import { SHARDFILE_ADMISSION_LIMITS } from './admissionLimits.ts'
 import { isPreparedCook } from './cook-preparation.ts'
 import {
+  declaredShardfileFormat,
+  writeShardfileFormat,
+} from './declared-format.ts'
+import {
   INDEX,
   RECEIPT,
   listedRows,
@@ -11,10 +15,6 @@ import {
   readSections,
   record,
 } from './format-migrate-inventory.ts'
-import {
-  declaredShardfileFormat,
-  writeShardfileFormat,
-} from './format-migration-envelope.ts'
 import { mendDeletedFields, versionBelow } from './format-migrations.ts'
 import { assembleOutputShardfile } from './outputIndex.ts'
 import { preflightShardfile } from './preflight.ts'

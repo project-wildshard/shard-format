@@ -32,12 +32,6 @@ Run from the repo root.
   (Jake, 2026-11-07).
 - `pnpm lint:format`: the src/format ratchet (D29). `pnpm lint:format
   update` lowers the baseline after a fix; it refuses any rise.
-- `pnpm test:chain`: SHARD-COMPAT CP1's migration chain over every
-  fixture in `corpus/format-versions/<version>/fixtures.json` (a folder
-  in this repo or an engine pin, read from `~/.cache/wildshard/pins` or
-  engine's pins release): each migrates to the current format, twice
-  equals once, a fresh process gets the same digest, and the copy
-  validates. A format version with no fixture fails. CI runs it.
 - `pnpm test` also runs the kit's tests (`src/test/.kit/`), the
   `.githooks/` suite and the agent hook tests.
 - `pnpm fix` / `pnpm format`: the hooks only check; these fix.
@@ -82,7 +76,9 @@ spelling: they are strings other repos match on, not import paths.
    `src/format/format-migrations.ts` (`to` is the format version it
    writes), run by `./migrate`'s `migrateShardfile` at upload and before a
    switch, plus a fixture in `corpus/format-versions/` for any new format
-   version (`pnpm test:chain`). Build the step from the ops in
+   version and a made-up `corpus/format-steps/<id>.json` for the step
+   (`src/tools/format-steps.test.ts`). The chain is empty since 0.122.0
+   (no kept upload needed a step). Build the step from the ops in
    `format-migration-ops.ts` (`rename`, `drop`, `fill`, `map`,
    `moveSection`, `renameKind`); declare `touches: 'files'` or
    `affects: ['render']` when the box's cook must prepare again, and a

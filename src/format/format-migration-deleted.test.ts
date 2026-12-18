@@ -1,23 +1,9 @@
-// oxlint-disable typescript/prefer-readonly-parameter-types, typescript/no-unsafe-type-assertion -- a made-up step edits the index it is handed, read from JSON
-import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
-
 import { safeParse } from 'valibot'
-import { beforeAll, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 
-import { migrateShardfile, validateMigrated } from './format-migrate.ts'
-import {
-  FORMAT_MIGRATIONS,
-  deletedFieldsIn,
-  mendDeletedFields,
-  versionBelow,
-} from './format-migrations.ts'
+import { deletedFieldsIn, mendDeletedFields } from './format-migrations.ts'
 import { ManifestMetadataSchema } from './minimap.ts'
-import { prepareAssetDecoders } from './shardfile-assets.ts'
 import { RequiresSchema } from './shardSections.ts'
-import { SHARDFILE_VERSION } from './version.ts'
-
-import type { FormatMigration } from './format-migrations.ts'
 
 // FORMAT-PRUNE FP33 and FP44: the schema no longer knows requires.sdk or the old grid pointer, and the chain mends a copy
 // that still carries either, whatever format it is written at.
@@ -61,72 +47,4 @@ test('a copy that carries them is mended into the one way every format admits', 
   })
   expect(deletedFieldsIn(shard)).toEqual([])
   expect(mendDeletedFields(shard)).toEqual([])
-})
-
-// ZONE-SNAPSHOTS ZS5 (J507): the made-up CLI product (format 0.1), no stored zone.
-const CORPUS = new URL('../test/fixtures/cli-fixture/', import.meta.url)
-  .pathname
-
-function sha256(bytes: Uint8Array): string {
-  return createHash('sha256').update(bytes).digest('hex')
-}
-
-function corpusFiles(): ReadonlyMap<string, Uint8Array> {
-  const files = new Map<string, Uint8Array>()
-  for (const entry of readdirSync(CORPUS, {
-    recursive: true,
-    withFileTypes: true,
-  })) {
-    if (!entry.isDirectory()) {
-      const absolute = `${entry.parentPath}/${entry.name}`.replace('//', '/')
-      files.set(
-        absolute.slice(CORPUS.length),
-        new Uint8Array(readFileSync(absolute)),
-      )
-    }
-  }
-  return files
-}
-
-/** A made-up step that writes the old field into a 0.1.0.4 copy, as a stored original of that format carries it. */
-const carriesSdk: FormatMigration = {
-  id: 'test-old-requires-sdk',
-  to: '0.1.0.4',
-  touches: 'data',
-  affects: [],
-  apply: (shard): void => {
-    Reflect.set(shard.index['requires'] as object, 'sdk', '0.1.0.4')
-  },
-}
-const at = FORMAT_MIGRATIONS.findIndex((step: FormatMigration): boolean =>
-  versionBelow('0.1.0.4', step.to),
-)
-const migrations = [
-  ...FORMAT_MIGRATIONS.slice(0, at),
-  carriesSdk,
-  ...FORMAT_MIGRATIONS.slice(at),
-]
-
-beforeAll(async (): Promise<void> => {
-  await prepareAssetDecoders()
-})
-
-test('the chain drops requires.sdk from every copy, below its own step too', (): void => {
-  for (const [to, drop] of [
-    ['0.1.0.4', 'fp33-delete-requires-sdk'],
-    [SHARDFILE_VERSION, 'fp33-drop-requires-sdk'],
-  ] as const) {
-    const copy = migrateShardfile(corpusFiles(), {
-      hash: sha256,
-      to,
-      migrations,
-    })
-    expect(copy.to).toBe(to)
-    expect(copy.applied).toContain('test-old-requires-sdk')
-    expect(copy.applied).toContain(drop)
-    expect(
-      validateMigrated(copy.files, { hash: sha256, judged: 'stored' }).index
-        .requires,
-    ).not.toHaveProperty('sdk')
-  }
 })

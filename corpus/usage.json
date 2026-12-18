@@ -1,6 +1,6 @@
 {
- "measuredAt": "2026-12-17T17:57:02.424Z",
- "validator": "0.121.0",
+ "measuredAt": "2026-12-18T02:07:13.362Z",
+ "validator": "0.121.1",
  "originals": 27,
  "deprecations": {
   "items.touch-mode": [
@@ -151,14 +151,7 @@
   "views.ambient-life",
   "views.quest-views",
   "runtime.trust",
-  "admission.server",
-  "debug.handle",
-  "look.colour-functions",
-  "look.painterly-page",
-  "look.post-graph-file",
-  "look.toon-section",
-  "mounts.riding",
-  "population.wildlife"
+  "admission.server"
  ],
  "pins": 27
 }

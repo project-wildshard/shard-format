@@ -72,7 +72,7 @@ interface SaveRevisionDeprecation {
   readonly path: string
   readonly since: string
   readonly replacement: string
-  readonly migration: string
+  readonly migration: undefined
   readonly uses: (shard: Readonly<{ index: unknown }>) => boolean
 }
 
@@ -87,7 +87,7 @@ const SAVE_REVISION_DEPRECATION: SaveRevisionDeprecation = {
   since: SAVE_REVISION,
   replacement:
     'identity.saveRevision: the same number under its own name, so it is never read as the API shard revision',
-  migration: 'fp26-save-revision',
+  migration: undefined,
   uses: (shard: Readonly<{ index: unknown }>): boolean => {
     const identity: unknown = isRecord(shard.index)
       ? shard.index['identity']

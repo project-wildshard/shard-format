@@ -11,7 +11,6 @@ import {
   deprecationReport,
   deprecationsUsed,
 } from './deprecations.ts'
-import { migrateShardfile, validateMigrated } from './format-migrate.ts'
 import { FORMAT_MIGRATIONS } from './format-migrations.ts'
 import { prepareAssetDecoders } from './shardfile-assets.ts'
 import { validateShardfileFolder } from './shardfileValidation.ts'
@@ -105,7 +104,7 @@ describe('the deprecation counter (FE7)', (): void => {
     expect(report.warnings.at(-1)).toContain(
       'deprecated since 0.1.0.1 (runtime.trust)',
     )
-    expect(report.warnings.at(-1)).toContain('fp3-drop-runtime-trust')
+    expect(report.warnings.at(-1)).toContain('no migration')
     expect(
       deprecationsUsed({
         index: { formatVersion: '0.1.0.2' },
@@ -120,7 +119,7 @@ describe('the deprecation counter (FE7)', (): void => {
     }
   })
 
-  test('the folder validator warns on an original; its migrated copy keeps only what no migration mends', (): void => {
+  test('the folder validator warns on an original', (): void => {
     const original = corpusFiles()
     const validated = validateShardfileFolder(
       {
@@ -142,12 +141,5 @@ describe('the deprecation counter (FE7)', (): void => {
         line.includes('shard.version'),
       ),
     ).toBe(true)
-    const copy = migrateShardfile(original, { hash: sha256 })
-    expect(
-      validateMigrated(copy.files, { hash: sha256, judged: 'stored' })
-        .deprecations,
-    ).toEqual([])
-    // FP4: fp4-drop-requires-capabilities mends it, so the copy counts none. FP33 and FP44 deleted requires.sdk and
-    // manifest.gridShardfile at zero users, so neither is counted any more.
   })
 })

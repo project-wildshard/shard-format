@@ -1,3 +1,0 @@
-{
-  "./speciesBrain#SpeciesBrainSchema": {"ref":"./nativeRuntimePlan#NativeRuntimePlanSchema>2.recipe.population.rows.program?.species[].brain?"}
-}

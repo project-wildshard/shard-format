@@ -1,41 +1,8 @@
-import { colourFunctions } from './format-migration-colour.ts'
-import { heldDay } from './format-migration-day-held.ts'
-import { daySky } from './format-migration-day.ts'
 import { DELETED_FIELD_IDS } from './format-migration-deleted.ts'
-// oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- a step edits the shard it is handed, in place; the registry imports every step
+// oxlint-disable typescript/prefer-readonly-parameter-types -- a step edits the shard it is handed, in place
 /** The migration chain's registry (SHARD-COMPAT CP1, J486). A migration is one pure, data-only step that rewrites an
  * older shard file's JSON to a newer format version. It is not a save migration (`migrations.ts`) and not a catalogue
  * schema change (api-server). The change's author adds its migration here in the same release (J486, Q49). */
-import {
-  dropEmptyIndexFields,
-  dropRequiresCapabilities,
-  dropRequiresSdk,
-  formatVersionField,
-  preparationMarker,
-  saveRevisionName,
-} from './format-migration-envelope.ts'
-import { homesToMembers } from './format-migration-homes.ts'
-import { hudRowsStep } from './format-migration-hud.ts'
-import { itemTemplates } from './format-migration-items.ts'
-import { journalGlyphImages } from './format-migration-journal.ts'
-import {
-  discoveryMovedWords,
-  levelLook,
-  manifestMovedWords,
-} from './format-migration-manifest.ts'
-import { modelLibrary } from './format-migration-models.ts'
-import { spawnPosts } from './format-migration-places.ts'
-import { postGraphFile } from './format-migration-post.ts'
-import {
-  dropRuntimeTrust,
-  schemaSource,
-  shardfilePointer,
-} from './format-migration-prune.ts'
-import { skyLeftovers } from './format-migration-sky-leftovers.ts'
-import { lookStyle } from './format-migration-style.ts'
-import { toonRows } from './format-migration-toon.ts'
-import { seaSwell } from './format-migration-water.ts'
-import { weatherClimate } from './format-migration-weather.ts'
 import { validationSourceBytes } from './validationReceipt.ts'
 import {
   SHARDFILE_FLOOR,
@@ -76,37 +43,10 @@ interface FormatMigration {
 const ZERO = 0
 const ONE = 1
 
-/** Every migration, oldest first. FORMAT-PRUNE FP24 deleted FP6's `fp6-four-part-version` (`0.1` to `0.1.0.0`) with
- * the two-part spelling: the chain starts at the floor. */
-const FORMAT_MIGRATIONS: readonly FormatMigration[] = [
-  journalGlyphImages,
-  shardfilePointer,
-  dropRuntimeTrust,
-  formatVersionField,
-  dropEmptyIndexFields,
-  preparationMarker,
-  saveRevisionName,
-  schemaSource,
-  dropRequiresCapabilities,
-  dropRequiresSdk,
-  homesToMembers,
-  manifestMovedWords,
-  discoveryMovedWords,
-  levelLook,
-  daySky,
-  heldDay,
-  seaSwell,
-  spawnPosts,
-  itemTemplates,
-  hudRowsStep,
-  lookStyle,
-  colourFunctions,
-  postGraphFile,
-  modelLibrary,
-  weatherClimate,
-  skyLeftovers,
-  toonRows,
-]
+/** Every migration, oldest first. Empty since format 0.122.0 (HOST-AUDIT nuke-tail): the corpus of 12-17 found no
+ * kept upload that any step changed, so every step went (J486's delete at zero users). A change that needs one adds
+ * it here in its own release. */
+const FORMAT_MIGRATIONS: readonly FormatMigration[] = []
 
 /** Whether a file at `version` still needs a step that writes `to`. */
 function versionBelow(version: string, to: string): boolean {

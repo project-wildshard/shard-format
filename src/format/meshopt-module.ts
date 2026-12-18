@@ -1,7 +1,7 @@
 // The meshopt decoder over an instance the host made (API-CLOUDFLARE AC6a).
 // `meshoptimizer/decoder` compiles its WebAssembly from bytes when it loads,
 // which a Worker refuses; a Worker imports `meshopt-decoder.wasm` as a
-// compiled module instead (meshopt-static.mjs) and decodes through this, the
+// compiled module instead and decodes through this, the
 // decoder's own `decode` step for step.
 
 type Decode = (

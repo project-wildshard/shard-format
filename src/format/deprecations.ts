@@ -1,31 +1,30 @@
 import { BODY_DEPRECATIONS } from './body-rules.ts'
+import { BOSS_DEPRECATIONS } from './boss-deprecations.ts'
 // oxlint-disable typescript/prefer-readonly-parameter-types, import/max-dependencies -- the index is valibot output, only read; the counter imports every row's deprecations
 /** The deprecation counter (SHARD-COMPAT FE7, J486). A deprecated path still validates, with its version and replacement;
  * both validators warn on it and the corpus counts its kept users (`shard-format corpus`). A path with a migration is
  * mended by the chain; one without is deleted once no kept file uses it. */
 import { COOK_DEPRECATIONS } from './cook-deprecations.ts'
-import { BOSS_DEPRECATIONS } from './format-migration-boss.ts'
-import { DAY_SKY_DEPRECATIONS } from './format-migration-day.ts'
-import { HUD_DEPRECATIONS } from './format-migration-hud.ts'
-import { ITEM_DEPRECATIONS } from './format-migration-items.ts'
-import { MODEL_DEPRECATIONS } from './format-migration-models.ts'
-import { PLACE_DEPRECATIONS } from './format-migration-places.ts'
-import { POPULATION_DEPRECATIONS } from './format-migration-population.ts'
-import { STYLE_DEPRECATIONS } from './format-migration-style.ts'
-import { WATER_DEPRECATIONS } from './format-migration-water.ts'
-import { WEATHER_DEPRECATIONS } from './format-migration-weather.ts'
+import { HUD_DEPRECATIONS } from './hud-deprecations.ts'
+import { ITEM_DEPRECATIONS } from './items-deprecations.ts'
+import { DAY_SKY_DEPRECATIONS } from './keyed-sky-day.ts'
 import {
   LEVEL_DEPRECATIONS,
   MANIFEST_MOVED_DEPRECATIONS,
   MAP_IMAGE_DEPRECATION,
 } from './manifest-deprecations.ts'
+import { MODEL_DEPRECATIONS } from './models-deprecations.ts'
 import { PLATFORM_SERVICE_DEPRECATIONS } from './platform-service-deprecations.ts'
 import { PROGRESS_DEPRECATIONS } from './player-level-rules.ts'
+import { POPULATION_DEPRECATIONS } from './population-deprecations.ts'
 import { QUEST_DEPRECATIONS } from './quest-table-rules.ts'
 import { SAVE_REVISION_DEPRECATION } from './save-revision.ts'
 import { PAGE_DEPRECATIONS } from './scene-page-deprecations.ts'
 import { SCHEMA_SOURCE_DEPRECATION } from './schema-source.ts'
+import { STYLE_DEPRECATIONS } from './style-deprecations.ts'
 import { VIEW_HOST_DEPRECATIONS } from './view-host-deprecations.ts'
+import { WATER_DEPRECATIONS } from './water-deprecations.ts'
+import { WEATHER_DEPRECATIONS } from './weather-deprecations.ts'
 
 import type { OutputIndex } from './outputIndex.ts'
 
@@ -82,7 +81,7 @@ const RULES: readonly DeprecationRule[] = [
     since: ENVELOPE,
     replacement:
       'formatVersion: the four-part format version, with no version field',
-    migration: 'cp14-format-version',
+    migration: undefined,
     uses: (shard: Readonly<DeprecationInput>): boolean =>
       field(shard.index, 'formatVersion') === LEGACY_LAYOUT,
   },
@@ -91,7 +90,7 @@ const RULES: readonly DeprecationRule[] = [
     path: 'shard.json schemas, runtime.files and runtime.lines (FORMAT-PRUNE FP4)',
     since: ENVELOPE,
     replacement: 'nothing: each is always empty and no reader reads it',
-    migration: 'fp4-drop-empty-index-fields',
+    migration: undefined,
     uses: (shard: Readonly<DeprecationInput>): boolean =>
       EMPTY_INDEX_FIELDS.some(
         ([outer, inner]: readonly [string, string | undefined]): boolean =>
@@ -106,7 +105,7 @@ const RULES: readonly DeprecationRule[] = [
     since: PREPARATION_MARKER,
     replacement:
       'preparation: the preparation spec version (cook.json version), absent on an unprepared file',
-    migration: 'pr4-preparation-marker',
+    migration: undefined,
     uses: (shard: Readonly<DeprecationInput>): boolean =>
       field(shard.index, 'sdk') !== undefined,
   },
@@ -119,7 +118,7 @@ const RULES: readonly DeprecationRule[] = [
     since: ENVELOPE,
     replacement:
       'nothing: the chain drops it (optional since 0.1.0.4) and writers stop sourcing it',
-    migration: 'fp4-drop-requires-capabilities',
+    migration: undefined,
     uses: (shard: Readonly<DeprecationInput>): boolean =>
       field(field(shard.index, 'requires'), 'capabilities') !== undefined,
   },
@@ -128,7 +127,6 @@ const RULES: readonly DeprecationRule[] = [
   MAP_IMAGE_DEPRECATION,
   ...DAY_SKY_DEPRECATIONS,
   ...WATER_DEPRECATIONS,
-  ...PLACE_DEPRECATIONS,
   ...ITEM_DEPRECATIONS,
   ...HUD_DEPRECATIONS,
   ...STYLE_DEPRECATIONS,
@@ -147,7 +145,7 @@ const RULES: readonly DeprecationRule[] = [
     path: 'shard.json runtime.trust',
     since: '0.1.0.1',
     replacement: 'nothing: no reader reads it',
-    migration: 'fp3-drop-runtime-trust',
+    migration: undefined,
     uses: (shard: Readonly<DeprecationInput>): boolean =>
       field(field(shard.index, 'runtime'), 'trust') !== undefined,
   },

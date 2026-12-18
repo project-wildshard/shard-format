@@ -1,4 +1,4 @@
-/* oxlint-disable unicorn/consistent-function-scoping, max-statements, max-lines, max-lines-per-function, import/max-dependencies, unicorn/no-useless-undefined, unicorn/no-null, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, typescript/no-unsafe-member-access, typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-argument -- HA14 fixtures: made-up item rows edited as plain JSON and compared whole; the legacy readers take undefined, and a null row is what a broken file holds */
+/* oxlint-disable unicorn/consistent-function-scoping, max-statements, max-lines, max-lines-per-function, import/max-dependencies, unicorn/no-useless-undefined, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types, typescript/no-unsafe-member-access, typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-argument -- HA14 fixtures: made-up item rows edited as plain JSON and compared whole; the legacy readers take undefined, and a null row is what a broken file holds */
 import { readFileSync } from 'node:fs'
 
 import { safeParse } from 'valibot'
@@ -10,8 +10,6 @@ import {
   catalogueEconomyRules,
 } from './catalogueEconomy.ts'
 import { deprecationsUsed } from './deprecations.ts'
-import { fitsSourceBytes } from './format-migration-fit.ts'
-import { itemTemplates } from './format-migration-items.ts'
 import {
   heldClassOf,
   heldFileRules,
@@ -30,13 +28,8 @@ import { registeredJsonContract } from './registeredJson.ts'
 import { parseRows } from './rows.ts'
 import { IconRefSchema } from './ui-icons.ts'
 
-import type { MigratingShard } from './format-migrations.ts'
-
 // HOST-AUDIT HA14 (G7): item templates, the strike parts every strike takes and the reserved combat rules.
-const STEP = new URL(
-  '../../corpus/format-steps/ha14-item-templates.json',
-  import.meta.url,
-)
+const STEP = new URL('fixtures/step-ha14-item-templates.json', import.meta.url)
 interface Fixture {
   before: { index: Record<string, unknown>; sections: Record<string, unknown> }
   after: { sections: Record<string, unknown> }
@@ -58,16 +51,6 @@ function templateItems(): Json {
 }
 function admitted(items: unknown): boolean {
   return safeParse(ItemsSchema, items).success
-}
-function migrating(
-  sections: Record<string, unknown>,
-  index: Record<string, unknown> = {},
-): MigratingShard {
-  return {
-    index: structuredClone(index),
-    sections: new Map(Object.entries(structuredClone(sections))),
-    mounts: new Map(),
-  }
 }
 
 test('the legacy and the template items both admit', (): void => {
@@ -411,166 +394,6 @@ test('a folder check reads strikes and economies from their own sections', (): v
       sections: new Map<string, unknown>([['combat/strikes', strikes]]),
     }),
   ).toHaveLength(1)
-})
-
-test('ha14-item-templates fills the template, admitted, and only once', (): void => {
-  const shard = migrating(fixture.before.sections, fixture.before.index)
-  expect(itemTemplates.repairs?.(shard)).toBe(true)
-  itemTemplates.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(
-    fixture.after.sections,
-  )
-  expect(itemTemplates.repairs?.(shard)).toBe(false)
-  const again = structuredClone(Object.fromEntries(shard.sections))
-  itemTemplates.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(again)
-})
-
-test('ha14-item-templates gives a thrown weapon with no magazine a one-at-a-time kind, and mends 0.92.0s magazine', (): void => {
-  const thrown = (kind?: string): Json => {
-    const sections = structuredClone(fixture.before.sections) as Json
-    const rows = sections['combat/items'].items.rows as Json[]
-    const blade = rows.find((row: Json): boolean => row.id === 'weapon.blade')
-    blade.equipment.ui.touch = 'throwing'
-    blade.equipment.ui.melee = false
-    blade.equipment.ui.ammo = {
-      label: 'Spears',
-      segments: 3,
-      ...(kind === undefined ? {} : { kind }),
-    }
-    return sections
-  }
-  const kindOf = (shard: ReturnType<typeof migrating>): unknown =>
-    ((shard.sections.get('combat/items') as Json).items.rows as Json[]).find(
-      (row: Json): boolean => row.id === 'weapon.blade',
-    )?.equipment.ui.ammo.kind
-  const fresh = migrating(thrown(), fixture.before.index)
-  itemTemplates.apply(fresh)
-  expect(kindOf(fresh)).toBe('single')
-  const misfiled = migrating(thrown('magazine'), fixture.before.index)
-  itemTemplates.apply(misfiled)
-  expect(kindOf(misfiled)).toBe('single')
-  expect(itemTemplates.repairs?.(misfiled)).toBe(false)
-  const repeater = (
-    (misfiled.sections.get('combat/items') as Json).items.rows as Json[]
-  ).find((row: Json): boolean => row.id === 'weapon.repeater')
-  expect(repeater?.equipment.ui.ammo.kind).toBe('magazine')
-})
-
-test('ha14-item-templates never writes what the format refuses', (): void => {
-  const sections = structuredClone(fixture.before.sections) as Json
-  sections['combat/items'].items.rows[0].id = 'BAD ID'
-  const shard = migrating(sections, fixture.before.index)
-  const before = structuredClone(Object.fromEntries(shard.sections))
-  expect(itemTemplates.repairs?.(shard)).toBe(false)
-  itemTemplates.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(before)
-
-  // A refused swept copy leaves the other fills in.
-  const broken = structuredClone(fixture.before.sections) as Json
-  broken['held/melee'] = { kind: 'swept', broken: true }
-  const partial = migrating(broken, fixture.before.index)
-  itemTemplates.apply(partial)
-  const { items: kept } = partial.sections.get('combat/items') as Json
-  expect(kept.swept).toBeUndefined()
-  expect(kept.slots).toBeDefined()
-
-  const odd = migrating(
-    {
-      'combat/items': {
-        items: { rows: [null, { equipment: { ui: { touch: 7 } } }] },
-      },
-    },
-    fixture.before.index,
-  )
-  expect((): void => {
-    itemTemplates.apply(odd)
-  }).not.toThrow()
-  expect(itemTemplates.repairs?.(odd)).toBe(false)
-})
-
-test('ha14-item-templates fills a part-filled file and makes the swept section a home', (): void => {
-  const sections = structuredClone(fixture.before.sections) as Json
-  sections['combat/items'].items.slots = templateItems().slots
-  const shard = migrating(sections, fixture.before.index)
-  itemTemplates.apply(shard)
-  expect(Object.fromEntries(shard.sections)).toStrictEqual(
-    fixture.after.sections,
-  )
-
-  const bow = structuredClone(fixture.before.sections) as Json
-  const longbow = bow['combat/items'].items.rows.find(
-    (row: Json): boolean => row.id === 'weapon.longbow',
-  )
-  longbow.equipment.ui.ammo.magazine = true
-  const loaded = migrating(bow, fixture.before.index)
-  itemTemplates.apply(loaded)
-  const filled = (loaded.sections.get('combat/items') as Json).items
-  expect(filled.slots).toBeDefined()
-  expect(
-    filled.rows.find((row: Json): boolean => row.id === 'weapon.longbow')
-      .equipment.ui.ammo.kind,
-  ).toBe('draw')
-
-  const index = structuredClone(fixture.before.index) as Json
-  index.sections = index.sections.filter(
-    (row: Json): boolean => row.name !== 'combat/items',
-  )
-  const lone = migrating(
-    { 'held/melee': fixture.before.sections['held/melee'] },
-    index,
-  )
-  expect(itemTemplates.repairs?.(lone)).toBe(true)
-  itemTemplates.apply(lone)
-  expect((lone.sections.get('combat/items') as Json).items.swept).toStrictEqual(
-    fixture.before.sections['held/melee'],
-  )
-  expect(
-    (lone.index as Json).sections.some(
-      (row: Json): boolean => row.name === 'combat/items',
-    ),
-  ).toBe(true)
-  expect(itemTemplates.repairs?.(lone)).toBe(false)
-})
-
-test('a step never takes a file past the source byte cap', (): void => {
-  const shard = {
-    index: {},
-    sections: new Map<string, unknown>([
-      ['a', { text: 'x'.repeat(1_999_000) }],
-    ]),
-  }
-  expect(fitsSourceBytes(shard, 'b', { text: 'y'.repeat(500) })).toBe(true)
-  expect(fitsSourceBytes(shard, 'b', { text: 'y'.repeat(2000) })).toBe(false)
-  expect(fitsSourceBytes(shard, 'a', { text: 'short' })).toBe(true)
-})
-
-test('one refused fill never holds back another, and an empty envelope takes swept', (): void => {
-  const full = structuredClone(fixture.before.sections) as Json
-  full['combat/items'].items.slots = Array.from(
-    { length: 32 },
-    (_slot: unknown, index: number): Json => ({
-      id: `slot-${index}`,
-      label: `Slot ${index}`,
-      kind: 'hand',
-      max: 1,
-    }),
-  )
-  const shard = migrating(full, fixture.before.index)
-  itemTemplates.apply(shard)
-  const { items } = shard.sections.get('combat/items') as Json
-  expect(items.slots).toHaveLength(32)
-  expect(items.swept).toBeDefined()
-  expect(items.rows[0].equipment.ui.verbs).toBeDefined()
-
-  const envelope = migrating(
-    { 'combat/items': {}, 'held/melee': fixture.before.sections['held/melee'] },
-    fixture.before.index,
-  )
-  itemTemplates.apply(envelope)
-  expect(
-    (envelope.sections.get('combat/items') as Json).items.swept,
-  ).toStrictEqual(fixture.before.sections['held/melee'])
 })
 
 test('an ammo kind agrees with the legacy touch and magazine it sits beside', (): void => {

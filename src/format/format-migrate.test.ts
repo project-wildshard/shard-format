@@ -7,7 +7,6 @@ import { beforeAll, describe, expect, test } from 'vitest'
 
 import { migrateShardfile, validateMigrated } from './format-migrate.ts'
 import { FORMAT_MIGRATIONS, versionBelow } from './format-migrations.ts'
-import { readOutputDownloadIndex } from './outputDownload.ts'
 import { assembleOutputShardfile, parseOutputIndex } from './outputIndex.ts'
 import { preparationSpecOf } from './preparation-spec.ts'
 import { asWrittenIdentity } from './save-revision.ts'
@@ -28,21 +27,24 @@ type Json = Record<string, unknown>
 // tile) is the old original this chain carries forward; no stored zone.
 const CORPUS = new URL('../test/fixtures/cli-fixture/', import.meta.url)
   .pathname
+// The same product as the chain carried it to 0.1.0.5 before 0.122.0 emptied it: a step to the current format runs on it.
+const LIFTED = new URL('../test/fixtures/cli-fixture-0105/', import.meta.url)
+  .pathname
 
 function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
-function corpusFiles(): Files {
+function corpusFiles(root: string = CORPUS): Files {
   const files = new Map<string, Uint8Array>()
-  for (const entry of readdirSync(CORPUS, {
+  for (const entry of readdirSync(root, {
     recursive: true,
     withFileTypes: true,
   })) {
     if (!entry.isDirectory()) {
       const absolute = path.join(entry.parentPath, entry.name)
       files.set(
-        path.relative(CORPUS, absolute).split(path.sep).join('/'),
+        path.relative(root, absolute).split(path.sep).join('/'),
         new Uint8Array(readFileSync(absolute)),
       )
     }
@@ -80,14 +82,6 @@ describe('the migration chain', (): void => {
 
   test('FP24: the chain starts at the floor, and a two-part original is below it', (): void => {
     const original = corpusFiles()
-    const migrated = migrateShardfile(original, { hash: sha256, to: '0.1.0.2' })
-    expect(migrated).toMatchObject({ from: '0.1.0.1', to: '0.1.0.2' })
-    expect(migrated.applied).not.toContain('fp6-four-part-version')
-    expect(migrated.files.has('validation.json')).toBe(false)
-    expect(migrated.digest).toBe(
-      sha256(migrated.files.get('shard.json') ?? new Uint8Array()),
-    )
-    expect(original.get('shard.json')).toEqual(corpusFiles().get('shard.json'))
     const twoPart = new Map(original).set(
       'shard.json',
       new TextEncoder().encode(
@@ -154,17 +148,11 @@ describe('the migration chain', (): void => {
         shard.sections.set(name ?? '', shard.sections.get(name ?? ''))
       },
     }
-    const migrated = migrateShardfile(corpusFiles(), {
+    const migrated = migrateShardfile(corpusFiles(LIFTED), {
       hash: sha256,
       migrations: [...FORMAT_MIGRATIONS, edit],
     })
-    // The made-up product is at the floor, 0.1.0.1: the steps that write it have nothing to do there.
-    expect(migrated.applied).toEqual([
-      ...FORMAT_MIGRATIONS.filter((step: FormatMigration): boolean =>
-        versionBelow('0.1.0.1', step.to),
-      ).map((step: FormatMigration): string => step.id),
-      'test-edit',
-    ])
+    expect(migrated.applied).toEqual(['test-edit'])
     expect(migrated.to).toBe(SHARDFILE_VERSION)
     const { index } = validateMigrated(migrated.files, {
       hash: sha256,
@@ -176,42 +164,6 @@ describe('the migration chain', (): void => {
     expect(index.schemas).toBeUndefined()
     // FP4: the last always-empty index field goes too.
     expect(index.requires.capabilities).toBeUndefined()
-  })
-
-  test('CP14: the 0.1.0.2 copy reads in the full, lineage and download readers', (): void => {
-    const copy = migrateShardfile(corpusFiles(), {
-      hash: sha256,
-      to: '0.1.0.2',
-    })
-    expect(copy.applied).toContain('cp14-format-version')
-    expect(copy.applied).toContain('fp4-drop-empty-index-fields')
-    const index = json(copy.files, 'shard.json')
-    expect(index['formatVersion']).toBe('0.1.0.2')
-    expect(Object.hasOwn(index, 'version')).toBe(false)
-    expect(parseOutputLineageIndex(index).schemas).toEqual([])
-    expect(readOutputDownloadIndex(index).schemas).toEqual([])
-    expect(parseOutputIndex(index).formatVersion).toBe('0.1.0.2')
-  })
-
-  test('CP14: a 0.1.0.2 index carrying a legacy field is refused naming it, and a legacy one missing one', (): void => {
-    const index = json(
-      migrateShardfile(corpusFiles(), { hash: sha256, to: '0.1.0.2' }).files,
-      'shard.json',
-    )
-    expect((): unknown =>
-      parseOutputIndex({ ...index, version: '0.1.0.1' }),
-    ).toThrow(/version/u)
-    expect((): unknown => parseOutputIndex({ ...index, schemas: [] })).toThrow(
-      'Format 0.1.0.2 drops schemas',
-    )
-    const legacy = json(corpusFiles(), 'shard.json')
-    const { schemas: _schemas, ...noSchemas } = legacy
-    expect((): unknown => parseOutputIndex(noSchemas)).toThrow(
-      'Legacy shard.json (formatVersion 2) needs schemas',
-    )
-    expect((): unknown =>
-      parseOutputIndex({ ...legacy, formatVersion: '0.1.0.2' }),
-    ).toThrow('Format 0.1.0.2 drops version, schemas')
   })
 
   test('a step runs on every file below its version and on none at it', (): void => {
@@ -229,21 +181,6 @@ describe('the migration chain', (): void => {
 })
 
 describe('the preparation marker (PR4)', (): void => {
-  test('the sdk marker becomes the preparation spec at 0.1.0.3', (): void => {
-    const original = json(corpusFiles(), 'shard.json')
-    const copy = migrateShardfile(corpusFiles(), { hash: sha256 })
-    expect(copy.applied).toContain('pr4-preparation-marker')
-    const index = json(copy.files, 'shard.json')
-    expect(index['formatVersion']).toBe(SHARDFILE_VERSION)
-    expect(Object.hasOwn(index, 'sdk')).toBe(false)
-    expect(preparationSpecOf(parseOutputIndex(index))).toBe(
-      original['sdk'] === '0.3' ? 3 : undefined,
-    )
-    expect((): unknown => parseOutputIndex({ ...index, sdk: '0.2' })).toThrow(
-      `Format ${SHARDFILE_VERSION} drops sdk`,
-    )
-  })
-
   test('older formats keep sdk, and the spec reads back through the format', (): void => {
     const original = json(corpusFiles(), 'shard.json')
     expect((): unknown =>
@@ -257,7 +194,19 @@ describe('the preparation marker (PR4)', (): void => {
 
 describe('requires.engine (FP47b)', (): void => {
   test('0.1.0.6 admits an engine floor and an older format refuses it', (): void => {
-    const copy = migrateShardfile(corpusFiles(), { hash: sha256 })
+    const lift: FormatMigration = {
+      id: 'test-lift',
+      to: SHARDFILE_VERSION,
+      touches: 'data',
+      affects: [],
+      apply: (): void => {
+        // Edits nothing: the runner writes the version
+      },
+    }
+    const copy = migrateShardfile(corpusFiles(LIFTED), {
+      hash: sha256,
+      migrations: [lift],
+    })
     const index = json(copy.files, 'shard.json')
     const requires = { ...(index['requires'] as Json), engine: '0.1.83' }
     expect(index['formatVersion']).toBe(SHARDFILE_VERSION)

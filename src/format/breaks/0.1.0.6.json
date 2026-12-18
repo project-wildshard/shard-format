@@ -31,47 +31,47 @@
     },
     {
       "path": "./deprecations#manifest.sky",
-      "migration": "fp47b-level-look"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.atmosphere",
-      "migration": "fp47b-level-look"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.grade",
-      "migration": "fp47b-level-look"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.horizon",
-      "migration": "fp47b-level-look"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.spawn",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.loadout",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.audio",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.weapon",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.species",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.spawns",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./deprecations#manifest.faunaTuning",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./memory-armed#ARMED_ZONES",
@@ -83,7 +83,7 @@
     },
     {
       "path": "./deprecations#manifest.minimap.image",
-      "migration": "fp34-manifest-moved-words"
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     },
     {
       "path": "./heldFinishes#HeldFinishesSchema.rows{v}.weapon",
@@ -336,10 +336,6 @@
     {
       "path": "./primitives#PRIMITIVES",
       "noFileChange": "HOST-AUDIT HA2 (SILLY-LIST S50, S53): the world/field section is deleted at zero users, so the water.field family loses its section switch and waits for G4 (on: later); a scan of all 110 kept originals on api.wildshard.io and the 27 engine pins (2026-12-08) finds none shipping world/field"
-    },
-    {
-      "path": "./meshCollision#MeshCollisionSchema",
-      "noFileChange": "HOST-AUDIT HA8 (G12): the panel id checks only gain readonly parameter types for the lint ratchet; they compare the same ids, so every file that read before reads the same"
     },
     {
       "path": "./outputFields#OUTPUT_SECTIONS",
@@ -3132,6 +3128,458 @@
     {
       "path": "./nativeAssembly#NativeAssemblySchema>2.features[]|24",
       "noFileChange": "HOST-AUDIT HA18 (lane enc-home, D32): the fight hosts boss.arena, boss.open-arena, boss.ground and encounter.patrol, the server/boss and server/patrol sections, the arena-room.entry page kind and the exact names combat/room-entry.json, titan-fight.json, titan-geometry.json, timed-encounters.json and roaming.json go (deprecations boss.arena-hosts, boss.ground, boss.timed); a fight's encounter row holds its host as its stand and its files under their combat/* folders (0.120 additive, encounter-stand.ts), and the engine stands the same host from it. Later native plan union options renumber. No migration: a zone writes the stands with its encounters switch (the grassland and forest zones) before the land"
+    },
+    {
+      "path": "./assemblyHosts#ASSEMBLY_HOSTS",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./assemblyHosts#ASSEMBLY_HOST_HEAD",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./assemblyHosts#assemblyRefIssues",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./commonsCosts#CommonsCostSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./commonsCosts#CommonsCostsSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./commonsCosts#assertCommonsCosts",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./daySkyLeftovers#skyLeftovers",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the chain's steps went with the chain (no kept upload needed one, corpus/usage.json 12-17); the keyed sky reading stays as keyedSkyDays. Code only: files read and mean the same"
+    },
+    {
+      "path": "./decisionCamp#campBindingErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./decisionCamp#campBindingRules",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./decisionCamp#campReferenceErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./decisionCamp#decisionRowsOf",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./directorDocument#DirectorDocumentSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./entryCoverage#convexEntryHull",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./entryCoverage#entryCoverage",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./entryLanding#validateSocketLandings",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./entrywayAssets#validateEntrywayGrid",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./entrywayAssets#validateEntrywayTerrain",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./formatMigrations#FORMAT_MIGRATIONS",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the chain's steps went with the chain (no kept upload needed one, corpus/usage.json 12-17); the keyed sky reading stays as keyedSkyDays. Code only: files read and mean the same"
+    },
+    {
+      "path": "./heldGrappleDocument#HeldGrappleDocumentSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./heldWeaponDocuments#BladeDocumentSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./heldWeaponDocuments#HeldSlotsDocumentSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./heldWeaponDocuments#PolearmDocumentSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./herdShelter#PopulationShelterSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./herdShelter#parsePopulationShelter",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./level-start-rows#LevelAudioSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./level-start-rows#LevelLoadoutSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./look-swing#LOOK_SWINGS_MAX",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./look-swing#LookSwingSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./look-swing#LookSwingsSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./look-swing#lampPanelErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./look-swing#swingNumber",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./look-swing#swingsDeclared",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#ARMED_LINES",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#armedLine",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#armedZone",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#ratchetLimit",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#ratchetNote",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#ratchetSeverity",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#staleReadingAdmitted",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memory-armed#zoneArmed",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./memoryGates.json#json",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./meshoptModule#meshoptDecoderFrom",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./meshoptStatic",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./modelLibraryGlb#glbDocument",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./modelLibraryGlb#glbPick",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./modelLibraryGlb#libraryChannelAttribute",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./modelLibraryGlb#modelLibraryFolderErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./modelLibraryGlb#modelLibraryGlbErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./modelLibraryGlb#modelLibraryWarnings",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./nativeCollision#NativeCollisionSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./nativeCollision#NativeFloorSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./nativeGroundAssets#validateNativeGround",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./nearPlaceholderAssets#validateNearPlaceholderAssets",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./netCommand#NetActSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./netCommand#NetCommandSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./overdraw#projectedLayerCoverage",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./pbr-emissive#PbrEmissiveColourSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./pbr-emissive#PbrEmissiveIntensitySchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./pbr-emissive#pbrEmissive",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./pbr-emissive#pbrEmissiveIntensity",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./pbr-emissive#pbrEmissiveIntensity>0",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./receipt-cost#receiptCost",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./receipt-cost#receiptResidencyShortfall",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./scaledPostContract#parseScaledPostRow",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./settingWrites#SETTING_OPTION_ENTRIES",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./settingWrites#SETTING_WRITE_ENTRIES",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./settingWrites#settingFlagErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./settingWrites#settingIndexErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./settingWrites#settingWriteErrors",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./speciesBrain#SpeciesBrainSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiIcons#AtlasCellSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiIcons#ENGINE_GLYPHS",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiIcons#IconRefSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiIcons#atlasCellOf",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiStrings#UiStringsSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiStrings#UiStringsSchema>3",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uiStrings#parseUiStrings",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uniformRows#UniformRowSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uniformRows#UniformRowsSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./uniformRows#uniformIdentityTransforms",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./viewSound#VIEW_SOUND",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./viewWorldField#VIEW_WORLD_FIELD",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./waterWorld#WaterWorldSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./weatherEffects#WeatherEffectsSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./weatherEffects#WeatherGeometryDataSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./weatherEffects#WeatherGeometryPayloadSchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./weatherEffects#WeatherGeometrySchema",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./weatherEffects#parseWeatherEffects",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./wireLimits#CLIENT_SCRIPT_LIMITS",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./wireLimits#RUNTIME_RESIDENT_FACTOR",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./wireLimits#WIRE_CELL",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./wireLimits#WIRE_TILE_SIZES",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the export key goes. A census of engine, api, sdk and every shard repo (12-17) found no import of it, by name or built at run time; its module stays where format uses it. Code only: files read and mean the same"
+    },
+    {
+      "path": "./deprecations#bag.tabs",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#held.melee",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#hud.day-badge",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#identity.revision",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#items.ammo-magazine",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#items.owner-slot",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#items.touch-mode",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#look.keyed-sky",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#look.painted-clock",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#look.painted-light",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#look.toon-day",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#look.toon-lighting",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#models.island-library",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#requires.capabilities",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#runtime.trust",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#schema-source.retired",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#shard.empty-fields",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#shard.sdk-marker",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#shard.version",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#water.sea-waves",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./deprecations#weather.eased-fields",
+      "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
     }
   ]
 }

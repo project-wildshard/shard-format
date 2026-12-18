@@ -1,12 +1,8 @@
-import { readFileSync } from 'node:fs'
-
 import { safeParse } from 'valibot'
 import { expect, test } from 'vitest'
 
-import { deprecationsUsed } from './deprecations.ts'
-/* oxlint-disable max-lines, import/max-dependencies, eslint/id-length, max-params, unicorn/max-nested-calls, max-lines-per-function, max-statements, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- HA10 fixtures: made-up JSON, compared whole; the engine oracle keeps its x, z, t, k names */
+/* oxlint-disable max-lines, eslint/id-length, max-params, unicorn/max-nested-calls, max-lines-per-function, max-statements, typescript/no-unsafe-type-assertion, typescript/prefer-readonly-parameter-types -- HA10 fixtures: made-up JSON, compared whole; the engine oracle keeps its x, z, t, k names */
 import { validateEntrywayClearance } from './entryClearance.ts'
-import { seaSwell } from './format-migration-water.ts'
 import {
   fallRules,
   LAGOON_SWELL,
@@ -24,17 +20,9 @@ import { WaterSchema } from './water.ts'
 import { WAVES } from './waterWaves.ts'
 
 import type { ShardEntryways } from './entryways.ts'
-import type { MigratingShard } from './format-migrations.ts'
 import type { ShardWater } from './water.ts'
 
 // HOST-AUDIT HA10 (G4): one water: a swell, a level driver, falls and a depth every reader shares.
-const STEP = new URL(
-  '../../corpus/format-steps/ha10-sea-swell.json',
-  import.meta.url,
-)
-const fixture = JSON.parse(readFileSync(STEP, 'utf8')) as {
-  before: { sections: Record<string, unknown> }
-}
 
 /** The engine's Gerstner sum over `WAVES` (shared/engine/world/waves.ts), as it reads today. */
 function engineDisplace(
@@ -232,25 +220,6 @@ test('HA10: a fall drops to its foot and feeds a declared body', (): void => {
   expect(fallRules([fall as never], [{ id: 'sea' }])).toEqual([
     'fall spout feeds pond, which world/water does not declare',
   ])
-})
-
-test('HA10: a sea that says waves gains the lagoon swell once, and the flag is deprecated', (): void => {
-  const shard: MigratingShard = {
-    index: {},
-    sections: new Map(Object.entries(structuredClone(fixture.before.sections))),
-    mounts: new Map(),
-  }
-  expect(seaSwell.repairs?.(shard)).toBe(true)
-  seaSwell.apply(shard)
-  expect(seaSwell.repairs?.(shard)).toBe(false)
-  const rows = (shard.sections.get('world/water') as { water: unknown[] }).water
-  expect(safeParse(WaterSchema, rows).success).toBe(true)
-  expect(rows[1]).toMatchObject({ waves: true, swell: LAGOON_SWELL })
-  expect(rows[0]).not.toHaveProperty('swell')
-  const used = deprecationsUsed({ index: {}, sections: shard.sections })
-  expect(used.map((row: { id: string }): string => row.id)).toContain(
-    'water.sea-waves',
-  )
 })
 
 const EDGES = {
