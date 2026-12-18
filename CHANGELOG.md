@@ -4,6 +4,11 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.123.0 (2026-12-18)
+
+- Deletes the `timed.encounters`, `elite.construct` and `elite.entry` client plan kinds (HOST-AUDIT HA18).
+- A night patrol's stand `page` and its `elites` carry what they held; no served head writes them.
+
 ## v0.122.3 (2026-12-18)
 
 - ha29-spawn-posts is back as an in-place repair, so production's proof-stranger r3 cooks again.
