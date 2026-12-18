@@ -1,24 +1,24 @@
 {
- "measuredAt": "2026-12-18T02:07:13.362Z",
- "validator": "0.121.1",
+ "measuredAt": "2026-12-18T14:05:25.534Z",
+ "validator": "0.122.3",
  "originals": 27,
  "deprecations": {
   "items.touch-mode": [
    "nine-dragon-stack r24 (engine pin)",
    "driftwood-isle r30 (engine pin)",
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "bag.tabs": [
    "nine-dragon-stack r24 (engine pin)",
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "items.icon-names": [
    "nine-dragon-stack r24 (engine pin)",
    "driftwood-isle r30 (engine pin)",
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "items.owner-slot": [
    "driftwood-isle r30 (engine pin)",
@@ -27,11 +27,11 @@
   "admission.server": [
    "driftwood-isle r30 (engine pin)",
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "items.ammo-magazine": [
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "items.weapon-files": [
    "pine-hollow r41 (engine pin)"
@@ -41,22 +41,22 @@
   ],
   "items.hunters-eye": [
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "models.book-files": [
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "weather.forest-family": [
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "weather.program-row": [
    "pine-hollow r41 (engine pin)"
   ],
   "population.files": [
    "pine-hollow r41 (engine pin)",
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "pages.biome-page": [
    "pine-hollow r41 (engine pin)"
@@ -68,22 +68,16 @@
    "pine-hollow r41 (engine pin)"
   ],
   "hud.day-badge": [
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "ui.quest-panels": [
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "pages.grass-page": [
-   "nalati-grasslands r31 (engine pin)"
-  ],
-  "boss.timed": [
-   "nalati-grasslands r31 (engine pin)"
-  ],
-  "boss.elite-entries": [
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ],
   "quests.zone-files": [
-   "nalati-grasslands r31 (engine pin)"
+   "nalati-grasslands r33 (engine pin)"
   ]
  },
  "migrations": {},
