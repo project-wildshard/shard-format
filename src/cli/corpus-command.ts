@@ -7,6 +7,7 @@ import {
   liveHashes,
   pointedHashes,
 } from './corpus-live.ts'
+import { lastPrune } from './corpus-pending.ts'
 import { readPins } from './corpus-pins.ts'
 import { corpusReport } from './corpus-report.ts'
 import { corpusUsage, writeUsage } from './corpus-usage.ts'
@@ -105,6 +106,7 @@ async function storeDrift(
     live: set.live,
     pins: set.pins,
     pointed: await pointedHashes(args.api, args.get),
+    prunedAt: lastPrune(new Date()),
   })
   process.stdout.write(`${keptLines(kept).join('\n')}\n`)
   return kept.drift.length

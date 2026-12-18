@@ -1,5 +1,7 @@
 import { array, number, object, optional, parse, string } from 'valibot'
 
+import { isPending, shardPointers } from './corpus-pending.ts'
+
 import type { Pin } from './corpus-pins.ts'
 import type { StoredRecord } from './corpus.ts'
 
@@ -7,8 +9,15 @@ import type { StoredRecord } from './corpus.ts'
 // the signed placements place (public at releases.wildshard.io since RL10, the files api-server's prune reads), plus
 // engine's pins (the next release's). The API keeps more: each live revision's 3 earlier revisions as rollback copies
 // (api-server ZS2), which roll back with their engine release and never count as users, and whatever a channel's own
-// pointer still names (`/api/catalogue.json`). A listed original that is none of these is store drift: the prune
-// should have taken it, and the corpus fails.
+// pointer still names. A listed original that is none of these is store drift: the prune should have taken it, and the
+// corpus fails.
+//
+// final-sweep (meta HOST-AUDIT, 12-18): the API's prune counts every channel pointer as named and keeps the 3 revisions
+// before each named one (api-server schema/prune.ts `OUTSIDE_NEWEST`), placed on a grid or not. So a pointer is read
+// from `/api/catalogue` too (every shard's production and preview head, proof-stranger and script-demo among them,
+// which `/api/catalogue.json` leaves out as unplaced), and a pointed head keeps its rollback copies here as well. An
+// original the last daily prune (09:17 UTC) still kept, because a newer upload came after it, is pending, not drift:
+// the next prune marks it.
 
 /** Rollback copies kept before each live revision (api-server ZS2's `KEEP_BACK`). */
 const KEEP_BACK = 3
@@ -33,6 +42,8 @@ interface Kept {
   readonly live: readonly StoredRecord[]
   readonly rollback: readonly StoredRecord[]
   readonly pointed: readonly StoredRecord[]
+  /** Kept by the last daily prune and superseded since: the next prune marks it. */
+  readonly pending: readonly StoredRecord[]
   readonly drift: readonly StoredRecord[]
 }
 
@@ -41,6 +52,8 @@ interface KeptBy {
   readonly live: ReadonlySet<string>
   readonly pins: readonly Readonly<Pin>[]
   readonly pointed: ReadonlySet<string>
+  /** The last daily prune; without it nothing is pending. */
+  readonly prunedAt?: Date | undefined
 }
 
 interface Anchor {
@@ -94,7 +107,10 @@ function anchorsOf(
     revision: pin.revision,
   }))
   const live = listed
-    .filter((stored: StoredRecord): boolean => by.live.has(stored.hash))
+    .filter(
+      (stored: StoredRecord): boolean =>
+        by.live.has(stored.hash) || by.pointed.has(stored.hash),
+    )
     .map((stored: StoredRecord): Anchor => ({
       slug: slugOf(stored),
       revision: revisionOf(stored),
@@ -112,6 +128,7 @@ function classifyKept(
     live: [],
     rollback: [],
     pointed: [],
+    pending: [],
     drift: [],
   }
   for (const stored of listed) {
@@ -121,6 +138,8 @@ function classifyKept(
       kept.rollback.push(stored)
     } else if (by.pointed.has(stored.hash)) {
       kept.pointed.push(stored)
+    } else if (isPending(stored, listed, by.prunedAt)) {
+      kept.pending.push(stored)
     } else {
       kept.drift.push(stored)
     }
@@ -200,7 +219,7 @@ async function liveHashes(
   return new Set([...pinned, ...channels.flat()])
 }
 
-/** Every head a channel's own catalogue still names. */
+/** Every head a channel still points at: each channel's own catalogue, and every shard's pointers. */
 async function pointedHashes(
   api: string,
   get: typeof fetch = fetch,
@@ -220,13 +239,13 @@ async function pointedHashes(
       )
     }),
   )
-  return new Set(heads.flat())
+  return new Set([...heads.flat(), ...(await shardPointers(api, get))])
 }
 
 /** The report lines: the counts, then each drifted original. */
 function keptLines(kept: Readonly<Kept>): readonly string[] {
   return [
-    `kept: ${String(kept.live.length)} live (release files, placements, engine pins), ${String(kept.rollback.length)} rollback copies, ${String(kept.pointed.length)} pointed by a channel's catalogue, ${String(kept.drift.length)} drift (J507: only live originals count)`,
+    `kept: ${String(kept.live.length)} live (release files, placements, engine pins), ${String(kept.rollback.length)} rollback copies, ${String(kept.pointed.length)} pointed by a channel, ${String(kept.pending.length)} pending the next prune, ${String(kept.drift.length)} drift (J507: only live originals count)`,
     ...kept.drift.map(
       (stored: StoredRecord): string =>
         `store drift ${slugOf(stored)} r${String(revisionOf(stored))} ${stored.hash}: no release plays it, no channel points at it and it is no rollback copy; the API's prune should have taken it`,

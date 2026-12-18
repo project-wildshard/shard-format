@@ -33,14 +33,14 @@ import type { InferOutput } from 'valibot'
 // original by hash (`GET /api/shardfiles/<hash>`), so it needs no token.
 // The stream validator keeps only the index and JSON members and hashes
 // blobs as they pass, so memory stays bounded; a verdict is cached by
-// original hash and validator version, so a warm run fetches only new
-// uploads. The migration chain (CP1) joins here when it exists.
+// original hash and validator version, so a warm run fetches only new uploads.
 
 const NamedSchema = object({ shard: string(), revision: number() })
 const RecordSchema = object({
   hash: pipe(string(), regex(/^[a-f0-9]{64}$/u)),
   storedBytes: pipe(number(), safeInteger()),
   revisions: array(NamedSchema),
+  uploadedAt: optional(string()),
 })
 const ListSchema = object({ shardfiles: array(RecordSchema) })
 const IDS = array(string())
@@ -56,7 +56,7 @@ type StoredRecord = Readonly<{
   hash: string
   storedBytes: number
   revisions: readonly Readonly<InferOutput<typeof NamedSchema>>[]
-}>
+}> & { readonly uploadedAt?: string | undefined }
 
 interface CorpusRow {
   readonly slug: string
