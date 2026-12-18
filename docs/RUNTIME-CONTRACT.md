@@ -83,7 +83,7 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `economy/ledger` | `wildshard:economy/ledger@1` | root `ledger` | `Ledger` (both), `installLedgerEmitter` (both) | 27 of 27 |
 | `economy/loot` | `wildshard:economy/loot@1` | root `rows.loot` | `declaredLootPresentation` (both) | 27 of 27 |
 | `explore/catalogue` | `wildshard:explore/catalogue@1` | plain value | `explorerRoster` (page) | 6 of 27 |
-| `held/arms` | `wildshard:held/arms@1` | plain value | `HeldClaims` (page), `HeldView` (page) | 2 of 27 |
+| `held/arms` | `wildshard:held/arms@1` | plain value | `HeldClaims` (page), `HeldView` (page) | 1 of 27 |
 | `held/finishes` | `wildshard:held/finishes@1` | plain value | `HeldFinishes` (page) | 2 of 27 |
 | `held/melee` | `wildshard:held/melee@1` | plain value | none: Read by a native world whose plan names no item.swept host (engine, meta ONE-FORMAT OF22d2); until then each shard's item.swept host reads its server policy file. | — |
 | `look/keyed-sky` | `wildshard:look/keyed-sky@1` | plain value | `keyedSkyBackdrop` (page) | — |
@@ -91,8 +91,8 @@ and nothing else. A **plain value** section holds its own schema's value, define
 | `look/map` | `wildshard:look/map@1` | root `map` | `reserveMapImage` (page) | 23 of 27 |
 | `look/materials` | `wildshard:look/materials@1` | root `rows.looks` | `clientMaterials` (page) | 27 of 27 |
 | `look/painted` | `wildshard:look/painted@1` | plain value | `productPaintedLook` (page) | 2 of 27 |
-| `models/baked-blocks` | `wildshard:models/baked-blocks@1` | plain value | `IslandLibrary` (page) | — |
-| `models/displays` | `wildshard:models/displays@1` | plain value | `CollectionCatalogue` (page) | — |
+| `models/baked-blocks` | `wildshard:models/baked-blocks@1` | plain value | `IslandLibrary` (page) | 1 of 27 |
+| `models/displays` | `wildshard:models/displays@1` | plain value | `CollectionCatalogue` (page) | 1 of 27 |
 | `models/library` | `wildshard:models/library@1` | plain value | none: HOST-AUDIT HA11 (G6): read by the engine's one model path (lods, far cards, shadow proxies, sockets, colliders) once its reader lands (the E step); until then admission checks the rows and nothing else reads them. | — |
 | `player/levels` | `wildshard:player/levels@1` | plain value | none: HOST-AUDIT HA30 (G19): one level and XP row (top level, XP per level, band labels, con colours, XP sources), read by the engine's progression once its reader lands (the E step); until then admission checks the row and nothing else reads it. | — |
 | `quests/directors` | `wildshard:quests/directors@1` | root `directors` | `DirectorStageLane` (both) | 3 of 27 |
@@ -208,7 +208,7 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 <!-- generated:kinds -->
 | Kind | Side | Server host | Page host | Reads sections | Users |
 | --- | --- | --- | --- | --- | --- |
-| `arena-room.entry` | view | — | `installArenaRoomEntry` | — | 1 of 27 |
+| `arena-room.entry` | view | — | `installArenaRoomEntry` | — | — |
 | `audio.cues` | view | — | `installClientCues` | `world/scenes` | 3 of 27 |
 | `audio.scene` | view | — | `enterClientAudioScene`, `installClientAudioScene` | — | 19 of 27 |
 | `bag.finds` | view | — | `installClientFinds` | — | — |
@@ -225,30 +225,30 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `light.emitters` | view | — | `installLightEmitters` | `world/scenes` | 2 of 27 |
 | `motion.channels` | view | — | `installSceneMotion` | `world/scenes` | 2 of 27 |
 | `page.life` | view | — | `installClientPageLife` | — | — |
-| `play.entry` | view | — | `installClientPlayEntry` | — | — |
+| `play.entry` | view | — | `installClientPlayEntry` | — | 1 of 27 |
 | `player.enter` | both | `fallFloor` | `enterClientPlayer`, `installClientPlayerEnter` | — | 2 of 27 |
 | `portal.ride` | both | `portalRide` | `installDeclaredPortalRide` | — | 1 of 27 |
 | `practice.course` | view | — | `installPracticeCourse` | — | 2 of 27 |
-| `quest.chapter-view` | view | — | `installEntryChapterView` | — | 1 of 27 |
-| `quest.composition` | both | `questComposition` | `installEntryQuestComposition` | — | 2 of 27 |
-| `quest.continuation` | both | `keepsakes` | `installQuestContinuationFile` | — | 1 of 27 |
+| `quest.chapter-view` | view | — | `installEntryChapterView` | — | — |
+| `quest.composition` | both | `questComposition` | `installEntryQuestComposition` | — | — |
+| `quest.continuation` | both | `keepsakes` | `installQuestContinuationFile` | — | — |
 | `quest.page` | both | `questHost` | `finishClientQuestPage`, `installClientQuestPage` | `world/scenes`, `world/targets`, `look/painted` | 2 of 27 |
-| `quest.reference` | both | `places` | `installEntryQuestReference` | — | 1 of 27 |
-| `quest.spawns` | view | — | `installDeclaredQuestSpawns`, `publishEntryOwner` | — | 1 of 27 |
+| `quest.reference` | both | `places` | `installEntryQuestReference` | — | — |
+| `quest.spawns` | view | — | `installDeclaredQuestSpawns`, `publishEntryOwner` | — | — |
 | `quest.views` | view | — | `installEntryQuestViews` | `world/scenes` | — |
-| `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | 1 of 27 |
-| `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
+| `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | — |
+| `state.records` | both | `saves` | `installClientAdventurePersistence` | — | 1 of 27 |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 |
 | `view.program` | both | `poseViews` | `installViewProgram` | `view/modules` | 4 of 27 |
 | `weather.fields` | view | — | `installWeatherFields` | — | — |
 | `weather.forest` | view | — | `installClientForestWeather` | — | 2 of 27 |
 | `world.ambient-life` | both | `harvest` | `installClientAmbientLife` | — | — |
 | `world.assembly` | both | `collision` | `installClientWorldAssembly` | `world/scenes` | 3 of 27 |
-| `world.grass-field` | view | — | `installClientMeadow` | — | — |
+| `world.grass-field` | view | — | `installClientMeadow` | — | 1 of 27 |
 | `world.movers` | both | `movers` | `installClientMoverOwners` | `world/movers` | — |
 | `world.paths` | both | `collision` | `installClientPathRamps` | — | 2 of 27 |
 | `world.runtime-hooks` | both | `fallFloor` | `installClientRuntimeHooks` | — | 2 of 27 |
-| `world.scene-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | — |
+| `world.scene-page` | both | `collision` | `enterClientForestPage`, `installClientForestPage` | — | 1 of 27 |
 | `world.scenes` | both | `collision` | `StreamingCamera`, `cameraCone`, `followResidentTiles`, `installWorldScenes`, `noteTileBytes`, `productTileRing`, `residentTiles` | `world/scenes` | 4 of 27 |
 | `world.sets` | view | — | `installClientPlaceSets` | — | 4 of 27 |
 | `world.updates` | view | — | `installWorldUpdates` | — | 19 of 27 |
@@ -314,7 +314,7 @@ fetch one (J91). The plan's `features[]` each name a server host:
 | `population.roster` | — |
 | `population.spawn-script` | — |
 | `portal.ride` | — |
-| `quest.composition` | 2 of 27 |
+| `quest.composition` | — |
 | `riding.taming` | — |
 | `water.field` | — |
 | `water.sea` | — |
@@ -342,25 +342,25 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^world\/habitats\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationHabitatSchema` | 1 of 27 |
 | `^look\/crowd-bodies\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesActorsFile#CrowdBodySchema` | 1 of 27 |
 | `^actors\/populations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/wildlifePopulation#WildlifePopulationSchema` | 1 of 27 |
-| `^combat\/(?:roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | — |
+| `^combat\/(?:roaming\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/roamingCombat#RoamingCombatSchema` | 1 of 27 |
 | `^client\/ranged-page\.json$` | `@wildshard/format/rangedPage#RangedPageSchema` | 1 of 27 |
-| `^combat\/(?:rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | — |
-| `^combat\/(?:schedules\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | — |
-| `^combat\/(?:fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | — |
-| `^combat\/(?:fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | — |
-| `^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | — |
-| `^geometry\/fixed-kits\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | — |
-| `^models\/fixed-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | — |
-| `^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | — |
-| `^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | — |
-| `^world\/baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | — |
+| `^combat\/(?:rooms\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaRoomDocument#ArenaRoomDocumentSchema` | 1 of 27 |
+| `^combat\/(?:schedules\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/encounterRows#TimedEncountersSchema` | 1 of 27 |
+| `^combat\/(?:fights\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptFightFileSchema` | 1 of 27 |
+| `^combat\/(?:fight-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/arenaScriptRows#ArenaScriptGeometrySchema` | 1 of 27 |
+| `^models\/cloud-specimens\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/encounterRows#CloudSpecimenSchema` | 1 of 27 |
+| `^geometry\/fixed-kits\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/practiceCourseRows#FixedPracticeFileSchema` | 1 of 27 |
+| `^models\/fixed-geometry\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/islandLibrary#FixedGeometryGroupsSchema` | 1 of 27 |
+| `^models\/specimen-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/specimenCatalogue#SpecimenBookSchema` | 1 of 27 |
+| `^look\/appearances\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/coverAppearance#CoverAppearanceSchema` | 1 of 27 |
+| `^world\/baked-plans\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/bakedTiles#BakedPlacementPlanSchema` | 1 of 27 |
 | `^people\/cards(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/questFigures#KitFigureCardsSchema` | 1 of 27 |
-| `^world\/building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | — |
-| `^world\/compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | — |
-| `^models\/fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | — |
+| `^world\/building-lives\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/buildings#BuildingLifeDocumentSchema` | 1 of 27 |
+| `^world\/compositions\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/streamedCover#CoverCompositionSchema` | 1 of 27 |
+| `^models\/fixed-draws\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/fixedDraws#FixedDrawRowsSchema` | 1 of 27 |
 | `^world\/weather\.json$` | `@wildshard/format/weatherBundle#WeatherDocumentSchema` | 2 of 27 |
-| `^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` | — |
-| `^look\/post\.json$` | `@wildshard/format/postGraphLook#PostGraphLookSchema` | 1 of 27 |
+| `^audio\/scenes\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/audioScene#AudioSceneSchema` | 1 of 27 |
+| `^look\/post\.json$` | `@wildshard/format/postGraphLook#PostGraphLookSchema` | — |
 | `^world\/scene-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/worldScenePages#WorldScenePageSchema` | 2 of 27 |
 | `^world\/(?:sources\/bakes\|bake-sources\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\.json$` | `@wildshard/format/sceneSources#SceneBakeSourceSchema` | 2 of 27 |
 | `^world\/sources\/(?!bakes\.json$)[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneSources#SceneModelSourceSchema` | 2 of 27 |
@@ -371,35 +371,35 @@ on it. An unregistered name is refused ("Unregistered named JSON"), and `custom/
 | `^models\/world-scenes(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/worldSceneModels#WorldSceneModelsSchema` | 3 of 27 |
 | `^quests\/achievements\.json$` | `@wildshard/format/achievementCounters#AchievementCounterDataSchema` | 2 of 27 |
 | `^people\/catalogue(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\.json$` | `@wildshard/format/figures#FigureCatalogueSchema` | 2 of 27 |
-| `^quests\/page-composition\.json$` | `@wildshard/format/questPageComposition#QuestPageCompositionSchema` | 2 of 27 |
-| `^quests\/stall\.json$` | `@wildshard/format/namedJsonContracts#QuestTraderSchema` | 2 of 27 |
-| `^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | — |
+| `^quests\/page-composition\.json$` | `@wildshard/format/questPageComposition#QuestPageCompositionSchema` | — |
+| `^quests\/stall\.json$` | `@wildshard/format/namedJsonContracts#QuestTraderSchema` | — |
+| `^look\/creature-books\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/speciesLooks#PackedCreatureLooksSchema` | 1 of 27 |
 | `^look\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\.json$` | `@wildshard/format/namedJsonContracts#PosedLibrarySchema` | 2 of 27 |
-| `^quests\/story\.json$` | `@wildshard/format/questStory#QuestStorySchema` | 2 of 27 |
-| `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` | 2 of 27 |
-| `^quests\/(?:trader\|mill-door\|lanterns)\.json$` | `@wildshard/format/questInteractions#QuestPageInteractionsSchema` | 2 of 27 |
-| `^quests\/services\.json$` | `@wildshard/format/questSteps#QuestServiceActionsSchema` | 2 of 27 |
+| `^quests\/story\.json$` | `@wildshard/format/questStory#QuestStorySchema` | — |
+| `^quests\/chapter-director\.json$` | `@wildshard/format/chapterDirector#ChapterDirectorSchema` | — |
+| `^quests\/(?:trader\|mill-door\|lanterns)\.json$` | `@wildshard/format/questInteractions#QuestPageInteractionsSchema` | — |
+| `^quests\/services\.json$` | `@wildshard/format/questSteps#QuestServiceActionsSchema` | — |
 | `^directors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/directorDocument#DirectorDocumentSchema` | 2 of 27 |
-| `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` | 2 of 27 |
-| `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` | 2 of 27 |
+| `^quests\/panels\.json$` | `@wildshard/format/panelTemplate#QuestPanelCatalogueSchema` | 1 of 27 |
+| `^quests\/persistence\.json$` | `@wildshard/format/namedJsonContracts#AdventurePersistenceSchema` | 1 of 27 |
 | `^world\/forest-weather\.json$` | `@wildshard/format/forestWeather#ForestWeatherSchema` | 2 of 27 |
-| `^world\/weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` | — |
-| `^world\/rains\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` | — |
-| `^world\/weather-observations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` | — |
-| `^world\/scatter-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | — |
-| `^world\/dressings\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | — |
-| `^world\/interior-shells\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` | — |
-| `^world\/interiors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | — |
-| `^world\/biome-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | — |
-| `^world\/building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | — |
-| `^world\/population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | — |
-| `^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | — |
-| `^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | — |
-| `^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldClassDocuments#HeldFirearmDocumentSchema` | — |
-| `^items\/held\/launcher\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldClassDocuments#HeldLauncherDocumentSchema` | — |
-| `^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` | — |
-| `^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` | — |
-| `^items\/held\/grapple\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldGrappleDocument#HeldGrappleDocumentSchema` | — |
+| `^world\/weather-effects\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/weatherEffects#WeatherEffectsSchema` | 1 of 27 |
+| `^world\/rains\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/rainPresentation#RainPresentationSchema` | 1 of 27 |
+| `^world\/weather-observations\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/rangedPage#ForestWeatherObservationSchema` | 1 of 27 |
+| `^world\/scatter-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneDressing#SceneScatterPageSchema` | 1 of 27 |
+| `^world\/dressings\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/sceneDressing#SceneDressingSchema` | 1 of 27 |
+| `^world\/interior-shells\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/caveInterior#CaveFileSchema` | 1 of 27 |
+| `^world\/interiors\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/caveInterior#CaveInteriorSchema` | 1 of 27 |
+| `^world\/biome-pages\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#ForestPageSchema` | 1 of 27 |
+| `^world\/building-sites\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/forestPage#LivingPageSitesSchema` | 1 of 27 |
+| `^world\/population-fields\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/populationEnvironment#PopulationFieldSchema` | 1 of 27 |
+| `^world\/waters\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\.json$` | `@wildshard/format/waterWorld#WaterWorldSchema` | 1 of 27 |
+| `^items\/held\/bow\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/weaponProfiles#HeldBowFileSchema` | 1 of 27 |
+| `^items\/held\/firearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldClassDocuments#HeldFirearmDocumentSchema` | 2 of 27 |
+| `^items\/held\/launcher\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldClassDocuments#HeldLauncherDocumentSchema` | 1 of 27 |
+| `^items\/held\/blade\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#BladeDocumentSchema` | 1 of 27 |
+| `^items\/held\/polearm\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldWeaponDocuments#PolearmDocumentSchema` | 1 of 27 |
+| `^items\/held\/grapple\/[a-z0-9][a-z0-9_.-]{0,127}\.json$` | `@wildshard/format/heldGrappleDocument#HeldGrappleDocumentSchema` | 1 of 27 |
 <!-- /generated:families -->
 
 ## 5. Scripts

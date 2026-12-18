@@ -1,6 +1,6 @@
 {
   "$doc": "HOST-AUDIT HA23: which engine-pinned shard uses each RUNTIME-CONTRACT name. Written by `node src/tools/contract-users.ts write`; never by hand.",
-  "engine": "4164ebd6687544d1f9953fef24ef9acac9fea538",
+  "engine": "f548694246a7427d7746f83c1cc365b52a5a2140",
   "shards": [
     "brasscap-mesa",
     "driftwood-isle",
@@ -202,7 +202,6 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "collections/displays": ["driftwood-isle"],
     "combat/encounters": [
       "brasscap-mesa",
       "driftwood-isle",
@@ -356,9 +355,8 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "held/arms": ["driftwood-isle", "nine-dragon-stack"],
+    "held/arms": ["driftwood-isle"],
     "held/finishes": ["nalati-grasslands", "pine-hollow"],
-    "look/colour-functions": ["nalati-grasslands"],
     "look/look": [
       "brasscap-mesa",
       "driftwood-isle",
@@ -443,8 +441,8 @@
       "sunscar-dunes"
     ],
     "look/painted": ["far-reach", "sunscar-dunes"],
-    "look/toon": ["driftwood-isle"],
-    "models/island-library": ["driftwood-isle"],
+    "models/baked-blocks": ["driftwood-isle"],
+    "models/displays": ["driftwood-isle"],
     "quests/directors": ["far-reach", "nine-dragon-stack", "sunscar-dunes"],
     "quests/host": [
       "driftwood-isle",
@@ -481,8 +479,6 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "server/boss": ["nalati-grasslands", "pine-hollow"],
-    "server/patrol": ["nalati-grasslands"],
     "server/plan": [
       "driftwood-isle",
       "far-reach",
@@ -509,7 +505,6 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "server/quest": ["driftwood-isle", "pine-hollow"],
     "server/world": ["driftwood-isle", "nalati-grasslands", "pine-hollow"],
     "sim/bodies": ["driftwood-isle"],
     "sim/client-channels": [
@@ -1228,7 +1223,6 @@
     ]
   },
   "kinds": {
-    "arena-room.entry": ["nalati-grasslands"],
     "audio.cues": ["far-reach", "nalati-grasslands", "pine-hollow"],
     "audio.scene": [
       "nalati-grasslands",
@@ -1253,8 +1247,6 @@
     ],
     "boss.telegraph": ["far-reach", "sunscar-dunes"],
     "content.catalogue": ["driftwood-isle", "nalati-grasslands", "pine-hollow"],
-    "elite.construct": ["nalati-grasslands"],
-    "elite.entry": ["nalati-grasslands"],
     "fx.trail": ["far-reach"],
     "held.claims.install": ["driftwood-isle", "nalati-grasslands"],
     "held.claims.prepare": ["driftwood-isle", "nalati-grasslands"],
@@ -1262,16 +1254,12 @@
     "held.ranged-page": ["pine-hollow"],
     "light.emitters": ["glowfen", "sunscar-dunes"],
     "motion.channels": ["far-reach", "sunscar-dunes"],
+    "play.entry": ["nalati-grasslands"],
     "player.enter": ["far-reach", "sunscar-dunes"],
     "portal.ride": ["nine-dragon-stack"],
     "practice.course": ["nalati-grasslands", "nine-dragon-stack"],
-    "quest.chapter-view": ["nalati-grasslands"],
-    "quest.composition": ["driftwood-isle", "pine-hollow"],
-    "quest.continuation": ["driftwood-isle"],
     "quest.page": ["far-reach", "sunscar-dunes"],
-    "quest.reference": ["driftwood-isle"],
-    "quest.spawns": ["pine-hollow"],
-    "quest.world": ["driftwood-isle"],
+    "state.records": ["nalati-grasslands"],
     "strings.register": [
       "driftwood-isle",
       "far-reach",
@@ -1280,7 +1268,6 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "timed.encounters": ["nalati-grasslands"],
     "view.program": [
       "driftwood-isle",
       "nalati-grasslands",
@@ -1293,8 +1280,10 @@
       "nalati-grasslands",
       "nine-dragon-stack"
     ],
+    "world.grass-field": ["nalati-grasslands"],
     "world.paths": ["driftwood-isle", "nalati-grasslands"],
     "world.runtime-hooks": ["driftwood-isle", "nine-dragon-stack"],
+    "world.scene-page": ["pine-hollow"],
     "world.scenes": [
       "driftwood-isle",
       "far-reach",
@@ -1330,15 +1319,7 @@
     ],
     "world.water": ["driftwood-isle", "nalati-grasslands"]
   },
-  "hosts": {
-    "boss.arena": ["nalati-grasslands"],
-    "boss.ground": ["pine-hollow"],
-    "boss.open-arena": ["nalati-grasslands"],
-    "encounter.patrol": ["nalati-grasslands"],
-    "quest.chapter": ["driftwood-isle"],
-    "quest.composition": ["driftwood-isle", "pine-hollow"],
-    "quest.kill-steps": ["driftwood-isle"]
-  },
+  "hosts": {},
   "families": {
     "^(?:scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|world\\/scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|world\\/portals\\/scene)\\.json$": [
       "driftwood-isle",
@@ -1347,54 +1328,79 @@
       "pine-hollow",
       "sunscar-dunes"
     ],
-    "^actors\\/elites\\.json$": ["pine-hollow"],
-    "^actors\\/roster\\.json$": ["pine-hollow"],
     "^actors\\/populations\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
-    "^audio\\/(?:scene|scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^audio\\/scenes\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
     "^client\\/ranged-page\\.json$": ["pine-hollow"],
-    "^combat\\/roaming\\.json$": ["pine-hollow"],
-    "^combat\\/room-entry\\.json$": ["nalati-grasslands"],
-    "^combat\\/timed-encounters\\.json$": ["nalati-grasslands"],
-    "^combat\\/titan-fight\\.json$": ["nalati-grasslands"],
-    "^combat\\/titan-geometry\\.json$": ["nalati-grasslands"],
+    "^combat\\/(?:fight-geometry\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^combat\\/(?:fights\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^combat\\/(?:roaming\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "pine-hollow"
+    ],
+    "^combat\\/(?:rooms\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^combat\\/(?:schedules\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+      "nalati-grasslands"
+    ],
     "^directors\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "driftwood-isle",
       "pine-hollow"
     ],
-    "^geometry\\/fixed-kits(?:\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\\.json$": [
+    "^geometry\\/fixed-kits\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nine-dragon-stack"
     ],
-    "^held\\/slots\\.json$": ["nalati-grasslands"],
-    "^look\\/(?:cover-appearance|appearances\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^items\\/held\\/blade\\/[a-z0-9][a-z0-9_.-]{0,127}\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^items\\/held\\/bow\\/[a-z0-9][a-z0-9_.-]{0,127}\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^items\\/held\\/firearm\\/[a-z0-9][a-z0-9_.-]{0,127}\\.json$": [
+      "nalati-grasslands",
       "pine-hollow"
+    ],
+    "^items\\/held\\/grapple\\/[a-z0-9][a-z0-9_.-]{0,127}\\.json$": [
+      "nine-dragon-stack"
+    ],
+    "^items\\/held\\/launcher\\/[a-z0-9][a-z0-9_.-]{0,127}\\.json$": [
+      "pine-hollow"
+    ],
+    "^items\\/held\\/polearm\\/[a-z0-9][a-z0-9_.-]{0,127}\\.json$": [
+      "nalati-grasslands"
     ],
     "^look\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,173}-draw\\.json$": [
       "driftwood-isle",
       "pine-hollow"
     ],
+    "^look\\/appearances\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "pine-hollow"
+    ],
+    "^look\\/creature-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
     "^look\\/crowd-bodies\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
-    "^look\\/post\\.json$": ["nalati-grasslands"],
-    "^models\\/(?:cloud-specimen|cloud-specimens\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^models\\/cloud-specimens\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
-    "^models\\/(?:cover-phone|specimen-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^models\\/fixed-draws\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "nalati-grasslands"
     ],
-    "^models\\/(?:shape-book|fixed-draws\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "nalati-grasslands"
-    ],
-    "^models\\/cover-desktop\\.json$": ["nalati-grasslands"],
-    "^models\\/fixed-geometry(?:\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\\.json$": [
+    "^models\\/fixed-geometry\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "driftwood-isle"
     ],
-    "^models\\/gear-book\\.json$": ["nalati-grasslands"],
-    "^models\\/held-cards\\.json$": ["nine-dragon-stack"],
+    "^models\\/specimen-books\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
     "^models\\/world-scenes(?:\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})?\\.json$": [
       "driftwood-isle",
       "nine-dragon-stack",
@@ -1407,103 +1413,67 @@
       "driftwood-isle",
       "pine-hollow"
     ],
-    "^poses\\/monkey\\.json$": ["driftwood-isle"],
-    "^quests\\/(?:trader|mill-door|lanterns)\\.json$": [
-      "driftwood-isle",
-      "pine-hollow"
-    ],
     "^quests\\/achievements\\.json$": ["driftwood-isle", "pine-hollow"],
-    "^quests\\/carried\\.json$": ["nalati-grasslands"],
-    "^quests\\/chapter-director\\.json$": ["driftwood-isle", "pine-hollow"],
-    "^quests\\/chapters\\.json$": ["nalati-grasslands"],
-    "^quests\\/content\\.json$": ["nalati-grasslands"],
-    "^quests\\/contracts\\.json$": ["pine-hollow"],
-    "^quests\\/discovery\\.json$": ["driftwood-isle"],
-    "^quests\\/hints\\.json$": ["driftwood-isle"],
-    "^quests\\/interaction-source\\.json$": ["driftwood-isle"],
-    "^quests\\/native-spots\\.json$": ["pine-hollow"],
-    "^quests\\/page-composition\\.json$": ["driftwood-isle", "pine-hollow"],
-    "^quests\\/panels\\.json$": ["nalati-grasslands", "pine-hollow"],
-    "^quests\\/persistence\\.json$": ["nalati-grasslands", "pine-hollow"],
-    "^quests\\/runtime\\.json$": ["pine-hollow"],
-    "^quests\\/services\\.json$": ["driftwood-isle", "pine-hollow"],
-    "^quests\\/stall\\.json$": ["driftwood-isle", "pine-hollow"],
-    "^quests\\/story\\.json$": ["driftwood-isle", "pine-hollow"],
+    "^quests\\/panels\\.json$": ["nalati-grasslands"],
+    "^quests\\/persistence\\.json$": ["pine-hollow"],
     "^server\\/[a-z0-9][a-z0-9.-]*\\.json$": [
       "driftwood-isle",
       "nalati-grasslands",
       "pine-hollow"
     ],
-    "^world\\/habitats\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
-      "nalati-grasslands"
-    ],
-    "^sim\\/returns\\.json$": ["driftwood-isle"],
-    "^weapons\\/bow-page\\.json$": ["nalati-grasslands"],
-    "^weapons\\/jian-row\\.json$": ["nine-dragon-stack"],
-    "^weapons\\/rifle-page\\.json$": ["nalati-grasslands"],
-    "^weapons\\/sabre\\.json$": ["nalati-grasslands"],
-    "^weapons\\/spear\\.json$": ["nalati-grasslands"],
-    "^world\\/(?:building-life|building-lives\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "driftwood-isle"
-    ],
-    "^world\\/(?:building-sites|building-sites\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "pine-hollow"
-    ],
     "^world\\/(?:casts|fabric|welds\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
       "nine-dragon-stack"
-    ],
-    "^world\\/(?:cave-interior|interiors\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "pine-hollow"
-    ],
-    "^world\\/(?:cover-composition|compositions\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "driftwood-isle"
-    ],
-    "^world\\/(?:crag-cave|interior-shells\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "pine-hollow"
-    ],
-    "^world\\/(?:dressing-pages\\/0|scatter-pages\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "nalati-grasslands"
-    ],
-    "^world\\/(?:dressing-phone|dressings\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "nalati-grasslands"
     ],
     "^world\\/(?:fields\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|cards\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}|portals\\/sparks)\\.json$": [
       "far-reach",
       "nine-dragon-stack",
       "sunscar-dunes"
     ],
-    "^world\\/(?:forest-page|biome-pages\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "pine-hollow"
-    ],
-    "^world\\/(?:island\\/plan-(?:phone|desktop)|baked-plans\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "driftwood-isle"
-    ],
-    "^world\\/(?:meadow|population-fields\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "nalati-grasslands"
-    ],
-    "^world\\/(?:rain|rains\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "pine-hollow"
-    ],
     "^world\\/(?:sources\\/bakes|bake-sources\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
       "far-reach",
       "sunscar-dunes"
     ],
-    "^world\\/(?:water|waters\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "nalati-grasslands"
+    "^world\\/baked-plans\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "driftwood-isle"
     ],
-    "^world\\/(?:weather-fx|weather-effects\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
-      "nalati-grasslands"
-    ],
-    "^world\\/(?:weather-observations|weather-observations\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179})\\.json$": [
+    "^world\\/biome-pages\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "pine-hollow"
     ],
-    "^world\\/dressing-desktop\\.json$": ["nalati-grasslands"],
-    "^world\\/dressing-pages\\/1\\.json$": ["nalati-grasslands"],
+    "^world\\/building-lives\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "driftwood-isle"
+    ],
+    "^world\\/building-sites\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "pine-hollow"
+    ],
+    "^world\\/compositions\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "driftwood-isle"
+    ],
+    "^world\\/dressings\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
     "^world\\/forest-weather\\.json$": ["nalati-grasslands", "pine-hollow"],
+    "^world\\/habitats\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^world\\/interior-shells\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "pine-hollow"
+    ],
+    "^world\\/interiors\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "pine-hollow"
+    ],
     "^world\\/placement-pages\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "driftwood-isle",
       "nine-dragon-stack",
       "pine-hollow"
+    ],
+    "^world\\/population-fields\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^world\\/rains\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "pine-hollow"
+    ],
+    "^world\\/scatter-pages\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
     ],
     "^world\\/scene-pages\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "driftwood-isle",
@@ -1512,6 +1482,15 @@
     "^world\\/sources\\/(?!bakes\\.json$)[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
       "far-reach",
       "sunscar-dunes"
+    ],
+    "^world\\/waters\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^world\\/weather-effects\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "nalati-grasslands"
+    ],
+    "^world\\/weather-observations\\/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}\\.json$": [
+      "pine-hollow"
     ],
     "^world\\/weather\\.json$": ["nalati-grasslands", "pine-hollow"]
   }
