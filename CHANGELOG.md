@@ -4,6 +4,10 @@ Every release has a section here before it is tagged: one to five bullets in pla
 Jake, never commit subjects. Add the next version's section at the top, commit and push it, then release as
 docs/dev.md says.
 
+## v0.122.1 (2026-12-17)
+
+- meshopt-static.mjs and its ./meshoptStatic key are back: the API's Worker bundle aliases to it.
+
 ## v0.122.0 (2026-12-17)
 
 - The migration chain is empty: no kept upload needed a step. Stored files read the same.
