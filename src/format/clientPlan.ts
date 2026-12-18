@@ -1,4 +1,3 @@
-import { EliteEntryPageRowsSchema } from './eliteEntryRows.ts';
 import { DeclaredPortalRideSchema } from './portalRide.ts';
 import { CatalogueEconomySchema } from './catalogueEconomy.ts';
 import { PagePathRampSchema } from './pagePreparation.ts';
@@ -98,10 +97,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   // and the ride. It replaced `stealth.entry` (deleted), whose stealth the senses carry (`actors/senses`).
   v.strictObject({ kind: v.literal('play.entry'), claims: id, ride: id, animals: PlayAnimalsSchema, landing: PlayLandingSchema,
     debug: v.exactOptional(id) }),
-  v.strictObject({ kind: v.literal('elite.construct'), owner: id, rows: EliteEntryPageRowsSchema, admission: label, fight: id, models: id, program: id, weather: id, night: id,
-    ledges: v.strictObject({part: id, anchor: id}) }),
-  v.strictObject({ kind: v.literal('timed.encounters'), owner: id, file: label, draws: id, species: id, guest: id, weather: id,
-    sites: v.exactOptional(id), figures: v.strictObject({rider: id, captain: id, storm: v.picklist(['rider', 'captain'])}) }),
   v.strictObject({ kind: v.literal('practice.course'), course: v.picklist(['horse', 'grapple']),
     title: label, blurb: label, icon: v.pipe(v.string(), v.minLength(1), v.maxLength(4096)), art: label, file: label }),
   v.strictObject({ kind: v.literal('held.claims.prepare'), id, source: v.exactOptional(v.strictObject({ slots: label, library: label })) }),
@@ -115,7 +110,6 @@ export const ClientFeatureSchema: v.GenericSchema<ClientFeatureInput, ClientFeat
   v.strictObject({ kind: v.literal('weather.forest'), file: label, owner: v.exactOptional(id), hud: v.exactOptional(v.literal(true)) }),
   v.strictObject({ kind: v.literal('page.life'), file: label, ranged: label, object: v.exactOptional(id) }),
   v.strictObject({ kind: v.literal('held.ranged-page'), file: label, shadowBatch: v.exactOptional(v.strictObject({ shard: v.boolean(), grid: v.boolean() })) }),
-  v.strictObject({ kind: v.literal('elite.entry'), owner: id, adventure: id, body: id, rock: v.strictObject({ x: finite, z: finite, top: finite }), taming: v.exactOptional(id) }),
   questChapterViewRow,
   v.strictObject({ kind: v.literal('quest.views'), file: label }),
   v.strictObject({ kind: v.literal('view.program'), id, rows: ViewProgramSchema, module: label }),
@@ -151,11 +145,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois?: (string)[] |
   undefined; x: number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } |
   { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
-  debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferInput<typeof EliteEntryPageRowsSchema>;
-  admission: string; fight: string; models: string; program: string; weather: string; night: string; ledges: {
-  part: string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
-  species: string; guest: string; weather: string; sites?: string; figures: { rider: string; captain: string;
-  storm: 'rider' | 'captain'; }; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;
+  debug?: string; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;
   blurb: string; icon: string; art: string; file: string; } | { kind: 'held.claims.prepare'; id: string;
   source?: { slots: string; library: string; }; } | { kind: 'held.claims.install'; claims: string; preparation?: 'kit' | 'world'; } |
   { kind: 'portal.ride'; rows: v.InferInput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
@@ -163,9 +153,7 @@ export type ClientFeatureInput = { kind: 'strings.register'; } | { kind: 'conten
   kind: 'audio.scene'; } | { kind: 'world.scene-page'; file: string; interior?: { file: string; cap: { shard: ({ through: number; max: number; }) |
   null; grid: ({ through: number; max: number; }) | null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
-  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
-  'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
-  taming?: string; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
+  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferInput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'world.water'; rows: ({
@@ -196,11 +184,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   | { kind: 'world.sets'; rows: ({ place: string; id: string; name: string; file: string; pois: (string)[]; x:
   number; z: number; r: number; mode?: 'centre' | 'bounds'; })[]; bind?: { placed: (string)[]; groups: ({ id: string; placed: (string)[]; })[]; quest?: string; }; } |
   { kind: 'play.entry'; claims: string; ride: string; animals: (string)[]; landing: { exclusion: number; };
-  debug?: string; } | { kind: 'elite.construct'; owner: string; rows: v.InferOutput<typeof EliteEntryPageRowsSchema>;
-  admission: string; fight: string; models: string; program: string; weather: string; night: string; ledges: {
-  part: string; anchor: string; }; } | { kind: 'timed.encounters'; owner: string; file: string; draws: string;
-  species: string; guest: string; weather: string; sites?: string; figures: { rider: string; captain: string;
-  storm: 'rider' | 'captain'; }; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;
+  debug?: string; } | { kind: 'practice.course'; course: 'horse' | 'grapple'; title: string;
   blurb: string; icon: string; art: string; file: string; } | { kind: 'held.claims.prepare'; id: string;
   source?: { slots: string; library: string; }; } | { kind: 'held.claims.install'; claims: string; preparation?: 'kit' | 'world'; } |
   { kind: 'portal.ride'; rows: v.InferOutput<typeof DeclaredPortalRideSchema>; } | { kind: 'held.cosmetics'; } | { kind: 'held.ranged-feel'; } | {
@@ -208,9 +192,7 @@ export type ClientFeatureRow = { kind: 'strings.register'; } | { kind: 'content.
   kind: 'audio.scene'; } | { kind: 'world.scene-page'; file: string; interior?: { file: string; cap: { shard: ({ through: number; max: number; }) |
   null; grid: ({ through: number; max: number; }) | null; }; spots?: { ranged: string; zone: string; fade: number; max: number; }; }; } | { kind: 'weather.forest'; file: string;
   owner?: string; hud?: true; } | { kind: 'page.life'; file: string; ranged: string; object?: string; } | {
-  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind:
-  'elite.entry'; owner: string; adventure: string; body: string; rock: { x: number; z: number; top: number; };
-  taming?: string; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
+  kind: 'held.ranged-page'; file: string; shadowBatch?: { shard: boolean; grid: boolean; }; } | { kind: 'quest.chapter-view'; table: string; arena: string; fight:
   string; taming?: string; } | { kind: 'quest.views'; file:
   string; } | { kind: 'view.program'; id: string; rows: v.InferOutput<typeof ViewProgramSchema>; module: string;
   } | { kind: 'world.water'; rows: ({

@@ -3580,6 +3580,30 @@
     {
       "path": "./deprecations#weather.eased-fields",
       "noFileChange": "HOST-AUDIT nuke-tail (0.122.0): the migration chain is empty. corpus/usage.json (12-17, validator 0.121.0, 27 originals and their engine pins) lists no step any kept upload needs, so every step went (J486's delete at zero users); the deprecation is still warned and counted, and files read and mean the same"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=elite_construct",
+      "noFileChange": "HOST-AUDIT HA18 (0.123.0): the delete of what deprecation boss.elite-entries named; no served head writes it (the last writer moved the three rows onto its patrol stand's page, 0.122.2), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=elite_entry",
+      "noFileChange": "HOST-AUDIT HA18 (0.123.0): the delete of what deprecation boss.elite-entries named; no served head writes it (the last writer moved the three rows onto its patrol stand's page, 0.122.2), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did"
+    },
+    {
+      "path": "./clientPlan#ClientFeatureSchema|=timed_encounters",
+      "noFileChange": "HOST-AUDIT HA18 (0.123.0): the delete of what deprecation boss.timed named; no served head writes it (the last writer moved the three rows onto its patrol stand's page, 0.122.2), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=elite_construct",
+      "noFileChange": "HOST-AUDIT HA18 (0.123.0): the delete of what deprecation boss.elite-entries named; no served head writes it (the last writer moved the three rows onto its patrol stand's page, 0.122.2), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=elite_entry",
+      "noFileChange": "HOST-AUDIT HA18 (0.123.0): the delete of what deprecation boss.elite-entries named; no served head writes it (the last writer moved the three rows onto its patrol stand's page, 0.122.2), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did"
+    },
+    {
+      "path": "./clientPlan#ClientPlanSchema>2.features[]|=timed_encounters",
+      "noFileChange": "HOST-AUDIT HA18 (0.123.0): the delete of what deprecation boss.timed named; no served head writes it (the last writer moved the three rows onto its patrol stand's page, 0.122.2), so no kept file reads differently. Named noFileChange, not the deprecation, so the deletes keep format version 0.1.0.6 as every earlier delete did"
     }
   ]
 }

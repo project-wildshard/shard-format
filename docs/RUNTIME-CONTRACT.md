@@ -215,8 +215,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `boss.telegraph` | view | — | `installClientBossTelegraph` | `sim/runtime-plan`, `actors/strikes` | 2 of 27 |
 | `combat.targets` | both | `heldArms` | `installCombatTargets` | — | — |
 | `content.catalogue` | both | `loadout` | `installClientCatalogue` | `held/finishes` | 3 of 27 |
-| `elite.construct` | both | `windElite` | `installClientEliteConstruction` | — | 1 of 27 |
-| `elite.entry` | both | `windElite` | `installClientEliteEntry` | — | 1 of 27 |
 | `fx.trail` | view | — | `installClientTrails` | `world/scenes` | 1 of 27 |
 | `held.claims.install` | both | `heldArms` | `installHeldClaimsEntry` | — | 2 of 27 |
 | `held.claims.prepare` | both | `heldArms` | `prepareHeldClaimsEntry` | `held/arms` | 2 of 27 |
@@ -241,7 +239,6 @@ a `source`, and `content.catalogue` without finishes need none; `species.program
 | `quest.world` | both | `places` | `prepareQuestWorldEntry` | — | 1 of 27 |
 | `state.records` | both | `saves` | `installClientAdventurePersistence` | — | — |
 | `strings.register` | view | — | `levelRegistrations.strings` | `ui/strings` | 6 of 27 |
-| `timed.encounters` | both | `slots` | `installClientTimedEncounters` | — | 1 of 27 |
 | `view.program` | both | `poseViews` | `installViewProgram` | `view/modules` | 4 of 27 |
 | `weather.fields` | view | — | `installWeatherFields` | — | — |
 | `weather.forest` | view | — | `installClientForestWeather` | — | 2 of 27 |

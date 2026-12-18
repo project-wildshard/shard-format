@@ -1,4 +1,4 @@
 {
-  "./sceneDraws#SceneDrawSchema": {"ref":"./clientPlan#ClientFeatureSchema|38.rows>2.rows[].draws[]"},
-  "./sceneDraws#SceneDrawsSchema": {"ref":"./clientPlan#ClientFeatureSchema|38.rows>2.rows[].draws"}
+  "./sceneDraws#SceneDrawSchema": {"ref":"./clientPlan#ClientFeatureSchema|35.rows>2.rows[].draws[]"},
+  "./sceneDraws#SceneDrawsSchema": {"ref":"./clientPlan#ClientFeatureSchema|35.rows>2.rows[].draws"}
 }

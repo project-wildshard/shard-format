@@ -62,10 +62,9 @@ describe('runtime contract lists', (): void => {
     // D32 (lane enc-home): server/boss and server/patrol (an encounter row's stand holds each fight's host)
     assert.equal(sectionNames().length, 76)
     // HOST-AUDIT HA13, HA20, HA21 (0.118): world.grass-field, play.entry, state.records
-    // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow, world.dressing, world.bind-sets, world.baked, look.painterly, stealth.entry, state.adventure, riding.session, taming.entry, population.wildlife
+    // HOST-AUDIT deletes (f114-deletes), kinds gone: debug.expose, world.forest-page, world.meadow, world.dressing, world.bind-sets, world.baked, look.painterly, stealth.entry, state.adventure, riding.session, taming.entry, elite.construct, elite.entry, timed.encounters, population.wildlife
     // D32: arena-room.entry keeps its feature side (the engine derives it from the arena stand's page, as D20 did)
-    // f114 carve-out (0.121): elite.construct, elite.entry and timed.encounters stay while Nalati writes them
-    assert.equal(clientPlanKinds().length, 48)
+    assert.equal(clientPlanKinds().length, 45)
     // HOST-AUDIT deletes (f114-deletes), hosts gone: riding.trample, riding.environment, riding.groups, riding.hunt, riding.elites, riding.elites-ready, riding.roster
     // D29: quest.chapter and quest.kill-steps go
     // D32: boss.arena, boss.open-arena, boss.ground and encounter.patrol go

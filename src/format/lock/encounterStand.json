@@ -78,7 +78,7 @@
   "./encounterStand#EncounterStandSchema|3.page?.elites?.rock.top": {"ref":"./encounterStand#EncounterStandSchema|0.entrance[0]"},
   "./encounterStand#EncounterStandSchema|3.page?.elites?.rock.x": {"ref":"./encounterStand#EncounterStandSchema|0.entrance[0]"},
   "./encounterStand#EncounterStandSchema|3.page?.elites?.rock.z": {"ref":"./encounterStand#EncounterStandSchema|0.entrance[0]"},
-  "./encounterStand#EncounterStandSchema|3.page?.elites?.rows": {"ref":"./clientPlan#ClientFeatureSchema|12.rows"},
+  "./encounterStand#EncounterStandSchema|3.page?.elites?.rows": {"ref":"./eliteEntryRows#EliteEntryPageRowsSchema"},
   "./encounterStand#EncounterStandSchema|3.page?.elites?.taming": {"type":"exact_optional","expects":"string"},
   "./encounterStand#EncounterStandSchema|3.page?.elites?.taming?": {"ref":"./encounterStand#EncounterStandSchema|0.body.kind"},
   "./encounterStand#EncounterStandSchema|3.page?.figures": {"type":"strict_object","expects":"Object"},
