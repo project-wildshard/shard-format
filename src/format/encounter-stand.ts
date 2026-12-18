@@ -1,6 +1,13 @@
 // oxlint-disable eslint/capitalized-comments, eslint/curly, eslint/id-length, eslint/no-continue, eslint/no-magic-numbers, eslint/no-nested-ternary, import/exports-last, import/group-exports, import/no-namespace, typescript/consistent-type-definitions, typescript/prefer-readonly-parameter-types, unicorn/max-nested-calls, unicorn/no-nested-ternary -- lane enc-home's stand rows (HA18), cut by f114 in 0.120.0 as the lane wrote them; tidying them is a follow-up row, not a reason to hold the cut
 import * as v from 'valibot'
 
+import { EliteEntryPageRowsSchema } from './eliteEntryRows.ts'
+
+import type {
+  EliteEntryPageRows,
+  EliteEntryPageRowsInput,
+} from './eliteEntryRows.ts'
+
 /**
  * HOST-AUDIT HA18 (lane enc-home, format 0.120): how the engine stands an encounter's fight, on its own
  * `combat/encounters` row. Each kind holds what the native plan's fight host row held (`boss.arena`,
@@ -49,8 +56,40 @@ export type EncounterStandGround = {
   encounter: EncounterStandRead
   binding: unknown
 }
+/**
+ * HOST-AUDIT HA18 (0.122.2): a patrol's elites, as the page stands them over its night: the owner it publishes, the
+ * entry rows, the admission file, the models and programme owners, the ledges the wind elite perches on, and the
+ * adventure, body, rock and taming its play entry binds. It holds what the `elite.construct` and `elite.entry` page
+ * rows held; the night and the weather are the patrol page's own.
+ */
+export type EncounterStandElites<Rows = EliteEntryPageRows> = {
+  owner: string
+  rows: Rows
+  admission: string
+  models: string
+  program: string
+  ledges: { part: string; anchor: string }
+  adventure: string
+  body: string
+  rock: { x: number; z: number; top: number }
+  taming?: string
+}
+/**
+ * HOST-AUDIT HA18 (0.122.2): a patrol's page: the night owner it publishes, the draws its two figures copy, the guest
+ * whose declared programme its slots run, the weather owner whose clock it keeps, the dressing sites it stands at,
+ * and its elites. It holds what the `timed.encounters` page row held; the rows' file is the stand's `rows`.
+ */
+export type EncounterStandPatrolPage<Rows = EliteEntryPageRows> = {
+  owner: string
+  draws: string
+  guest: string
+  weather: string
+  sites?: string
+  figures: { rider: string; captain: string; storm: 'rider' | 'captain' }
+  elites?: EncounterStandElites<Rows>
+}
 /** A scheduled patrol (a night patrol): its step, its timed rows' file and the books and herds it reads. */
-export type EncounterStandPatrol = {
+export type EncounterStandPatrol<Rows = EliteEntryPageRows> = {
   kind: 'patrol'
   step: string
   rows: string
@@ -58,12 +97,19 @@ export type EncounterStandPatrol = {
   looks: string
   herds: string
   external: EncounterStandRead
+  page?: EncounterStandPatrolPage<Rows>
 }
 export type EncounterStand =
   | EncounterStandArena
   | EncounterStandOpenArena
   | EncounterStandGround
   | EncounterStandPatrol
+/** A stand as written: a patrol's elite rows before their defaults. */
+export type EncounterStandInput =
+  | EncounterStandArena
+  | EncounterStandOpenArena
+  | EncounterStandGround
+  | EncounterStandPatrol<EliteEntryPageRowsInput>
 /** Every stand kind, in the install order the engine ranks them (ground and arena fights, then the patrol, then the open arena). */
 export const ENCOUNTER_STAND_KINDS = [
   'ground',
@@ -88,47 +134,73 @@ const page: v.GenericSchema<EncounterStandPage> = v.strictObject({
 })
 // the same as the native plan's open-arena grants (nativeAssembly.ts)
 const grant = v.strictObject({ item: key, count: number })
+const elites = v.strictObject({
+  owner: key,
+  rows: EliteEntryPageRowsSchema,
+  admission: key,
+  models: key,
+  program: key,
+  ledges: v.strictObject({ part: key, anchor: key }),
+  adventure: key,
+  body: key,
+  rock: v.strictObject({ x: number, z: number, top: number }),
+  taming: v.exactOptional(key),
+})
+const patrolPage = v.strictObject({
+  owner: key,
+  draws: key,
+  guest: key,
+  weather: key,
+  sites: v.exactOptional(key),
+  figures: v.strictObject({
+    rider: key,
+    captain: key,
+    storm: v.picklist(['rider', 'captain']),
+  }),
+  elites: v.exactOptional(elites),
+})
 
-export const EncounterStandSchema: v.GenericSchema<EncounterStand> = v.variant(
-  'kind',
-  [
-    v.strictObject({
-      kind: v.literal('arena'),
-      id: key,
-      file: key,
-      body: v.strictObject({ kind: key, variant: key }),
-      reward: key,
-      entrance: v.tuple([number, number, number, number]),
-      page: v.exactOptional(page),
-    }),
-    v.strictObject({
-      kind: v.literal('open-arena'),
-      id: key,
-      fight: key,
-      geometry: key,
-      view: key,
-      groups: key,
-      input: v.strictObject({ use: key, skip: key }),
-      target: key,
-      grants: v.pipe(v.array(grant), v.maxLength(16)),
-      page: v.exactOptional(page),
-    }),
-    v.strictObject({
-      kind: v.literal('ground'),
-      encounter: read,
-      binding: v.unknown(),
-    }),
-    v.strictObject({
-      kind: v.literal('patrol'),
-      step: key,
-      rows: key,
-      actors: v.exactOptional(key),
-      looks: key,
-      herds: key,
-      external: read,
-    }),
-  ],
-)
+export const EncounterStandSchema: v.GenericSchema<
+  EncounterStandInput,
+  EncounterStand
+> = v.variant('kind', [
+  v.strictObject({
+    kind: v.literal('arena'),
+    id: key,
+    file: key,
+    body: v.strictObject({ kind: key, variant: key }),
+    reward: key,
+    entrance: v.tuple([number, number, number, number]),
+    page: v.exactOptional(page),
+  }),
+  v.strictObject({
+    kind: v.literal('open-arena'),
+    id: key,
+    fight: key,
+    geometry: key,
+    view: key,
+    groups: key,
+    input: v.strictObject({ use: key, skip: key }),
+    target: key,
+    grants: v.pipe(v.array(grant), v.maxLength(16)),
+    page: v.exactOptional(page),
+  }),
+  v.strictObject({
+    kind: v.literal('ground'),
+    encounter: read,
+    binding: v.unknown(),
+  }),
+  v.strictObject({
+    kind: v.literal('patrol'),
+    step: key,
+    rows: key,
+    actors: v.exactOptional(key),
+    looks: key,
+    herds: key,
+    external: read,
+    page: v.exactOptional(patrolPage),
+  }),
+])
 
 /** The stands' ids and page owners are each the row's own: no two rows stand the same host id, step or page owner. */
 export function encounterStandsApart(

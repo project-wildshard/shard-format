@@ -95,6 +95,50 @@ test('a stand refuses an unknown kind or a stray field', (): void => {
   )
 })
 
+// HOST-AUDIT HA18 (0.122.2): a patrol's page holds what its `timed.encounters` row held, and its elites what the
+// `elite.construct` and `elite.entry` rows held.
+const PAGE = {
+  owner: 'night',
+  draws: 'shapes',
+  guest: 'guest',
+  weather: 'weather',
+  sites: 'sites',
+  figures: { rider: 'rider', captain: 'captain', storm: 'rider' },
+}
+const ELITES = {
+  owner: 'elites',
+  rows: {},
+  admission: 'actors/wildlife.json',
+  models: 'trophies',
+  program: 'elite.rules',
+  ledges: { part: 'crags', anchor: 'ledges' },
+  adventure: 'progress',
+  body: 'animals',
+  rock: { x: 1, z: 2, top: 3 },
+  taming: 'riding',
+}
+
+test('a patrol stands its page; a page refuses a stray field, a stray storm or bad elite rows', (): void => {
+  expect(admits({ ...STANDS[3], page: PAGE })).toBe(true)
+  expect(admits({ ...STANDS[3], page: { ...PAGE, extra: 1 } })).toBe(false)
+  expect(
+    admits({
+      ...STANDS[3],
+      page: { ...PAGE, figures: { ...PAGE.figures, storm: 'guest' } },
+    }),
+  ).toBe(false)
+  expect(admits({ ...STANDS[3], page: { ...PAGE, elites: ELITES } })).toBe(
+    false,
+  )
+  expect(
+    admits({
+      ...STANDS[3],
+      page: { ...PAGE, elites: { ...ELITES, fight: 'f' } },
+    }),
+  ).toBe(false)
+  expect(admits({ ...STANDS[0], page: PAGE })).toBe(false)
+})
+
 const FOLDERS: readonly (readonly [string, string, string])[] = [
   [
     'combat/rooms/any.json',
